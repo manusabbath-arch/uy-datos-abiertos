@@ -37,7 +37,7 @@ diferenciar hecho observado / hipótesis / resultado simulado.
 | T2 | S3-S5 | inline | HECHO: 36 pruebas de propiedades (31 verdes + 5 `xfail(strict)` = E1, E2, E3, E5a, E5b); ruff check + format verdes |
 | T3 | S4,S8 | inline | HECHO: score vieja 15/21 (71 %), completa 21/21 (100 %), 6 solo-propiedades (R2, R5, B1, B6, O4, O5), 287,6 s, src restaurado limpio |
 | T4 | S6 | inline | HECHO: iteración 1 encontró E6 (texto con E sin dígitos → motivo engañoso); sin hipótesis nombrada para la iteración 2 → corte por protocolo |
-| T5 | S9 | delegated | HECHO: E1/E2/E6 DEFECT confirmados por el verificador; E4 no-bug; E3 refutado (en disputa, sin desempate disponible); E5a/E5b confirmados por ejecución del padre, sin verificación independiente (402, 402 y 429) |
+| T5 | S9 | delegated | HECHO Y CERRADO: los 6 defectos con veredicto independiente — panel de 3 jueces (claude/sonnet, codex, glm-5.3-flash, rutas CLI del dueño) confirmó E5a/E5b y resolvió E3 3-1 como DEFECT; E4 no-bug unánime |
 | T6 | S10 | inline | HECHO: 37 pruebas (31 verdes + 6 xfail strict) commiteadas en b4c152c; infra en 7f0d463 |
 | T7 | S8,S12 | inline | HECHO: informe crítico + recomendación en `exp/uydatafuzz/informe.md` |
 
@@ -184,6 +184,18 @@ L10 (hecho observado, la guarda del repo cazó al verificador):
   la mutación por la regla documentada (`base[:4] + str((int(base[4]) - 5) % 10) + base[5:]`)
   en vez de versionar el literal, y los docs describen los valores sin citarlos. Verificado:
   638 passed + 6 xfailed, guarda incluida.
+
+L11 (ronda 2 de la verificación, panel de 3 jueces — el dueño habilitó las rutas CLI):
+- Con claude/sonnet, codex y glm-5.3-flash como jueces independientes (citas de contrato +
+  salida del probe, sin ver mis conclusiones): E5a/E5b DEFECT S2 ×3, E3 DEFECT S2 ×3, E4
+  EXPECTED S4 ×3. E3 queda resuelto **3-1**: la disidencia de la 1.ª ronda no citó línea
+  de contrato; los tres del panel citaron la línea de propósito y ninguno encontró
+  decisiva la lectura del guion como separador.
+- Aportes del panel más allá del veredicto: `DatosInvalidos` hereda de `ValueError` y no
+  al revés (`errores.py:16`) — `except DatosInvalidos` no atrapa el pelado, mecanismo fino
+  de E5; la colisión de E4 generaliza a todo peso par con diferencia de 5 (2, 8 y 4 además
+  del 6); la lista cerrada de motivos de `normalizar()` no tiene ninguno para negativo.
+- Fase 1 queda con los 6 defectos confirmados independientemente y el control E4 unánime.
 
 
 

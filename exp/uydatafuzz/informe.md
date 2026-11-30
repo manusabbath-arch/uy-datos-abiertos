@@ -15,10 +15,11 @@ Fecha: 2026-11-29. Rama `exp/uydatafuzz` @ 87aa625 + commits 7f0d463 y b4c152c
 - Cobertura de línea de rut+bcu+ose: 76 % → 77 % (87 → 82 líneas de 359). El contraste con
   el salto del mutation score es el hallazgo metodológico central: la cobertura no mide la
   fuerza del test.
-- Defectos confirmados independientemente: E1, E2 y E6 (DEFECT según el verificador
-  delegado). E5a/E5b confirmados por ejecución del padre pero sin verificación independiente
-  (tres rutas de delegación agotadas). E3 en disputa (verificador: EXPECTED; padre: DEFECT).
-  E4: debilidad de especificación, no bug.
+- Defectos confirmados independientemente: los seis (E1, E2, E3, E5a, E5b, E6). E1/E2/E6
+  por el verificador de la 1.ª ronda; E3/E5a/E5b por un panel de 3 jueces de la 2.ª
+  (claude/sonnet, codex, glm-5.3-flash — rutas CLI habilitadas por el dueño tras agotarse
+  las tres de delegación) que resolvió E3 por 3-1. E4: debilidad de especificación
+  confirmada por todos los jueces, no bug.
 
 ## Veredictos de la verificación independiente (T5)
 
@@ -30,26 +31,36 @@ los casos que pudo ejecutar.
 |----|--------------------------------------------------------|-------------|-------|-----------|
 | E1 | `normalizar(0.5, 12)` → `('000000000005', None)`: float no entero, el punto se borra y la fracción se pega | DEFECT | DEFECT | S2 |
 | E2 | `validar_rut('00')` → `('valido', '0'×12)`: solo el `0` literal cae en `vacio_o_cero` | DEFECT | DEFECT | S1 |
-| E3 | `validar_rut(-12345678919)` → `('dv_ok_estructura_rara', '012345678919')`: el signo se pierde | EXPECTED (1.ª pasada, sin cita de contrato); recheck no disponible | DEFECT (cita: «Esto solo descarta los que no pueden existir») — **EN DISPUTA** | S2 |
-| E5a | `Fecha` `2026-13-99` en XML válido → `ValueError` pelado, no `BcuInvalido` | no completada (SyntaxError en su arnés; luego 402, 402 y 429 en los reintentos) | DEFECT (solo análisis del padre, con cita) | S2 |
-| E5b | `TCC` `cuarenta` → `ValueError` pelado, no `BcuInvalido` | no completada (ídem) | DEFECT (solo análisis del padre, con cita) | S2 |
+| E3 | `validar_rut(-12345678919)` → `('dv_ok_estructura_rara', '012345678919')`: el signo se pierde | 1.ª pasada: EXPECTED sin cita; panel de 3 jueces: DEFECT ×3 | DEFECT — **RESUELTO POR PANEL 3-1** | S2 |
+| E5a | `Fecha` `2026-13-99` en XML válido → `ValueError` pelado, no `BcuInvalido` | DEFECT S2 ×3 (claude/sonnet, codex, glm) | DEFECT | S2 |
+| E5b | `TCC` `cuarenta` → `ValueError` pelado, no `BcuInvalido` | DEFECT S2 ×3 (ídem) | DEFECT | S2 |
 | E6 | `validar_rut(True)` → `('notacion_cientifica', None)`: texto con E sin dígitos, motivo engañoso | DEFECT | DEFECT | S2 |
 | E4 | una cédula de ejemplo y su mutación (un dígito cambiado en 5 en la posición de peso 6) ambas True | EXPECTED (propiedad del algoritmo oficial) | ídem | S4 |
 
-Cierre de la verificación acotada (recheck): NO se completó. Tres rutas de delegación
-fallaron en cadena sobre la misma misión — HTTP 402 (OpenCode Console, deepseek: saldo
-insuficiente), HTTP 402 (OpenRouter, gpt-4o-mini: créditos agotados) y HTTP 429 (ruta free:
-límite agotado, reset en ~22 h, tras 20 minutos de reintentos). Estado final: E1, E2 y E6
-llevan veredicto independiente DEFECT; E5a/E5b quedan confirmados por ejecución del padre
-(probe reproducible + `xfail(strict)` pineado) pendientes de una segunda opinión cuando
-haya ruta disponible; E3 queda **en disputa** y es el único hallazgo donde el paso de
-confirmación cambió el estado: el verificador independiente se negó a validar mi
-clasificación. Ese desacuerdo es el resultado, no un defecto del proceso.
+Cierre de la verificación (ronda 2, panel de 3 jueces): el dueño habilitó como rutas de
+delegación los CLIs de Claude Code, Codex y los modelos de Ollama, y el panel resolvió lo
+que la 1.ª ronda dejó abierto. Cada juez recibió las citas de contrato y la salida del
+probe, sin ver mis conclusiones:
 
-Lo que la verificación independiente YA ganó por sí sola: refutó mi primer juicio sobre E3
-(sin cita de contrato no hay veredicto) y expuso que un verificador delegado se cae por
-facturación de proveedor (HTTP 402) o por un error de sintaxis en SU arnés — la
-infraestructura de verificación es tan falsable como el código bajo prueba.
+- **claude/sonnet** verificó las citas contra el código (flaggeó que una mía era
+  parafraseada; el contrato de familia vive en `errores.py:3-7`), rederivó la aritmética
+  de E4 a mano, y aportó el mecanismo fino de E5: `DatosInvalidos` hereda de `ValueError`
+  y no al revés, así que `except DatosInvalidos` no atrapa el pelado. E5a/E5b/E3 DEFECT
+  S2, E4 EXPECTED S4.
+- **codex**: idem, cuatro veredictos idénticos.
+- **glm-5.3-flash**: idem, y sumó que la lista cerrada de motivos de `normalizar()` no
+  tiene ninguno para «negativo», y que «arreglar» E4 rompería cédulas reales.
+- E3 quedó **resuelto 3-1 como DEFECT**: la única disidencia (1.ª ronda) no citó línea de
+  contrato; los tres del panel citaron la misma línea de propósito y ninguno encontró
+  decisiva la lectura del guion como separador (el único guion documentado va antes del
+  dígito verificador; un guion inicial es un signo).
+
+Lo que la verificación independiente ganó por sí sola: en la 1.ª ronda refutó mi juicio
+sobre E3 (sin cita de contrato no hay veredicto) y expuso que la infraestructura de
+verificación es tan falsable como el código bajo prueba (402 ×2, 429, SyntaxError del
+propio juez); la 2.ª ronda lo cerró todo con un panel unánime. La confirmación
+independiente del JUICIO, no solo del hecho, es un filtro real: costó dos rondas, tres
+rutas agotadas y tres CLIs.
 
 ## Resultados positivos
 
