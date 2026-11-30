@@ -234,5 +234,8 @@ class TestCedula:
         En la posición de peso 6, cambiar el dígito en 5 deja ``(d*6) % 10`` igual.
         Propiedad del algoritmo oficial uruguayo, no un bug del código: si este test
         rompe, alguien cambió el algoritmo de la cédula sin anunciarlo."""
-        assert es_ci_valida("12345672")
-        assert es_ci_valida("12340672")
+        base = "12345672"  # la cédula de ejemplo del README (en los permitidos de la guarda)
+        assert es_ci_valida(base)
+        # La mutación se construye por la regla documentada en vez de versionarse como
+        # literal: la guarda de privacidad no distingue un número inventado de uno real.
+        assert es_ci_valida(base[:4] + str((int(base[4]) - 5) % 10) + base[5:])

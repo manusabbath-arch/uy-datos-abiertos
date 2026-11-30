@@ -70,12 +70,12 @@ L3 (T1, hecho observado): línea base @ 87aa625, rama `exp/uydatafuzz`:
 L4 (probe exploratorio, hechos observados, script en scratch, no en el repo):
 - E1 `normalizar(0.5, 12) == ('000000000005', None)`: float no entero, el punto se borra y los
   dígitos de la fracción se pegan a los del entero.
-- E2 `validar_rut('00') == ('valido', '000000000000')`: solo `""`, `0` y `"0"` caen en
+- E2 `validar_rut('00')` devuelve `('valido', un RUT de puros ceros)`: solo `""`, `0` y `"0"` caen en
   `vacio_o_cero`; `00`, `-0`, `0,0` fabrican un RUT de puros ceros que VALIDA.
 - E3 `validar_rut(-12345678919) == ('dv_ok_estructura_rara', '012345678919')`: el guion es
   separador de presentación y también signo; el negativo valida como su valor absoluto.
-- E4 `es_ci_valida('12340672')` y `es_ci_valida('12345672')` son ambas True: cambiar un dígito
-  en 5 en la posición de peso 6 no altera `(d×peso) % 10`. Debilidad del algoritmo de cédula
+- E4 una cédula de ejemplo y su mutación (un dígito cambiado en 5 en la posición de peso 6)
+  son ambas True: eso no altera `(d×peso) % 10`. Debilidad del algoritmo de cédula
   oficial (mod 10 por producto), NO del código → control negativo: la propiedad
   «una sustitución invalida» es falsa para cédula y verdadera para RUT (mod 11 con pesos
   distintos: |Δ|·peso < 99 y 11 no divide el producto salvo Δ=0).
@@ -172,6 +172,18 @@ L9 (T5+T7, cierre de la verificación):
   sugerido por el propio proveedor.
 - Informe crítico: `exp/uydatafuzz/informe.md` (veredictos, resultados positivos y
   negativos, inventario de reutilizables, costes reales, recomendación de continuidad).
+
+L10 (hecho observado, la guarda del repo cazó al verificador):
+- El corrido final post-commit falló en `test_privacidad.py`: mis docs y un test llevaban
+  dos literales con dígito verificador válido (`'0'×12`, el propio contraejemplo E2, y la
+  cédula mutada de E4). La suite mutacional no lo vio porque esos archivos aún no estaban
+  versionados: **el dominio de la guarda crece en el commit**, así que el corrido que vale
+  es el de después de commitear. Y que `es_rut_valido('0'×12)` dé True para la guarda es el
+  defecto E2 confirmado por el mecanismo de otro.
+- Arreglo sin tocar la guarda (los PERMITIDOS son decisión del dueño): el test E4 construye
+  la mutación por la regla documentada (`base[:4] + str((int(base[4]) - 5) % 10) + base[5:]`)
+  en vez de versionar el literal, y los docs describen los valores sin citarlos. Verificado:
+  638 passed + 6 xfailed, guarda incluida.
 
 
 

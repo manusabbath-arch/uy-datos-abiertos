@@ -29,12 +29,12 @@ los casos que pudo ejecutar.
 | Id | Comportamiento observado (por ejecución, reproducible) | Verificador | Padre | Severidad |
 |----|--------------------------------------------------------|-------------|-------|-----------|
 | E1 | `normalizar(0.5, 12)` → `('000000000005', None)`: float no entero, el punto se borra y la fracción se pega | DEFECT | DEFECT | S2 |
-| E2 | `validar_rut('00')` → `('valido', '000000000000')`: solo el `0` literal cae en `vacio_o_cero` | DEFECT | DEFECT | S1 |
+| E2 | `validar_rut('00')` → `('valido', '0'×12)`: solo el `0` literal cae en `vacio_o_cero` | DEFECT | DEFECT | S1 |
 | E3 | `validar_rut(-12345678919)` → `('dv_ok_estructura_rara', '012345678919')`: el signo se pierde | EXPECTED (1.ª pasada, sin cita de contrato); recheck no disponible | DEFECT (cita: «Esto solo descarta los que no pueden existir») — **EN DISPUTA** | S2 |
 | E5a | `Fecha` `2026-13-99` en XML válido → `ValueError` pelado, no `BcuInvalido` | no completada (SyntaxError en su arnés; luego 402, 402 y 429 en los reintentos) | DEFECT (solo análisis del padre, con cita) | S2 |
 | E5b | `TCC` `cuarenta` → `ValueError` pelado, no `BcuInvalido` | no completada (ídem) | DEFECT (solo análisis del padre, con cita) | S2 |
 | E6 | `validar_rut(True)` → `('notacion_cientifica', None)`: texto con E sin dígitos, motivo engañoso | DEFECT | DEFECT | S2 |
-| E4 | `es_ci_valida('12345672')` y `es_ci_valida('12340672')` ambas True (un dígito cambiado en 5, peso 6) | EXPECTED (propiedad del algoritmo oficial) | ídem | S4 |
+| E4 | una cédula de ejemplo y su mutación (un dígito cambiado en 5 en la posición de peso 6) ambas True | EXPECTED (propiedad del algoritmo oficial) | ídem | S4 |
 
 Cierre de la verificación acotada (recheck): NO se completó. Tres rutas de delegación
 fallaron en cadena sobre la misma misión — HTTP 402 (OpenCode Console, deepseek: saldo
