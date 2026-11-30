@@ -1,0 +1,281 @@
+.......xxx........xx................                                     [100%]
+============================ Hypothesis Statistics =============================
+tests/test_propiedades_rut.py::TestDigitoVerificadorRut::test_sigue_el_algoritmo_de_la_especificacion:
+
+  - during generate phase (0.08 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 100 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=100
+
+
+tests/test_propiedades_rut.py::TestDigitoVerificadorRut::test_valido_por_construccion_valida:
+
+  - during generate phase (0.20 seconds):
+    - Typical runtimes: ~ 1-2 ms, of which ~ 0-1 ms in data generation
+    - 100 passing, 0 failing, and 0 invalid test cases
+    - Events:
+      * 14.00%, Retried draw from text(characters(categories=(), include_characters='0123456789'), min_size=11, max_size=11).filter(_es_prefijo_valido) to satisfy filter
+
+  - Stopped because settings.max_examples=100
+
+
+tests/test_propiedades_rut.py::TestDigitoVerificadorRut::test_toda_sustitucion_de_un_digito_invalida:
+
+  - during generate phase (0.27 seconds):
+    - Typical runtimes: ~ 1-2 ms, of which ~ 0-1 ms in data generation
+    - 100 passing, 0 failing, and 14 invalid test cases
+    - Events:
+      * 12.28%, gave up because: failed to satisfy assume() in test_toda_sustitucion_de_un_digito_invalida (line 105)
+      * 4.39%, Retried draw from text(characters(categories=(), include_characters='0123456789'), min_size=11, max_size=11).filter(_es_prefijo_valido) to satisfy filter
+
+  - Stopped because settings.max_examples=100
+
+
+tests/test_propiedades_rut.py::TestDigitoVerificadorRut::test_toda_transposicion_de_adyacentes_invalida:
+
+  - during generate phase (0.23 seconds):
+    - Typical runtimes: ~ 1-2 ms, of which ~ 0-1 ms in data generation
+    - 100 passing, 0 failing, and 12 invalid test cases
+    - Events:
+      * 10.71%, gave up because: failed to satisfy assume() in test_toda_transposicion_de_adyacentes_invalida (line 117)
+      * 8.93%, Retried draw from text(characters(categories=(), include_characters='0123456789'), min_size=11, max_size=11).filter(_es_prefijo_valido) to satisfy filter
+
+  - Stopped because settings.max_examples=100
+
+
+tests/test_propiedades_rut.py::TestDigitoVerificadorRut::test_el_float_de_excel_no_corre_los_digitos:
+
+  - during generate phase (0.16 seconds):
+    - Typical runtimes: ~ 1ms, of which ~ 0-1 ms in data generation
+    - 100 passing, 0 failing, and 3 invalid test cases
+    - Events:
+      * 10.68%, Retried draw from text(characters(categories=(), include_characters='0123456789'), min_size=11, max_size=11).filter(_es_prefijo_valido) to satisfy filter
+      * 2.91%, gave up because: failed to satisfy assume() in test_el_float_de_excel_no_corre_los_digitos (line 126)
+
+  - Stopped because settings.max_examples=100
+
+
+tests/test_propiedades_rut.py::TestNormalizar::test_es_idempotente_sobre_sus_digitos:
+
+  - during generate phase (0.05 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 100 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=100
+
+
+tests/test_propiedades_rut.py::TestNormalizar::test_mas_digitos_que_el_ancho_se_rechazan:
+
+  - during generate phase (0.01 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 12 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+tests/test_propiedades_rut.py::TestCedula::test_dv_sigue_el_algoritmo_oficial:
+
+  - during generate phase (0.04 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 100 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=100
+
+
+tests/test_propiedades_rut.py::TestCedula::test_valida_por_construccion:
+
+  - during generate phase (0.02 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+tests/test_propiedades_bcu.py::test_el_parseo_conserva_exactamente_y_el_orden_no_importa:
+
+  - during generate phase (0.06 seconds):
+    - Typical runtimes: ~ 1-3 ms, of which ~ 0-2 ms in data generation
+    - 25 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=25
+
+
+tests/test_propiedades_bcu.py::test_toda_respuesta_mala_se_rechaza:
+
+  - during generate phase (0.05 seconds):
+    - Typical runtimes: ~ 1-2 ms, of which ~ 0-1 ms in data generation
+    - 25 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=25
+
+
+tests/test_propiedades_bcu.py::test_la_moneda_que_no_se_pidio_se_rechaza:
+
+  - during generate phase (0.05 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 25 passing, 0 failing, and 36 invalid test cases
+    - Events:
+      * 59.02%, gave up because: failed to satisfy assume() in test_la_moneda_que_no_se_pidio_se_rechaza (line 160)
+
+  - Stopped because settings.max_examples=25
+
+
+tests/test_propiedades_bcu.py::test_tcc_distinto_de_tcv_se_rechaza:
+
+  - during generate phase (0.05 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 25 passing, 0 failing, and 36 invalid test cases
+    - Events:
+      * 59.02%, gave up because: failed to satisfy assume() in test_tcc_distinto_de_tcv_se_rechaza (line 172)
+
+  - Stopped because settings.max_examples=25
+
+
+tests/test_propiedades_bcu.py::test_el_dia_repetido_se_rechaza:
+
+  - during generate phase (0.03 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 25 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=25
+
+
+tests/test_propiedades_bcu.py::test_el_contrato_del_dia_y_del_intervalo:
+
+  - during generate phase (0.16 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which ~ 0-1 ms in data generation
+    - 100 passing, 0 failing, and 1 invalid test cases
+
+  - Stopped because settings.max_examples=100
+
+
+tests/test_propiedades_bcu.py::test_el_promedio_conserva_los_dias_y_no_depende_del_orden:
+
+  - during generate phase (0.09 seconds):
+    - Typical runtimes: ~ 0-2 ms, of which ~ 0-2 ms in data generation
+    - 60 passing, 0 failing, and 2 invalid test cases
+
+  - Stopped because settings.max_examples=60
+
+
+tests/test_propiedades_bcu.py::test_la_conversion_a_pesos_de_la_base_es_exacta_e_invertible:
+
+  - during generate phase (0.06 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 60 passing, 0 failing, and 2 invalid test cases
+
+  - Stopped because settings.max_examples=60
+
+
+tests/test_propiedades_bcu.py::test_leer_serie_parte_por_mes_y_une_sin_perder_dias:
+
+  - during generate phase (0.05 seconds):
+    - Typical runtimes: ~ 0-4 ms, of which ~ 0-2 ms in data generation
+    - 20 passing, 0 failing, and 1 invalid test cases
+
+  - Stopped because settings.max_examples=20
+
+
+tests/test_propiedades_bcu.py::test_leer_serie_rechaza_un_dia_presente_en_dos_archivos:
+
+  - during generate phase (0.05 seconds):
+    - Typical runtimes: ~ 1-3 ms, of which ~ 0-2 ms in data generation
+    - 20 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=20
+
+
+tests/test_propiedades_ose.py::test_leer_conserva_exactamente_los_campos_tipados:
+
+  - during generate phase (0.08 seconds):
+    - Typical runtimes: ~ 0-5 ms, of which ~ 0-3 ms in data generation
+    - 25 passing, 0 failing, and 3 invalid test cases
+
+  - Stopped because settings.max_examples=25
+
+
+tests/test_propiedades_ose.py::test_el_resumen_es_invariante_al_orden_y_cuenta_muestras_no_filas:
+
+  - during generate phase (0.11 seconds):
+    - Typical runtimes: ~ 1-7 ms, of which ~ 0-5 ms in data generation
+    - 25 passing, 0 failing, and 1 invalid test cases
+
+  - Stopped because settings.max_examples=25
+
+
+tests/test_propiedades_ose.py::test_los_bordes_del_trimestre_son_el_intervalo_exacto:
+
+  - during generate phase (0.09 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 100 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=100
+
+
+tests/test_propiedades_ose.py::test_el_numero_es_exactamente_el_que_dice_el_texto:
+
+  - during generate phase (0.08 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 100 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=100
+
+
+tests/test_propiedades_ose.py::test_filtrar_por_localidad_conserva_exactamente_las_suyas:
+
+  - during generate phase (0.11 seconds):
+    - Typical runtimes: ~ 1-8 ms, of which ~ 0-4 ms in data generation
+    - 20 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=20
+
+
+tests/test_propiedades_ose.py::test_un_valor_numerico_ilegible_rechaza_la_fila:
+
+  - during generate phase (0.07 seconds):
+    - Typical runtimes: ~ 1-4 ms, of which ~ 0-2 ms in data generation
+    - 20 passing, 0 failing, and 2 invalid test cases
+    - Events:
+      * 4.55%, Retried draw from text(characters(codec='utf-8'), max_size=8).filter(lambda s: _sin_romper_el_csv(s) and (not ose._NUMERO.match(s.strip()))) to satisfy filter
+
+  - Stopped because settings.max_examples=20
+
+
+tests/test_propiedades_ose.py::test_un_trimestre_ilegible_rechaza_la_fila:
+
+  - during generate phase (0.06 seconds):
+    - Typical runtimes: ~ 1-4 ms, of which ~ 0-1 ms in data generation
+    - 20 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=20
+
+
+tests/test_propiedades_ose.py::test_un_anio_imposible_rechaza_la_fila:
+
+  - during generate phase (0.04 seconds):
+    - Typical runtimes: ~ 1-2 ms, of which ~ 0-1 ms in data generation
+    - 20 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=20
+
+
+tests/test_propiedades_ose.py::test_una_categoria_nueva_se_rechaza:
+
+  - during generate phase (0.03 seconds):
+    - Typical runtimes: ~ 0-3 ms, of which ~ 0-1 ms in data generation
+    - 20 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=20
+
+
+tests/test_propiedades_ose.py::test_una_fila_con_columnas_de_mas_se_rechaza:
+
+  - during generate phase (0.04 seconds):
+    - Typical runtimes: ~ 0-2 ms, of which ~ 0-1 ms in data generation
+    - 20 passing, 0 failing, and 4 invalid test cases
+
+  - Stopped because settings.max_examples=20
+
+
+31 passed, 5 xfailed in 2.87s
