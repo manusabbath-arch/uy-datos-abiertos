@@ -25,7 +25,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
-from hypothesis import assume, example, given, settings
+from hypothesis import assume, given, settings
 from hypothesis import strategies as st
 
 from uydatos.bcu import (
@@ -188,8 +188,6 @@ def test_el_dia_repetido_se_rechaza(moneda, f, v1, v2):
             leer_crudo(p, moneda=moneda)
 
 
-@example("2026-13-99")
-@pytest.mark.xfail(strict=True, reason="E5: una Fecha ilegible levanta ValueError, no BcuInvalido")
 @settings(max_examples=20, deadline=None)
 @given(
     st.text(min_size=0, max_size=12).filter(lambda s: not _es_fecha_iso(s)),
@@ -203,8 +201,6 @@ def test_una_fecha_ilegible_se_rechaza_con_el_contrato(fecha, moneda, v):
             leer_crudo(p, moneda=moneda)
 
 
-@example("cuarenta")
-@pytest.mark.xfail(strict=True, reason="E5: un TCC no numérico levanta ValueError, no BcuInvalido")
 @settings(max_examples=20, deadline=None)
 @given(st.text(min_size=0, max_size=12).filter(lambda s: not _es_float(s)), MONEDAS_, FECHAS)
 def test_un_tcc_no_numerico_se_rechaza_con_el_contrato(tcc, moneda, f):

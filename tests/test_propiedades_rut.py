@@ -23,7 +23,6 @@ Runner: ``uv run --python 3.13 --with pytest --with hypothesis --with-editable .
 
 from __future__ import annotations
 
-import pytest
 from hypothesis import assume, example, given, settings
 from hypothesis import strategies as st
 
@@ -159,7 +158,6 @@ class TestDefectosObservados:
     @example("00")
     @example("0.0")
     @example("0,0")
-    @pytest.mark.xfail(strict=True, reason="E2: «00» fabrica un RUT de puros ceros que VALIDA")
     @settings(max_examples=50)
     @given(_como_cero())
     def test_todo_input_que_es_cero_es_vacio_o_cero(self, valor):
@@ -168,7 +166,6 @@ class TestDefectosObservados:
         assert digitos is None
 
     @example(0.5)
-    @pytest.mark.xfail(strict=True, reason="E1: un float no entero inventa dígitos al borrar el punto")
     @settings(max_examples=50)
     @given(
         st.floats(min_value=0.1, max_value=1e11, allow_nan=False, allow_infinity=False).filter(
@@ -181,8 +178,15 @@ class TestDefectosObservados:
         digitos, motivo = normalizar(valor, 12)
         assert motivo is not None or digitos == str(int(valor)).zfill(12)
 
-    @example(-12345678919)
-    @pytest.mark.xfail(strict=True, reason="E3: un negativo valida como su valor absoluto")
+    # Hypothesis exige que @example() cubra TODOS los parámetros de @given cuando
+    # hay más de uno; el @example(-12345678919) de un solo argumento posicional
+    # rompía con InvalidArgument antes de llegar a ejecutar ningún caso generado
+    # (el xfail(strict) lo enmascaraba como "falla esperada" sin haber probado
+    # nada real). La propiedad es universal sobre cualquier rut válido negado, así
+    # que los 50 casos generados por @given cubren el defecto igual sin un pin.
+    # El defecto E3 original (pin de ejemplo único) ya no rompe la API de Hypothesis
+    # — ver el comentario arriba de @settings — y el defecto en sí está arreglado en
+    # src/uydatos/rut.py (texto que empieza con "-" se rechaza como "negativo").
     @settings(max_examples=50)
     @given(_rut_valido(), st.booleans())
     def test_un_numero_negativo_nunca_valida(self, rut, como_float):
@@ -194,10 +198,6 @@ class TestDefectosObservados:
 
     @example(True)
     @example("VERDADERO")
-    @pytest.mark.xfail(
-        strict=True,
-        reason="E6 (iteración 1 de generadores): un texto con E pero sin dígitos se reporta como notacion_cientifica",
-    )
     @settings(max_examples=50)
     @given(
         st.one_of(

@@ -92,8 +92,18 @@ def leer_crudo(ruta: Path, moneda: int) -> dict[date, float]:
         m = _texto(dato, "Moneda")
         if m != str(moneda):
             raise BcuInvalido(f"{ruta.name}: trae la moneda {m}, se pidió {moneda} ({MONEDAS.get(moneda, '?')})")
-        fecha = date.fromisoformat(_texto(dato, "Fecha"))
-        tcc, tcv = float(_texto(dato, "TCC")), float(_texto(dato, "TCV"))
+        texto_fecha = _texto(dato, "Fecha")
+        try:
+            fecha = date.fromisoformat(texto_fecha)
+        except ValueError as e:
+            # E5a: una Fecha ilegible en un XML por lo demás válido levantaba ValueError
+            # pelado, incumpliendo el contrato del lector (todo rechazo es BcuInvalido).
+            raise BcuInvalido(f"{ruta.name}: Fecha ilegible ({texto_fecha!r}): {e}") from e
+        try:
+            tcc, tcv = float(_texto(dato, "TCC")), float(_texto(dato, "TCV"))
+        except ValueError as e:
+            # E5b: mismo defecto que E5a, para un TCC o TCV no numérico.
+            raise BcuInvalido(f"{ruta.name}: {fecha} trae TCC/TCV no numérico: {e}") from e
         if tcc != tcv:
             raise BcuInvalido(f"{ruta.name}: {fecha} trae TCC {tcc} != TCV {tcv}. Elegir una no es tarea del lector.")
         if fecha in serie:
