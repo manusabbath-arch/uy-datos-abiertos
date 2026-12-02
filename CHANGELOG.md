@@ -1,5 +1,32 @@
 # Cambios
 
+## Sin publicar
+
+- **Tests de propiedades (Hypothesis) para RUT, BCU y OSE.** Treinta y siete pruebas derivadas
+  de la especificación: el álgebra del dígito verificador del RUT (con la ecuación de
+  verificación `sum(d·w) + 10·dv ≡ 0 (mód 11)`, toda sustitución de un dígito y toda
+  transposición de adyacentes desiguales invalidan; la cédula — módulo 10 por producto — no
+  atrapa un dígito cambiado en 5 en la posición de peso 6, y esa debilidad del algoritmo
+  oficial queda pineada como control negativo), el contrato SOAP del BCU (conservación
+  exacta fecha→valor, TCC == TCV, el solape entre archivos) y la semántica medida de OSE
+  (coma y punto como mismo número, la censura en campo aparte, muestras ≠ filas, los bordes
+  del trimestre como intervalo exacto). `hypothesis` es un extra `test`, nunca de producción.
+  Medido contra 21 mutaciones deliberadas: la suite previa mataba 15 (71 %), con las
+  propiedades 21 (100 %); seis mutantes sobrevivían a la suite previa (dv resto 11, ancho con
+  un dígito de más, TCC≠TCV en silencio, solape de `leer_serie`, bordes de años flojos,
+  censurados con el signo al revés) y solo murieron con las propiedades. La cobertura de línea
+  de los tres módulos casi no se movió (76 % → 77 %): la fuerza de un test no la mide la
+  cobertura.
+- **Seis contraejemplos observados por ejecución quedan pineados con `xfail(strict)`** (el
+  arreglo es decisión del dueño del repo; el strict hace que cualquier arreglo rompa la suite
+  y se revise conscientemente): `normalizar` inventa dígitos con un float no entero (`0,5` →
+  `000000000005`), `«00»` fabrica un RUT de puros ceros que VALIDA (solo el `0` literal cae en
+  `vacio_o_cero`), un negativo valida como su valor absoluto (el guion es separador de
+  presentación y también signo), un texto con E pero sin dígitos se reporta como
+  `notacion_cientifica` (un booleano de planilla no es notación científica), y `leer_crudo`
+  levanta `ValueError` pelado ante una `Fecha` ilegible o un `TCC` no numérico en vez del
+  `BcuInvalido` del contrato.
+
 ## 0.21.0 — 2026-11-28
 
 - **`compras.precios_de_referencia()`: precios unitarios adjudicados de un producto**, el antecedente

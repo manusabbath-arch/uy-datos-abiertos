@@ -1,0 +1,191 @@
+[
+  {
+    "id": "R1",
+    "archivo": "src/uydatos/rut.py",
+    "mutacion": "dv_rut: módulo 11 invertido",
+    "suite_vieja_exit": 1,
+    "suite_completa_exit": 1,
+    "muerto_por": "vieja",
+    "segundos": 16.0
+  },
+  {
+    "id": "R2",
+    "archivo": "src/uydatos/rut.py",
+    "mutacion": "dv_rut: resto 11 mapea a 1",
+    "suite_vieja_exit": 0,
+    "suite_completa_exit": 1,
+    "muerto_por": "propiedades",
+    "segundos": 18.1
+  },
+  {
+    "id": "R3",
+    "archivo": "src/uydatos/rut.py",
+    "mutacion": "normalizar: zfill removido (trampa del float de Excel)",
+    "suite_vieja_exit": 1,
+    "suite_completa_exit": 1,
+    "muerto_por": "vieja",
+    "segundos": 17.4
+  },
+  {
+    "id": "R4",
+    "archivo": "src/uydatos/rut.py",
+    "mutacion": "notación científica aceptada sin motivo",
+    "suite_vieja_exit": 1,
+    "suite_completa_exit": 1,
+    "muerto_por": "vieja",
+    "segundos": 16.5
+  },
+  {
+    "id": "R5",
+    "archivo": "src/uydatos/rut.py",
+    "mutacion": "ancho tolera un dígito de más",
+    "suite_vieja_exit": 0,
+    "suite_completa_exit": 1,
+    "muerto_por": "propiedades",
+    "segundos": 16.3
+  },
+  {
+    "id": "R6",
+    "archivo": "src/uydatos/rut.py",
+    "mutacion": "vacio_o_cero solo para el vacío",
+    "suite_vieja_exit": 1,
+    "suite_completa_exit": 1,
+    "muerto_por": "vieja",
+    "segundos": 16.0
+  },
+  {
+    "id": "R7",
+    "archivo": "src/uydatos/rut.py",
+    "mutacion": "estructura rara siempre",
+    "suite_vieja_exit": 1,
+    "suite_completa_exit": 1,
+    "muerto_por": "vieja",
+    "segundos": 16.2
+  },
+  {
+    "id": "B1",
+    "archivo": "src/uydatos/bcu.py",
+    "mutacion": "TCC != TCV aceptado en silencio",
+    "suite_vieja_exit": 0,
+    "suite_completa_exit": 1,
+    "muerto_por": "propiedades",
+    "segundos": 17.9
+  },
+  {
+    "id": "B2",
+    "archivo": "src/uydatos/bcu.py",
+    "mutacion": "día repetido aceptado en leer_crudo",
+    "suite_vieja_exit": 1,
+    "suite_completa_exit": 1,
+    "muerto_por": "vieja",
+    "segundos": 14.3
+  },
+  {
+    "id": "B3",
+    "archivo": "src/uydatos/bcu.py",
+    "mutacion": "hacia_atras salta hasta 70 días",
+    "suite_vieja_exit": 1,
+    "suite_completa_exit": 1,
+    "muerto_por": "vieja",
+    "segundos": 9.9
+  },
+  {
+    "id": "B4",
+    "archivo": "src/uydatos/bcu.py",
+    "mutacion": "promedio mensual con denominador corrido",
+    "suite_vieja_exit": 1,
+    "suite_completa_exit": 1,
+    "muerto_por": "vieja",
+    "segundos": 12.2
+  },
+  {
+    "id": "B5",
+    "archivo": "src/uydatos/bcu.py",
+    "mutacion": "deflacción invertida en a_pesos_de",
+    "suite_vieja_exit": 1,
+    "suite_completa_exit": 1,
+    "muerto_por": "vieja",
+    "segundos": 11.0
+  },
+  {
+    "id": "B6",
+    "archivo": "src/uydatos/bcu.py",
+    "mutacion": "solape entre archivos aceptado en leer_serie",
+    "suite_vieja_exit": 0,
+    "suite_completa_exit": 1,
+    "muerto_por": "propiedades",
+    "segundos": 10.3
+  },
+  {
+    "id": "B7",
+    "archivo": "src/uydatos/bcu.py",
+    "mutacion": "el día exacto se ignora en cotizacion_del_dia",
+    "suite_vieja_exit": 1,
+    "suite_completa_exit": 1,
+    "muerto_por": "vieja",
+    "segundos": 11.3
+  },
+  {
+    "id": "O1",
+    "archivo": "src/uydatos/ose.py",
+    "mutacion": "borde desde del trimestre corrido un mes",
+    "suite_vieja_exit": 1,
+    "suite_completa_exit": 1,
+    "muerto_por": "vieja",
+    "segundos": 11.9
+  },
+  {
+    "id": "O2",
+    "archivo": "src/uydatos/ose.py",
+    "mutacion": "la coma decimal ya no se convierte",
+    "suite_vieja_exit": 1,
+    "suite_completa_exit": 1,
+    "muerto_por": "vieja",
+    "segundos": 10.7
+  },
+  {
+    "id": "O3",
+    "archivo": "src/uydatos/ose.py",
+    "mutacion": "resumen cuenta filas en vez de muestras",
+    "suite_vieja_exit": 1,
+    "suite_completa_exit": 1,
+    "muerto_por": "vieja",
+    "segundos": 12.4
+  },
+  {
+    "id": "O4",
+    "archivo": "src/uydatos/ose.py",
+    "mutacion": "rango de años flojo en los bordes",
+    "suite_vieja_exit": 0,
+    "suite_completa_exit": 1,
+    "muerto_por": "propiedades",
+    "segundos": 10.9
+  },
+  {
+    "id": "O5",
+    "archivo": "src/uydatos/ose.py",
+    "mutacion": "censurados cuenta el signo al revés",
+    "suite_vieja_exit": 0,
+    "suite_completa_exit": 1,
+    "muerto_por": "propiedades",
+    "segundos": 10.0
+  },
+  {
+    "id": "O6",
+    "archivo": "src/uydatos/ose.py",
+    "mutacion": "rama numérica/categórica invertida",
+    "suite_vieja_exit": 1,
+    "suite_completa_exit": 1,
+    "muerto_por": "vieja",
+    "segundos": 18.7
+  },
+  {
+    "id": "O7",
+    "archivo": "src/uydatos/ose.py",
+    "mutacion": "encabezado cambiado aceptado",
+    "suite_vieja_exit": 1,
+    "suite_completa_exit": 1,
+    "muerto_por": "vieja",
+    "segundos": 9.6
+  }
+]
