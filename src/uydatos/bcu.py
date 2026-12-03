@@ -32,6 +32,7 @@ Uso:
 from __future__ import annotations
 
 import argparse
+import math
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -93,7 +94,12 @@ def leer_crudo(ruta: Path, moneda: int) -> dict[date, float]:
         if m != str(moneda):
             raise BcuInvalido(f"{ruta.name}: trae la moneda {m}, se pidió {moneda} ({MONEDAS.get(moneda, '?')})")
         fecha = date.fromisoformat(_texto(dato, "Fecha"))
-        tcc, tcv = float(_texto(dato, "TCC")), float(_texto(dato, "TCV"))
+        try:
+            tcc, tcv = float(_texto(dato, "TCC")), float(_texto(dato, "TCV"))
+        except ValueError as e:
+            raise BcuInvalido(f"{ruta.name}: {fecha} cotización no numérica") from e
+        if not all(math.isfinite(v) and v > 0 for v in (tcc, tcv)):
+            raise BcuInvalido(f"{ruta.name}: {fecha} cotización no finita o no positiva")
         if tcc != tcv:
             raise BcuInvalido(f"{ruta.name}: {fecha} trae TCC {tcc} != TCV {tcv}. Elegir una no es tarea del lector.")
         if fecha in serie:
