@@ -28,6 +28,7 @@ aparte como `dv_ok_estructura_rara`.
 
 from __future__ import annotations
 
+import math
 import re
 from typing import Optional
 
@@ -70,14 +71,36 @@ def texto_crudo(valor: object) -> str:
 
 def normalizar(valor: object, ancho: int) -> tuple[Optional[str], Optional[str]]:
     """Devuelve `(digitos_rellenados, None)` o `(None, motivo)`."""
+    if isinstance(valor, float):
+        if math.isnan(valor) or math.isinf(valor):
+            return None, "no_numerico"
+        if valor != int(valor):
+            # E1: un float no entero (0.5) inventaba dígitos al borrar el punto como
+            # si fuera separador de miles. Se rechaza explícito, antes de texto_crudo.
+            return None, "no_entero"
     texto = texto_crudo(valor).upper()
-    if not texto or texto == "0":
+    if not texto:
         return None, "vacio_o_cero"
-    if "E" in texto:
+    if texto.startswith("-"):
+        # E3: el guion también es separador de presentación de cédula ('1.234.567-2'),
+        # pero al inicio es signo. Si se deja caer en el strip de separadores, un RUT
+        # negativo valida como su valor absoluto.
+        return None, "negativo"
+    if "E" in texto and any(c.isdigit() for c in texto):
+        # E6: un texto sin dígitos (bool 'TRUE', 'VERDADERO') contiene una E pero no es
+        # notación científica. Solo se clasifica así cuando hay al menos un dígito.
         return None, "notacion_cientifica"
     digitos = _SEPARADORES.sub("", texto)
     if not digitos.isdigit():
         return None, "no_numerico"
+    if len(digitos) < ancho and set(digitos) == {"0"}:
+        # E2: 'vacio_o_cero' solo atrapaba el '0' literal; '00', '0.0', '0,0' (y
+        # cualquier cantidad de ceros con separadores, MÁS CORTA que el ancho)
+        # fabricaban un identificador de puros ceros rellenando con zfill. Un
+        # input que YA viene con el ancho exacto no es este defecto: para ese
+        # caso el algoritmo oficial puede dar un dígito verificador válido por
+        # coincidencia, y decidir eso no es tarea de esta función.
+        return None, "vacio_o_cero"
     if len(digitos) > ancho:
         return None, f"mas_de_{ancho}_digitos"
     return digitos.zfill(ancho), None
@@ -85,7 +108,8 @@ def normalizar(valor: object, ancho: int) -> tuple[Optional[str], Optional[str]]
 
 def validar_rut(valor: object) -> tuple[str, Optional[str]]:
     """`(estado, digitos)`. Estados: `valido`, `dv_ok_estructura_rara`, `dv_no_valida` o el
-    motivo de `normalizar()` (`vacio_o_cero`, `notacion_cientifica`, `no_numerico`, ...)."""
+    motivo de `normalizar()` (`vacio_o_cero`, `notacion_cientifica`, `no_numerico`, `no_entero`,
+    `negativo`, `mas_de_12_digitos`)."""
     digitos, motivo = normalizar(valor, 12)
     if motivo or digitos is None:
         return motivo or "vacio_o_cero", None
