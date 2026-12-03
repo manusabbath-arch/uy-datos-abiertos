@@ -148,3 +148,41 @@ class TestPesosConstantes:
     def test_mes_sin_ui_se_rechaza_en_vez_de_quedar_nominal(self):
         with pytest.raises(BcuInvalido, match="2021-12"):
             a_pesos_de({"2021-12": 100.0}, "2026-01", ui={"2026-01": 6.3})
+
+
+def _xml_con_texto(fecha: str, tcc: str, tcv: str) -> str:
+    """Una respuesta buena con el texto crudo de Fecha, TCC y TCV, sin pasar por float."""
+    base = _xml([("2026-01-02", 2225, 40.0)])
+    return (
+        base.replace("<Fecha>2026-01-02</Fecha>", f"<Fecha>{fecha}</Fecha>")
+        .replace("<TCC>40.000000</TCC>", f"<TCC>{tcc}</TCC>")
+        .replace("<TCV>40.000000</TCV>", f"<TCV>{tcv}</TCV>")
+    )
+
+
+class TestContratoNumerico:
+    """E5a/E5b de la campaña de propiedades y el contrato numérico del PR #15: todo rechazo de un
+    archivo es `BcuInvalido` (lo que la caché del MCP borra), nunca un ValueError pelado ni una
+    cotización imposible aceptada."""
+
+    @pytest.mark.parametrize("fecha", ["2026-13-01", "02/01/2026", ""])
+    def test_e5a_fecha_ilegible_es_bcu_invalido(self, tmp_path, fecha):
+        p = _archivo(tmp_path, "2225_2026-01.xml", _xml_con_texto(fecha, "40.5", "40.5"))
+        with pytest.raises(BcuInvalido, match="Fecha ilegible"):
+            leer_crudo(p, moneda=2225)
+
+    @pytest.mark.parametrize("valor", ["", "abc", "40,5"])
+    def test_e5b_cotizacion_no_numerica_es_bcu_invalido(self, tmp_path, valor):
+        p = _archivo(tmp_path, "2225_2026-01.xml", _xml_con_texto("2026-01-02", valor, valor))
+        with pytest.raises(BcuInvalido, match="no numérica"):
+            leer_crudo(p, moneda=2225)
+
+    @pytest.mark.parametrize("valor", ["inf", "-inf", "nan", "0", "0.0", "-1"])
+    def test_cotizacion_no_finita_o_no_positiva_es_bcu_invalido(self, tmp_path, valor):
+        p = _archivo(tmp_path, "2225_2026-01.xml", _xml_con_texto("2026-01-02", valor, valor))
+        with pytest.raises(BcuInvalido, match="no finita o no positiva"):
+            leer_crudo(p, moneda=2225)
+
+    def test_control_positivo_cotizacion_valida(self, tmp_path):
+        p = _archivo(tmp_path, "2225_2026-01.xml", _xml_con_texto("2026-01-02", "40.5", "40.5"))
+        assert leer_crudo(p, moneda=2225) == {date(2026, 1, 2): 40.5}
