@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+- **Tests generativos de RUT, BCU y OSE:** se incorporan las 37 propiedades de `exp/uydatafuzz`
+  como tests activos, sin xfail. Hypothesis se instala solo con el extra `test`; el paquete base
+  sigue sin dependencias. El CI y los comandos de contribución usan ese extra.
+
 - **`rut`: cuatro entradas que validaban o se informaban mal.** Un float no entero (`0.5`) ya no
   inventa dígitos (`no_entero`); `nan`/`inf` dan `no_numerico` en vez de una excepción; `'00'`,
   `'0.0'` y `'0,0'` dan `vacio_o_cero` en vez de un RUT de doce ceros que validaba; un negativo da
