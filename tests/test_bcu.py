@@ -17,14 +17,16 @@ Fijan las trampas que el docstring de `uydatos.bcu` declara:
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
 
 from uydatos.bcu import (
+    MAX_DIAS_ATRAS,
     MONEDAS,
     BcuInvalido,
+    _meses,
     a_pesos_de,
     cotizacion_del_dia,
     leer_crudo,
@@ -118,6 +120,13 @@ class TestDiaSinPublicacion:
         """Un hueco de un mes no es un fin de semana: rellenarlo esconde un crudo que falta."""
         assert cotizacion_del_dia(self._serie(tmp_path), date(2026, 2, 20), hacia_atras=True) is None
 
+    def test_hacia_atras_el_borde_es_exacto(self):
+        """MAX_DIAS_ATRAS días atrás todavía vale; uno más ya no. Los dos lados del borde."""
+        serie = {date(2026, 1, 2): 40.0}
+        tope = date(2026, 1, 2) + timedelta(days=MAX_DIAS_ATRAS)
+        assert cotizacion_del_dia(serie, tope, hacia_atras=True) == 40.0
+        assert cotizacion_del_dia(serie, tope + timedelta(days=1), hacia_atras=True) is None
+
 
 class TestPromedioMensual:
     def test_promedio_declara_los_dias(self, tmp_path):
@@ -186,3 +195,21 @@ class TestContratoNumerico:
     def test_control_positivo_cotizacion_valida(self, tmp_path):
         p = _archivo(tmp_path, "2225_2026-01.xml", _xml_con_texto("2026-01-02", "40.5", "40.5"))
         assert leer_crudo(p, moneda=2225) == {date(2026, 1, 2): 40.5}
+
+
+class TestMeses:
+    """`_meses` arma los intervalos que pide `descargar`: un mes corrido baja datos ajenos o salta uno."""
+
+    def test_un_solo_mes_va_del_primero_al_ultimo_dia(self):
+        assert _meses("2024-02", "2024-02") == [(date(2024, 2, 1), date(2024, 2, 29))]
+
+    def test_cruza_diciembre_sin_saltar_ni_repetir(self):
+        assert _meses("2025-11", "2026-02") == [
+            (date(2025, 11, 1), date(2025, 11, 30)),
+            (date(2025, 12, 1), date(2025, 12, 31)),
+            (date(2026, 1, 1), date(2026, 1, 31)),
+            (date(2026, 2, 1), date(2026, 2, 28)),
+        ]
+
+    def test_desde_posterior_a_hasta_no_da_meses(self):
+        assert _meses("2026-03", "2026-02") == []
