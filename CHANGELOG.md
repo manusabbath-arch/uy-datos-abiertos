@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- **Tests generativos de RUT, BCU y OSE:** se incorporan las 37 propiedades de `exp/uydatafuzz`
+  como tests activos, sin xfail. Hypothesis se instala solo con el extra `test`; el paquete base
+  sigue sin dependencias. El CI y los comandos de contribución usan ese extra.
 - `efluentes_im`: las 6.803 muestras de efluentes industriales de Montevideo (2013 a noviembre de 2026) de la
   Intendencia, de los 86 CSV de la fuente. Medido el 18/12/2026: **según el metadato oficial, un `<0,5` se completa
   con `0,5` y un metal «No detectable» con `0`**, así que un número no siempre es una medición exacta y un `0` en un
