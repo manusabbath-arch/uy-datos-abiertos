@@ -76,3 +76,48 @@ class TestEstados:
 
     def test_texto_no_numerico(self):
         assert validar_ci("abc")[0] == "no_numerico"
+
+
+class TestRegresionesUydatafuzz:
+    """Contraejemplos de la campaña de propiedades (exp/uydatafuzz, E1-E3 y E6), como regresiones
+    convencionales: cada uno producía un estado plausible pero falso sin levantar nada."""
+
+    def test_e1_float_no_entero_no_inventa_digitos(self):
+        # Antes: repr(0.5) -> '0.5' -> se borraba el punto como separador -> '000000000005'.
+        assert normalizar(0.5, 12) == (None, "no_entero")
+        assert normalizar(12345678919.5, 12) == (None, "no_entero")
+
+    def test_e1_float_no_finito_es_motivo_y_no_excepcion(self):
+        # Antes: int(nan) / int(inf) levantaban ValueError / OverflowError desde texto_crudo.
+        assert normalizar(float("nan"), 12) == (None, "no_numerico")
+        assert normalizar(float("inf"), 12) == (None, "no_numerico")
+
+    @pytest.mark.parametrize("valor", ["00", "0.0", "0,0", "0-0", 0.0])
+    def test_e2_ceros_mas_cortos_que_el_ancho_son_vacio_o_cero(self, valor):
+        # Antes: '00' se rellenaba a doce ceros, y doce ceros VALIDAN como RUT.
+        assert normalizar(valor, 12) == (None, "vacio_o_cero")
+        assert validar_rut(valor) == ("vacio_o_cero", None)
+
+    def test_e2_no_decide_el_caso_de_ancho_exacto(self):
+        """Doce ceros escritos tal cual no son el defecto E2 (no hay relleno): el algoritmo oficial
+        decide, y la función no inventa una regla nueva. Si esto cambia, que sea a propósito."""
+        assert normalizar("0" * 12, 12) == ("0" * 12, None)
+
+    def test_e3_un_negativo_no_valida_como_su_valor_absoluto(self):
+        base = "21000000000"
+        rut = base + str(dv_rut(base))
+        assert validar_rut(rut)[0] == "valido"
+        assert validar_rut("-" + rut) == ("negativo", None)
+        assert validar_rut(-int(rut)) == ("negativo", None)
+        assert validar_rut(float(-int(rut))) == ("negativo", None)
+
+    def test_e3_el_guion_de_presentacion_sigue_siendo_separador(self):
+        assert validar_ci("1.234.567-2") == ("valido", "12345672")
+
+    @pytest.mark.parametrize("valor", [True, "VERDADERO", "TRUE", "FALSE"])
+    def test_e6_texto_con_e_sin_digitos_es_no_numerico(self, valor):
+        # Antes: cualquier 'E' se informaba como notación científica.
+        assert normalizar(valor, 12) == (None, "no_numerico")
+
+    def test_e6_la_notacion_cientifica_de_verdad_sigue_atrapada(self):
+        assert normalizar("1,23E+11", 12) == (None, "notacion_cientifica")

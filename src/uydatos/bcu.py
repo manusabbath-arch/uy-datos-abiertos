@@ -32,6 +32,7 @@ Uso:
 from __future__ import annotations
 
 import argparse
+import math
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -92,8 +93,20 @@ def leer_crudo(ruta: Path, moneda: int) -> dict[date, float]:
         m = _texto(dato, "Moneda")
         if m != str(moneda):
             raise BcuInvalido(f"{ruta.name}: trae la moneda {m}, se pidió {moneda} ({MONEDAS.get(moneda, '?')})")
-        fecha = date.fromisoformat(_texto(dato, "Fecha"))
-        tcc, tcv = float(_texto(dato, "TCC")), float(_texto(dato, "TCV"))
+        texto_fecha = _texto(dato, "Fecha")
+        try:
+            fecha = date.fromisoformat(texto_fecha)
+        except ValueError as e:
+            # Todo rechazo del archivo es BcuInvalido: un ValueError pelado se escapa de quien
+            # captura el contrato (la caché del MCP no borraba el archivo malo).
+            raise BcuInvalido(f"{ruta.name}: Fecha ilegible ({texto_fecha!r})") from e
+        try:
+            tcc, tcv = float(_texto(dato, "TCC")), float(_texto(dato, "TCV"))
+        except ValueError as e:
+            raise BcuInvalido(f"{ruta.name}: {fecha} trae una cotización no numérica") from e
+        # float() acepta 'inf' y 'nan', y un 0 o un negativo no es una cotización posible.
+        if not all(math.isfinite(v) and v > 0 for v in (tcc, tcv)):
+            raise BcuInvalido(f"{ruta.name}: {fecha} trae una cotización no finita o no positiva ({tcc}, {tcv})")
         if tcc != tcv:
             raise BcuInvalido(f"{ruta.name}: {fecha} trae TCC {tcc} != TCV {tcv}. Elegir una no es tarea del lector.")
         if fecha in serie:
