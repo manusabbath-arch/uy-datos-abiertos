@@ -186,3 +186,21 @@ class TestContratoNumerico:
     def test_control_positivo_cotizacion_valida(self, tmp_path):
         p = _archivo(tmp_path, "2225_2026-01.xml", _xml_con_texto("2026-01-02", "40.5", "40.5"))
         assert leer_crudo(p, moneda=2225) == {date(2026, 1, 2): 40.5}
+
+    @pytest.mark.parametrize("valor", ["inf", "0", "-1", "nan"])
+    @pytest.mark.parametrize("operando", ["TCC", "TCV"])
+    def test_cotizacion_invalida_en_un_solo_operando(self, tmp_path, valor, operando):
+        tcc, tcv = (valor, "40.5") if operando == "TCC" else ("40.5", valor)
+        p = _archivo(tmp_path, "2225_2026-01.xml", _xml_con_texto("2026-01-02", tcc, tcv))
+        # La desigualdad por sí sola también rechaza estos pares, pero por otra causa.
+        with pytest.raises(BcuInvalido, match="no finita o no positiva"):
+            leer_crudo(p, moneda=2225)
+
+    def test_cotizaciones_validas_distintas_se_rechazan_por_desigualdad(self, tmp_path):
+        p = _archivo(tmp_path, "2225_2026-01.xml", _xml_con_texto("2026-01-02", "40.5", "41.25"))
+        with pytest.raises(BcuInvalido, match=r"TCC .* != TCV"):
+            leer_crudo(p, moneda=2225)
+
+    def test_cotizaciones_validas_equivalentes_devuelven_una_serie(self, tmp_path):
+        p = _archivo(tmp_path, "2225_2026-01.xml", _xml_con_texto("2026-01-02", "40.50", "4.05e1"))
+        assert leer_crudo(p, moneda=2225) == {date(2026, 1, 2): 40.5}
