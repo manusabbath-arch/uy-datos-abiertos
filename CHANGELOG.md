@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.21.2 — publicación pendiente
+
+- **INA:** el rango inclusivo se valida por día en horario uruguayo (UTC−03:00).
+  Una observación nocturna del último día ya no se rechaza por tener fecha UTC del día
+  siguiente. Se conserva el instante original en UTC y el día local en el resultado.
+
 ## 0.21.1 — 2026-12-05
 
 - **`rut`: cuatro entradas que validaban o se informaban mal.** Un float no entero (`0.5`) ya no
