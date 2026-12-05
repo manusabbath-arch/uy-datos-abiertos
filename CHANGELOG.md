@@ -1,12 +1,15 @@
 # Cambios
 
-## Sin publicar
+## 0.21.1 — publicación pendiente
 
 - **`rut`: cuatro entradas que validaban o se informaban mal.** Un float no entero (`0.5`) ya no
   inventa dígitos (`no_entero`); `nan`/`inf` dan `no_numerico` en vez de una excepción; `'00'`,
   `'0.0'` y `'0,0'` dan `vacio_o_cero` en vez de un RUT de doce ceros que validaba; un negativo da
   `negativo` en vez de validar como su valor absoluto; `'TRUE'` da `no_numerico` y no
   `notacion_cientifica`. Salieron de la campaña de propiedades de `exp/uydatafuzz`.
+  **Compatibilidad:** `validar_ci` y `validar_rut` rechazan el signo inicial con estado `negativo`;
+  los guiones internos de presentación siguen admitidos. Los consumidores que enumeran los estados
+  deben contemplar también `no_entero`.
 - **`bcu.leer_crudo`: una fecha o una cotización ilegibles son `BcuInvalido`.** Una `Fecha` ilegible o un `TCC`/`TCV` no
   numérico levantaban `ValueError`, que la caché del MCP no captura para borrar el archivo malo.
   Una cotización infinita, `nan`, cero o negativa se rechaza (antes `inf` y `0` pasaban).
