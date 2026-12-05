@@ -139,6 +139,12 @@ def bajar(url: str, destino: Path, *, timeout: int = TIMEOUT_DESCARGA) -> Path:
             while trozo := r.read(CHUNK):
                 f.write(trozo)
                 total += len(trozo)
+            # read(n) puede devolver EOF sin IncompleteRead y dejar bytes pendientes.
+            # HTTPResponse lleva la longitud del cuerpo codificado; para chunked o sin
+            # longitud efectiva es None y la finalización la decide el protocolo.
+            faltan = r.length if isinstance(r, http.client.HTTPResponse) else None
+            if faltan:
+                raise http.client.HTTPException(f"respuesta truncada: se recibieron {total} bytes, faltan {faltan}")
         return total
 
     try:
