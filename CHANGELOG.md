@@ -1,6 +1,6 @@
 # Cambios
 
-## 0.21.2 — publicación pendiente
+## 0.21.2 — 2026-12-05
 
 - **INA:** el rango inclusivo se valida por día en horario uruguayo (UTC−03:00).
   Una observación nocturna del último día ya no se rechaza por tener fecha UTC del día
