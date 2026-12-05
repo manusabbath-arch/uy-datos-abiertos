@@ -1,6 +1,6 @@
 # Cambios
 
-## 0.21.1 — 2026-12-04
+## 0.21.1 — publicación pendiente
 
 - **`rut`: cuatro entradas que validaban o se informaban mal.** Un float no entero (`0.5`) ya no
   inventa dígitos (`no_entero`); `nan`/`inf` dan `no_numerico` en vez de una excepción; `'00'`,
