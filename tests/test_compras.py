@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from uydatos import compras
 from uydatos.compras import (
     BCU_POR_MONEDA,
     ComprasInvalido,
@@ -374,3 +375,41 @@ class TestModalidadPorOrganismo:
         s = resumen(leer_adjudicaciones(_zip_con_llamados(tmp_path, a, [_llamado(1, "Compra Directa")])))
         por = {c["nombre"]: c["sin_modalidad"] for c in s["por_comprador"]}
         assert por == {IM[1]: 1, BSE[1]: 1}
+
+
+class TestDescargar:
+    """El paso de `descargar()` que no toca la red: que lo bajado sea un ZIP. Se fingen
+    `catalogo.recursos` y `red.bajar`; si llegó otra cosa (una página de error del catálogo),
+    el mensaje tiene que alcanzar para reconocerla: tamaño y primeros bytes."""
+
+    def test_lo_bajado_que_no_es_zip_dice_el_tamano_y_los_primeros_bytes(self, monkeypatch, tmp_path):
+        monkeypatch.setattr(
+            compras.catalogo, "recursos", lambda dataset: [{"nombre": "Compras 2025", "url": "https://x/c.zip"}]
+        )
+        contenido = b"<html>Service Unavailable</html>" + b"x" * 100
+
+        def bajar(url, destino):
+            Path(destino).write_bytes(contenido)
+            return Path(destino)
+
+        monkeypatch.setattr(compras.red, "bajar", bajar)
+        with pytest.raises(ComprasInvalido) as e:
+            compras.descargar(2025, tmp_path / "compras2025.zip")
+        m = str(e.value)
+        assert "lo bajado no es un ZIP" in m
+        assert f"{len(contenido)} bytes" in m
+        assert repr(contenido[:32]) in m
+
+    def test_un_zip_de_verdad_pasa(self, monkeypatch, tmp_path):
+        monkeypatch.setattr(
+            compras.catalogo, "recursos", lambda dataset: [{"nombre": "Compras 2025", "url": "https://x/c.zip"}]
+        )
+        zip_ok = _zip(tmp_path, [_adjudicacion(1, BSE, [_item("X", 1, 100)])])
+
+        def bajar(url, destino):
+            Path(destino).write_bytes(zip_ok.read_bytes())
+            return Path(destino)
+
+        monkeypatch.setattr(compras.red, "bajar", bajar)
+        destino = tmp_path / "descargado.zip"
+        assert compras.descargar(2025, destino) == destino
