@@ -12,9 +12,11 @@ from uydatos import USER_AGENT, red
 
 
 class _Respuesta:
-    def __init__(self, datos: bytes):
+    def __init__(self, datos: bytes, headers: dict[str, str] | None = None):
         self._datos = datos
         self._leido = False
+        # `HTTPResponse` trae las cabeceras; `bajar()` mira el `Content-Length` que declaro el servidor.
+        self.headers = headers or {}
 
     def read(self, n=None) -> bytes:
         # `HTTPResponse.read(n)` consume: con `n=None` da el cuerpo entero una vez
@@ -167,6 +169,7 @@ class TestBajar:
         class _EnTrozos:
             def __init__(self, trozos):
                 self._trozos = list(trozos)
+                self.headers = {}  # no declara `Content-Length`
 
             def read(self, n=None) -> bytes:
                 return self._trozos.pop(0) if self._trozos else b""
@@ -198,6 +201,7 @@ class TestBajar:
         class _EnDosTandas(_Respuesta):
             def __init__(self, trozos):
                 self._trozos, self._i = trozos, 0
+                self.headers = {}  # no declara `Content-Length`
 
             def read(self, n=None) -> bytes:
                 if self._i >= len(self._trozos):
@@ -243,3 +247,43 @@ class TestBajar:
             red.bajar("https://ejemplo.uy/x", tmp_path / "compras.csv")
         assert not (tmp_path / "compras.csv").exists()
         assert list(tmp_path.iterdir()) == []  # tampoco queda el temporal
+
+    def test_una_respuesta_mas_corta_que_su_content_length_se_rebaja(self, monkeypatch, tmp_path):
+        """`read(CHUNK)` devuelve b"" antes de llegar al Content-Length y eso se daba por una
+        bajada entera: el archivo cortado llego a publicarse como si estuviera bueno."""
+        intentos = []
+
+        def abrir(pedido, timeout):
+            intentos.append(1)
+            if len(intentos) == 1:
+                return _Respuesta(b"a;b\n1;", headers={"Content-Length": "100"})
+            return _Respuesta(b"a;b\n1;2\n")
+
+        monkeypatch.setattr(red, "_abrir", abrir)
+        monkeypatch.setattr(red.time, "sleep", lambda s: None)
+        destino = red.bajar("https://ejemplo.uy/x", tmp_path / "compras.csv")
+        assert destino.read_bytes() == b"a;b\n1;2\n"
+        assert len(intentos) == 2
+
+    def test_si_siempre_llega_cortada_no_se_publica_y_el_error_da_las_cifras(self, monkeypatch, tmp_path):
+        monkeypatch.setattr(
+            red, "_abrir", lambda pedido, timeout: _Respuesta(b"a;b", headers={"Content-Length": "100"})
+        )
+        monkeypatch.setattr(red.time, "sleep", lambda s: None)
+        with pytest.raises(OSError, match="Content-Length 100, recibidos 3 bytes"):
+            red.bajar("https://ejemplo.uy/x", tmp_path / "compras.csv")
+        assert not (tmp_path / "compras.csv").exists()
+        assert list(tmp_path.iterdir()) == []  # tampoco queda el temporal
+
+    def test_si_el_content_length_coincide_se_publica_normal(self, monkeypatch, tmp_path):
+        monkeypatch.setattr(
+            red, "_abrir", lambda pedido, timeout: _Respuesta(b"a;b\n1;2\n", headers={"Content-Length": "8"})
+        )
+        destino = red.bajar("https://ejemplo.uy/x", tmp_path / "compras.csv")
+        assert destino.read_bytes() == b"a;b\n1;2\n"
+
+    def test_sin_content_length_el_comportamiento_no_cambia(self, monkeypatch, tmp_path):
+        """Sin `Content-Length` no hay promesa contra la que medir: lo que llego se publica tal cual."""
+        monkeypatch.setattr(red, "_abrir", lambda pedido, timeout: _Respuesta(b"a;b\n"))
+        destino = red.bajar("https://ejemplo.uy/x", tmp_path / "compras.csv")
+        assert destino.read_bytes() == b"a;b\n"

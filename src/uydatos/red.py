@@ -126,6 +126,10 @@ def bajar(url: str, destino: Path, *, timeout: int = TIMEOUT_DESCARGA) -> Path:
     del 2026-11-16 no debe dejar un archivo que parezca bueno) y el pico de memoria es un trozo,
     no el archivo. Medido el 2026-11-21 con un cuerpo de 27 MB: `pedir` pica 27.1 MiB y `bajar`
     134 KB (207x menos). `pedir` mantiene su pico: su contrato devuelve el cuerpo entero.
+
+    Entera es, si la respuesta declara `Content-Length`, solo la que llega a esa cifra: con menos
+    bytes se lanza una lectura truncada adentro del bucle de reintentos y el `destino` no se
+    publica. Sin `Content-Length` no hay promesa contra la que medir y el comportamiento no cambia.
     """
     destino = Path(destino)
     destino.parent.mkdir(parents=True, exist_ok=True)
@@ -136,9 +140,15 @@ def bajar(url: str, destino: Path, *, timeout: int = TIMEOUT_DESCARGA) -> Path:
     def lo_baja() -> int:
         total = 0
         with _abrir(pedido(url), timeout=timeout) as r, open(parcial, "wb") as f:
+            try:
+                esperado = int(r.headers.get("Content-Length", ""))
+            except ValueError:  # no lo declara (chunked) o no es un numero: no hay promesa que verificar
+                esperado = None
             while trozo := r.read(CHUNK):
                 f.write(trozo)
                 total += len(trozo)
+        if esperado is not None and total != esperado:
+            raise OSError(f"lectura truncada: Content-Length {esperado}, recibidos {total} bytes")
         return total
 
     try:

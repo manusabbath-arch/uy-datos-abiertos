@@ -448,7 +448,9 @@ def descargar(anio: int, destino: Path) -> Path:
         raise ComprasInvalido(f"{DATASET}: no hay «{nombre}». Hay: {sorted(recursos)}")
     p = red.bajar(recursos[nombre], Path(destino))
     if not zipfile.is_zipfile(p):
-        raise ComprasInvalido(f"{p.name}: lo bajado no es un ZIP")
+        with open(p, "rb") as f:
+            primeros = f.read(32)
+        raise ComprasInvalido(f"{p.name}: lo bajado no es un ZIP ({p.stat().st_size} bytes; empieza {primeros!r})")
     return p
 
 
