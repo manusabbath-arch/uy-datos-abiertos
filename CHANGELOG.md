@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.21.3 — 2026-12-07
+
+- **`red.bajar`:** una descarga más corta que su `Content-Length` se reintenta y no se publica.
+- **`compras`:** el error de ZIP inválido muestra el tamaño y los primeros bytes.
+
 ## 0.21.2 — 2026-12-05
 
 - **INA:** el rango inclusivo se valida por día en horario uruguayo (UTC−03:00).
