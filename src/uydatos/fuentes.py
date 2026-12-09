@@ -268,6 +268,17 @@ FUENTES: dict[str, Fuente] = {
             "(sí desde 2023-02)."
         ),
     },
+    "ine_ims": {
+        "lector": "ine_ims",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-09",
+        "trampa": (
+            "Es un .xls con fechas como seriales de Excel, base julio 2008 = 100 para toda la serie, los últimos "
+            "meses redondeados, y es nominal: no descuenta la inflación."
+        ),
+    },
     "ine_ipc": {
         "lector": "ine_ipc",
         "tipo": "url",

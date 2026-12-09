@@ -20,6 +20,7 @@ Módulos:
 - `diea_tierra` - el precio de la tierra de DIEA (compraventas y arrendamientos por departamento y semestre).
 - `dgi_vencimientos` - el calendario de vencimientos de la DGI (CEDE, NO CEDE y por impuesto) con sus prórrogas.
 - `impo_valores` - la UR, la URA y el CRA mes por mes desde 1974 (IMPO, con sus typos y su `N$` declarados).
+- `ine_ims`      - el Índice Medio de Salarios (nominal) del INE mes por mes desde 1968, base julio 2008 = 100.
 - `ine_ipc`      - el IPC del INE mes por mes desde 1937 (base octubre 2022 = 100).
 - `dinagua`      - nivel y caudal de los ríos del país y reservas de OSE (Observatorio Hidrológico), ~6 días.
 - `ina`          — nivel y caudal del río Uruguay (API del INFORM de la INA), con fecha de carga.

@@ -45,6 +45,7 @@ from uydatos import (
     impo_valores,
     ina,
     indec,
+    ine_ims,
     ine_ipc,
     inia,
     inumet,
@@ -231,6 +232,12 @@ def _de_impo(d: Path) -> dict:
     return {"ruta": ruta, **_forma(datos["filas"])}
 
 
+def _de_ine_ims(d: Path) -> dict:
+    """Los meses del IMS: más de setecientos desde 1968. Un mes que falta rechaza la lectura entera."""
+    ruta = ine_ims.descargar(d / "ims.xls")
+    return {"ruta": ruta, **_serie(ine_ims.leer(ruta)["indice"])}
+
+
 def _de_ine_ipc(d: Path) -> dict:
     """Los meses del IPC: más de mil desde 1937. Un mes que falta rechaza la lectura entera."""
     ruta = ine_ipc.descargar(d / "ipc.xlsx")
@@ -263,6 +270,7 @@ VERIFICAR: dict[str, Callable[[Path], dict]] = {
     "impo_valores": _de_impo,
     "ina": _de_ina,
     "indec": _de_indec,
+    "ine_ims": _de_ine_ims,
     "ine_ipc": _de_ine_ipc,
     "inia": _de_inia,
     "inumet": _de_inumet,

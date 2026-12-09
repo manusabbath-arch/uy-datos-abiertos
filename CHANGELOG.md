@@ -56,7 +56,13 @@
   (en 2007 convive con 1 y 2); el código de departamento es la posición alfabética (verificada contra el cuadro del
   MGAP); **Montevideo no tiene arrendamientos**; faltan 77 combinaciones de compraventas que no son ceros; el id del
   recurso cambia al republicar y se resuelve por el nombre del archivo.
-- **`fuentes` y `verificar`**: las siete fuentes entran al manifiesto; `dinagua`, `bps_valores`, `dgi_vencimientos`, `diea_tierra`, `impo_valores` e `ine_ipc` tienen
+- **`ine_ims`: el Índice Medio de Salarios del INE, 706 meses desde enero de 1968.** Lee el `.xls` del sitio del
+  INE (base julio 2008 = 100). Trampas medidas el 09/12/2026 y declaradas: **las fechas llegan como seriales de
+  Excel** (`24838.0` es 1968-01-01); la base es la misma para toda la serie (1968 vale 0,00016); los últimos meses
+  vienen redondeados (la variación se compara con tolerancia); un mes que falta, repetido, no positivo o con
+  variación que no coincide rechaza la lectura. Es nominal: no descuenta la inflación. El cociente de 12 meses a
+  octubre de 2026 (1,0594) coincide con el «Acum. 12 meses» que publica la hoja (5,94%).
+- **`fuentes` y `verificar`**: las ocho fuentes entran al manifiesto; `dinagua`, `ine_ims`, `bps_valores`, `dgi_vencimientos`, `diea_tierra`, `impo_valores` e `ine_ipc` tienen
   adaptador y `inumet_avisos` queda en `PENDIENTES` (una lista vacía es legítima y el CI no puede ponerse rojo por buen
   tiempo).
   **Compatibilidad:** módulos nuevos; nada de lo existente cambia.
