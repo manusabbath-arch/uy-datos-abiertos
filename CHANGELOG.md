@@ -1,6 +1,6 @@
 # Cambios
 
-## Sin publicar
+## 0.22.0 - 2026-12-09
 
 - **`dinagua`: nivel y caudal de los ríos de todo el país y las reservas de OSE.** Lee la API del
   Observatorio Hidrológico (`/api/datos` y `/api/reservas`): 106 estaciones de nivel y 62 de caudal de seis
