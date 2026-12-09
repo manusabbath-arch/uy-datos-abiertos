@@ -139,6 +139,11 @@ python -m uydatos.sanciones resumen datos/sanciones.csv
 - **Inventar unidades** que la fuente no declara.
 - **Elegir por vos** qué cotización corresponde a un fin fiscal.
 
+## Demos
+
+Tres recorridos completos —un reajuste por IPC, precios de compras y el nivel del río— que muestran
+la copia, su sello y un caso de rechazo: ver [`demos/`](demos/README.md).
+
 ## Datos personales
 
 `uydatos.sanciones` devuelve `razon_social` y `rut` de personas jurídicas y, en algunos casos, de
