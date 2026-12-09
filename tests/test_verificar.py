@@ -136,6 +136,17 @@ def test_falla_si_cambio_solo_cuenta_rompieron_y_columnas(monkeypatch, tmp_path)
     assert verificar.main(["--salida", str(salida), "--baseline", str(base), "--falla-si-cambio", "ancap"]) == 1
 
 
+def test_el_cambio_de_orden_de_columnas_llega_al_codigo_de_salida(monkeypatch, tmp_path, capsys):
+    """El mismo juego en otro orden es un cambio de forma y tiene que fallar con `--falla-si-cambio`."""
+    monkeypatch.setitem(verificar.VERIFICAR, "ancap", _escritor(["b", "a"], 3))
+    base = _linea_de_base(tmp_path / "base.json", 3, ["a", "b"])
+    salida = tmp_path / "hoy.json"
+    argumentos = ["--salida", str(salida), "--baseline", str(base)]
+    assert verificar.main([*argumentos, "ancap"]) == 0
+    assert "| `ancap` | columnas | mismo juego en otro orden |" in capsys.readouterr().out
+    assert verificar.main([*argumentos, "--falla-si-cambio", "ancap"]) == 1
+
+
 def test_el_esquema_se_lee_de_un_informe_y_no_baja_nada(tmp_path, capsys):
     informe = tmp_path / "fuentes.json"
     informe.write_text(

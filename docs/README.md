@@ -16,6 +16,13 @@ su fecha no se cita.
 | `2026-10-18-opp-medicion.md` | los 19 datasets de la OPP: 18 congelados desde 2021 o antes, y la decisión de no escribir el lector |
 | `2026-10-19-informe-de-fuentes.md` | qué compara el informe semanal, qué no mide, y cómo se actualiza la línea de base |
 
+## El corpus de fallos
+
+| Archivo | Para que |
+|---|---|
+| `fallos.json` | los once casos reproducibles: categoría, contrato, esperado, test y comando |
+| `2026-12-09-corpus-de-fallos.md` | qué es el corpus, cómo se reproduce, cómo crece y qué no prueba |
+
 ## El metodo
 
 | Archivo | Para que |

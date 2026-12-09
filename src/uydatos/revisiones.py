@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 from pathlib import Path
 from typing import Optional, Sequence
 
@@ -113,15 +114,22 @@ def comparar(
 
 
 def _numero(texto: str) -> Optional[float]:
-    """El valor como número, o `None`. No adivina separadores de miles: si no es un número limpio,
-    la fila se cuenta en `no_numericas` y no se compara."""
+    """El valor como número finito, o `None`. No adivina separadores de miles: si no es un número
+    limpio, la fila se cuenta en `no_numericas` y no se compara.
+
+    `nan` e `inf` no son números para restar: `float("nan")` se aceptaba como valor y después
+    `abs(delta) > tolerancia` daba falso, así que un cambio de `nan` a un número desaparecía sin
+    contarse en ninguna parte (medido el 2026-12-09). Un `inf - inf` da `nan`, y un número real
+    contra `inf` da `inf`.
+    """
     limpio = texto.strip().replace(" ", "")
     if not limpio:
         return None
     try:
-        return float(limpio)
+        valor = float(limpio)
     except ValueError:
         return None
+    return valor if math.isfinite(valor) else None
 
 
 def _por_clave(encabezado: list[str], filas: list[list[str]], clave: Sequence[str]) -> dict[tuple[str, ...], list[str]]:
@@ -192,7 +200,8 @@ def desde_json(antes: Path, despues: Path, *, variacion: float = 0.2, minimo: in
 
     El umbral de filas es `max(minimo, variación × las de antes)`: una fuente que agrega cien filas
     por semana no es noticia; una que pierde el 20% sí. Un cambio de columnas se informa antes que
-    el de filas, porque explica el otro.
+    el de filas, porque explica el otro; el mismo juego en otro orden también es un cambio
+    (`{"nuevas": [], "idas": [], "orden": True}`), porque la comparación por clave es posicional.
     """
 
     def cargar(p: Path) -> dict[str, dict]:
@@ -212,6 +221,11 @@ def desde_json(antes: Path, despues: Path, *, variacion: float = 0.2, minimo: in
         idas = sorted(set(fa["columnas"]) - set(fd["columnas"]))
         if nuevas or idas:
             columnas.append({"lector": lector, "nuevas": nuevas, "idas": idas})
+            continue
+        # Mismo juego de columnas en otro orden es un cambio de forma, no un informe sano: la
+        # comparación de `comparar()` es por posición y el mismo dato en otra columna es otro dato.
+        if fd["columnas"] != fa["columnas"]:
+            columnas.append({"lector": lector, "nuevas": [], "idas": [], "orden": True})
             continue
         if fa["ok"]:
             umbral = max(minimo, int(fa["filas"] * variacion))
@@ -244,7 +258,8 @@ def markdown(comparacion: dict, titulo: str = "") -> str:
     for c in comparacion["columnas"]:
         # Las que se fueron primero: se lee como un diff.
         partes = [f"-{x}" for x in c["idas"]] + [f"+{x}" for x in c["nuevas"]]
-        filas.append((c["lector"], "columnas", " ".join(partes)))
+        detalle = " ".join(partes) or ("mismo juego en otro orden" if c.get("orden") else "")
+        filas.append((c["lector"], "columnas", detalle))
     for f in comparacion["filas"]:
         filas.append((f["lector"], "filas", f"{f['antes']} → {f['despues']}"))
     for lector in comparacion["aparecen"]:

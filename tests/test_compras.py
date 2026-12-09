@@ -364,6 +364,7 @@ class TestPreciosDeReferencia:
         ]
         g = precios_de_referencia(leer_adjudicaciones(_zip(tmp_path, r)), buscar="guantes de látex")
         claves = [(x["catalogo"], x["unidad"], x["moneda"], x["n"]) for x in g["grupos"]]
+        assert len(claves) == 3, "un grupo por catálogo, unidad y moneda: ni uno más"
         assert claves[0] == ("37021", "UNIDAD", "UYU", 3)
         assert set(claves[1:]) == {("37021", "CAJA", "UYU", 1), ("37021", "UNIDAD", "USD", 1)}
         primero = g["grupos"][0]
