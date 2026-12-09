@@ -44,6 +44,8 @@ from uydatos import (
     ibge,
     impo_valores,
     ina,
+    inac_hacienda,
+    inale_leche,
     indec,
     ine_ims,
     ine_ipc,
@@ -233,6 +235,18 @@ def _de_impo(d: Path) -> dict:
     return {"ruta": ruta, **_forma(datos["filas"])}
 
 
+def _de_inac_hacienda(d: Path) -> dict:
+    """Los meses de la serie de hacienda: 337 desde 1998; un mes que falta rechaza la lectura."""
+    ruta = inac_hacienda.descargar(d / "hacienda.xlsx")
+    return {"ruta": ruta, **_forma([{"mes": m["mes"]} for m in inac_hacienda.leer(ruta)])}
+
+
+def _de_inale_leche(d: Path) -> dict:
+    """Los meses de remisión de leche: casi trescientos desde 2002; la URL cambia y se resuelve en la página."""
+    ruta = inale_leche.descargar(d / "remision.xls")
+    return {"ruta": ruta, **_forma(inale_leche.leer(ruta))}
+
+
 def _de_inia_grilla(d: Path) -> dict:
     """Las celdas del IBH del último año cerrado: la grilla entera (179), no un archivo vacío."""
     anio = 2025
@@ -279,6 +293,8 @@ VERIFICAR: dict[str, Callable[[Path], dict]] = {
     "impo_valores": _de_impo,
     "ina": _de_ina,
     "indec": _de_indec,
+    "inac_hacienda": _de_inac_hacienda,
+    "inale_leche": _de_inale_leche,
     "inia_grilla": _de_inia_grilla,
     "ine_ims": _de_ine_ims,
     "ine_ipc": _de_ine_ipc,

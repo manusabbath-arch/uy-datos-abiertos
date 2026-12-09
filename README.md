@@ -34,6 +34,8 @@ lector conoce las trampas de su fuente, las documenta y levanta una excepción c
 | `uydatos.bps_valores` | BPS, valores históricos (`bps.gub.uy`) | El salario mínimo nacional, la BPC, la BFC y la UR mes por mes desde 1992 | Un año sin datos devuelve la tabla actual sin error; el servidor responde gzip sin que se lo pidan; antes de 1993 los valores están en `N$` |
 | `uydatos.dgi_vencimientos` | DGI, calendario general de vencimientos (`gub.uy/direccion-general-impositiva`) | Las fechas de cada obligación del año (CEDE, NO CEDE y por impuesto) con la resolución de cada prórroga | El mes está en la columna y el `data-title` está corrido; el asterisco se reinicia en cada ordinal; sin fecha de actualización |
 | `uydatos.impo_valores` | IMPO, `impo.com.uy/valores` | La UR, la URA y el CRA mes por mes desde 1974, con sus decretos | El HTML deja celdas sin cerrar, hay 9 typos de la fuente, antes de 1993 los valores están en `N$` y el CRA no siempre sale del IPC |
+| `uydatos.inac_hacienda` | INAC, serie mensual de precios de hacienda (XLSX del sitio) | Los precios del novillo, la vaca, la vaquillona y los ovinos en USD por kilo, mes por mes desde 1998 | La columna Fecha no coincide con Año y Mes; el mes viene como `Set` y `set`; «en pie» y «en 4ta balanza» no son comparables |
+| `uydatos.inale_leche` | INALE, remisión a planta y composición de la leche (XLS del sitio) | Litros, kilos de sólidos, grasa y proteína de la leche remitida a plantas, mes por mes desde 2002 | La URL cambia cada mes; los sólidos son una cuenta; parte de la serie es estimada y no dice qué meses |
 | `uydatos.inia_grilla` | INIA-GRAS, balance hídrico por grilla (catálogo de datos abiertos) | IBH, ANR y PAD por celda de 30 km, por década y mes, desde 2000 | El recurso «ANR 2022» baja el archivo de PAD; el IBH de 2003 viene vacío; el formato cambia entre años; es un modelo y no hay umbrales de sequía |
 | `uydatos.ine_ims` | INE, planilla del Índice Medio de Salarios (`www5.ine.gub.uy`) | El IMS nominal mes por mes desde 1968, base julio 2008 = 100 | Es un `.xls` con fechas seriales de Excel; los últimos meses vienen redondeados; no descuenta la inflación |
 | `uydatos.ine_ipc` | INE, planilla del IPC (`www5.ine.gub.uy`) | El IPC del total del país mes por mes desde 1937, base octubre 2022 = 100 | Un mes que falta rompe los cocientes y se rechaza; los espejos del catálogo están congelados |
@@ -109,6 +111,8 @@ python -m uydatos.diea_tierra bajar arrendamientos datos/arrendamientos.xlsx && 
 python -m uydatos.bps_valores bajar 21 datos/salario_minimo.html && python -m uydatos.bps_valores ver 21 datos/salario_minimo.html
 python -m uydatos.dgi_vencimientos bajar datos/vencimientos.html && python -m uydatos.dgi_vencimientos ver datos/vencimientos.html 3
 python -m uydatos.impo_valores bajar datos/valores.html && python -m uydatos.impo_valores ver datos/valores.html 2026
+python -m uydatos.inac_hacienda bajar datos/hacienda.xlsx && python -m uydatos.inac_hacienda ver datos/hacienda.xlsx 2026-01 2026-11
+python -m uydatos.inale_leche bajar datos/remision.xls && python -m uydatos.inale_leche ver datos/remision.xls 2025-10 2026-10
 python -m uydatos.inia_grilla bajar ibh 2025 datos/ibh_2025.csv && python -m uydatos.inia_grilla ver ibh datos/ibh_2025.csv 2025 -34.9 -56.2
 python -m uydatos.ine_ims bajar datos/ims.xls && python -m uydatos.ine_ims ver datos/ims.xls 2025-10 2026-10
 python -m uydatos.ine_ipc bajar datos/ipc.xlsx && python -m uydatos.ine_ipc ver datos/ipc.xlsx 2025-10 2026-10

@@ -71,7 +71,21 @@
   `id` hasta 2020, coordenadas truncadas, con ocho y con catorce decimales), y la celda se identifica por sus
   coordenadas redondeadas; las columnas `AAAA_MMD` no están en orden y el promedio del mes pondera por días; el año en
   curso viene parcial; los valores fuera de rango (IBH y PAD de 0 a 100) rechazan el archivo.
-- **`fuentes` y `verificar`**: las nueve fuentes entran al manifiesto; `dinagua`, `inia_grilla`, `ine_ims`, `bps_valores`, `dgi_vencimientos`, `diea_tierra`, `impo_valores` e `ine_ipc` tienen
+- **`inale_leche`: la remisión de leche a plantas de INALE, 298 meses desde 2002.** Lee la hoja `Listado Datos` del
+  `.xls` del INALE. Trampas medidas el 09/12/2026 y declaradas: **la URL cambia cada mes** (lleva el año y el mes de
+  subida) y se resuelve desde la página; las fechas son seriales de Excel; de las 5 hojas solo una es la tabla;
+  **los sólidos son una cuenta** (litros × 1,03 × (grasa + proteína), desvío menor a 0,001%) y se rechaza una fila que
+  no cierra; la fuente declara que 2015, 2016 y 2018 a 2023 son estimados pero no marca qué meses; abril y mayo de
+  2002 repiten el mismo valor; grasa y proteína son fracciones aunque el encabezado diga `(%)`.
+- **`inac_hacienda`: los precios de la hacienda gorda de INAC, 337 meses desde noviembre de 1998.** Lee la hoja
+  `HACIENDA` de la serie mensual (USD corrientes por kilo). Trampas medidas el 09/12/2026 y declaradas: **la columna
+  `Fecha` no coincide con `Año` y `Mes` en 37 de 88 filas** (se ignora); el mes viene como `Set` y como `set`; la
+  cabecera es de dos filas con celdas combinadas y se verifica el texto exacto de las 13 columnas; las series empiezan
+  en años distintos (4ta balanza en 2003, novillo de campo en 2017, ovejas en 2017) y antes son `None`; «en pie» y
+  «en 4ta balanza» no son comparables (el segundo vale 1,77 a 1,94 veces el primero) y la planilla no define el
+  término. **Faena: no hay fuente tabular.** INAC la publica en un boletín semanal en PDF y el catálogo no tiene un
+  dataset; no se lee.
+- **`fuentes` y `verificar`**: las once fuentes entran al manifiesto; `dinagua`, `inale_leche`, `inac_hacienda`, `inia_grilla`, `ine_ims`, `bps_valores`, `dgi_vencimientos`, `diea_tierra`, `impo_valores` e `ine_ipc` tienen
   adaptador y `inumet_avisos` queda en `PENDIENTES` (una lista vacía es legítima y el CI no puede ponerse rojo por buen
   tiempo).
   **Compatibilidad:** módulos nuevos; nada de lo existente cambia.

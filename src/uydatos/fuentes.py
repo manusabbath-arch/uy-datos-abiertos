@@ -269,6 +269,28 @@ FUENTES: dict[str, Fuente] = {
             "(sí desde 2023-02)."
         ),
     },
+    "inac_hacienda": {
+        "lector": "inac_hacienda",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-09",
+        "trampa": (
+            "La columna Fecha no coincide con Año y Mes en 37 de 88 filas, el mes viene como «Set» y «set», la "
+            "cabecera es de dos filas, y «en pie» y «en 4ta balanza» no son comparables."
+        ),
+    },
+    "inale_leche": {
+        "lector": "inale_leche",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-09",
+        "trampa": (
+            "La URL del .xls lleva el año y mes de subida y cambia cada mes; los sólidos son una cuenta (litros x "
+            "1,03 x (grasa + proteína)); una parte de la serie es estimada y no dice qué meses."
+        ),
+    },
     "inia_grilla": {
         "lector": "inia_grilla",
         "tipo": "catalogo",
