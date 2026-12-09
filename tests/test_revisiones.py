@@ -131,6 +131,43 @@ def test_revisadas_cuenta_las_que_no_son_numeros(tmp_path):
     assert r["revisadas"] == 0 and r["no_numericas"] == 1
 
 
+def test_revisadas_no_pierde_el_cambio_de_nan_a_un_numero(tmp_path):
+    """Medido el 2026-12-09: `float("nan")` pasaba por número y `abs(nan) > tolerancia` es falso,
+    así que el cambio de `nan` a 5 no aparecía ni en `revisadas` ni en `no_numericas`."""
+    antes = _csv(tmp_path / "a.csv", ["2026-01;nan"])
+    despues = _csv(tmp_path / "b.csv", ["2026-01;5"])
+    r = revisiones.revisadas(antes, despues, clave=["periodo"], valor="valor")
+    assert r["revisadas"] == 0
+    assert r["no_numericas"] == 1
+
+
+def test_revisadas_cuenta_infinito_como_no_numerico(tmp_path):
+    """`inf - inf` es `nan`: dos copias iguales con infinito no son una revisión, pero tampoco
+    pueden desaparecer del conteo."""
+    antes = _csv(tmp_path / "a.csv", ["2026-01;inf"])
+    despues = _csv(tmp_path / "b.csv", ["2026-01;inf"])
+    r = revisiones.revisadas(antes, despues, clave=["periodo"], valor="valor")
+    assert r["revisadas"] == 0 and r["no_numericas"] == 1
+
+
+@pytest.mark.parametrize("no_finito", ["1e400", "Infinity", "-inf", " nan "])
+def test_revisadas_cuenta_cualquier_no_finito(tmp_path, no_finito):
+    """`1e400` desborda a `inf` y `Infinity`/`-inf` son las otras formas del mismo caso."""
+    antes = _csv(tmp_path / "a.csv", [f"2026-01;{no_finito}"])
+    despues = _csv(tmp_path / "b.csv", ["2026-01;0"])
+    r = revisiones.revisadas(antes, despues, clave=["periodo"], valor="valor")
+    assert r["revisadas"] == 0 and r["no_numericas"] == 1
+
+
+@pytest.mark.parametrize("antes,despues", [("1e5", "100000"), ("-0", "0"), (" 10 ", "10")])
+def test_revisadas_no_confunde_un_finito_con_un_no_numerico(tmp_path, antes, despues):
+    """El filtro de no finitos no puede comerse la notación científica ni los espacios."""
+    a = _csv(tmp_path / "a.csv", [f"2026-01;{antes}"])
+    b = _csv(tmp_path / "b.csv", [f"2026-01;{despues}"])
+    r = revisiones.revisadas(a, b, clave=["periodo"], valor="valor")
+    assert r["revisadas"] == 0 and r["no_numericas"] == 0
+
+
 def _fuente(lector, ok=True, filas=100, columnas=("a", "b"), motivo=""):
     return {
         "lector": lector,
@@ -161,6 +198,17 @@ def test_desde_json_dice_que_se_rompio_y_que_cambio_de_columnas(tmp_path):
     assert [x["lector"] for x in r["rompieron"]] == ["ancap"]
     assert r["columnas"] == [{"lector": "inumet", "nuevas": ["c"], "idas": ["b"]}]
     assert r["sanos"] == []
+
+
+def test_desde_json_avisa_si_las_columnas_cambian_de_orden(tmp_path):
+    """`comparar()` rechaza las mismas columnas en otro orden porque compara por posición; el
+    informe semanal no puede decir que no pasó nada cuando el orden cambió."""
+    antes = _informe(tmp_path / "fuentes-2026-10-11.json", [_fuente("ancap", columnas=["a", "b"])])
+    despues = _informe(tmp_path / "fuentes-2026-10-18.json", [_fuente("ancap", columnas=["b", "a"])])
+    r = revisiones.desde_json(antes, despues)
+    assert r["columnas"] == [{"lector": "ancap", "nuevas": [], "idas": [], "orden": True}]
+    assert r["sanos"] == []
+    assert "| `ancap` | columnas | mismo juego en otro orden |" in revisiones.markdown(r)
 
 
 def test_desde_json_avisa_una_caida_de_filas_y_lo_que_aparece(tmp_path):
