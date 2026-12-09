@@ -16,6 +16,8 @@ Módulos:
 - `salto_grande` — estaciones hidrometeorológicas de la CTM de Salto Grande.
 - `inumet`       - observaciones meteorológicas horarias de INUMET, en siete estaciones.
 - `inumet_avisos` - los avisos meteorológicos vigentes de INUMET (JSON del sitio, sin histórico).
+- `impo_valores` - la UR, la URA y el CRA mes por mes desde 1974 (IMPO, con sus typos y su `N$` declarados).
+- `ine_ipc`      - el IPC del INE mes por mes desde 1937 (base octubre 2022 = 100).
 - `dinagua`      - nivel y caudal de los ríos del país y reservas de OSE (Observatorio Hidrológico), ~6 días.
 - `ina`          — nivel y caudal del río Uruguay (API del INFORM de la INA), con fecha de carga.
 - `indec`        — IPC nacional de Argentina (API de series de datos.gob.ar).

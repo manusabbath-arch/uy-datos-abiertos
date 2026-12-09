@@ -16,8 +16,23 @@
   `inumet.gub.uy/tiempo/avisos`. El texto viene escapado dos veces (`&nbsp;` hace de separador de párrafos) y se
   devuelve ya limpio y partido en `parrafos`; `active` llega como texto; `due_date` no trae hora. No deduce zonas,
   umbrales ni colores que la fuente no declara. Una lista vacía es «sin avisos», no un error.
-- **`fuentes` y `verificar`**: las dos fuentes entran al manifiesto; `dinagua` tiene adaptador y
-  `inumet_avisos` queda en `PENDIENTES` (una lista vacía es legítima y el CI no puede ponerse rojo por buen
+- **`bcu`: la unidad reajustable (código 9900).** Vale lo mismo todos los días de un mes, fines de semana
+  incluidos (noviembre de 2026: 30 días a 1948,97, igual que IMPO), y el BCU publica el mes entero por
+  adelantado: el 09/12/2026 ya traía todo diciembre (1951,01) cuando IMPO no tenía esa fila.
+- **`impo_valores`: la UR, la URA y el CRA mes por mes desde agosto de 1974.** Lee `impo.com.uy/valores` (53 tablas
+  HTML). Trampas medidas el 09/12/2026 y declaradas: 3 celdas sin `</td>` y 11 sobrantes (se cierran como un
+  navegador, y una fila que no da el ancho se rechaza); la página es `iso-8859-1`; las columnas se identifican por
+  su encabezado porque 1974 tiene dos CRA; **9 celdas con typos de la fuente** (`$ 1,198,81`, `N$ 11.313.98`, un CRA con
+  dos coeficientes y `(1)`) salen `None` y se listan en `anomalias`; **antes de 1993 los valores están en `N$`** y no
+  se convierten (`ur_moneda`, `ura_moneda`); una celda puede traer dos decretos; y el decreto de la URA va
+  corrido un mes del de la UR. **El CRA no siempre es el cociente del IPC**: desde febrero de 2023 coincide (46 meses),
+  antes 253 de 622 meses difieren y entre 2018 y 2022 hasta 0,03; se devuelve el publicado, nunca recalculado.
+- **`ine_ipc`: el IPC del INE desde julio de 1937 (1.073 meses seguidos).** Lee la planilla del sitio del INE y no
+  los espejos del catálogo, congelados desde hace años. Base octubre 2022 = 100 en toda la serie (1937 vale
+  1,6e-7); un mes que falta, repetido, no positivo o con una variación publicada que no coincide con la del índice
+  rechaza la lectura. `cociente()` rechaza un mes fuera de la serie en vez de estimarlo.
+- **`fuentes` y `verificar`**: las cuatro fuentes entran al manifiesto; `dinagua`, `impo_valores` e `ine_ipc` tienen
+  adaptador y `inumet_avisos` queda en `PENDIENTES` (una lista vacía es legítima y el CI no puede ponerse rojo por buen
   tiempo).
   **Compatibilidad:** módulos nuevos; nada de lo existente cambia.
 

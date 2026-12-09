@@ -39,8 +39,10 @@ from uydatos import (
     errores,
     fuentes,
     ibge,
+    impo_valores,
     ina,
     indec,
+    ine_ipc,
     inia,
     inumet,
     limites,
@@ -200,6 +202,20 @@ def _de_ursea(d: Path) -> dict:
     return {"ruta": d, **_forma(ursea.leer_ppi(rutas["ppi"])["filas"])}
 
 
+def _de_impo(d: Path) -> dict:
+    """Los meses con valor de la UR, la URA y el CRA: 600 y pico filas desde 1974; cero no es una fuente sana."""
+    ruta = impo_valores.descargar(d / "valores.html")
+    datos = impo_valores.leer(ruta)
+    return {"ruta": ruta, **_forma(datos["filas"])}
+
+
+def _de_ine_ipc(d: Path) -> dict:
+    """Los meses del IPC: más de mil desde 1937. Un mes que falta rechaza la lectura entera."""
+    ruta = ine_ipc.descargar(d / "ipc.xlsx")
+    datos = ine_ipc.leer(ruta)
+    return {"ruta": ruta, **_serie(datos["indice"])}
+
+
 def _de_dinagua(d: Path) -> dict:
     """Las estaciones de nivel: una respuesta sin ninguna no es una fuente sana, y se mide sobre lo fusionado.
 
@@ -219,8 +235,10 @@ VERIFICAR: dict[str, Callable[[Path], dict]] = {
     "dinagua": _de_dinagua,
     "elecciones": _de_elecciones,
     "ibge": _de_ibge,
+    "impo_valores": _de_impo,
     "ina": _de_ina,
     "indec": _de_indec,
+    "ine_ipc": _de_ine_ipc,
     "inia": _de_inia,
     "inumet": _de_inumet,
     "limites": _de_limites,

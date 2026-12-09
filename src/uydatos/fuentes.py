@@ -220,6 +220,29 @@ FUENTES: dict[str, Fuente] = {
             "del cuadro 12 por una o dos personas. El INE corrigió las cifras en mayo de 2026."
         ),
     },
+    "impo_valores": {
+        "lector": "impo_valores",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-09",
+        "trampa": (
+            "El HTML deja celdas sin cerrar (correrían las columnas), la página es iso-8859-1, hay 9 celdas con "
+            "typos, los valores anteriores a 1993 están en N$ y el CRA no siempre es el cociente del IPC "
+            "(sí desde 2023-02)."
+        ),
+    },
+    "ine_ipc": {
+        "lector": "ine_ipc",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-09",
+        "trampa": (
+            "Base octubre 2022 = 100 para toda la serie (1937 vale 1,6e-7); la hoja no es una tabla limpia y un "
+            "mes que falta rompe los cocientes. Los espejos del catálogo llevan años congelados."
+        ),
+    },
     "limites": {
         "lector": "limites",
         "tipo": "url",
