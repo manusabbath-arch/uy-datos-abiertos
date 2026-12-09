@@ -1,5 +1,20 @@
 # Cambios
 
+## 0.21.5 — 2026-12-09
+
+- **`revisiones.revisadas` ya no pierde un cambio con `nan` o `inf`.** `_numero()` aceptaba
+  `float("nan")` e `float("inf")`; después `abs(delta) > tolerancia` daba falso para `nan`, así que
+  un valor que pasaba de `nan` a un número —o dos copias con `inf`, cuyo delta es `nan`—
+  desaparecía sin contarse ni en `revisadas` ni en `no_numericas`. Ahora un valor no finito no es
+  número: la fila se cuenta en `no_numericas`, que ya era el lugar de los valores que no se pueden
+  restar. **Compatibilidad:** `no_numericas` puede subir donde antes no marcaba nada; `revisadas`
+  no cambia para valores finitos.
+- **`revisiones.desde_json` avisa cuando las columnas cambian de orden.** Comparar por conjuntos
+  decía «sana» a una fuente que reordenó columnas, mientras `comparar()` rechaza ese mismo cambio
+  porque compara por posición. Ahora va en `columnas` con `{"nuevas": [], "idas": [], "orden":
+  true}` y `markdown()` lo escribe como «mismo juego en otro orden». **Compatibilidad:** campo
+  nuevo; los casos de columnas agregadas o quitadas no cambian.
+
 ## 0.21.4 - 2026-12-09
 
 - **`compras`: cada adjudicación trae `fecha_adjudicacion`, la de `awards[].date`.** `fecha` sigue
