@@ -30,6 +30,7 @@ from uydatos import (
     diea_tierra,
     elecciones,
     inia,
+    inia_grilla,
     inumet,
     parlamento,
     sanciones,
@@ -266,6 +267,18 @@ FUENTES: dict[str, Fuente] = {
             "El HTML deja celdas sin cerrar (correrían las columnas), la página es iso-8859-1, hay 9 celdas con "
             "typos, los valores anteriores a 1993 están en N$ y el CRA no siempre es el cociente del IPC "
             "(sí desde 2023-02)."
+        ),
+    },
+    "inia_grilla": {
+        "lector": "inia_grilla",
+        "tipo": "catalogo",
+        "datasets": tuple(inia_grilla.DATASETS.values()),
+        "recurso": inia_grilla.nombre_de_archivo("ibh", 2025),
+        "medido": "2026-12-09",
+        "trampa": (
+            "El recurso «ANR 2022» baja el archivo de PAD, el IBH de 2003 viene vacío, el formato (id, coordenadas) "
+            "cambia entre años y las columnas no están en orden; son salidas de un modelo para una pastura, no "
+            "mediciones, y la fuente no declara umbrales de sequía."
         ),
     },
     "ine_ims": {

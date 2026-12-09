@@ -62,7 +62,16 @@
   vienen redondeados (la variación se compara con tolerancia); un mes que falta, repetido, no positivo o con
   variación que no coincide rechaza la lectura. Es nominal: no descuenta la inflación. El cociente de 12 meses a
   octubre de 2026 (1,0594) coincide con el «Acum. 12 meses» que publica la hoja (5,94%).
-- **`fuentes` y `verificar`**: las ocho fuentes entran al manifiesto; `dinagua`, `ine_ims`, `bps_valores`, `dgi_vencimientos`, `diea_tierra`, `impo_valores` e `ine_ipc` tienen
+- **`inia_grilla`: el balance hídrico de INIA-GRAS (IBH, ANR y PAD) por celda de 30 km, desde 2000.** Lee los CSV de
+  los datasets `inia-ibh-por-grilla`, `inia-anr-por-grilla` e `inia-pad-por-grilla` (179 celdas, décadas y promedio
+  mensual). Son salidas de un modelo para una pastura en crecimiento, no mediciones, y la fuente no declara umbrales
+  de sequía: no se clasifica nada. Medido sobre los 81 archivos: **el recurso «ANR por grilla - 2022» baja
+  `inia_gras_pad2022.csv`** (media 70 contra 12 a 22 mm de otros años), por eso `descargar` busca el archivo por nombre
+  y lo rechaza; **`inia_gras_ibh2003.csv` viene con la cabecera y cero filas**; el formato cambia entre años (sin
+  `id` hasta 2020, coordenadas truncadas, con ocho y con catorce decimales), y la celda se identifica por sus
+  coordenadas redondeadas; las columnas `AAAA_MMD` no están en orden y el promedio del mes pondera por días; el año en
+  curso viene parcial; los valores fuera de rango (IBH y PAD de 0 a 100) rechazan el archivo.
+- **`fuentes` y `verificar`**: las nueve fuentes entran al manifiesto; `dinagua`, `inia_grilla`, `ine_ims`, `bps_valores`, `dgi_vencimientos`, `diea_tierra`, `impo_valores` e `ine_ipc` tienen
   adaptador y `inumet_avisos` queda en `PENDIENTES` (una lista vacía es legítima y el CI no puede ponerse rojo por buen
   tiempo).
   **Compatibilidad:** módulos nuevos; nada de lo existente cambia.

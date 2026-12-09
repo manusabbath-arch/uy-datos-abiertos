@@ -48,6 +48,7 @@ from uydatos import (
     ine_ims,
     ine_ipc,
     inia,
+    inia_grilla,
     inumet,
     limites,
     parlamento,
@@ -232,6 +233,14 @@ def _de_impo(d: Path) -> dict:
     return {"ruta": ruta, **_forma(datos["filas"])}
 
 
+def _de_inia_grilla(d: Path) -> dict:
+    """Las celdas del IBH del último año cerrado: la grilla entera (179), no un archivo vacío."""
+    anio = 2025
+    ruta = inia_grilla.descargar("ibh", anio, d / f"ibh_{anio}.csv")
+    celdas = inia_grilla.leer(ruta, "ibh", anio)["celdas"]
+    return {"ruta": ruta, **_forma([{"lon": c["lon"], "lat": c["lat"]} for c in celdas])}
+
+
 def _de_ine_ims(d: Path) -> dict:
     """Los meses del IMS: más de setecientos desde 1968. Un mes que falta rechaza la lectura entera."""
     ruta = ine_ims.descargar(d / "ims.xls")
@@ -270,6 +279,7 @@ VERIFICAR: dict[str, Callable[[Path], dict]] = {
     "impo_valores": _de_impo,
     "ina": _de_ina,
     "indec": _de_indec,
+    "inia_grilla": _de_inia_grilla,
     "ine_ims": _de_ine_ims,
     "ine_ipc": _de_ine_ipc,
     "inia": _de_inia,
