@@ -172,7 +172,7 @@ def test_la_pagina_se_lee_como_iso_8859_1_y_no_como_utf_8(tmp_path):
 def test_la_linea_de_comandos_lista_un_anio(capsys):
     assert main(["ver", str(PAGINA), "2026"]) == 0
     salida = capsys.readouterr().out
-    assert "# sin publicar: 2026-12" in salida and "2026-11 1948.97 None 1.0487" in salida
+    assert "# sin publicar: 2026-12" in salida and "2026-11 1948.97 $ — 1.0487" in salida
 
 
 def test_la_linea_de_comandos_rechaza_con_motivo(tmp_path, capsys):
@@ -192,3 +192,26 @@ def test_ver_muestra_los_dos_cra_de_1974_en_lugar_de_none(capsys):
     assert "1.7995/1.6396 (industria/casa)" in salida
     assert main(["ver", str(PAGINA), "2026"]) == 0
     assert "1.0487" in capsys.readouterr().out
+
+
+def test_una_tabla_sin_ninguna_columna_del_cra_se_rechaza(tmp_path):
+    """Todas las columnas de esta tabla son conocidas, pero no hay ningún CRA: la fila quedaría sin coeficiente."""
+    p = tmp_path / "sin_cra.html"
+    p.write_text(
+        "<html><body><table><caption>AÑO 2026</caption>"
+        "<tr><th>Mes</th><th>U.R. (*)</th><th>U.R.A.</th></tr>"
+        "<tr><td>Enero</td><td>$ 1.847,96</td><td>$ 1.847,12</td></tr>"
+        "</table></body></html>",
+        encoding="utf-8",
+    )
+    with pytest.raises(ImpoInvalido, match="sin ninguna columna del CRA"):
+        leer(p)
+
+
+def test_ver_muestra_la_moneda_de_cada_mes_para_no_confundir_pesos(capsys):
+    """1975 tiene los dos: `$` hasta junio y `N$` (nuevos pesos) desde julio."""
+    assert main(["ver", str(PAGINA), "1975"]) == 0
+    salida = capsys.readouterr().out
+    assert "8556.0 $" in salida and "N$" in salida
+    assert main(["ver", str(PAGINA), "2026"]) == 0
+    assert "1948.97 $ —" in capsys.readouterr().out  # noviembre no tiene URA: guion, no None

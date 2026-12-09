@@ -215,6 +215,8 @@ def leer(ruta: Path) -> dict:
         faltan = {"mes", "ur", "ura"} - set(campos)
         if faltan:
             raise ImpoInvalido(f"{ruta.name}: año {anio} sin las columnas {sorted(faltan)}")
+        if not {"cra", "cra_industria_comercio", "cra_casa_habitacion"} & set(campos):
+            raise ImpoInvalido(f"{ruta.name}: año {anio} sin ninguna columna del CRA: {campos}")
         for fila in cuerpo:
             if len(fila) != len(campos):
                 raise ImpoInvalido(
@@ -272,6 +274,13 @@ def sello(ruta: Path, *, filas: Optional[int] = None) -> procedencia.Sello:
     return procedencia.sello("IMPO, valores de la UR, la URA y el CRA", ruta=Path(ruta), url=URL, filas=filas)
 
 
+def _monto(fila: dict, campo: str) -> str:
+    """El valor con su moneda (`$` o `N$`); un guion si la fuente no lo publicó ese mes."""
+    if fila.get(campo) is None:
+        return "—"
+    return f"{fila[campo]} {fila.get(campo + '_moneda') or ''}".strip()
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m uydatos.impo_valores", description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="orden", required=True)
@@ -299,7 +308,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 if "cra" in f
                 else f"{f.get('cra_industria_comercio')}/{f.get('cra_casa_habitacion')} (industria/casa)"
             )
-            print(f["mes"], f.get("ur"), f.get("ura"), cra, f.get("decreto_ur"), f.get("decreto_ura"))
+            print(f["mes"], _monto(f, "ur"), _monto(f, "ura"), cra, f.get("decreto_ur"), f.get("decreto_ura"))
     return 0
 
 

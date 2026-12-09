@@ -222,6 +222,8 @@ def buscar(estaciones: Sequence[dict], texto: str) -> list[dict]:
 
 def cerca_de(estaciones: Sequence[dict], lat: float, lon: float, cantidad: int = 5) -> list[tuple[dict, float]]:
     """Las `cantidad` estaciones más cercanas a un punto, con su distancia en km. Sin coordenadas, no entran."""
+    if not (math.isfinite(lat) and math.isfinite(lon) and -90 <= lat <= 90 and -180 <= lon <= 180):
+        raise DinaguaInvalido(f"({lat}, {lon}) no son coordenadas geográficas válidas")
     con_punto = [e for e in estaciones if e["lat"] is not None and e["lon"] is not None]
     cerca = sorted(((e, distancia_km(lat, lon, e["lat"], e["lon"])) for e in con_punto), key=lambda p: p[1])
     return cerca[:cantidad]

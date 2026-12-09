@@ -117,3 +117,20 @@ class TestLaDependenciaOpcional:
         monkeypatch.setitem(sys.modules, "xlrd", None)
         with pytest.raises(HojasInvalido, match=r"pip install uydatos\[hojas\]"):
             hojas.leer(ruta)
+
+
+def test_un_xlsx_con_la_firma_correcta_y_el_zip_roto_es_una_planilla_ilegible(tmp_path):
+    p = tmp_path / "roto.xlsx"
+    p.write_bytes(b"PK\x03\x04" + b"basura" * 20)
+    with pytest.raises(HojasInvalido, match="el XLSX está roto"):
+        hojas.leer(p)
+    with pytest.raises(HojasInvalido, match="el XLSX está roto"):
+        hojas.nombres(p)
+
+
+def test_un_xls_roto_es_una_planilla_ilegible(tmp_path):
+    pytest.importorskip("xlrd")
+    p = tmp_path / "roto.xls"
+    p.write_bytes(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"basura" * 40)
+    with pytest.raises(HojasInvalido, match="el .xls está roto"):
+        hojas.leer(p)
