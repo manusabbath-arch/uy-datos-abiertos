@@ -137,10 +137,31 @@ def _items(award: dict, donde: str) -> tuple[list[dict], dict[str, float], float
     return items, {m: round(v, 2) for m, v in importes.items()}, round(sin_moneda, 2)
 
 
+def _fecha_iso(valor: object) -> Optional[date]:
+    """Una fecha ISO 8601 del archivo (`2025-01-21T00:00:00Z`) o None si falta o no se puede leer.
+
+    El OCDS no obliga a que `awards[].date` esté: en los archivos de la ARCE aparece en la mayoría
+    de las adjudicaciones y en algunas no. Un valor ilegible tampoco es motivo para rechazar el
+    archivo entero: se pierde ese dato y la fecha de publicación sigue estando.
+    """
+    if not valor:
+        return None
+    try:
+        return datetime.fromisoformat(str(valor).replace("Z", "+00:00")).date()
+    except ValueError:
+        return None
+
+
 def leer_adjudicaciones(ruta: Path) -> list[dict]:
-    """Las adjudicaciones de un archivo anual. Una por proveedor adjudicado: `ocid`, `fecha`,
-    `comprador`, `proveedor` (o None), `estado`, `modalidad` (del llamado, o None si el archivo no
-    trae llamado para ese `ocid`), `items`, `importes` (por moneda) y `sin_moneda`.
+    """Las adjudicaciones de un archivo anual. Una por proveedor adjudicado: `ocid`, `fecha`
+    (la del registro publicado), `fecha_adjudicacion` (la del award, o None si el archivo no la
+    trae), `comprador`, `proveedor` (o None), `estado`, `modalidad` (del llamado, o None si el
+    archivo no trae llamado para ese `ocid`), `items`, `importes` (por moneda) y `sin_moneda`.
+
+    Las dos fechas no son lo mismo y no siempre coinciden: medido el 09/12/2026, cinco ambulancias
+    del Comando General del Ejército se adjudicaron el 21/01/2025 y su registro se publicó el
+    27/02/2025. Para convertir un importe con la cotización del día conviene `fecha_adjudicacion`
+    cuando está; quien compare series por fecha de publicación sigue usando `fecha`.
 
     Saltea los llamados y las anulaciones, que no son compras. Devuelve todas las adjudicaciones
     con su estado: `resumen()` suma solo las activas.
@@ -154,6 +175,8 @@ def iterar_adjudicaciones(ruta: Path) -> Iterator[dict]:
     El año 2025 leído entero ocupa 343 MB (medido el 2026-11-27): quien resume o compacta no
     necesita la lista. Los rechazos (no es un ZIP, un JSON ilegible) se levantan **al iterar**, y uno
     del mes 7 llega después de haber entregado los meses anteriores: no usar un resultado parcial.
+    Cada adjudicación trae `fecha` (la del registro publicado) y `fecha_adjudicacion` (la del award,
+    o None).
     """
     ruta = Path(ruta)
     if not zipfile.is_zipfile(ruta):
@@ -181,6 +204,7 @@ def iterar_adjudicaciones(ruta: Path) -> Iterator[dict]:
                         {
                             "ocid": r["ocid"],
                             "fecha": fecha,
+                            "fecha_adjudicacion": _fecha_iso(a.get("date")),
                             "comprador": comprador,
                             "proveedor": {"id": sup.get("id"), "nombre": sup.get("name")} if sup else None,
                             "estado": a.get("status"),

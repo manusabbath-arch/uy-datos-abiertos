@@ -36,7 +36,14 @@ def _item(descripcion, cantidad, precio, moneda="UYU", catalogo="10233"):
 
 
 def _adjudicacion(
-    ocid, comprador, items, estado="active", fecha="2025-03-05T10:00:00Z", con_buyer=True, proveedor=True
+    ocid,
+    comprador,
+    items,
+    estado="active",
+    fecha="2025-03-05T10:00:00Z",
+    con_buyer=True,
+    proveedor=True,
+    fecha_adjudicacion=None,
 ):
     r = {
         "tag": ["award"],
@@ -46,6 +53,8 @@ def _adjudicacion(
         "parties": [{"id": comprador[0], "roles": ["buyer", "procuringEntity"], "name": comprador[1]}],
         "awards": [{"id": "R/210000000019", "status": estado, "items": items}],
     }
+    if fecha_adjudicacion:
+        r["awards"][0]["date"] = fecha_adjudicacion
     if con_buyer:
         r["buyer"] = {"id": comprador[0], "name": comprador[1]}
     if proveedor:
@@ -112,6 +121,38 @@ class TestImporte:
         )
         assert a["importes"] == {"UYU": 320700.0}
         assert [i["importe"] for i in a["items"]] == [700.0, 320000.0]
+
+    def test_la_fecha_de_la_adjudicacion_es_la_del_award_no_la_del_registro(self, tmp_path):
+        """Medido el 09/12/2026: las cinco ambulancias del Ejército se adjudicaron el 21/01/2025 y el
+        registro se publicó el 27/02/2025. Convertir con una fecha u otra cambia el importe 3,1 %."""
+        (a,) = leer_adjudicaciones(
+            _zip(
+                tmp_path,
+                [
+                    _adjudicacion(
+                        1,
+                        BSE,
+                        [_item("AMBULANCIA", 5, 1000)],
+                        fecha="2025-02-27T10:00:00Z",
+                        fecha_adjudicacion="2025-01-21T09:30:00Z",
+                    )
+                ],
+            )
+        )
+        assert a["fecha"] == date(2025, 2, 27)
+        assert a["fecha_adjudicacion"] == date(2025, 1, 21)
+
+    def test_sin_fecha_de_award_queda_en_none(self, tmp_path):
+        """El OCDS no la obliga: hay adjudicaciones sin `awards[].date` y el archivo se lee igual."""
+        (a,) = leer_adjudicaciones(_zip(tmp_path, [_adjudicacion(1, BSE, [_item("X", 1, 100)])]))
+        assert a["fecha"] == date(2025, 3, 5)
+        assert a["fecha_adjudicacion"] is None
+
+    def test_una_fecha_de_award_ilegible_no_rechaza_el_archivo(self, tmp_path):
+        (a,) = leer_adjudicaciones(
+            _zip(tmp_path, [_adjudicacion(1, BSE, [_item("X", 1, 100)], fecha_adjudicacion="no es una fecha")])
+        )
+        assert a["fecha_adjudicacion"] is None and a["fecha"] == date(2025, 3, 5)
 
     def test_monedas_por_separado_y_sin_moneda_aparte(self, tmp_path):
         items = [_item("A", 2, 10, "USD"), _item("B", 1, 5, "UYI"), _item("C", 3, 1, None)]

@@ -1,5 +1,15 @@
 # Cambios
 
+## Sin publicar
+
+- **`compras`: cada adjudicación trae `fecha_adjudicacion`, la de `awards[].date`.** `fecha` sigue
+  siendo la del registro publicado, que es la que ordena los archivos por mes. No son lo mismo y no
+  siempre coinciden: medido el 09/12/2026, cinco ambulancias del Comando General del Ejército se
+  adjudicaron el 21/01/2025 y su registro se publicó el 27/02/2025; convertir el importe con una
+  fecha u otra cambia 3,1 %. El campo es `None` cuando el archivo no la trae o cuando no se puede
+  leer: el OCDS no la obliga y no es motivo para rechazar el archivo.
+  **Compatibilidad:** campo nuevo; `fecha` no cambia.
+
 ## 0.21.3 — 2026-12-07
 
 - **`red.bajar`:** una descarga más corta que su `Content-Length` se reintenta y no se publica.
