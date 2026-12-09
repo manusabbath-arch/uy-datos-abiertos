@@ -258,3 +258,182 @@ def test_cerca_de_rechaza_coordenadas_que_no_lo_son(lat, lon):
     estaciones = dinagua.leer_datos(FIXTURES / "dinagua_datos.json")["nivel"]
     with pytest.raises(DinaguaInvalido, match="no son coordenadas geográficas válidas"):
         dinagua.cerca_de(estaciones, lat, lon, 3)
+
+
+# --- la serie propia: la ventana de 6 días no es historia -------------------------------------------------
+
+
+def _dia(fecha: str, valores: dict[str, str], nombre: str = "X", unidad: str = "m") -> dict:
+    """Una copia de `leer_datos` con las lecturas de un día: `{"06:00": "1.0"}`."""
+    eventos = [{"date": fecha, "time": f"{h}:00", "value": v, "flag": "0"} for h, v in valores.items()]
+    return dinagua.leer_datos(_escribir_para_serie([_serie(nombre=nombre, unidad=unidad, eventos=eventos)]))
+
+
+def _escribir_para_serie(series) -> Path:
+    import tempfile
+
+    ruta = Path(tempfile.mkdtemp()) / "datos.json"
+    ruta.write_text(json.dumps({"nivelRio": series, "caudales": []}), encoding="utf-8")
+    return ruta
+
+
+def test_acumular_guarda_la_primera_captura_y_sumar_la_misma_no_agrega_nada(tmp_path):
+    d = tmp_path / "serie"
+    uno = dinagua.acumular(d, _dia("2026-12-08", {"06:00": "1.0", "12:00": "1.5"}))
+    assert (uno["nuevas"], uno["revisadas"], uno["estaciones"]) == (2, 0, 1)
+    assert (uno["desde"], uno["hasta"]) == ("2026-12-08 06:00", "2026-12-08 12:00")
+    dos = dinagua.acumular(d, _dia("2026-12-08", {"06:00": "1.0", "12:00": "1.5"}))
+    assert (dos["nuevas"], dos["revisadas"]) == (0, 0)
+    assert (d / dinagua.SERIE).exists()
+
+
+def test_dos_capturas_con_dias_distintos_se_suman_sin_repetir_el_solapamiento(tmp_path):
+    d = tmp_path / "serie"
+    dinagua.acumular(d, _dia("2026-12-08", {"06:00": "1.0", "12:00": "1.5"}))
+    segunda = dinagua.acumular(d, _dia("2026-12-09", {"00:00": "1.6", "06:00": "1.7"}))
+    assert segunda["nuevas"] == 2
+    s = dinagua.serie(d, "X")
+    assert [x["hora"] for x in s["lecturas"]] == ["06:00", "12:00", "00:00", "06:00"]
+    assert (s["dias_con_lectura"], s["huecos"]) == (2, [])
+
+
+def test_una_lectura_que_llega_distinta_actualiza_y_queda_en_revisiones(tmp_path):
+    d = tmp_path / "serie"
+    dinagua.acumular(d, _dia("2026-12-08", {"06:00": "1.22"}))
+    segunda = dinagua.acumular(d, _dia("2026-12-08", {"06:00": "1.24"}))
+    assert (segunda["nuevas"], segunda["revisadas"]) == (0, 1)
+    s = dinagua.serie(d, "X")
+    assert s["lecturas"][0]["valor"] == 1.24
+    assert s["revisiones"] == [
+        {"instante": "2026-12-08 06:00", "antes": 1.22, "ahora": 1.24, "captura": segunda["captura"]}
+    ]
+
+
+def test_una_lectura_sin_dato_se_guarda_y_el_valor_es_none(tmp_path):
+    d = tmp_path / "serie"
+    dinagua.acumular(d, _dia("2026-12-07", {"06:00": "1.0"}))
+    dinagua.acumular(d, _dia("2026-12-08", {"06:00": "-999.0"}))
+    dinagua.acumular(d, _dia("2026-12-09", {"06:00": "1.1"}))
+    s = dinagua.serie(d, "X")
+    assert [x["valor"] for x in s["lecturas"]] == [1.0, None, 1.1]
+    assert s["huecos"] == ["2026-12-08"]  # un día entero sin valor es un hueco
+
+
+def test_un_dia_sin_ninguna_lectura_en_el_medio_es_un_hueco_que_no_se_rellena(tmp_path):
+    d = tmp_path / "serie"
+    dinagua.acumular(d, _dia("2026-12-01", {"06:00": "1.0"}))
+    dinagua.acumular(d, _dia("2026-12-04", {"06:00": "1.1"}))
+    s = dinagua.serie(d, "X")
+    assert (s["dias_con_lectura"], s["huecos"]) == (2, ["2026-12-02", "2026-12-03"])
+
+
+def test_una_estacion_que_cambia_de_unidad_rechaza_la_captura_entera(tmp_path):
+    """El lector ya rechaza una unidad que no es la de la variable; esto cubre una serie guardada que cambió."""
+    d = tmp_path / "serie"
+    dinagua.acumular(d, _dia("2026-12-08", {"06:00": "1.0"}))
+    otra = {
+        "nivel": [
+            {
+                "proveedor": "DINAGUA",
+                "id": "1",
+                "nombre": "X",
+                "lat": -34.9,
+                "lon": -56.2,
+                "unidad": "m3/s",
+                "lecturas": [{"fecha": "2026-12-09", "hora": "06:00", "valor": 2.0, "flag": "0"}],
+            }
+        ],
+        "caudal": [],
+    }
+    with pytest.raises(DinaguaInvalido, match="la unidad cambió de 'm' a 'm3/s'"):
+        dinagua.acumular(d, otra)
+    assert len(dinagua.serie(d, "X")["lecturas"]) == 1  # la transacción no dejó nada a medias
+
+
+def test_la_identidad_de_la_estacion_incluye_proveedor_y_no_solo_el_nombre(tmp_path):
+    d = tmp_path / "serie"
+    estaciones = [
+        _serie(
+            nombre="Fray Marcos",
+            proveedor="DINAGUA",
+            eventos=[{"date": "2026-12-08", "time": "06:00", "value": "1.0", "flag": "0"}],
+        ),
+        _serie(
+            nombre="Fray Marcos",
+            proveedor="cessQ",
+            eventos=[{"date": "2026-12-08", "time": "06:00", "value": "1.2", "flag": "0"}],
+        ),
+    ]
+    r = dinagua.acumular(d, dinagua.leer_datos(_escribir_para_serie(estaciones)))
+    assert (r["estaciones"], r["nuevas"]) == (2, 2)
+
+
+def test_serie_sin_texto_cuenta_y_una_serie_vacia_se_rechaza(tmp_path):
+    d = tmp_path / "serie"
+    with pytest.raises(DinaguaInvalido, match="la serie está vacía"):
+        dinagua.serie(d)
+    dinagua.acumular(d, _dia("2026-12-08", {"06:00": "1.0"}))
+    assert dinagua.serie(d)["estaciones"] == 1
+    with pytest.raises(DinaguaInvalido, match="no coincide con ninguna estación"):
+        dinagua.serie(d, "no existe")
+
+
+def test_capturar_baja_y_acumula_sin_salir_a_la_red(monkeypatch, tmp_path):
+    llamadas = []
+
+    def falso(destino):
+        llamadas.append(destino)
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        destino.write_text(
+            json.dumps(
+                {
+                    "nivelRio": [
+                        _serie(eventos=[{"date": "2026-12-09", "time": "06:00", "value": "3.0", "flag": "0"}])
+                    ],
+                    "caudales": [],
+                }
+            ),
+            encoding="utf-8",
+        )
+        return destino
+
+    monkeypatch.setattr(dinagua, "descargar_datos", falso)
+    r = dinagua.capturar(tmp_path / "serie")
+    assert (r["nuevas"], r["estaciones"]) == (1, 1)
+    assert llamadas and llamadas[0].name == "datos.json"
+    assert dinagua.serie(tmp_path / "serie", "X")["lecturas"][0]["valor"] == 3.0
+
+
+def test_la_linea_de_comandos_captura_y_muestra_la_serie(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(
+        dinagua,
+        "capturar",
+        lambda d: {
+            "captura": "2026-12-09T10:00:00",
+            "nuevas": 3,
+            "revisadas": 1,
+            "estaciones": 1,
+            "desde": "2026-12-08 06:00",
+            "hasta": "2026-12-09 06:00",
+        },
+    )
+    assert dinagua.main(["capturar", str(tmp_path / "serie")]) == 0
+    assert "3 nuevas, 1 revisadas, 1 estaciones" in capsys.readouterr().out
+
+    def serie_falsa(d, texto=""):
+        if not texto:
+            return {"estaciones": 2, "actualizado": "2026-12-09T10:00:00"}
+        return {
+            "nombre": "X",
+            "proveedor": "DINAGUA",
+            "unidad": "m",
+            "dias_con_lectura": 2,
+            "lecturas": [{"fecha": "2026-12-09", "hora": "06:00", "valor": 1.5, "flag": "0"}],
+            "huecos": [],
+        }
+
+    monkeypatch.setattr(dinagua, "serie", serie_falsa)
+    assert dinagua.main(["serie", str(tmp_path / "s")]) == 0
+    assert "# 2 estaciones" in capsys.readouterr().out
+    assert dinagua.main(["serie", str(tmp_path / "s"), "X"]) == 0
+    assert "1 lecturas, 2 días" in capsys.readouterr().out
