@@ -220,6 +220,18 @@ FUENTES: dict[str, Fuente] = {
             "del cuadro 12 por una o dos personas. El INE corrigió las cifras en mayo de 2026."
         ),
     },
+    "bps_valores": {
+        "lector": "bps_valores",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-09",
+        "trampa": (
+            "Un año sin datos devuelve la tabla actual sin error (el salario mínimo de 1991 sería el de 2026), el "
+            "servidor responde gzip sin que se lo pidan, antes de 1993 los valores están en N$ y la UR del BPS "
+            "difiere de la de IMPO en 8 meses."
+        ),
+    },
     "dgi_vencimientos": {
         "lector": "dgi_vencimientos",
         "tipo": "url",

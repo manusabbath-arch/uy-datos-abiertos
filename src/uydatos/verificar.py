@@ -31,6 +31,7 @@ from uydatos import (
     ancap,
     ancap_ventas,
     bcu,
+    bps_valores,
     catalogo,
     censo,
     compras,
@@ -203,6 +204,12 @@ def _de_ursea(d: Path) -> dict:
     return {"ruta": d, **_forma(ursea.leer_ppi(rutas["ppi"])["filas"])}
 
 
+def _de_bps(d: Path) -> dict:
+    """La historia del salario mínimo (59 vigencias desde 1992); una tabla sin filas no es una fuente sana."""
+    ruta = bps_valores.descargar(21, d / "salario_minimo.html")
+    return {"ruta": ruta, **_forma(bps_valores.leer(ruta, 21)["filas"])}
+
+
 def _de_dgi(d: Path) -> dict:
     """Los ordinales del calendario: 28 en 2026; una página sin ninguno no es el calendario."""
     ruta = dgi_vencimientos.descargar(d / "vencimientos.html")
@@ -238,6 +245,7 @@ VERIFICAR: dict[str, Callable[[Path], dict]] = {
     "ancap": _de_ancap,
     "ancap_ventas": _de_ancap_ventas,
     "bcu": _de_bcu,
+    "bps_valores": _de_bps,
     "censo": _de_censo,
     "compras": _de_compras,
     "dgi_vencimientos": _de_dgi,

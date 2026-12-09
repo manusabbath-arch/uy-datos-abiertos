@@ -39,7 +39,15 @@
   vencimiento y no el del período; los rangos y las cuotas salen con `fecha: None` y su texto. Las 181 fechas únicas
   caen en día hábil y ninguna en feriado, que es el control que valida la lectura. La página no trae fecha de
   actualización.
-- **`fuentes` y `verificar`**: las cinco fuentes entran al manifiesto; `dinagua`, `dgi_vencimientos`, `impo_valores` e `ine_ipc` tienen
+- **`bps_valores`: el salario mínimo, la BPC, la BFC y la UR del BPS, mes por mes.** Lee el endpoint de la página
+  «Valores históricos» del BPS (`getValoresHistoricos`): el salario mínimo vale 25.383 desde julio de 2026, la BPC
+  6.864 desde enero. Trampas medidas el 09/12/2026 y declaradas: **un año sin datos devuelve la tabla actual sin
+  error** (el salario mínimo de 1991 sería el de 2026) y la respuesta dice qué año tiene seleccionado, que se
+  compara con el pedido; se verifica también el indicador que dice ser; **el servidor responde gzip sin que se lo
+  pidan**; `anio=0` es «Todos» y trae la historia entera en una llamada; antes de 1993 los valores están en `N$` y no
+  se convierten. **La UR del BPS y la de IMPO difieren en 8 de 405 meses** (septiembre de 2004: 242,88 contra 202,18):
+  no se decide cuál vale. La UR de diciembre de 2026 solo está en el BPS y en el BCU.
+- **`fuentes` y `verificar`**: las seis fuentes entran al manifiesto; `dinagua`, `bps_valores`, `dgi_vencimientos`, `impo_valores` e `ine_ipc` tienen
   adaptador y `inumet_avisos` queda en `PENDIENTES` (una lista vacía es legítima y el CI no puede ponerse rojo por buen
   tiempo).
   **Compatibilidad:** módulos nuevos; nada de lo existente cambia.
