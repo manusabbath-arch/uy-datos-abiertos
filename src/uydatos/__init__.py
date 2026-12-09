@@ -14,7 +14,19 @@ Módulos:
 - `ancap_ventas` — cantidad de ventas de combustibles por mercado, producto y mes.
 - `inia`         — clima diario de INIA Salto Grande, con normales y anomalías.
 - `salto_grande` — estaciones hidrometeorológicas de la CTM de Salto Grande.
-- `inumet`       — observaciones meteorológicas horarias de INUMET, en siete estaciones.
+- `inumet`       - observaciones meteorológicas horarias de INUMET, en siete estaciones.
+- `inumet_avisos` - los avisos meteorológicos vigentes de INUMET (JSON del sitio, sin histórico).
+- `bps_valores` - el salario mínimo, la BPC, la BFC y la UR del BPS, mes por mes desde 1992.
+- `diea_tierra` - el precio de la tierra de DIEA (compraventas y arrendamientos por departamento y semestre).
+- `dgi_vencimientos` - el calendario de vencimientos de la DGI (CEDE, NO CEDE y por impuesto) con sus prórrogas.
+- `impo_valores` - la UR, la URA y el CRA mes por mes desde 1974 (IMPO, con sus typos y su `N$` declarados).
+- `inac_hacienda` - los precios de la hacienda gorda de INAC (novillo, vaca, vaquillona, ovinos) mes por mes desde 1998.
+- `inale_leche`  - la remisión de leche a plantas de INALE (litros, sólidos, grasa, proteína) mes por mes desde 2002.
+- `inia_grilla`  - el balance hídrico de INIA-GRAS (IBH, ANR, PAD) por celda de 30 km, décadas y meses, desde 2000.
+- `ine_icc`      - el Índice de Costo de la Construcción de Vivienda del INE (tres series), desde 1976.
+- `ine_ims`      - el Índice Medio de Salarios (nominal) del INE mes por mes desde 1968, base julio 2008 = 100.
+- `ine_ipc`      - el IPC del INE mes por mes desde 1937 (base octubre 2022 = 100).
+- `dinagua`      - nivel y caudal de los ríos del país y reservas de OSE (Observatorio Hidrológico), ~6 días.
 - `ina`          — nivel y caudal del río Uruguay (API del INFORM de la INA), con fecha de carga.
 - `indec`        — IPC nacional de Argentina (API de series de datos.gob.ar).
 - `ibge`         — IPCA de Brasil (API SIDRA del IBGE).
@@ -36,7 +48,7 @@ Módulos:
 - `errores`      — la base común de los rechazos: `DatosInvalidos`, que atrapa a los diecinueve.
 """
 
-__version__ = "0.21.4"
+__version__ = "0.22.0"
 
 # `Mozilla/5.0 (compatible; nombre/versión; +url)` es la convención de un cliente que no es navegador.
 # parlamento.gub.uy (CloudFront) responde 403 a `uydatos/X (…)` y 200 a esta forma (medido el

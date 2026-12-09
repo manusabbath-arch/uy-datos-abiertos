@@ -17,6 +17,7 @@ Fijan las trampas que el docstring de `uydatos.bcu` declara:
 
 from __future__ import annotations
 
+import shutil
 from datetime import date
 from pathlib import Path
 
@@ -135,6 +136,25 @@ class TestFixtures:
         _archivo(tmp_path, "2225_2026-01.xml", _xml([("2026-01-02", 2225, 40.0)]))
         _archivo(tmp_path, "9800_2026-01.xml", _xml([("2026-01-02", 9800, 6.3)]))
         assert leer_serie(tmp_path, moneda=9800) == {date(2026, 1, 2): 6.3}
+
+
+class TestUnidadReajustable:
+    """9900 con la respuesta real del 09/12/2026 (noviembre): un valor por mes, todos los dias."""
+
+    def test_vale_lo_mismo_los_treinta_dias_de_noviembre_fines_de_semana_incluidos(self, tmp_path):
+        shutil.copy(Path(__file__).parent / "fixtures" / "bcu_9900_2026-11.xml", tmp_path / "9900_2026-11.xml")
+        serie = leer_serie(tmp_path, moneda=9900)
+        assert len(serie) == 30 and set(serie.values()) == {1948.97}
+        assert date(2026, 11, 28) in serie  # un sabado: el dolar no lo trae
+
+    def test_esta_declarada_como_unidad_reajustable(self):
+        assert MONEDAS[9900] == "UNIDAD REAJUSTAB"
+
+    def test_leida_como_unidad_indexada_se_rechaza(self, tmp_path):
+        p = tmp_path / "9800_2026-11.xml"
+        shutil.copy(Path(__file__).parent / "fixtures" / "bcu_9900_2026-11.xml", p)
+        with pytest.raises(BcuInvalido, match="9900"):
+            leer_crudo(p, 9800)
 
 
 class TestPesosConstantes:

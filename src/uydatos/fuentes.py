@@ -20,15 +20,17 @@ from __future__ import annotations
 
 import argparse
 import sys
-from typing import Optional, Sequence, TypedDict
+from typing import Optional, Sequence, TypedDict, Union
 
 from uydatos import (
     ancap,
     ancap_ventas,
     catalogo,
     compras,
+    diea_tierra,
     elecciones,
     inia,
+    inia_grilla,
     inumet,
     parlamento,
     sanciones,
@@ -42,7 +44,8 @@ class Fuente(TypedDict):
     lector: str
     tipo: str  # "catalogo" | "url" | "offline" | "archivo"
     datasets: tuple[str, ...]
-    recurso: Optional[str]  # el nombre del ARCHIVO a buscar entre los recursos, si el lector lo usa
+    # el nombre del ARCHIVO a buscar entre los recursos, si el lector lo usa: uno solo o uno por dataset
+    recurso: Optional[Union[str, dict[str, str]]]
     medido: str  # AAAA-MM-DD, hora de Montevideo
     trampa: str  # una línea, la de la tabla del README
 
@@ -93,6 +96,28 @@ FUENTES: dict[str, Fuente] = {
             "Un solo ítem es el 77% de lo adjudicado en pesos en 2024 (y otro el 53% en 2025), con "
             "cantidad × precio imposible. El total es cantidad × precio; hay llamados y anulaciones "
             "mezclados; el ZIP cambia de estructura entre años."
+        ),
+    },
+    "dinagua": {
+        "lector": "dinagua",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-09",
+        "trampa": (
+            "Cada estación llega partida en trozos de un día que se repiten (3 de 803 lecturas con valor "
+            "distinto), el -999.0 es sin dato, y la altura no es comparable entre estaciones: el cero cambia."
+        ),
+    },
+    "inumet_avisos": {
+        "lector": "inumet_avisos",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-09",
+        "trampa": (
+            "El texto viene escapado dos veces (`&nbsp;` hace de separador de párrafos), `active` es texto y "
+            "`due_date` no trae hora. Una lista vacía no prueba calma: es lo que el sitio publica."
         ),
     },
     "elecciones": {
@@ -196,6 +221,123 @@ FUENTES: dict[str, Fuente] = {
             "Datos ponderados: la capa de localidades trae otra cifra para la misma localidad (Salto "
             "112.527 acá, 114.043 en la capa), y las localidades de un departamento no suman su fila "
             "del cuadro 12 por una o dos personas. El INE corrigió las cifras en mayo de 2026."
+        ),
+    },
+    "diea_tierra": {
+        "lector": "diea_tierra",
+        "tipo": "catalogo",
+        "datasets": (diea_tierra.DATASET_COMPRAVENTAS, diea_tierra.DATASET_ARRENDAMIENTOS),
+        "recurso": {
+            diea_tierra.DATASET_COMPRAVENTAS: diea_tierra.NOMBRE_COMPRAVENTAS,
+            diea_tierra.DATASET_ARRENDAMIENTOS: diea_tierra.NOMBRE_ARRENDAMIENTOS,
+        },
+        "medido": "2026-12-09",
+        "trampa": (
+            "El CSV de compraventas no trae el departamento y parte los decimales (coma); el semestre 999 es sin "
+            "dato y se suma al año; una fila que falta no es un cero; solo operaciones de 10 o más hectáreas."
+        ),
+    },
+    "bps_valores": {
+        "lector": "bps_valores",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-09",
+        "trampa": (
+            "Un año sin datos devuelve la tabla actual sin error (el salario mínimo de 1991 sería el de 2026), el "
+            "servidor responde gzip sin que se lo pidan, antes de 1993 los valores están en N$ y la UR del BPS "
+            "difiere de la de IMPO en 8 meses."
+        ),
+    },
+    "dgi_vencimientos": {
+        "lector": "dgi_vencimientos",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-09",
+        "trampa": (
+            "Las celdas dicen «22» y el mes está en la columna; el `data-title` de CEDE y NO CEDE está corrido una "
+            "columna; el asterisco es una prórroga con su resolución y se reinicia en cada ordinal; la página no "
+            "trae fecha de actualización."
+        ),
+    },
+    "impo_valores": {
+        "lector": "impo_valores",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-09",
+        "trampa": (
+            "El HTML deja celdas sin cerrar (correrían las columnas), la página es iso-8859-1, hay 9 celdas con "
+            "typos, los valores anteriores a 1993 están en N$ y el CRA no siempre es el cociente del IPC "
+            "(sí desde 2023-02)."
+        ),
+    },
+    "inac_hacienda": {
+        "lector": "inac_hacienda",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-09",
+        "trampa": (
+            "La columna Fecha no coincide con Año y Mes en 37 de 88 filas, el mes viene como «Set» y «set», la "
+            "cabecera es de dos filas, y «en pie» y «en 4ta balanza» no son comparables."
+        ),
+    },
+    "inale_leche": {
+        "lector": "inale_leche",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-09",
+        "trampa": (
+            "La URL del .xls lleva el año y mes de subida y cambia cada mes; los sólidos son una cuenta (litros x "
+            "1,03 x (grasa + proteína)); una parte de la serie es estimada y no dice qué meses."
+        ),
+    },
+    "inia_grilla": {
+        "lector": "inia_grilla",
+        "tipo": "catalogo",
+        "datasets": tuple(inia_grilla.DATASETS.values()),
+        "recurso": {d: inia_grilla.nombre_de_archivo(v, 2025) for v, d in inia_grilla.DATASETS.items()},
+        "medido": "2026-12-09",
+        "trampa": (
+            "El recurso «ANR 2022» baja el archivo de PAD, el IBH de 2003 viene vacío, el formato (id, coordenadas) "
+            "cambia entre años y las columnas no están en orden; son salidas de un modelo para una pastura, no "
+            "mediciones, y la fuente no declara umbrales de sequía."
+        ),
+    },
+    "ine_icc": {
+        "lector": "ine_icc",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-09",
+        "trampa": (
+            "La serie desde 1976 es la de participación pública, no el índice general (nace en 2023); hay una "
+            "serie oficial y otra recalculada por el laudo; meses de 2017 corregidos; base junio 2023 = 100."
+        ),
+    },
+    "ine_ims": {
+        "lector": "ine_ims",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-09",
+        "trampa": (
+            "Es un .xls con fechas como seriales de Excel, base julio 2008 = 100 para toda la serie, los últimos "
+            "meses redondeados, y es nominal: no descuenta la inflación."
+        ),
+    },
+    "ine_ipc": {
+        "lector": "ine_ipc",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-09",
+        "trampa": (
+            "Base octubre 2022 = 100 para toda la serie (1937 vale 1,6e-7); la hoja no es una tabla limpia y un "
+            "mes que falta rompe los cocientes. Los espejos del catálogo llevan años congelados."
         ),
     },
     "limites": {
@@ -340,13 +482,14 @@ def deriva(lector: str) -> dict:
             lista = catalogo.recursos(dataset)
         except catalogo.CatalogoInvalido as e:
             raise catalogo.CatalogoInvalido(f"{lector}/{dataset}: {e}") from e
-        if f["recurso"]:
+        nombre = f["recurso"].get(dataset) if isinstance(f["recurso"], dict) else f["recurso"]
+        if nombre:
             # El lector reconoce su archivo por el nombre: exigir exactamente uno es lo que ya
             # hace `ancap.descargar()`, y dos candidatos significan que la fuente cambió.
-            elegidos = [r for r in lista if r["url"].split("?")[0].rsplit("/", 1)[-1] == f["recurso"]]
+            elegidos = [r for r in lista if r["url"].split("?")[0].rsplit("/", 1)[-1] == nombre]
             if len(elegidos) != 1:
                 raise catalogo.CatalogoInvalido(
-                    f"{lector}/{dataset}: {len(elegidos)} recursos para {f['recurso']}, se esperaba 1"
+                    f"{lector}/{dataset}: {len(elegidos)} recursos para {nombre}, se esperaba 1"
                 )
             elegido = elegidos[0]
         else:
