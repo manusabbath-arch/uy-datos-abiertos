@@ -248,3 +248,21 @@ def test_la_linea_de_comandos_resume_un_departamento(capsys):
 def test_la_linea_de_comandos_rechaza_un_departamento_inexistente(capsys):
     assert main(["resumen", "arrendamientos", str(ARRENDAMIENTOS), "Atlantida"]) == 1
     assert "rechazado" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("valor, esperado", [(1.0, 1), (2.0, 2), (999.0, None), (1, 1), ("2", 2)])
+def test_el_semestre_numerico_entero_se_acepta_igual_que_el_texto(tmp_path, valor, esperado):
+    def cambiar(h):
+        h.cell(row=2, column=3).value = valor
+
+    filas = leer(_retocada(tmp_path, ARRENDAMIENTOS, cambiar), "arrendamientos")
+    assert filas[0]["semestre"] == esperado
+
+
+@pytest.mark.parametrize("valor", [True, 1.5, 3.0])
+def test_un_semestre_booleano_fraccionario_o_desconocido_se_rechaza(tmp_path, valor):
+    def cambiar(h):
+        h.cell(row=2, column=3).value = valor
+
+    with pytest.raises(TierraInvalido, match="no es 1, 2 ni 999"):
+        leer(_retocada(tmp_path, ARRENDAMIENTOS, cambiar), "arrendamientos")

@@ -29,6 +29,11 @@ Las trampas, y por qué el lector las corta
    no dice cuál vale y el lector no lo decide: cada uno devuelve lo que publica. La UR de diciembre de 2026 solo
    está en el BPS (y en el BCU).
 
+9. **El indicador 31 (Unidad Indexada) no se soporta**: publica vigencias diarias (`09/12/2026`) y no «Mes/AAAA». Se
+   deja afuera de `INDICADORES` en lugar de bajar un archivo que `leer` no puede leer.
+10. **Una fila con otro espaciado no se pierde en silencio**: se cuentan las filas de datos de la tabla y se
+    rechaza la respuesta si alguna no se puede leer.
+
 Uso:
     python -m uydatos.bps_valores bajar 21 salario_minimo.html
     python -m uydatos.bps_valores ver 21 salario_minimo.html
@@ -43,7 +48,7 @@ import sys
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import red
+from uydatos import procedencia, red
 from uydatos.errores import DatosInvalidos
 
 URL = "https://www.bps.gub.uy/bps/uy.gub.bps.valores.ProcesoValores"
@@ -54,7 +59,6 @@ INDICADORES = {
     21: "Salario mínimo nacional",
     29: "Base Ficta de Contribución (BFC)",
     9: "Unidad Reajustable (UR)",
-    31: "Unidad Indexada",
 }
 
 _MESES = {
@@ -74,7 +78,8 @@ _MESES = {
 }
 _SELECT = r'<select id="{}"[^>]*>(.*?)</select>'
 _OPCION = re.compile(r'<option value="(\d+)"\s*selected="selected"\s*>([^<]*)', re.S)
-_FILA = re.compile(r'<tr><td align="left">([^<]*)</td><td class="celda-numero">([^<]*)</td></tr>')
+_FILA = re.compile(r'<tr>\s*<td align="left">([^<]*)</td>\s*<td class="celda-numero">([^<]*)</td>\s*</tr>')
+_FILA_DE_DATOS = re.compile(r"<tr>\s*<td")
 _VIGENCIA = re.compile(r"^([A-Za-zñÑáéíóú]+)/(\d{4})$")
 _VALOR = re.compile(r"^(N\$|\$)\s*(\d{1,3}(?:\.\d{3})*|\d+)(?:,(\d+))?$")
 
@@ -139,7 +144,11 @@ def leer(ruta: Path, indicador: int, anio: int = 0) -> dict:
         )
     filas: list[dict] = []
     vistas: set[str] = set()
-    for vigencia, valor in _FILA.findall(html):
+    legibles = _FILA.findall(html)
+    if len(_FILA_DE_DATOS.findall(html)) != len(legibles):
+        trae = len(_FILA_DE_DATOS.findall(html))
+        raise BpsInvalido(f"{donde}: la tabla trae {trae} filas de datos y solo {len(legibles)} se pueden leer")
+    for vigencia, valor in legibles:
         m = _VIGENCIA.match(vigencia.strip())
         mes = _MESES.get(m.group(1).lower()) if m else None
         if not m or mes is None:
@@ -173,6 +182,13 @@ def descargar(indicador: int, destino: Path, anio: int = 0) -> Path:
     destino.parent.mkdir(parents=True, exist_ok=True)
     destino.write_bytes(cuerpo)
     return destino
+
+
+def sello(ruta: Path, indicador: int, *, filas: Optional[int] = None) -> procedencia.Sello:
+    """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
+    return procedencia.sello(
+        f"BPS, valores históricos: {INDICADORES[indicador]}", ruta=Path(ruta), url=URL, filas=filas
+    )
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

@@ -44,7 +44,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import hojas, red
+from uydatos import hojas, procedencia, red
 from uydatos.errores import DatosInvalidos
 
 URL = (
@@ -85,10 +85,15 @@ def leer(ruta: Path) -> dict:
     if base is None or not _BASE.match(base):
         raise IccInvalido(f"{ruta.name}: la base declarada es {base!r}, se esperaba «Base {BASE}»")
     encabezados = [f for f in filas[:12] if f and f[0] == "Mes y año"]
-    bloques = [f for f in filas[:12] if f and f[2] == "ICCV"]
+    bloques = [f for f in filas[:12] if len(f) > 2 and f[2] == "ICCV"]
     if len(encabezados) != 1 or len(bloques) != 1:
         raise IccInvalido(f"{ruta.name}: no se encuentra la cabecera de las tres series")
     fila_series, fila_sub = bloques[0], encabezados[0]
+    ancho = max(col for col, _ in SERIES.values()) + len(_SUBCABECERA)
+    if len(fila_series) < ancho or len(fila_sub) < ancho:
+        raise IccInvalido(
+            f"{ruta.name}: la cabecera tiene {min(len(fila_series), len(fila_sub))} columnas, se esperaban {ancho}"
+        )
     for nombre, (col, texto) in SERIES.items():
         if fila_series[col] != texto:
             raise IccInvalido(
@@ -165,6 +170,13 @@ def cociente(serie: dict[str, float], hasta: str, desde: str) -> float:
 def descargar(destino: Path) -> Path:
     """Baja la planilla a `destino`. **Sale a la red.**"""
     return red.bajar(URL, destino)
+
+
+def sello(ruta: Path, *, filas: Optional[int] = None) -> procedencia.Sello:
+    """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
+    return procedencia.sello(
+        "INE, Índice de Costo de la Construcción de Vivienda", ruta=Path(ruta), url=URL, filas=filas
+    )
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

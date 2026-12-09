@@ -158,3 +158,18 @@ def test_la_linea_de_comandos_rechaza_con_motivo(tmp_path, capsys):
     p.write_text("<html></html>", encoding="utf-8")
     assert main(["ver", str(p)]) == 1
     assert "rechazado" in capsys.readouterr().err
+
+
+def test_cada_tabla_trae_el_parrafo_que_dice_a_quien_aplica(calendario):
+    """Ordinal 18: dos cuadros con fechas distintas; el segundo es de las instituciones de asistencia médica."""
+    general, medicas = _seccion(calendario, 18)["tablas"][:2]
+    assert "Asistencia Médica" not in (general["contexto"] or "")
+    assert "Asistencia Médica" in medicas["contexto"]
+    assert general["filas"][0]["celdas"][0]["fecha"] != medicas["filas"][0]["celdas"][0]["fecha"]
+
+
+def test_ver_imprime_el_contexto_y_los_plazos_escritos_en_parrafos(capsys):
+    assert main(["ver", str(PAGINA), "18"]) == 0
+    assert "Asistencia Médica" in capsys.readouterr().out
+    assert main(["ver", str(PAGINA), "9"]) == 0
+    assert "15 de setiembre de 2026" in capsys.readouterr().out

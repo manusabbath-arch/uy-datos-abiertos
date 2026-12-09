@@ -92,6 +92,18 @@
   el laudo del Grupo 9 (abril: 117,71 contra 114,43 oficial) y este lector lee la oficial; junio, julio, agosto y
   octubre de 2017 son datos corregidos y salen en `corregidos`; la URL lleva la base. Un mes que falta, una cabecera
   corrida o una variación que no coincide rechaza la lectura.
+- **Revisión previa a la publicación.** Los doce lectores nuevos exponen `sello(ruta, ...)`, el sello de
+  procedencia (fuente, URL, fecha de la copia, sha256 y filas) que pide la regla 3 de `CONTRIBUTING.md`.
+  `bps_valores` lee las filas de la tabla de forma estructural y rechaza la respuesta si alguna no se puede leer (antes
+  la omitía), y deja afuera el indicador 31 (Unidad Indexada), que publica vigencias diarias que no sabe leer.
+  `dgi_vencimientos` devuelve el `contexto` de cada tabla (el ordinal 18 tiene dos cuadros con fechas distintas, el
+  segundo de las instituciones de asistencia médica) e imprime los plazos escritos en párrafos. `diea_tierra` acepta el
+  semestre como número entero; `dinagua` trata `NaN` e `Infinity` como ilegibles y rechaza horas con segundos (se
+  fusionan por minuto); `inac_hacienda`, `inale_leche` e `ine_icc` rechazan una fila con datos pero con año o fecha
+  inválidos en lugar de perderla, y una planilla angosta; `inia_grilla` rechaza coordenadas no finitas;
+  `inumet_avisos` valida la fecha de vencimiento entera. El manifiesto acepta un archivo por dataset (`recurso` puede
+  ser un diccionario) y `fuentes estado` ya no confunde los archivos de DIEA e INIA entre sí. El control semanal de
+  fuentes instala `openpyxl` y `xlrd`.
 - **`fuentes` y `verificar`**: las doce fuentes entran al manifiesto; `dinagua`, `ine_icc`, `inale_leche`, `inac_hacienda`, `inia_grilla`, `ine_ims`, `bps_valores`, `dgi_vencimientos`, `diea_tierra`, `impo_valores` e `ine_ipc` tienen
   adaptador y `inumet_avisos` queda en `PENDIENTES` (una lista vacía es legítima y el CI no puede ponerse rojo por buen
   tiempo).

@@ -37,7 +37,7 @@ import sys
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import hojas, red
+from uydatos import hojas, procedencia, red
 from uydatos.errores import DatosInvalidos
 
 PAGINA = "https://www.inac.uy/innovaportal/v/5541/37/innova.bs/precios"
@@ -103,6 +103,8 @@ def leer(ruta: Path) -> list[dict]:
     meses: dict[str, dict] = {}
     for n, f in enumerate(filas[PRIMERA_FILA_DE_DATOS:], PRIMERA_FILA_DE_DATOS + 1):
         if isinstance(f[0], bool) or not isinstance(f[0], (int, float)):
+            if _texto(f[2]) and any(isinstance(x, (int, float)) and not isinstance(x, bool) for x in f[3:16]):
+                raise HaciendaInvalida(f"{ruta.name}: fila {n}, el año {f[0]!r} de un mes con precios no es un número")
             continue
         donde = f"{ruta.name}: fila {n}"
         mes = _MESES.get((_texto(f[2]) or "").lower())
@@ -149,6 +151,11 @@ def url_vigente() -> str:
 def descargar(destino: Path, url: Optional[str] = None) -> Path:
     """Baja la planilla a `destino`. **Sale a la red.**"""
     return red.bajar(url or url_vigente(), destino)
+
+
+def sello(ruta: Path, *, url: Optional[str] = None, filas: Optional[int] = None) -> procedencia.Sello:
+    """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
+    return procedencia.sello("INAC, serie mensual de precios de hacienda", ruta=Path(ruta), url=url, filas=filas)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

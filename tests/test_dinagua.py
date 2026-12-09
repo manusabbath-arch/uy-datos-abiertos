@@ -221,3 +221,23 @@ def test_la_cli_rechaza_un_archivo_roto_y_devuelve_uno(tmp_path, capsys):
     ruta.write_text("[]", encoding="utf-8")
     assert dinagua.main(["resumen", str(ruta)]) == 1
     assert "rechazado" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("valor", ["NaN", "Infinity", "-Infinity", "nan"])
+def test_un_valor_no_finito_es_ilegible_y_no_una_medicion(tmp_path, valor):
+    eventos = [
+        {"date": "2026-12-09", "time": "00:00:00", "value": "2.5", "flag": "0"},
+        {"date": "2026-12-09", "time": "01:00:00", "value": valor, "flag": "0"},
+    ]
+    d = dinagua.leer_datos(_escribir(tmp_path, [_serie(eventos=eventos)]))
+    assert [x["valor"] for x in d["nivel"][0]["lecturas"]] == [2.5, None]
+    assert d["ilegibles"] == 1
+
+
+def test_dos_lecturas_con_segundos_distintos_no_se_fusionan_en_una(tmp_path):
+    eventos = [
+        {"date": "2026-12-09", "time": "10:00:05", "value": "1.0", "flag": "0"},
+        {"date": "2026-12-09", "time": "10:00:55", "value": "2.0", "flag": "0"},
+    ]
+    with pytest.raises(DinaguaInvalido, match="trae segundos"):
+        dinagua.leer_datos(_escribir(tmp_path, [_serie(eventos=eventos)]))

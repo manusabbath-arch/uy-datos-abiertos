@@ -151,3 +151,28 @@ def test_la_linea_de_comandos_lista_las_ultimas_vigencias(capsys):
 def test_la_linea_de_comandos_rechaza_con_motivo(capsys):
     assert main(["ver", "21", str(_f("bps_21_1991.html")), "--anio", "1991"]) == 1
     assert "rechazado" in capsys.readouterr().err
+
+
+def test_una_fila_con_otro_espaciado_no_se_pierde_en_silencio(tmp_path):
+    texto = _f("bps_21_2026.html").read_text(encoding="utf-8")
+    separado = texto.replace('</td><td class="celda-numero">', '</td>\n   <td class="celda-numero">')
+    assert separado != texto
+    p = tmp_path / "espaciado.html"
+    p.write_text(separado, encoding="utf-8")
+    assert leer(p, 21, 2026) == leer(_f("bps_21_2026.html"), 21, 2026)  # las dos filas, no solo una
+
+
+def test_una_fila_que_no_se_puede_leer_rechaza_la_respuesta_en_lugar_de_omitirla(tmp_path):
+    texto = _f("bps_21_2026.html").read_text(encoding="utf-8")
+    roto = texto.replace('<td class="celda-numero">$ 25.383,00', '<td class="otra-clase">$ 25.383,00', 1)
+    assert roto != texto
+    p = tmp_path / "roto.html"
+    p.write_text(roto, encoding="utf-8")
+    with pytest.raises(BpsInvalido, match="2 filas de datos y solo 1 se pueden leer"):
+        leer(p, 21, 2026)
+
+
+def test_la_unidad_indexada_no_se_soporta_porque_publica_vigencias_diarias(tmp_path):
+    assert 31 not in bps_valores.INDICADORES
+    with pytest.raises(BpsInvalido, match="indicador 31"):
+        descargar(31, tmp_path / "ui.html")

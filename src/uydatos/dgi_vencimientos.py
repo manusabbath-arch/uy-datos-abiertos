@@ -24,7 +24,10 @@ Las trampas, y por qué el lector las corta
 5. **No todo es una fecha.** Hay rangos («15 de abril al 31 de agosto», «Entre el 2 de enero y el 29 de mayo
    de 2026»), cuotas, dígitos de RUC («0-1-2-3», «4-5-6») y un cuadro residual sin rótulos de mes. Lo que no
    es una fecha única sale con `fecha: None` y su texto intacto; no se interpreta.
-6. **La página no trae fecha de actualización**: la copia vale desde que se bajó (la DGI prorroga por
+6. **Una tabla no dice a quién aplica; lo dice el párrafo anterior.** En el ordinal 18 hay dos cuadros con
+   fechas distintas, y el segundo es de las instituciones de asistencia médica colectiva. Cada tabla trae su
+   `contexto` (el párrafo que la precede), para no asociar un calendario con el grupo equivocado.
+7. **La página no trae fecha de actualización**: la copia vale desde que se bajó (la DGI prorroga por
    resolución a lo largo del año).
 
 Uso:
@@ -42,7 +45,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Optional, Sequence
 
-from uydatos import red
+from uydatos import procedencia, red
 from uydatos.errores import DatosInvalidos
 
 URL = (
@@ -172,7 +175,7 @@ def _notas(parrafos: list[str], donde: str) -> dict[str, str]:
     return notas
 
 
-def _tabla(crudo: dict, anio: int, notas: dict[str, str], donde: str) -> dict:
+def _tabla(crudo: dict, anio: int, notas: dict[str, str], donde: str, contexto: Optional[str] = None) -> dict:
     filas = crudo["filas"]
     if not filas:
         raise VencimientosInvalido(f"{donde}: tabla vacía")
@@ -213,7 +216,13 @@ def _tabla(crudo: dict, anio: int, notas: dict[str, str], donde: str) -> dict:
                     ],
                 }
             )
-    return {"caption": crudo["caption"], "mensual": es_mensual, "encabezado": encabezado, "filas": salida}
+    return {
+        "caption": crudo["caption"],
+        "contexto": contexto,
+        "mensual": es_mensual,
+        "encabezado": encabezado,
+        "filas": salida,
+    }
 
 
 def _anio(eventos: list[tuple[str, Any]]) -> Optional[int]:
@@ -250,9 +259,11 @@ def leer(ruta: Path) -> dict:
             elif actual is not None:
                 actual["titulo"] += f" / {valor}"
         elif clase == "tabla" and actual is not None:
-            actual["_crudas"].append({"tabla": valor, "notas": []})
+            actual["_crudas"].append({"tabla": valor, "notas": [], "contexto": actual.pop("_ultimo_p", None)})
         elif clase == "p" and actual is not None:
             actual["_parrafos"].append(valor)
+            if not _NOTA.match(valor):
+                actual["_ultimo_p"] = valor  # lo que dice a quién aplica la tabla que viene
             if actual["_crudas"] and _NOTA.match(valor):
                 actual["_crudas"][-1]["notas"].append(valor)
     if not secciones:
@@ -262,7 +273,10 @@ def leer(ruta: Path) -> dict:
         raise VencimientosInvalido(f"{ruta.name}: ordinales repetidos {ordinales}")
     for s in secciones:
         donde = f"{ruta.name}: ordinal {s['ordinal']}"
-        s["tablas"] = [_tabla(c["tabla"], anio, _notas(c["notas"], donde), donde) for c in s.pop("_crudas")]
+        s["tablas"] = [
+            _tabla(c["tabla"], anio, _notas(c["notas"], donde), donde, c["contexto"]) for c in s.pop("_crudas")
+        ]
+        s.pop("_ultimo_p", None)
         s["notas"] = [p for p in s.pop("_parrafos") if not _NOTA.match(p)]
     return {"anio": anio, "secciones": secciones}
 
@@ -274,6 +288,11 @@ def descargar(destino: Path) -> Path:
 
 def _resumen(celda: dict) -> str:
     return (celda["fecha"] or celda["texto"]) + (f" [{celda['resolucion']}]" if celda["resolucion"] else "")
+
+
+def sello(ruta: Path, *, filas: Optional[int] = None) -> procedencia.Sello:
+    """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
+    return procedencia.sello("DGI, calendario general de vencimientos", ruta=Path(ruta), url=URL, filas=filas)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -299,8 +318,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             continue
         print(f"{s['ordinal']}. {s['titulo']} ({len(s['tablas'])} tablas)")
         for t in s["tablas"]:
+            if t["contexto"]:
+                print("   >", t["contexto"][:140])
             for f in t["filas"]:
                 print("   ", f["etiqueta"] or "-", [_resumen(c) for c in f["celdas"]])
+        for nota in s["notas"]:
+            print("   nota:", nota[:200])
     return 0
 
 

@@ -163,3 +163,20 @@ def test_la_linea_de_comandos(capsys):
     assert "cociente 1.0511" in capsys.readouterr().out
     assert main(["ver", str(PLANILLA), "iccv", "2020-01", "2026-10"]) == 1
     assert "rechazado" in capsys.readouterr().err
+
+
+def test_una_planilla_de_una_sola_columna_se_rechaza_sin_un_indexerror(tmp_path):
+    p = tmp_path / "angosta.xlsx"
+    libro = openpyxl.Workbook()
+    h = libro.active
+    for fila in (
+        "Índice del Costo de la Construcción de Vivienda.",
+        "Nivel General",
+        "Base Junio 2023 = 100",
+        "Período: Enero 1976 -",
+    ):
+        h.append([fila])
+    h.append(["Mes y año"])
+    libro.save(p)
+    with pytest.raises(IccInvalido):
+        leer(p)

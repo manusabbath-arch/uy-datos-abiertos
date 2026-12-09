@@ -51,7 +51,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import red
+from uydatos import procedencia, red
 from uydatos.errores import DatosInvalidos
 
 URL = "https://www.impo.com.uy/valores"
@@ -265,6 +265,11 @@ def leer(ruta: Path) -> dict:
 def descargar(destino: Path) -> Path:
     """Baja la página a `destino`. **Sale a la red.**"""
     return red.bajar(URL, destino)
+
+
+def sello(ruta: Path, *, filas: Optional[int] = None) -> procedencia.Sello:
+    """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
+    return procedencia.sello("IMPO, valores de la UR, la URA y el CRA", ruta=Path(ruta), url=URL, filas=filas)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

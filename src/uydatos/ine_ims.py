@@ -32,7 +32,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import hojas, red
+from uydatos import hojas, procedencia, red
 from uydatos.errores import DatosInvalidos
 
 URL = (
@@ -114,6 +114,11 @@ def cociente(indice: dict[str, float], hasta: str, desde: str) -> float:
 def descargar(destino: Path) -> Path:
     """Baja la planilla a `destino`. **Sale a la red.**"""
     return red.bajar(URL, destino)
+
+
+def sello(ruta: Path, *, filas: Optional[int] = None) -> procedencia.Sello:
+    """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
+    return procedencia.sello("INE, Índice Medio de Salarios", ruta=Path(ruta), url=URL, filas=filas)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

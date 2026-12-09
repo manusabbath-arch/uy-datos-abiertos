@@ -197,3 +197,11 @@ def test_la_linea_de_comandos(capsys):
     salida = capsys.readouterr().out
     assert "# 298 meses, 2002-01 a 2026-10" in salida and "2026-10" in salida
     assert main(["ver", "no_existe.xls", "2026-01", "2026-02"]) == 1
+
+
+def test_un_mes_con_mediciones_y_la_fecha_en_texto_se_rechaza_en_lugar_de_perderse(tmp_path):
+    def romper(h):
+        h.cell(row=_fila(h, _serial(2026, 10)), column=2).value = "2026-10-01"
+
+    with pytest.raises(LecheInvalida, match="la fecha '2026-10-01' de un mes con mediciones no es un serial"):
+        leer(_copia(tmp_path, romper))

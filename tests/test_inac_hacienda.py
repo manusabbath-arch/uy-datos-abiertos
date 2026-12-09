@@ -205,3 +205,11 @@ def test_la_linea_de_comandos(capsys):
     assert main(["ver", str(PLANILLA), "2026-10", "2026-11"]) == 0
     assert "2026-11 novillo en pie 3.428 4ta balanza 6.131" in capsys.readouterr().out
     assert main(["ver", "no_existe.xlsx", "2026-01", "2026-02"]) == 1
+
+
+def test_un_mes_con_precios_y_el_anio_en_texto_se_rechaza_en_lugar_de_perderse(tmp_path):
+    def romper(h):
+        h.cell(row=_fila(h, 2026, "Nov"), column=1).value = "2026"
+
+    with pytest.raises(HaciendaInvalida, match="el año '2026' de un mes con precios no es un número"):
+        leer(_retocada(tmp_path, romper))

@@ -36,13 +36,15 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Optional, Sequence
 
-from uydatos import red
+from uydatos import procedencia, red
 from uydatos.errores import DatosInvalidos
 
 URL = "https://www.inumet.gub.uy/tiempo/avisos"
 CLAVES = ("date", "due_date", "title", "description", "active")
 
 _ETIQUETAS = re.compile(r"<[^>]*>")
+#: AAAA-MM-DD, con hora opcional; nada más después de la fecha
+_FECHA = re.compile(r"^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$")
 
 
 class AvisosInvalido(DatosInvalidos):
@@ -51,6 +53,8 @@ class AvisosInvalido(DatosInvalidos):
 
 def _fecha(valor: Any, campo: str, n: int, ruta: Path) -> date:
     try:
+        if not _FECHA.match(str(valor)):
+            raise ValueError(valor)
         return date.fromisoformat(str(valor)[:10])
     except ValueError:
         raise AvisosInvalido(f"{ruta.name}: aviso {n}, `{campo}` {valor!r} no es una fecha AAAA-MM-DD") from None
@@ -118,6 +122,11 @@ def vigentes(avisos: Sequence[dict], hoy: date) -> list[dict]:
 def descargar(destino: Path) -> Path:
     """Baja el JSON a `destino`. **Sale a la red.**"""
     return red.bajar(URL, destino)
+
+
+def sello(ruta: Path, *, filas: Optional[int] = None) -> procedencia.Sello:
+    """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
+    return procedencia.sello("INUMET, avisos meteorológicos vigentes", ruta=Path(ruta), url=URL, filas=filas)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

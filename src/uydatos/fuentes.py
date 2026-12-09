@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import argparse
 import sys
-from typing import Optional, Sequence, TypedDict
+from typing import Optional, Sequence, TypedDict, Union
 
 from uydatos import (
     ancap,
@@ -44,7 +44,8 @@ class Fuente(TypedDict):
     lector: str
     tipo: str  # "catalogo" | "url" | "offline" | "archivo"
     datasets: tuple[str, ...]
-    recurso: Optional[str]  # el nombre del ARCHIVO a buscar entre los recursos, si el lector lo usa
+    # el nombre del ARCHIVO a buscar entre los recursos, si el lector lo usa: uno solo o uno por dataset
+    recurso: Optional[Union[str, dict[str, str]]]
     medido: str  # AAAA-MM-DD, hora de Montevideo
     trampa: str  # una línea, la de la tabla del README
 
@@ -226,7 +227,10 @@ FUENTES: dict[str, Fuente] = {
         "lector": "diea_tierra",
         "tipo": "catalogo",
         "datasets": (diea_tierra.DATASET_COMPRAVENTAS, diea_tierra.DATASET_ARRENDAMIENTOS),
-        "recurso": diea_tierra.NOMBRE_ARRENDAMIENTOS,
+        "recurso": {
+            diea_tierra.DATASET_COMPRAVENTAS: diea_tierra.NOMBRE_COMPRAVENTAS,
+            diea_tierra.DATASET_ARRENDAMIENTOS: diea_tierra.NOMBRE_ARRENDAMIENTOS,
+        },
         "medido": "2026-12-09",
         "trampa": (
             "El CSV de compraventas no trae el departamento y parte los decimales (coma); el semestre 999 es sin "
@@ -295,7 +299,7 @@ FUENTES: dict[str, Fuente] = {
         "lector": "inia_grilla",
         "tipo": "catalogo",
         "datasets": tuple(inia_grilla.DATASETS.values()),
-        "recurso": inia_grilla.nombre_de_archivo("ibh", 2025),
+        "recurso": {d: inia_grilla.nombre_de_archivo(v, 2025) for v, d in inia_grilla.DATASETS.items()},
         "medido": "2026-12-09",
         "trampa": (
             "El recurso «ANR 2022» baja el archivo de PAD, el IBH de 2003 viene vacío, el formato (id, coordenadas) "
@@ -478,13 +482,14 @@ def deriva(lector: str) -> dict:
             lista = catalogo.recursos(dataset)
         except catalogo.CatalogoInvalido as e:
             raise catalogo.CatalogoInvalido(f"{lector}/{dataset}: {e}") from e
-        if f["recurso"]:
+        nombre = f["recurso"].get(dataset) if isinstance(f["recurso"], dict) else f["recurso"]
+        if nombre:
             # El lector reconoce su archivo por el nombre: exigir exactamente uno es lo que ya
             # hace `ancap.descargar()`, y dos candidatos significan que la fuente cambió.
-            elegidos = [r for r in lista if r["url"].split("?")[0].rsplit("/", 1)[-1] == f["recurso"]]
+            elegidos = [r for r in lista if r["url"].split("?")[0].rsplit("/", 1)[-1] == nombre]
             if len(elegidos) != 1:
                 raise catalogo.CatalogoInvalido(
-                    f"{lector}/{dataset}: {len(elegidos)} recursos para {f['recurso']}, se esperaba 1"
+                    f"{lector}/{dataset}: {len(elegidos)} recursos para {nombre}, se esperaba 1"
                 )
             elegido = elegidos[0]
         else:

@@ -44,7 +44,7 @@ import sys
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import red
+from uydatos import procedencia, red
 from uydatos.errores import DatosInvalidos
 
 DATASETS = {
@@ -172,6 +172,8 @@ def distancia_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 def celda_mas_cercana(datos: dict, lat: float, lon: float) -> tuple[dict, float]:
     """La celda cuyo centroide está más cerca de un punto, con la distancia en km. Un punto a más de
     `DISTANCIA_MAXIMA_KM` de todo centroide (fuera del país) se rechaza."""
+    if not (math.isfinite(lat) and math.isfinite(lon) and -90 <= lat <= 90 and -180 <= lon <= 180):
+        raise GrillaInvalida(f"({lat}, {lon}) no son coordenadas geográficas válidas")
     mejor = min(datos["celdas"], key=lambda c: distancia_km(lat, lon, c["lat"], c["lon"]))
     d = distancia_km(lat, lon, mejor["lat"], mejor["lon"])
     if d > DISTANCIA_MAXIMA_KM:
@@ -202,6 +204,13 @@ def descargar(variable: str, anio: int, destino: Path, url: Optional[str] = None
     if anio < PRIMER_ANIO:
         raise GrillaInvalida(f"año {anio}: la serie empieza en {PRIMER_ANIO}")
     return red.bajar(url or url_vigente(variable, anio), destino)
+
+
+def sello(ruta: Path, variable: str, anio: int, *, filas: Optional[int] = None) -> procedencia.Sello:
+    """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
+    return procedencia.sello(
+        f"INIA-GRAS, balance hídrico {variable.upper()} {anio}", ruta=Path(ruta), url=None, filas=filas
+    )
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

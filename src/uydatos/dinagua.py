@@ -42,13 +42,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 import unicodedata
 from datetime import date, time
 from pathlib import Path
 from typing import Any, Optional, Sequence
 
-from uydatos import red
+from uydatos import procedencia, red
 from uydatos.errores import DatosInvalidos
 from uydatos.salto_grande import distancia_km
 
@@ -69,9 +70,10 @@ class DinaguaInvalido(DatosInvalidos):
 
 def _numero(texto: Any) -> Optional[float]:
     try:
-        return float(texto)
+        v = float(texto)
     except (TypeError, ValueError):
         return None
+    return v if math.isfinite(v) else None  # NaN e Infinity no son una medición
 
 
 def _cargar(ruta: Path) -> Any:
@@ -94,6 +96,8 @@ def _lectura(ev: Any, donde: str) -> tuple[dict, bool, bool]:
         raise DinaguaInvalido(
             f"{donde}: lectura sin fecha u hora válidas ({ev.get('date')!r} {ev.get('time')!r})"
         ) from None
+    if hora.second or hora.microsecond:
+        raise DinaguaInvalido(f"{donde}: la hora {ev['time']!r} trae segundos y la lectura se fusiona por minuto")
     valor = _numero(ev.get("value"))
     sin_dato = valor == SIN_DATO
     ilegible = valor is None
@@ -241,6 +245,11 @@ def descargar_datos(destino: Path) -> Path:
 def descargar_reservas(destino: Path) -> Path:
     """Baja `/api/reservas`. **Sale a la red.**"""
     return red.bajar(URL_RESERVAS, destino)
+
+
+def sello(ruta: Path, *, url: Optional[str] = None, filas: Optional[int] = None) -> procedencia.Sello:
+    """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
+    return procedencia.sello("DINAGUA, Observatorio Hidrológico", ruta=Path(ruta), url=url, filas=filas)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

@@ -39,7 +39,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import hojas, red
+from uydatos import hojas, procedencia, red
 from uydatos.errores import DatosInvalidos
 
 PAGINA = "https://www.inale.org/estadisticas/remision-a-planta/"
@@ -79,7 +79,13 @@ def leer(ruta: Path) -> list[dict]:
         raise LecheInvalida(f"{ruta.name}: la cabecera es {cab}, se esperaba {CABECERA}")
     meses: dict[str, dict] = {}
     for n, f in enumerate(filas, 1):
-        if len(f) < 6 or isinstance(f[1], bool) or not isinstance(f[1], (int, float)):
+        if len(f) < 6:
+            continue
+        if isinstance(f[1], bool) or not isinstance(f[1], (int, float)):
+            if any(isinstance(x, (int, float)) and not isinstance(x, bool) for x in f[2:6]):
+                raise LecheInvalida(
+                    f"{ruta.name}: fila {n}, la fecha {f[1]!r} de un mes con mediciones no es un serial"
+                )
             continue
         d = _ORIGEN_EXCEL + timedelta(days=int(f[1]))
         donde = f"{ruta.name}: fila {n}"
@@ -132,6 +138,13 @@ def url_vigente() -> str:
 def descargar(destino: Path, url: Optional[str] = None) -> Path:
     """Baja la planilla a `destino`. **Sale a la red.**"""
     return red.bajar(url or url_vigente(), destino)
+
+
+def sello(ruta: Path, *, url: Optional[str] = None, filas: Optional[int] = None) -> procedencia.Sello:
+    """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
+    return procedencia.sello(
+        "INALE, remisión a planta y composición de la leche", ruta=Path(ruta), url=url, filas=filas
+    )
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

@@ -119,6 +119,7 @@ def test_el_decreto_de_la_ura_es_el_de_la_ur_del_mes_siguiente(datos):
 
 def test_el_cra_de_2026_es_el_cociente_del_ipc_de_los_meses_uno_y_trece_atras(datos):
     """Desde febrero de 2023 coincide en todos los meses (46); aca los de 2026. Antes no: ver el docstring."""
+    pytest.importorskip("openpyxl")  # el IPC es un XLSX: sin la extra `hojas` este cruce no corre
     ipc = ine_ipc.leer(FIXTURES / "ine_ipc_2022-2026.xlsx")["indice"]
     for m in range(1, 12):
         previo, hace_un_anio = (f"2025-{12:02d}", "2024-12") if m == 1 else (f"2026-{m - 1:02d}", f"2025-{m - 1:02d}")

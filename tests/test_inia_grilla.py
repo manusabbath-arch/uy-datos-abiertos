@@ -218,3 +218,17 @@ def test_la_linea_de_comandos_muestra_la_celda_mas_cercana(capsys):
     assert main(["ver", "ibh", str(_p("inia_gras_ibh2025_completo.csv")), "2025", "-34.9", "-56.2"]) == 0
     assert "2025-01" in capsys.readouterr().out
     assert main(["ver", "ibh", str(_p("inia_gras_ibh2003.csv")), "2003", "-34.9", "-56.2"]) == 1
+
+
+@pytest.mark.parametrize(
+    "lat, lon", [(float("nan"), -56.2), (-34.9, float("nan")), (float("inf"), 0.0), (-95.0, -56.2), (-34.9, 200.0)]
+)
+def test_unas_coordenadas_no_finitas_o_imposibles_se_rechazan_antes_de_elegir_una_celda(lat, lon):
+    datos = leer(_p("inia_gras_ibh2025_recorte.csv"), "ibh", 2025, celdas_esperadas=12)
+    with pytest.raises(GrillaInvalida, match="no son coordenadas geográficas válidas"):
+        celda_mas_cercana(datos, lat, lon)
+
+
+def test_la_linea_de_comandos_rechaza_un_nan(capsys):
+    assert main(["ver", "ibh", str(_p("inia_gras_ibh2025_completo.csv")), "2025", "nan", "-56.2"]) == 1
+    assert "rechazado" in capsys.readouterr().err

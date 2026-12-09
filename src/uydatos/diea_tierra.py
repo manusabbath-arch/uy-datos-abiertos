@@ -48,7 +48,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import hojas, red
+from uydatos import hojas, procedencia, red
 from uydatos.errores import DatosInvalidos
 
 DATASET_COMPRAVENTAS = "mgap-serie-precio-de-la-tierra-compraventas"
@@ -113,6 +113,15 @@ def _numero(valor: object, campo: str, donde: str) -> float:
     return float(valor)
 
 
+def _semestre(valor: object) -> str:
+    """`1`, `2` o `999` como texto, venga como texto o como número entero (`1.0`)."""
+    if isinstance(valor, bool):
+        return "?"
+    if isinstance(valor, (int, float)) and float(valor).is_integer():
+        return str(int(valor))
+    return str(valor).strip()
+
+
 def leer(ruta: Path, tipo: str) -> list[dict]:
     """Las filas de la planilla: `depto`, `departamento`, `anio`, `semestre` (`None` si es 999), `monto_usd`,
     `hectareas` y `contratos`. `tipo` es `compraventas` o `arrendamientos`."""
@@ -150,7 +159,7 @@ def leer(ruta: Path, tipo: str) -> list[dict]:
         anio = _entero(f[1], "ano", donde)
         if not 1990 <= anio <= 2100:
             raise TierraInvalido(f"{donde}: el año {anio} no es razonable")
-        sem = str(f[2]).strip()
+        sem = _semestre(f[2])
         if sem not in ("1", "2", "999"):
             raise TierraInvalido(f"{donde}: el semestre {f[2]!r} no es 1, 2 ni 999")
         semestre = None if sem == "999" else int(sem)
@@ -231,6 +240,13 @@ def url_vigente(tipo: str) -> str:
 def descargar(tipo: str, destino: Path, url: Optional[str] = None) -> Path:
     """Baja el XLSX a `destino`. **Sale a la red.**"""
     return red.bajar(url or url_vigente(tipo), destino)
+
+
+def sello(ruta: Path, tipo: str, *, filas: Optional[int] = None) -> procedencia.Sello:
+    """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
+    return procedencia.sello(
+        f"MGAP-DIEA, precio de la tierra: {tipo}", ruta=Path(ruta), url=_ORIGEN[tipo][2], filas=filas
+    )
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
