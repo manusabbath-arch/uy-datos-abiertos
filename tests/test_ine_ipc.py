@@ -110,3 +110,29 @@ def test_la_linea_de_comandos_muestra_el_cociente(capsys):
 def test_la_linea_de_comandos_rechaza_un_mes_inexistente(capsys):
     assert main(["ver", str(PLANILLA), "2025-10", "2030-01"]) == 1
     assert "rechazado" in capsys.readouterr().err
+
+
+def _filas(monkeypatch, cambio):
+    from uydatos import hojas, ine_ipc
+
+    filas = hojas.leer(PLANILLA)
+    cambio(filas)
+    monkeypatch.setattr(ine_ipc.hojas, "leer", lambda ruta, hoja=None: filas)
+
+
+def _ultima(filas) -> list:
+    return [f for f in filas if f and isinstance(f[0], datetime.datetime)][-1]
+
+
+@pytest.mark.parametrize("valor", [float("inf"), float("nan")])
+def test_un_indice_infinito_o_nan_se_rechaza(monkeypatch, valor):
+    _filas(monkeypatch, lambda filas: _ultima(filas).__setitem__(1, valor))
+    with pytest.raises(IpcInvalido, match="no es un número positivo"):
+        leer(PLANILLA)
+
+
+@pytest.mark.parametrize("valor", ["oops", True, float("inf")])
+def test_una_variacion_con_algo_que_no_es_un_numero_se_rechaza_en_lugar_de_saltearse(monkeypatch, valor):
+    _filas(monkeypatch, lambda filas: _ultima(filas).__setitem__(2, valor))
+    with pytest.raises(IpcInvalido, match="la variación .* no es un número"):
+        leer(PLANILLA)

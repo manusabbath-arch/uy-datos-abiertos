@@ -205,3 +205,32 @@ def test_un_mes_con_mediciones_y_la_fecha_en_texto_se_rechaza_en_lugar_de_perder
 
     with pytest.raises(LecheInvalida, match="la fecha '2026-10-01' de un mes con mediciones no es un serial"):
         leer(_copia(tmp_path, romper))
+
+
+def _filas(monkeypatch, cambio):
+    from uydatos import hojas
+
+    filas = hojas.leer(PLANILLA, "Listado Datos")
+    cambio(filas)
+    monkeypatch.setattr(inale_leche.hojas, "leer", lambda ruta, hoja=None: filas)
+
+
+def _ultima(filas) -> list:
+    return [f for f in filas if len(f) > 1 and isinstance(f[1], float)][-1]
+
+
+@pytest.mark.parametrize("serial", [1e20, 1e9, float("inf")])
+def test_un_serial_que_no_es_una_fecha_se_rechaza_sin_un_overflow(monkeypatch, serial):
+    _filas(monkeypatch, lambda filas: _ultima(filas).__setitem__(1, serial))
+    with pytest.raises(LecheInvalida, match="no es una fecha"):
+        leer(PLANILLA)
+
+
+def test_unas_mediciones_infinitas_se_rechazan_aunque_los_solidos_sean_infinitos_tambien(monkeypatch):
+    def cambiar(filas):
+        f = _ultima(filas)
+        f[2] = f[3] = float("inf")
+
+    _filas(monkeypatch, cambiar)
+    with pytest.raises(LecheInvalida, match="no es un número positivo"):
+        leer(PLANILLA)

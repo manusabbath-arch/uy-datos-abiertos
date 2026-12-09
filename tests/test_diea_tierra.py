@@ -266,3 +266,11 @@ def test_un_semestre_booleano_fraccionario_o_desconocido_se_rechaza(tmp_path, va
 
     with pytest.raises(TierraInvalido, match="no es 1, 2 ni 999"):
         leer(_retocada(tmp_path, ARRENDAMIENTOS, cambiar), "arrendamientos")
+
+
+def test_el_sello_registra_la_url_con_que_se_bajo_la_copia_y_no_la_de_respaldo():
+    from uydatos import diea_tierra
+
+    url = "https://x/recurso-nuevo/arrendamientos-por-departamento.xlsx"
+    assert diea_tierra.sello(ARRENDAMIENTOS, "arrendamientos", url=url)["url"] == url
+    assert diea_tierra.sello(ARRENDAMIENTOS, "arrendamientos")["url"] == diea_tierra.URL_ARRENDAMIENTOS

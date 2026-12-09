@@ -33,6 +33,7 @@ Uso:
 from __future__ import annotations
 
 import argparse
+import math
 import re
 import sys
 from datetime import date, timedelta
@@ -87,8 +88,11 @@ def leer(ruta: Path) -> list[dict]:
                     f"{ruta.name}: fila {n}, la fecha {f[1]!r} de un mes con mediciones no es un serial"
                 )
             continue
-        d = _ORIGEN_EXCEL + timedelta(days=int(f[1]))
         donde = f"{ruta.name}: fila {n}"
+        try:
+            d = _ORIGEN_EXCEL + timedelta(days=int(f[1]))
+        except (OverflowError, ValueError):
+            raise LecheInvalida(f"{donde}: el serial de fecha {f[1]!r} no es una fecha") from None
         if d.day != 1 or f[1] != int(f[1]):
             raise LecheInvalida(f"{donde}: {d} no es un primero de mes")
         clave = f"{d.year}-{d.month:02d}"
@@ -97,7 +101,7 @@ def leer(ruta: Path) -> list[dict]:
         valores = []
         for k, campo in zip((2, 3, 4, 5), ("litros", "sólidos", "grasa", "proteína")):
             v = f[k]
-            if isinstance(v, bool) or not isinstance(v, (int, float)) or not v > 0:
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or not v > 0:
                 raise LecheInvalida(f"{donde}: {clave}, {campo} {v!r} no es un número positivo")
             valores.append(float(v))
         litros, solidos, grasa, proteina = valores

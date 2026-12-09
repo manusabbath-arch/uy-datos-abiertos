@@ -133,7 +133,11 @@ def leer_datos(ruta: Path) -> dict:
         for n, s in enumerate(series, 1):
             donde = f"{nombre} {seccion}[{n}]"
             est = s.get("estacion") if isinstance(s, dict) else None
-            if not isinstance(est, dict) or not str(est.get("stationName") or "").strip():
+            if (
+                not isinstance(est, dict)
+                or not isinstance(est.get("stationName"), str)
+                or not est["stationName"].strip()
+            ):
                 raise DinaguaInvalido(f"{donde}: serie sin `estacion.stationName`")
             if not isinstance(s.get("events"), list):
                 raise DinaguaInvalido(f"{donde}: `events` no es una lista")

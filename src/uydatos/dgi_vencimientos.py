@@ -320,6 +320,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         for t in s["tablas"]:
             if t["contexto"]:
                 print("   >", t["contexto"][:140])
+            if t["caption"]:
+                print("   -", t["caption"])
             for f in t["filas"]:
                 print("   ", f["etiqueta"] or "-", [_resumen(c) for c in f["celdas"]])
         for nota in s["notas"]:

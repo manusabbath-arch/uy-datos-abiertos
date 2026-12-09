@@ -104,6 +104,14 @@
   `inumet_avisos` valida la fecha de vencimiento entera. El manifiesto acepta un archivo por dataset (`recurso` puede
   ser un diccionario) y `fuentes estado` ya no confunde los archivos de DIEA e INIA entre sí. El control semanal de
   fuentes instala `openpyxl` y `xlrd`.
+  Segunda pasada: los tres índices del INE y `inale_leche` rechazan celdas infinitas o `NaN`, fechas seriales que no son una
+  fecha (sin un `OverflowError`) y variaciones que no son un número; **el IMS trae la variación de febrero de 2000 como
+  texto con coma (`'-0,02'`)**, que antes se salteaba en silencio y ahora se lee y se verifica contra el índice;
+  `inac_hacienda` rechaza un año infinito; `inia_grilla` rechaza un `id` que no es un número; `bps_valores` convierte un
+  `zlib.error` en `BpsInvalido`; `dinagua` rechaza un nombre de estación que no es un texto; `dgi_vencimientos`
+  imprime el título de cada tabla; `impo_valores` muestra los dos CRA de 1974; `diea_tierra.sello` acepta la URL con que
+  se bajó la copia. No se monitorea la deriva de los archivos anuales posteriores a 2025 de `inia_grilla`: el manifiesto
+  compara el del último año cerrado.
 - **`fuentes` y `verificar`**: las doce fuentes entran al manifiesto; `dinagua`, `ine_icc`, `inale_leche`, `inac_hacienda`, `inia_grilla`, `ine_ims`, `bps_valores`, `dgi_vencimientos`, `diea_tierra`, `impo_valores` e `ine_ipc` tienen
   adaptador y `inumet_avisos` queda en `PENDIENTES` (una lista vacía es legítima y el CI no puede ponerse rojo por buen
   tiempo).

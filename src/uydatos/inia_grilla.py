@@ -147,9 +147,11 @@ def leer(ruta: Path, variable: str, anio: int, celdas_esperadas: int = CELDAS) -
                     raise GrillaInvalida(f"{donde}: {v} fuera de rango para {variable.upper()} ({mes} {k})")
                 valores[mes][k] = v
         ident = campos[posicion["id"]] if "id" in posicion else None
-        celdas.append(
-            {"lon": lon, "lat": lat, "id": int(ident) if ident not in (None, "") else None, "valores": valores}
-        )
+        try:
+            ident_num = int(ident) if ident not in (None, "") else None
+        except ValueError:
+            raise GrillaInvalida(f"{donde}: el id {ident!r} no es un número") from None
+        celdas.append({"lon": lon, "lat": lat, "id": ident_num, "valores": valores})
     if len(celdas) != celdas_esperadas:
         raise GrillaInvalida(
             f"{ruta.name}: trae {len(celdas)} celdas y se esperaban {celdas_esperadas} (la grilla tiene {CELDAS})"

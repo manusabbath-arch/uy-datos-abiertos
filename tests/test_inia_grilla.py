@@ -232,3 +232,9 @@ def test_unas_coordenadas_no_finitas_o_imposibles_se_rechazan_antes_de_elegir_un
 def test_la_linea_de_comandos_rechaza_un_nan(capsys):
     assert main(["ver", "ibh", str(_p("inia_gras_ibh2025_completo.csv")), "2025", "nan", "-56.2"]) == 1
     assert "rechazado" in capsys.readouterr().err
+
+
+def test_un_id_que_no_es_un_numero_se_rechaza_con_la_fila(tmp_path):
+    p = _con(tmp_path, "inia_gras_ibh2025_recorte.csv", lambda t: t.replace("\n0,", "\ncelda-0,", 1))
+    with pytest.raises(GrillaInvalida, match="fila 2: el id 'celda-0' no es un número"):
+        leer(p, "ibh", 2025, celdas_esperadas=12)

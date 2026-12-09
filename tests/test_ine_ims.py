@@ -136,3 +136,43 @@ def test_la_linea_de_comandos(capsys):
     assert "cociente 1.0594" in capsys.readouterr().out
     assert main(["ver", str(PLANILLA), "2025-10", "2031-01"]) == 1
     assert "rechazado" in capsys.readouterr().err
+
+
+def _filas_retocadas(monkeypatch, cambio):
+    from uydatos import hojas, ine_ims
+
+    filas = hojas.leer(PLANILLA)
+    cambio(filas)
+    monkeypatch.setattr(ine_ims.hojas, "leer", lambda ruta, hoja=None: filas)
+
+
+def _ultima(filas) -> list:
+    return next(f for f in filas if f and f[0] == 46296.0)  # 2026-10-01
+
+
+def test_la_variacion_de_febrero_de_2000_viene_como_texto_con_coma_y_se_lee_como_numero(datos):
+    assert datos["variacion_mensual"]["2000-02"] == pytest.approx(-0.02)
+
+
+@pytest.mark.parametrize("texto", ["oops", "1.5", "5%", "-"])
+def test_una_variacion_que_es_otro_texto_se_rechaza(monkeypatch, texto):
+    def cambiar(filas):
+        _ultima(filas)[2] = texto
+
+    _filas_retocadas(monkeypatch, cambiar)
+    with pytest.raises(ImsInvalido, match="no es un número"):
+        leer(PLANILLA)
+
+
+@pytest.mark.parametrize("valor", [float("inf"), float("nan")])
+def test_un_indice_infinito_o_nan_se_rechaza(monkeypatch, valor):
+    _filas_retocadas(monkeypatch, lambda filas: _ultima(filas).__setitem__(1, valor))
+    with pytest.raises(ImsInvalido, match="no es un número positivo"):
+        leer(PLANILLA)
+
+
+@pytest.mark.parametrize("serial", [1e9, 1e20, float("inf")])
+def test_un_serial_que_no_es_una_fecha_se_rechaza_sin_un_overflow(monkeypatch, serial):
+    _filas_retocadas(monkeypatch, lambda filas: _ultima(filas).__setitem__(0, serial))
+    with pytest.raises(ImsInvalido, match="no es una fecha"):
+        leer(PLANILLA)

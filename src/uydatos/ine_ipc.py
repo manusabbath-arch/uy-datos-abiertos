@@ -28,6 +28,7 @@ Uso:
 from __future__ import annotations
 
 import argparse
+import math
 import re
 import sys
 from datetime import datetime
@@ -48,6 +49,15 @@ TOLERANCIA_VARIACION = 0.01  # puntos porcentuales
 
 class IpcInvalido(DatosInvalidos):
     """La planilla no tiene la forma que el lector exige."""
+
+
+def _variacion(celda: object, donde: str) -> Optional[float]:
+    """La variación publicada: `None` solo si la celda está vacía; otra cosa que no sea un número se rechaza."""
+    if celda is None or celda == "":
+        return None
+    if isinstance(celda, bool) or not isinstance(celda, (int, float)) or not math.isfinite(celda):
+        raise IpcInvalido(f"{donde}: la variación {celda!r} no es un número")
+    return float(celda)
 
 
 def leer(ruta: Path) -> dict:
@@ -73,13 +83,11 @@ def leer(ruta: Path) -> dict:
         if clave in indice:
             raise IpcInvalido(f"{ruta.name}: {clave} aparece dos veces")
         valor = f[1] if len(f) > 1 else None
-        if isinstance(valor, bool) or not isinstance(valor, (int, float)) or not valor > 0:
+        if isinstance(valor, bool) or not isinstance(valor, (int, float)) or not math.isfinite(valor) or not valor > 0:
             raise IpcInvalido(f"{ruta.name}: {clave}, índice {valor!r} no es un número positivo")
         indice[clave] = float(valor)
         publicado = f[2] if len(f) > 2 else None
-        variacion[clave] = (
-            float(publicado) if isinstance(publicado, (int, float)) and not isinstance(publicado, bool) else None
-        )
+        variacion[clave] = _variacion(publicado, f"{ruta.name}: {clave}")
     if len(indice) < 24:
         raise IpcInvalido(f"{ruta.name}: trae {len(indice)} meses, no es la serie del IPC")
     meses = sorted(indice)

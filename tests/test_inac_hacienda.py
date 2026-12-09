@@ -213,3 +213,14 @@ def test_un_mes_con_precios_y_el_anio_en_texto_se_rechaza_en_lugar_de_perderse(t
 
     with pytest.raises(HaciendaInvalida, match="el año '2026' de un mes con precios no es un número"):
         leer(_retocada(tmp_path, romper))
+
+
+def test_un_anio_infinito_se_rechaza_sin_un_overflow(monkeypatch):
+    from uydatos import hojas
+
+    filas = hojas.leer(PLANILLA, "HACIENDA")
+    ultima = [f for f in filas[12:] if isinstance(f[0], (int, float))][-1]
+    ultima[0] = float("inf")
+    monkeypatch.setattr(inac_hacienda.hojas, "leer", lambda ruta, hoja=None: filas)
+    with pytest.raises(HaciendaInvalida, match="no es finito"):
+        leer(PLANILLA)

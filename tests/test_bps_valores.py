@@ -176,3 +176,13 @@ def test_la_unidad_indexada_no_se_soporta_porque_publica_vigencias_diarias(tmp_p
     assert 31 not in bps_valores.INDICADORES
     with pytest.raises(BpsInvalido, match="indicador 31"):
         descargar(31, tmp_path / "ui.html")
+
+
+def test_un_gzip_con_un_bloque_deflate_roto_se_rechaza_en_lugar_de_escapar_con_zlib_error(tmp_path):
+    comprimido = bytearray(gzip.compress(b"<html>" + b"x" * 400 + b"</html>"))
+    for i in range(14, 24):
+        comprimido[i] ^= 0xFF  # rompe el flujo de DEFLATE, no la cabecera
+    p = tmp_path / "roto.html"
+    p.write_bytes(bytes(comprimido))
+    with pytest.raises(BpsInvalido, match="gzip roto"):
+        leer(p, 21, 2026)

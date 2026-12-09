@@ -242,10 +242,10 @@ def descargar(tipo: str, destino: Path, url: Optional[str] = None) -> Path:
     return red.bajar(url or url_vigente(tipo), destino)
 
 
-def sello(ruta: Path, tipo: str, *, filas: Optional[int] = None) -> procedencia.Sello:
+def sello(ruta: Path, tipo: str, *, url: Optional[str] = None, filas: Optional[int] = None) -> procedencia.Sello:
     """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
     return procedencia.sello(
-        f"MGAP-DIEA, precio de la tierra: {tipo}", ruta=Path(ruta), url=_ORIGEN[tipo][2], filas=filas
+        f"MGAP-DIEA, precio de la tierra: {tipo}", ruta=Path(ruta), url=url or _ORIGEN[tipo][2], filas=filas
     )
 
 

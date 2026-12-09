@@ -173,3 +173,11 @@ def test_ver_imprime_el_contexto_y_los_plazos_escritos_en_parrafos(capsys):
     assert "Asistencia Médica" in capsys.readouterr().out
     assert main(["ver", str(PAGINA), "9"]) == 0
     assert "15 de setiembre de 2026" in capsys.readouterr().out
+
+
+def test_ver_imprime_el_titulo_de_cada_tabla_antes_de_sus_filas(capsys):
+    """Ordinal 16: IASS e IRPF tienen períodos distintos y las dos filas se llaman «Todos»."""
+    assert main(["ver", str(PAGINA), "16"]) == 0
+    salida = capsys.readouterr().out
+    assert salida.index("Contribuyentes de IASS:") < salida.index("Contribuyentes de IRPF:")
+    assert "15 de abril al 31 de agosto" in salida

@@ -32,6 +32,7 @@ Uso:
 from __future__ import annotations
 
 import argparse
+import math
 import re
 import sys
 from pathlib import Path
@@ -107,6 +108,8 @@ def leer(ruta: Path) -> list[dict]:
                 raise HaciendaInvalida(f"{ruta.name}: fila {n}, el año {f[0]!r} de un mes con precios no es un número")
             continue
         donde = f"{ruta.name}: fila {n}"
+        if not math.isfinite(f[0]):
+            raise HaciendaInvalida(f"{donde}: el año {f[0]!r} no es finito")
         mes = _MESES.get((_texto(f[2]) or "").lower())
         if mes is None or f[0] != int(f[0]):
             raise HaciendaInvalida(f"{donde}: el período {f[0]!r} {f[2]!r} no es «Año» y un mes abreviado")

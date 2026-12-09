@@ -294,7 +294,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print(f"# sin publicar: {', '.join(d['sin_publicar'])}")
     for f in d["filas"]:
         if f["mes"].startswith(f"{args.anio}-"):
-            print(f["mes"], f.get("ur"), f.get("ura"), f.get("cra"), f.get("decreto_ur"), f.get("decreto_ura"))
+            cra = (
+                f["cra"]
+                if "cra" in f
+                else f"{f.get('cra_industria_comercio')}/{f.get('cra_casa_habitacion')} (industria/casa)"
+            )
+            print(f["mes"], f.get("ur"), f.get("ura"), cra, f.get("decreto_ur"), f.get("decreto_ura"))
     return 0
 
 

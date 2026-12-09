@@ -45,6 +45,7 @@ import argparse
 import gzip
 import re
 import sys
+import zlib
 from pathlib import Path
 from typing import Optional, Sequence
 
@@ -93,7 +94,7 @@ def _texto(ruta: Path) -> str:
     if crudo[:2] == b"\x1f\x8b":
         try:
             crudo = gzip.decompress(crudo)
-        except (OSError, EOFError) as e:
+        except (OSError, EOFError, zlib.error) as e:
             raise BpsInvalido(f"{Path(ruta).name}: gzip roto ({e})") from None
     try:
         return crudo.decode("utf-8")

@@ -184,3 +184,11 @@ def test_la_linea_de_comandos_rechaza_con_motivo(tmp_path, capsys):
 
 def test_modulo_expone_la_url_de_la_fuente():
     assert impo_valores.URL == "https://www.impo.com.uy/valores"
+
+
+def test_ver_muestra_los_dos_cra_de_1974_en_lugar_de_none(capsys):
+    assert main(["ver", str(PAGINA), "1974"]) == 0
+    salida = capsys.readouterr().out
+    assert "1.7995/1.6396 (industria/casa)" in salida
+    assert main(["ver", str(PAGINA), "2026"]) == 0
+    assert "1.0487" in capsys.readouterr().out

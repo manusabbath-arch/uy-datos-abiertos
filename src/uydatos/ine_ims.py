@@ -14,9 +14,12 @@ Las trampas, y por qué el lector las corta
 3. **La precisión cambia al final de la serie**: los meses viejos traen todos los decimales
    (`0.90084953532128`) y los últimos vienen redondeados (`533.15`, variación `0.1`). La variación publicada se
    compara con la del índice con una tolerancia de dos centésimas de punto, por esa razón.
-4. **Un mes que falta rompe los cocientes**: se rechaza el archivo. Tampoco se acepta un mes repetido o un
+4. **Una variación publicada viene como texto.** La de febrero de 2000 es la cadena `'-0,02'` (con coma decimal) y
+   no el número `-0.02` de las demás. Se lee como número y se verifica igual contra el índice; cualquier otro texto en
+   esa columna rechaza el archivo.
+5. **Un mes que falta rompe los cocientes**: se rechaza el archivo. Tampoco se acepta un mes repetido o un
    índice no positivo.
-5. **El último mes es el último cerrado**: el IMS de un mes se publica semanas después.
+6. **El último mes es el último cerrado**: el IMS de un mes se publica semanas después.
 
 Uso:
     python -m uydatos.ine_ims bajar ims.xls
@@ -26,6 +29,7 @@ Uso:
 from __future__ import annotations
 
 import argparse
+import math
 import re
 import sys
 from datetime import date, timedelta
@@ -43,6 +47,7 @@ BASE = "Julio 2008 = 100"
 _BASE = re.compile(r"^Base\s+Julio\s+2008\s*=\s*100$", re.I)
 TOLERANCIA_VARIACION = 0.02  # puntos porcentuales (los últimos meses vienen redondeados)
 _ORIGEN_EXCEL = date(1899, 12, 30)
+_COMA = re.compile(r"^-?\d+,\d+$")
 
 
 class ImsInvalido(DatosInvalidos):
@@ -50,9 +55,25 @@ class ImsInvalido(DatosInvalidos):
 
 
 def _fecha(serial: float) -> date:
-    if serial != int(serial):
+    try:
+        dias = int(serial)
+        fecha = _ORIGEN_EXCEL + timedelta(days=dias)
+    except (OverflowError, ValueError):
+        raise ImsInvalido(f"el serial de fecha {serial!r} no es una fecha") from None
+    if serial != dias:
         raise ImsInvalido(f"el serial de fecha {serial!r} no es un día entero")
-    return _ORIGEN_EXCEL + timedelta(days=int(serial))
+    return fecha
+
+
+def _variacion(celda: object, donde: str) -> Optional[float]:
+    """La variación publicada: `None` solo si la celda está vacía; otra cosa que no sea un número se rechaza."""
+    if celda is None or celda == "":
+        return None
+    if isinstance(celda, str) and _COMA.match(celda.strip()):
+        return float(celda.strip().replace(",", "."))  # una celda de febrero de 2000: «-0,02» como texto
+    if isinstance(celda, bool) or not isinstance(celda, (int, float)) or not math.isfinite(celda):
+        raise ImsInvalido(f"{donde}: la variación {celda!r} no es un número")
+    return float(celda)
 
 
 def leer(ruta: Path) -> dict:
@@ -77,11 +98,11 @@ def leer(ruta: Path) -> dict:
         if clave in indice:
             raise ImsInvalido(f"{ruta.name}: {clave} aparece dos veces")
         valor = f[1] if len(f) > 1 else None
-        if isinstance(valor, bool) or not isinstance(valor, (int, float)) or not valor > 0:
+        if isinstance(valor, bool) or not isinstance(valor, (int, float)) or not math.isfinite(valor) or not valor > 0:
             raise ImsInvalido(f"{ruta.name}: {clave}, índice {valor!r} no es un número positivo")
         indice[clave] = float(valor)
         v = f[2] if len(f) > 2 else None
-        variacion[clave] = float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+        variacion[clave] = _variacion(v, f"{ruta.name}: {clave}")
     if len(indice) < 24:
         raise ImsInvalido(f"{ruta.name}: trae {len(indice)} meses, no es la serie del IMS")
     meses = sorted(indice)

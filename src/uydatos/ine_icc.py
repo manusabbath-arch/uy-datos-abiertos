@@ -38,6 +38,7 @@ Uso:
 from __future__ import annotations
 
 import argparse
+import math
 import re
 import sys
 from datetime import datetime
@@ -66,6 +67,15 @@ class IccInvalido(DatosInvalidos):
 
 def _clave(d: datetime) -> str:
     return f"{d.year}-{d.month:02d}"
+
+
+def _variacion(celda: object, donde: str) -> Optional[float]:
+    """La variación publicada: `None` solo si la celda está vacía; otra cosa que no sea un número se rechaza."""
+    if celda is None or celda == "":
+        return None
+    if isinstance(celda, bool) or not isinstance(celda, (int, float)) or not math.isfinite(celda):
+        raise IccInvalido(f"{donde}: la variación {celda!r} no es un número")
+    return float(celda)
 
 
 def leer(ruta: Path) -> dict:
@@ -128,11 +138,11 @@ def leer(ruta: Path) -> dict:
                 continue
             if mes in series[nombre]:
                 raise IccInvalido(f"{ruta.name}: {mes} aparece dos veces en {nombre}")
-            if isinstance(v, bool) or not isinstance(v, (int, float)) or not v > 0:
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or not v > 0:
                 raise IccInvalido(f"{ruta.name}: {mes}, {nombre} {v!r} no es un número positivo")
             series[nombre][mes] = float(v)
             pub = f[col + 1] if len(f) > col + 1 else None
-            variacion[nombre][mes] = float(pub) if isinstance(pub, (int, float)) and not isinstance(pub, bool) else None
+            variacion[nombre][mes] = _variacion(pub, f"{ruta.name}: {nombre} {mes}")
     for nombre, s in series.items():
         if len(s) < 24:
             raise IccInvalido(f"{ruta.name}: {nombre} trae {len(s)} meses, no es una serie del ICCV")

@@ -241,3 +241,11 @@ def test_dos_lecturas_con_segundos_distintos_no_se_fusionan_en_una(tmp_path):
     ]
     with pytest.raises(DinaguaInvalido, match="trae segundos"):
         dinagua.leer_datos(_escribir(tmp_path, [_serie(eventos=eventos)]))
+
+
+@pytest.mark.parametrize("nombre", [123, 4.5, ["X"], {"a": 1}, True, "   "])
+def test_un_nombre_de_estacion_que_no_es_un_texto_se_rechaza_sin_un_attributeerror(tmp_path, nombre):
+    serie = _serie()
+    serie["estacion"]["stationName"] = nombre
+    with pytest.raises(DinaguaInvalido, match="serie sin `estacion.stationName`"):
+        dinagua.leer_datos(_escribir(tmp_path, [serie]))
