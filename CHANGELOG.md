@@ -85,7 +85,14 @@
   «en 4ta balanza» no son comparables (el segundo vale 1,77 a 1,94 veces el primero) y la planilla no define el
   término. **Faena: no hay fuente tabular.** INAC la publica en un boletín semanal en PDF y el catálogo no tiene un
   dataset; no se lee.
-- **`fuentes` y `verificar`**: las once fuentes entran al manifiesto; `dinagua`, `inale_leche`, `inac_hacienda`, `inia_grilla`, `ine_ims`, `bps_valores`, `dgi_vencimientos`, `diea_tierra`, `impo_valores` e `ine_ipc` tienen
+- **`ine_icc`: el Índice de Costo de la Construcción de Vivienda del INE, tres series desde 1976.** Lee el XLSX del
+  INE (base junio 2023 = 100). Trampas medidas el 09/12/2026 y declaradas: **la serie de 610 meses desde 1976 es la de
+  «participación pública» (`iccv_pu`), no el índice general**, que nace en junio de 2023 junto con el privado; hay
+  **una versión oficial y otra recalculada**: el 09/09/2026 el INE publicó una estimación teórica de abril a julio con
+  el laudo del Grupo 9 (abril: 117,71 contra 114,43 oficial) y este lector lee la oficial; junio, julio, agosto y
+  octubre de 2017 son datos corregidos y salen en `corregidos`; la URL lleva la base. Un mes que falta, una cabecera
+  corrida o una variación que no coincide rechaza la lectura.
+- **`fuentes` y `verificar`**: las doce fuentes entran al manifiesto; `dinagua`, `ine_icc`, `inale_leche`, `inac_hacienda`, `inia_grilla`, `ine_ims`, `bps_valores`, `dgi_vencimientos`, `diea_tierra`, `impo_valores` e `ine_ipc` tienen
   adaptador y `inumet_avisos` queda en `PENDIENTES` (una lista vacía es legítima y el CI no puede ponerse rojo por buen
   tiempo).
   **Compatibilidad:** módulos nuevos; nada de lo existente cambia.

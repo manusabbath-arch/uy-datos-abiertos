@@ -37,6 +37,7 @@ lector conoce las trampas de su fuente, las documenta y levanta una excepción c
 | `uydatos.inac_hacienda` | INAC, serie mensual de precios de hacienda (XLSX del sitio) | Los precios del novillo, la vaca, la vaquillona y los ovinos en USD por kilo, mes por mes desde 1998 | La columna Fecha no coincide con Año y Mes; el mes viene como `Set` y `set`; «en pie» y «en 4ta balanza» no son comparables |
 | `uydatos.inale_leche` | INALE, remisión a planta y composición de la leche (XLS del sitio) | Litros, kilos de sólidos, grasa y proteína de la leche remitida a plantas, mes por mes desde 2002 | La URL cambia cada mes; los sólidos son una cuenta; parte de la serie es estimada y no dice qué meses |
 | `uydatos.inia_grilla` | INIA-GRAS, balance hídrico por grilla (catálogo de datos abiertos) | IBH, ANR y PAD por celda de 30 km, por década y mes, desde 2000 | El recurso «ANR 2022» baja el archivo de PAD; el IBH de 2003 viene vacío; el formato cambia entre años; es un modelo y no hay umbrales de sequía |
+| `uydatos.ine_icc` | INE, planilla del Índice de Costo de la Construcción de Vivienda (`www5.ine.gub.uy`) | El ICCV general, con participación pública y privado, mes por mes (la serie pública desde 1976), base junio 2023 = 100 | La serie larga no es el índice general; hay una versión oficial y otra recalculada por el laudo; meses de 2017 corregidos |
 | `uydatos.ine_ims` | INE, planilla del Índice Medio de Salarios (`www5.ine.gub.uy`) | El IMS nominal mes por mes desde 1968, base julio 2008 = 100 | Es un `.xls` con fechas seriales de Excel; los últimos meses vienen redondeados; no descuenta la inflación |
 | `uydatos.ine_ipc` | INE, planilla del IPC (`www5.ine.gub.uy`) | El IPC del total del país mes por mes desde 1937, base octubre 2022 = 100 | Un mes que falta rompe los cocientes y se rechaza; los espejos del catálogo están congelados |
 | `uydatos.salto_grande` | Comisión Técnica Mixta de Salto Grande (SOAP) | Estaciones hidrometeorológicas de la cuenca del río Uruguay | El arreglo SOAP encoded se llama `item`: buscar `Estacion` da lista vacía sin error. |
@@ -114,6 +115,7 @@ python -m uydatos.impo_valores bajar datos/valores.html && python -m uydatos.imp
 python -m uydatos.inac_hacienda bajar datos/hacienda.xlsx && python -m uydatos.inac_hacienda ver datos/hacienda.xlsx 2026-01 2026-11
 python -m uydatos.inale_leche bajar datos/remision.xls && python -m uydatos.inale_leche ver datos/remision.xls 2025-10 2026-10
 python -m uydatos.inia_grilla bajar ibh 2025 datos/ibh_2025.csv && python -m uydatos.inia_grilla ver ibh datos/ibh_2025.csv 2025 -34.9 -56.2
+python -m uydatos.ine_icc bajar datos/icc.xlsx && python -m uydatos.ine_icc ver datos/icc.xlsx iccv_pu 2025-10 2026-10
 python -m uydatos.ine_ims bajar datos/ims.xls && python -m uydatos.ine_ims ver datos/ims.xls 2025-10 2026-10
 python -m uydatos.ine_ipc bajar datos/ipc.xlsx && python -m uydatos.ine_ipc ver datos/ipc.xlsx 2025-10 2026-10
 python -m uydatos.salto_grande bajar datos/estaciones.xml

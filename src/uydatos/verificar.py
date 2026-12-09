@@ -47,6 +47,7 @@ from uydatos import (
     inac_hacienda,
     inale_leche,
     indec,
+    ine_icc,
     ine_ims,
     ine_ipc,
     inia,
@@ -255,6 +256,12 @@ def _de_inia_grilla(d: Path) -> dict:
     return {"ruta": ruta, **_forma([{"lon": c["lon"], "lat": c["lat"]} for c in celdas])}
 
 
+def _de_ine_icc(d: Path) -> dict:
+    """Los meses de la serie larga del ICCV: más de seiscientos desde 1976; un mes que falta rechaza la lectura."""
+    ruta = ine_icc.descargar(d / "icc.xlsx")
+    return {"ruta": ruta, **_serie(ine_icc.leer(ruta)["series"]["iccv_pu"])}
+
+
 def _de_ine_ims(d: Path) -> dict:
     """Los meses del IMS: más de setecientos desde 1968. Un mes que falta rechaza la lectura entera."""
     ruta = ine_ims.descargar(d / "ims.xls")
@@ -296,6 +303,7 @@ VERIFICAR: dict[str, Callable[[Path], dict]] = {
     "inac_hacienda": _de_inac_hacienda,
     "inale_leche": _de_inale_leche,
     "inia_grilla": _de_inia_grilla,
+    "ine_icc": _de_ine_icc,
     "ine_ims": _de_ine_ims,
     "ine_ipc": _de_ine_ipc,
     "inia": _de_inia,

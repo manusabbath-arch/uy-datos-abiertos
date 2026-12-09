@@ -303,6 +303,17 @@ FUENTES: dict[str, Fuente] = {
             "mediciones, y la fuente no declara umbrales de sequía."
         ),
     },
+    "ine_icc": {
+        "lector": "ine_icc",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-09",
+        "trampa": (
+            "La serie desde 1976 es la de participación pública, no el índice general (nace en 2023); hay una "
+            "serie oficial y otra recalculada por el laudo; meses de 2017 corregidos; base junio 2023 = 100."
+        ),
+    },
     "ine_ims": {
         "lector": "ine_ims",
         "tipo": "url",
