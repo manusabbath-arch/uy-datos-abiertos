@@ -1,6 +1,6 @@
 # Cambios
 
-## 0.21.5 — 2026-12-09
+## 0.22.1 — 2026-12-09
 
 - **`revisiones.revisadas` ya no pierde un cambio con `nan` o `inf`.** `_numero()` aceptaba
   `float("nan")` e `float("inf")`; después `abs(delta) > tolerancia` daba falso para `nan`, así que
@@ -14,6 +14,128 @@
   porque compara por posición. Ahora va en `columnas` con `{"nuevas": [], "idas": [], "orden":
   true}` y `markdown()` lo escribe como «mismo juego en otro orden». **Compatibilidad:** campo
   nuevo; los casos de columnas agregadas o quitadas no cambian.
+- **Corpus de fallos** (`docs/fallos.json`): once defectos reproducibles con categoría, lector,
+  origen, contrato, esperado, test, comando y limitaciones, y `tests/test_corpus_fallos.py` como
+  guarda de los punteros y del comando exacto. Dos tests se endurecieron para que el corpus no
+  prometa de más: la trampa de INUMET comprueba el contenido de la fila que sobrevive y los precios
+  de referencia de compras afirman tres grupos exactos.
+
+## 0.22.0 - 2026-12-09
+
+- **`dinagua`: nivel y caudal de los ríos de todo el país y las reservas de OSE.** Lee la API del
+  Observatorio Hidrológico (`/api/datos` y `/api/reservas`): 106 estaciones de nivel y 62 de caudal de seis
+  proveedores (DINAGUA, CTM, UTE, ANA, INA, OSE) y `cessHQ` y `cessQ`, que la fuente no explica. Es la única fuente que cubre
+  los ríos Negro, Santa Lucía, Cuareim, Tacuarembó y Yí y los embalses. Trampas medidas el 09/12/2026 y
+  declaradas: una estación llega **partida en trozos de un día que se repiten** (1.033 series son 168
+  estaciones; 803 lecturas repetidas, 3 con valor distinto, todas del proveedor `cessQ`, y gana el trozo
+  posterior); **`-999.0` es sin dato** y devuelve `None`; la altura **no es comparable entre estaciones**
+  porque el cero cambia; ninguna estación se llama «río Negro». No lee las secciones `estadoHidrologico*`,
+  `escorrentia` ni `cuencas`: su `ultima_fecha` es de 2025 para un mes de 2026 y no declaran qué significa cada
+  categoría. Solo trae unos 6 días: no hay historia.
+- **`inumet_avisos`: los avisos meteorológicos vigentes de INUMET.** Lee el JSON de
+  `inumet.gub.uy/tiempo/avisos`. El texto viene escapado dos veces (`&nbsp;` hace de separador de párrafos) y se
+  devuelve ya limpio y partido en `parrafos`; `active` llega como texto; `due_date` no trae hora. No deduce zonas,
+  umbrales ni colores que la fuente no declara. Una lista vacía es «sin avisos», no un error.
+- **`bcu`: la unidad reajustable (código 9900).** Vale lo mismo todos los días de un mes, fines de semana
+  incluidos (noviembre de 2026: 30 días a 1948,97, igual que IMPO), y el BCU publica el mes entero por
+  adelantado: el 09/12/2026 ya traía todo diciembre (1951,01) cuando IMPO no tenía esa fila.
+- **`impo_valores`: la UR, la URA y el CRA mes por mes desde agosto de 1974.** Lee `impo.com.uy/valores` (53 tablas
+  HTML). Trampas medidas el 09/12/2026 y declaradas: 3 celdas sin `</td>` y 11 sobrantes (se cierran como un
+  navegador, y una fila que no da el ancho se rechaza); la página es `iso-8859-1`; las columnas se identifican por
+  su encabezado porque 1974 tiene dos CRA; **9 celdas con typos de la fuente** (`$ 1,198,81`, `N$ 11.313.98`, un CRA con
+  dos coeficientes y `(1)`) salen `None` y se listan en `anomalias`; **antes de 1993 los valores están en `N$`** y no
+  se convierten (`ur_moneda`, `ura_moneda`); una celda puede traer dos decretos; y el decreto de la URA va
+  corrido un mes del de la UR. **El CRA no siempre es el cociente del IPC**: desde febrero de 2023 coincide (46 meses),
+  antes 253 de 622 meses difieren y entre 2018 y 2022 hasta 0,03; se devuelve el publicado, nunca recalculado.
+- **`ine_ipc`: el IPC del INE desde julio de 1937 (1.073 meses seguidos).** Lee la planilla del sitio del INE y no
+  los espejos del catálogo, congelados desde hace años. Base octubre 2022 = 100 en toda la serie (1937 vale
+  1,6e-7); un mes que falta, repetido, no positivo o con una variación publicada que no coincide con la del índice
+  rechaza la lectura. `cociente()` rechaza un mes fuera de la serie en vez de estimarlo.
+- **`dgi_vencimientos`: el calendario general de vencimientos de la DGI, con sus prórrogas.** Lee la página
+  «Vencimientos 2026. Calendario general actualizado» (28 ordinales, 23 tablas). Trampas medidas el 09/12/2026 y
+  declaradas: las tablas mensuales dicen «22» y el mes está en la columna; **el `data-title` de CEDE y NO CEDE está
+  corrido una columna** (enero viene rotulado «Dígitos»), así que se lee por posición de la cabecera; **el asterisco
+  es una prórroga** con su resolución (`956/2026`) y se reinicia en cada ordinal; el mes de la columna es el del
+  vencimiento y no el del período; los rangos y las cuotas salen con `fecha: None` y su texto. Las 181 fechas únicas
+  caen en día hábil y ninguna en feriado, que es el control que valida la lectura. La página no trae fecha de
+  actualización.
+- **`bps_valores`: el salario mínimo, la BPC, la BFC y la UR del BPS, mes por mes.** Lee el endpoint de la página
+  «Valores históricos» del BPS (`getValoresHistoricos`): el salario mínimo vale 25.383 desde julio de 2026, la BPC
+  6.864 desde enero. Trampas medidas el 09/12/2026 y declaradas: **un año sin datos devuelve la tabla actual sin
+  error** (el salario mínimo de 1991 sería el de 2026) y la respuesta dice qué año tiene seleccionado, que se
+  compara con el pedido; se verifica también el indicador que dice ser; **el servidor responde gzip sin que se lo
+  pidan**; `anio=0` es «Todos» y trae la historia entera en una llamada; antes de 1993 los valores están en `N$` y no
+  se convierten. **La UR del BPS y la de IMPO difieren en 8 de 405 meses** (septiembre de 2004: 242,88 contra 202,18):
+  no se decide cuál vale. La UR de diciembre de 2026 solo está en el BPS y en el BCU.
+- **`diea_tierra`: el precio de la tierra de DIEA, compraventas y arrendamientos por departamento y semestre.**
+  Lee los XLSX de los datasets `mgap-serie-precio-de-la-tierra-compraventas` y `-arrendamientos` (operaciones de 10 o
+  más hectáreas, de la DGR). Cruzado con el comunicado «Arrendamientos 2025» del MGAP: los totales (2.831 contratos,
+  900.696 ha, USD 133/ha al año) y los 18 departamentos coinciden. Trampas medidas el 09/12/2026 y declaradas: **el CSV
+  de compraventas no trae la columna del departamento** (911 filas de 19 departamentos sin decir cuál) y **parte cada
+  decimal en dos campos** (`88950,00`), por eso se lee el XLSX; **el semestre `999` es «sin dato» y se suma al año**
+  (en 2007 convive con 1 y 2); el código de departamento es la posición alfabética (verificada contra el cuadro del
+  MGAP); **Montevideo no tiene arrendamientos**; faltan 77 combinaciones de compraventas que no son ceros; el id del
+  recurso cambia al republicar y se resuelve por el nombre del archivo.
+- **`ine_ims`: el Índice Medio de Salarios del INE, 706 meses desde enero de 1968.** Lee el `.xls` del sitio del
+  INE (base julio 2008 = 100). Trampas medidas el 09/12/2026 y declaradas: **las fechas llegan como seriales de
+  Excel** (`24838.0` es 1968-01-01); la base es la misma para toda la serie (1968 vale 0,00016); los últimos meses
+  vienen redondeados (la variación se compara con tolerancia); un mes que falta, repetido, no positivo o con
+  variación que no coincide rechaza la lectura. Es nominal: no descuenta la inflación. El cociente de 12 meses a
+  octubre de 2026 (1,0594) coincide con el «Acum. 12 meses» que publica la hoja (5,94%).
+- **`inia_grilla`: el balance hídrico de INIA-GRAS (IBH, ANR y PAD) por celda de 30 km, desde 2000.** Lee los CSV de
+  los datasets `inia-ibh-por-grilla`, `inia-anr-por-grilla` e `inia-pad-por-grilla` (179 celdas, décadas y promedio
+  mensual). Son salidas de un modelo para una pastura en crecimiento, no mediciones, y la fuente no declara umbrales
+  de sequía: no se clasifica nada. Medido sobre los 81 archivos: **el recurso «ANR por grilla - 2022» baja
+  `inia_gras_pad2022.csv`** (media 70 contra 12 a 22 mm de otros años), por eso `descargar` busca el archivo por nombre
+  y lo rechaza; **`inia_gras_ibh2003.csv` viene con la cabecera y cero filas**; el formato cambia entre años (sin
+  `id` hasta 2020, coordenadas truncadas, con ocho y con catorce decimales), y la celda se identifica por sus
+  coordenadas redondeadas; las columnas `AAAA_MMD` no están en orden y el promedio del mes pondera por días; el año en
+  curso viene parcial; los valores fuera de rango (IBH y PAD de 0 a 100) rechazan el archivo.
+- **`inale_leche`: la remisión de leche a plantas de INALE, 298 meses desde 2002.** Lee la hoja `Listado Datos` del
+  `.xls` del INALE. Trampas medidas el 09/12/2026 y declaradas: **la URL cambia cada mes** (lleva el año y el mes de
+  subida) y se resuelve desde la página; las fechas son seriales de Excel; de las 5 hojas solo una es la tabla;
+  **los sólidos son una cuenta** (litros × 1,03 × (grasa + proteína), desvío menor a 0,001%) y se rechaza una fila que
+  no cierra; la fuente declara que 2015, 2016 y 2018 a 2023 son estimados pero no marca qué meses; abril y mayo de
+  2002 repiten el mismo valor; grasa y proteína son fracciones aunque el encabezado diga `(%)`.
+- **`inac_hacienda`: los precios de la hacienda gorda de INAC, 337 meses desde noviembre de 1998.** Lee la hoja
+  `HACIENDA` de la serie mensual (USD corrientes por kilo). Trampas medidas el 09/12/2026 y declaradas: **la columna
+  `Fecha` no coincide con `Año` y `Mes` en 37 de 88 filas** (se ignora); el mes viene como `Set` y como `set`; la
+  cabecera es de dos filas con celdas combinadas y se verifica el texto exacto de las 13 columnas; las series empiezan
+  en años distintos (4ta balanza en 2003, novillo de campo en 2017, ovejas en 2017) y antes son `None`; «en pie» y
+  «en 4ta balanza» no son comparables (el segundo vale 1,77 a 1,94 veces el primero) y la planilla no define el
+  término. **Faena: no hay fuente tabular.** INAC la publica en un boletín semanal en PDF y el catálogo no tiene un
+  dataset; no se lee.
+- **`ine_icc`: el Índice de Costo de la Construcción de Vivienda del INE, tres series desde 1976.** Lee el XLSX del
+  INE (base junio 2023 = 100). Trampas medidas el 09/12/2026 y declaradas: **la serie de 610 meses desde 1976 es la de
+  «participación pública» (`iccv_pu`), no el índice general**, que nace en junio de 2023 junto con el privado; hay
+  **una versión oficial y otra recalculada**: el 09/09/2026 el INE publicó una estimación teórica de abril a julio con
+  el laudo del Grupo 9 (abril: 117,71 contra 114,43 oficial) y este lector lee la oficial; junio, julio, agosto y
+  octubre de 2017 son datos corregidos y salen en `corregidos`; la URL lleva la base. Un mes que falta, una cabecera
+  corrida o una variación que no coincide rechaza la lectura.
+- **Revisión previa a la publicación.** Los doce lectores nuevos exponen `sello(ruta, ...)`, el sello de
+  procedencia (fuente, URL, fecha de la copia, sha256 y filas) que pide la regla 3 de `CONTRIBUTING.md`.
+  `bps_valores` lee las filas de la tabla de forma estructural y rechaza la respuesta si alguna no se puede leer (antes
+  la omitía), y deja afuera el indicador 31 (Unidad Indexada), que publica vigencias diarias que no sabe leer.
+  `dgi_vencimientos` devuelve el `contexto` de cada tabla (el ordinal 18 tiene dos cuadros con fechas distintas, el
+  segundo de las instituciones de asistencia médica) e imprime los plazos escritos en párrafos. `diea_tierra` acepta el
+  semestre como número entero; `dinagua` trata `NaN` e `Infinity` como ilegibles y rechaza horas con segundos (se
+  fusionan por minuto); `inac_hacienda`, `inale_leche` e `ine_icc` rechazan una fila con datos pero con año o fecha
+  inválidos en lugar de perderla, y una planilla angosta; `inia_grilla` rechaza coordenadas no finitas;
+  `inumet_avisos` valida la fecha de vencimiento entera. El manifiesto acepta un archivo por dataset (`recurso` puede
+  ser un diccionario) y `fuentes estado` ya no confunde los archivos de DIEA e INIA entre sí. El control semanal de
+  fuentes instala `openpyxl` y `xlrd`.
+  Segunda pasada: los tres índices del INE y `inale_leche` rechazan celdas infinitas o `NaN`, fechas seriales que no son una
+  fecha (sin un `OverflowError`) y variaciones que no son un número; **el IMS trae la variación de febrero de 2000 como
+  texto con coma (`'-0,02'`)**, que antes se salteaba en silencio y ahora se lee y se verifica contra el índice;
+  `inac_hacienda` rechaza un año infinito; `inia_grilla` rechaza un `id` que no es un número; `bps_valores` convierte un
+  `zlib.error` en `BpsInvalido`; `dinagua` rechaza un nombre de estación que no es un texto; `dgi_vencimientos`
+  imprime el título de cada tabla; `impo_valores` muestra los dos CRA de 1974; `diea_tierra.sello` acepta la URL con que
+  se bajó la copia. No se monitorea la deriva de los archivos anuales posteriores a 2025 de `inia_grilla`: el manifiesto
+  compara el del último año cerrado.
+- **`fuentes` y `verificar`**: las doce fuentes entran al manifiesto; `dinagua`, `ine_icc`, `inale_leche`, `inac_hacienda`, `inia_grilla`, `ine_ims`, `bps_valores`, `dgi_vencimientos`, `diea_tierra`, `impo_valores` e `ine_ipc` tienen
+  adaptador y `inumet_avisos` queda en `PENDIENTES` (una lista vacía es legítima y el CI no puede ponerse rojo por buen
+  tiempo).
+  **Compatibilidad:** módulos nuevos; nada de lo existente cambia.
 
 ## 0.21.4 - 2026-12-09
 

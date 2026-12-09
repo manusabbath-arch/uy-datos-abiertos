@@ -28,6 +28,18 @@ lector conoce las trampas de su fuente, las documenta y levanta una excepción c
 | `uydatos.inia` | INIA, estación Salto Grande | Lluvia y temperaturas diarias desde 1970, normales y anomalías | El día va de 9:00 a 9:00; un vacío es nulo, no cero. |
 | `uydatos.inumet` | INUMET, red nacional | Observaciones horarias de temperatura, lluvia, humedad, viento y presión en siete estaciones del país | La columna `estacion_id` trae el nombre y **puede traer el texto de un error del servidor**; la hora es UTC, no local. |
 | `uydatos.ina` | INA (Argentina), sistema de alerta del INFORM (`alerta.ina.gob.ar`) | Nivel y caudal del río Uruguay en las escalas de Prefectura (Salto Grande Arriba/Abajo y Concordia, desde 1931), con fecha de carga | El id es de **serie**, no de estación: por nombre se puede leer la estación 283 «CONCORDIA (DNCPVN-61…)», que es de Brasil. El API no valida el rango (200 con cuerpo vacío) ni declara la unidad; el caudal de Concordia (928) trae 3,5 meses de atraso y la cadena de cache sirve versiones viejas a la primera consulta del día. |
+| `uydatos.dinagua` | DINAGUA, Observatorio Hidrológico (`ambiente.gub.uy/dinagua-obh/api`) | Nivel y caudal de 106 estaciones de los ríos del país (Negro, Santa Lucía, Cuareim, Yí, Laguna Merín...) de seis proveedores, y las reservas de OSE; unos 6 días | **Una estación llega partida en trozos de un día que se repiten** (662 series son 106 estaciones; 3 de 803 lecturas repetidas con valor distinto). `-999.0` es sin dato, no un nivel. La altura **no es comparable entre estaciones** (el cero cambia) y ninguna se llama «río Negro»: se buscan por lugar. |
+| `uydatos.inumet_avisos` | INUMET, `inumet.gub.uy/tiempo/avisos` | Los avisos meteorológicos vigentes (JSON del sitio, sin histórico) | El texto viene escapado dos veces y `&nbsp;` hace de separador de párrafos; `active` es texto; `due_date` no trae hora. Una lista vacía no prueba calma: es lo que el sitio publica. No se deducen zonas ni colores. |
+| `uydatos.diea_tierra` | MGAP-DIEA, serie «Precio de la tierra» (catálogo de datos abiertos) | Compraventas y arrendamientos de campos de 10 o más hectáreas por departamento y semestre, con monto en USD, superficie y contratos | El CSV de compraventas no trae el departamento y parte los decimales; el semestre 999 es sin dato; una fila que falta no es un cero |
+| `uydatos.bps_valores` | BPS, valores históricos (`bps.gub.uy`) | El salario mínimo nacional, la BPC, la BFC y la UR mes por mes desde 1992 | Un año sin datos devuelve la tabla actual sin error; el servidor responde gzip sin que se lo pidan; antes de 1993 los valores están en `N$` |
+| `uydatos.dgi_vencimientos` | DGI, calendario general de vencimientos (`gub.uy/direccion-general-impositiva`) | Las fechas de cada obligación del año (CEDE, NO CEDE y por impuesto) con la resolución de cada prórroga | El mes está en la columna y el `data-title` está corrido; el asterisco se reinicia en cada ordinal; sin fecha de actualización |
+| `uydatos.impo_valores` | IMPO, `impo.com.uy/valores` | La UR, la URA y el CRA mes por mes desde 1974, con sus decretos | El HTML deja celdas sin cerrar, hay 9 typos de la fuente, antes de 1993 los valores están en `N$` y el CRA no siempre sale del IPC |
+| `uydatos.inac_hacienda` | INAC, serie mensual de precios de hacienda (XLSX del sitio) | Los precios del novillo, la vaca, la vaquillona y los ovinos en USD por kilo, mes por mes desde 1998 | La columna Fecha no coincide con Año y Mes; el mes viene como `Set` y `set`; «en pie» y «en 4ta balanza» no son comparables |
+| `uydatos.inale_leche` | INALE, remisión a planta y composición de la leche (XLS del sitio) | Litros, kilos de sólidos, grasa y proteína de la leche remitida a plantas, mes por mes desde 2002 | La URL cambia cada mes; los sólidos son una cuenta; parte de la serie es estimada y no dice qué meses |
+| `uydatos.inia_grilla` | INIA-GRAS, balance hídrico por grilla (catálogo de datos abiertos) | IBH, ANR y PAD por celda de 30 km, por década y mes, desde 2000 | El recurso «ANR 2022» baja el archivo de PAD; el IBH de 2003 viene vacío; el formato cambia entre años; es un modelo y no hay umbrales de sequía |
+| `uydatos.ine_icc` | INE, planilla del Índice de Costo de la Construcción de Vivienda (`www5.ine.gub.uy`) | El ICCV general, con participación pública y privado, mes por mes (la serie pública desde 1976), base junio 2023 = 100 | La serie larga no es el índice general; hay una versión oficial y otra recalculada por el laudo; meses de 2017 corregidos |
+| `uydatos.ine_ims` | INE, planilla del Índice Medio de Salarios (`www5.ine.gub.uy`) | El IMS nominal mes por mes desde 1968, base julio 2008 = 100 | Es un `.xls` con fechas seriales de Excel; los últimos meses vienen redondeados; no descuenta la inflación |
+| `uydatos.ine_ipc` | INE, planilla del IPC (`www5.ine.gub.uy`) | El IPC del total del país mes por mes desde 1937, base octubre 2022 = 100 | Un mes que falta rompe los cocientes y se rechaza; los espejos del catálogo están congelados |
 | `uydatos.salto_grande` | Comisión Técnica Mixta de Salto Grande (SOAP) | Estaciones hidrometeorológicas de la cuenca del río Uruguay | El arreglo SOAP encoded se llama `item`: buscar `Estacion` da lista vacía sin error. |
 | `uydatos.indec` | API de series de datos.gob.ar | IPC nacional de Argentina, base dic-2016 | La API sigue sirviendo las bases 2003 y 2008, discontinuadas. |
 | `uydatos.ibge` | API SIDRA del IBGE | IPCA de Brasil, número-índice | La tabla trae varias variables; una variación leída como índice no da error. |
@@ -94,6 +106,18 @@ python -m uydatos.bcu serie datos/bcu 2225
 python -m uydatos.ancap bajar datos/ancap.csv
 python -m uydatos.ancap serie datos/ancap.csv "GASOIL 50-S *"
 python -m uydatos.inia bajar datos/inia && python -m uydatos.inia resumen datos/inia
+python -m uydatos.dinagua bajar datos/dinagua && python -m uydatos.dinagua resumen datos/dinagua/datos.json "santa lucia"
+python -m uydatos.inumet_avisos bajar datos/avisos.json && python -m uydatos.inumet_avisos ver datos/avisos.json
+python -m uydatos.diea_tierra bajar arrendamientos datos/arrendamientos.xlsx && python -m uydatos.diea_tierra resumen arrendamientos datos/arrendamientos.xlsx Soriano
+python -m uydatos.bps_valores bajar 21 datos/salario_minimo.html && python -m uydatos.bps_valores ver 21 datos/salario_minimo.html
+python -m uydatos.dgi_vencimientos bajar datos/vencimientos.html && python -m uydatos.dgi_vencimientos ver datos/vencimientos.html 3
+python -m uydatos.impo_valores bajar datos/valores.html && python -m uydatos.impo_valores ver datos/valores.html 2026
+python -m uydatos.inac_hacienda bajar datos/hacienda.xlsx && python -m uydatos.inac_hacienda ver datos/hacienda.xlsx 2026-01 2026-11
+python -m uydatos.inale_leche bajar datos/remision.xls && python -m uydatos.inale_leche ver datos/remision.xls 2025-10 2026-10
+python -m uydatos.inia_grilla bajar ibh 2025 datos/ibh_2025.csv && python -m uydatos.inia_grilla ver ibh datos/ibh_2025.csv 2025 -34.9 -56.2
+python -m uydatos.ine_icc bajar datos/icc.xlsx && python -m uydatos.ine_icc ver datos/icc.xlsx iccv_pu 2025-10 2026-10
+python -m uydatos.ine_ims bajar datos/ims.xls && python -m uydatos.ine_ims ver datos/ims.xls 2025-10 2026-10
+python -m uydatos.ine_ipc bajar datos/ipc.xlsx && python -m uydatos.ine_ipc ver datos/ipc.xlsx 2025-10 2026-10
 python -m uydatos.salto_grande bajar datos/estaciones.xml
 python -m uydatos.salto_grande cerca datos/estaciones.xml -31.383 -57.960
 python -m uydatos.indec bajar datos/ipc_ar.json

@@ -93,3 +93,45 @@ def test_cada_fuente_del_manifiesto_resuelve_a_un_recurso():
             continue
         r = fuentes.deriva(nombre)
         assert len(r["detalle"]) == len(f["datasets"]), (nombre, r)
+
+
+def test_deriva_busca_el_archivo_de_cada_dataset_por_separado(monkeypatch):
+    """DIEA e INIA tienen varios datasets y un archivo distinto en cada uno."""
+    from uydatos import diea_tierra, inia_grilla
+
+    por_dataset = {
+        diea_tierra.DATASET_COMPRAVENTAS: diea_tierra.NOMBRE_COMPRAVENTAS,
+        diea_tierra.DATASET_ARRENDAMIENTOS: diea_tierra.NOMBRE_ARRENDAMIENTOS,
+    }
+    monkeypatch.setattr(
+        catalogo,
+        "recursos",
+        lambda dataset: [
+            {"nombre": "x", "url": f"https://x/{por_dataset[dataset]}", "formato": "XLSX", "modificado": "2026-01-01"}
+        ],
+    )
+    r = fuentes.deriva("diea_tierra")
+    assert [d["dataset"] for d in r["detalle"]] == list(por_dataset)
+    assert fuentes.FUENTES["inia_grilla"]["recurso"] == {
+        d: inia_grilla.nombre_de_archivo(v, 2025) for v, d in inia_grilla.DATASETS.items()
+    }
+    assert len(set(fuentes.FUENTES["inia_grilla"]["recurso"].values())) == 3  # uno distinto por variable
+
+
+def test_deriva_rechaza_si_el_archivo_de_un_dataset_es_el_de_otro(monkeypatch):
+    from uydatos import diea_tierra
+
+    monkeypatch.setattr(
+        catalogo,
+        "recursos",
+        lambda dataset: [
+            {
+                "nombre": "x",
+                "url": f"https://x/{diea_tierra.NOMBRE_ARRENDAMIENTOS}",
+                "formato": "XLSX",
+                "modificado": "2026-01-01",
+            }
+        ],
+    )
+    with pytest.raises(catalogo.CatalogoInvalido, match="compraventas-por-semestre"):
+        fuentes.deriva("diea_tierra")

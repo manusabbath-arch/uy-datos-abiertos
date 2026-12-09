@@ -5,6 +5,11 @@ Monedas declaradas (códigos y nombres tal como los devuelve `awsbcumonedas`):
 - **2225, DLS. USA BILLETE**.
 - **9800, UNIDAD INDEXADA**: sigue al IPC de Uruguay día a día. Sirve de deflactor para comparar
   pesos de dos fechas sin bajar el IPC del INE aparte (`a_pesos_de`).
+- **9900, UNIDAD REAJUSTAB** (U.R.): vale lo mismo todos los días de un mes, fines de semana y feriados
+  incluidos (noviembre de 2026: 30 días a 1948,97, el mismo valor que publica IMPO). Cambia el 1 de cada
+  mes, y el BCU publica el mes entero por adelantado: el 09/12/2026 ya traía todo diciembre (1951,01), días
+  futuros incluidos, mientras IMPO todavía no tenía la fila de diciembre. Un día futuro de la UR no es una
+  lectura de hoy: quien la use debe mirar de qué mes es.
 - **501, PESO ARG.BILLETE** y **1001, REAL BILLETE**: las monedas de las dos fronteras. Con el
   IPC de cada país (`uydatos.indec`, `uydatos.ibge`) arman el tipo de cambio real bilateral.
 
@@ -49,6 +54,7 @@ URL = "https://cotizaciones.bcu.gub.uy/wscotizaciones/servlet/awsbcucotizaciones
 MONEDAS = {
     2225: "DLS. USA BILLETE",
     9800: "UNIDAD INDEXADA",
+    9900: "UNIDAD REAJUSTAB",
     501: "PESO ARG.BILLETE",
     1001: "REAL BILLETE",
     1111: "EURO",
