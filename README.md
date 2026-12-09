@@ -28,6 +28,8 @@ lector conoce las trampas de su fuente, las documenta y levanta una excepción c
 | `uydatos.inia` | INIA, estación Salto Grande | Lluvia y temperaturas diarias desde 1970, normales y anomalías | El día va de 9:00 a 9:00; un vacío es nulo, no cero. |
 | `uydatos.inumet` | INUMET, red nacional | Observaciones horarias de temperatura, lluvia, humedad, viento y presión en siete estaciones del país | La columna `estacion_id` trae el nombre y **puede traer el texto de un error del servidor**; la hora es UTC, no local. |
 | `uydatos.ina` | INA (Argentina), sistema de alerta del INFORM (`alerta.ina.gob.ar`) | Nivel y caudal del río Uruguay en las escalas de Prefectura (Salto Grande Arriba/Abajo y Concordia, desde 1931), con fecha de carga | El id es de **serie**, no de estación: por nombre se puede leer la estación 283 «CONCORDIA (DNCPVN-61…)», que es de Brasil. El API no valida el rango (200 con cuerpo vacío) ni declara la unidad; el caudal de Concordia (928) trae 3,5 meses de atraso y la cadena de cache sirve versiones viejas a la primera consulta del día. |
+| `uydatos.dinagua` | DINAGUA, Observatorio Hidrológico (`ambiente.gub.uy/dinagua-obh/api`) | Nivel y caudal de 106 estaciones de los ríos del país (Negro, Santa Lucía, Cuareim, Yí, Laguna Merín...) de seis proveedores, y las reservas de OSE; unos 6 días | **Una estación llega partida en trozos de un día que se repiten** (662 series son 106 estaciones; 3 de 803 lecturas repetidas con valor distinto). `-999.0` es sin dato, no un nivel. La altura **no es comparable entre estaciones** (el cero cambia) y ninguna se llama «río Negro»: se buscan por lugar. |
+| `uydatos.inumet_avisos` | INUMET, `inumet.gub.uy/tiempo/avisos` | Los avisos meteorológicos vigentes (JSON del sitio, sin histórico) | El texto viene escapado dos veces y `&nbsp;` hace de separador de párrafos; `active` es texto; `due_date` no trae hora. Una lista vacía no prueba calma: es lo que el sitio publica. No se deducen zonas ni colores. |
 | `uydatos.salto_grande` | Comisión Técnica Mixta de Salto Grande (SOAP) | Estaciones hidrometeorológicas de la cuenca del río Uruguay | El arreglo SOAP encoded se llama `item`: buscar `Estacion` da lista vacía sin error. |
 | `uydatos.indec` | API de series de datos.gob.ar | IPC nacional de Argentina, base dic-2016 | La API sigue sirviendo las bases 2003 y 2008, discontinuadas. |
 | `uydatos.ibge` | API SIDRA del IBGE | IPCA de Brasil, número-índice | La tabla trae varias variables; una variación leída como índice no da error. |
@@ -94,6 +96,8 @@ python -m uydatos.bcu serie datos/bcu 2225
 python -m uydatos.ancap bajar datos/ancap.csv
 python -m uydatos.ancap serie datos/ancap.csv "GASOIL 50-S *"
 python -m uydatos.inia bajar datos/inia && python -m uydatos.inia resumen datos/inia
+python -m uydatos.dinagua bajar datos/dinagua && python -m uydatos.dinagua resumen datos/dinagua/datos.json "santa lucia"
+python -m uydatos.inumet_avisos bajar datos/avisos.json && python -m uydatos.inumet_avisos ver datos/avisos.json
 python -m uydatos.salto_grande bajar datos/estaciones.xml
 python -m uydatos.salto_grande cerca datos/estaciones.xml -31.383 -57.960
 python -m uydatos.indec bajar datos/ipc_ar.json

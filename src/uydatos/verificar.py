@@ -34,6 +34,7 @@ from uydatos import (
     catalogo,
     censo,
     compras,
+    dinagua,
     elecciones,
     errores,
     fuentes,
@@ -199,12 +200,23 @@ def _de_ursea(d: Path) -> dict:
     return {"ruta": d, **_forma(ursea.leer_ppi(rutas["ppi"])["filas"])}
 
 
+def _de_dinagua(d: Path) -> dict:
+    """Las estaciones de nivel: una respuesta sin ninguna no es una fuente sana, y se mide sobre lo fusionado.
+
+    Cuenta estaciones y no series: 662 series de nivel son 106 estaciones, y si el lector dejara de fusionar el
+    número se multiplicaría por seis sin que ningún campo cambiara de nombre."""
+    ruta = dinagua.descargar_datos(d / "datos.json")
+    datos = dinagua.leer_datos(ruta)
+    return {"ruta": ruta, **_forma([{"nombre": e["nombre"], "proveedor": e["proveedor"]} for e in datos["nivel"]])}
+
+
 VERIFICAR: dict[str, Callable[[Path], dict]] = {
     "ancap": _de_ancap,
     "ancap_ventas": _de_ancap_ventas,
     "bcu": _de_bcu,
     "censo": _de_censo,
     "compras": _de_compras,
+    "dinagua": _de_dinagua,
     "elecciones": _de_elecciones,
     "ibge": _de_ibge,
     "ina": _de_ina,
@@ -222,6 +234,10 @@ PENDIENTES: dict[str, str] = {
     "feriados": "no lee una fuente: calcula los feriados desde las leyes",
     "hojas": "necesita un archivo de planilla",
     "ideuy": "necesita una dirección",
+    "inumet_avisos": (
+        "una lista vacía es legítima (sin avisos vigentes): `_forma` la rechazaría y el CI se pondría rojo por "
+        "buen tiempo, un rojo del clima y no de la fuente. La forma la fija `tests/test_inumet_avisos.py`"
+    ),
     "mides": "necesita un número de indicador",
     "observatorio": "necesita un slug de indicador",
     "ose": (

@@ -95,6 +95,28 @@ FUENTES: dict[str, Fuente] = {
             "mezclados; el ZIP cambia de estructura entre años."
         ),
     },
+    "dinagua": {
+        "lector": "dinagua",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-09",
+        "trampa": (
+            "Cada estación llega partida en trozos de un día que se repiten (3 de 803 lecturas con valor "
+            "distinto), el -999.0 es sin dato, y la altura no es comparable entre estaciones: el cero cambia."
+        ),
+    },
+    "inumet_avisos": {
+        "lector": "inumet_avisos",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-09",
+        "trampa": (
+            "El texto viene escapado dos veces (`&nbsp;` hace de separador de párrafos), `active` es texto y "
+            "`due_date` no trae hora. Una lista vacía no prueba calma: es lo que el sitio publica."
+        ),
+    },
     "elecciones": {
         "lector": "elecciones",
         "tipo": "catalogo",

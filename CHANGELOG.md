@@ -1,5 +1,26 @@
 # Cambios
 
+## Sin publicar
+
+- **`dinagua`: nivel y caudal de los ríos de todo el país y las reservas de OSE.** Lee la API del
+  Observatorio Hidrológico (`/api/datos` y `/api/reservas`): 106 estaciones de nivel y 62 de caudal de seis
+  proveedores (DINAGUA, CTM, UTE, ANA, INA, OSE) y `cessHQ` y `cessQ`, que la fuente no explica. Es la única fuente que cubre
+  los ríos Negro, Santa Lucía, Cuareim, Tacuarembó y Yí y los embalses. Trampas medidas el 09/12/2026 y
+  declaradas: una estación llega **partida en trozos de un día que se repiten** (1.033 series son 168
+  estaciones; 803 lecturas repetidas, 3 con valor distinto, todas del proveedor `cessQ`, y gana el trozo
+  posterior); **`-999.0` es sin dato** y devuelve `None`; la altura **no es comparable entre estaciones**
+  porque el cero cambia; ninguna estación se llama «río Negro». No lee las secciones `estadoHidrologico*`,
+  `escorrentia` ni `cuencas`: su `ultima_fecha` es de 2025 para un mes de 2026 y no declaran qué significa cada
+  categoría. Solo trae unos 6 días: no hay historia.
+- **`inumet_avisos`: los avisos meteorológicos vigentes de INUMET.** Lee el JSON de
+  `inumet.gub.uy/tiempo/avisos`. El texto viene escapado dos veces (`&nbsp;` hace de separador de párrafos) y se
+  devuelve ya limpio y partido en `parrafos`; `active` llega como texto; `due_date` no trae hora. No deduce zonas,
+  umbrales ni colores que la fuente no declara. Una lista vacía es «sin avisos», no un error.
+- **`fuentes` y `verificar`**: las dos fuentes entran al manifiesto; `dinagua` tiene adaptador y
+  `inumet_avisos` queda en `PENDIENTES` (una lista vacía es legítima y el CI no puede ponerse rojo por buen
+  tiempo).
+  **Compatibilidad:** módulos nuevos; nada de lo existente cambia.
+
 ## 0.21.4 - 2026-12-09
 
 - **`compras`: cada adjudicación trae `fecha_adjudicacion`, la de `awards[].date`.** `fecha` sigue

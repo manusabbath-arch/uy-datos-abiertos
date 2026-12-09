@@ -14,7 +14,9 @@ Módulos:
 - `ancap_ventas` — cantidad de ventas de combustibles por mercado, producto y mes.
 - `inia`         — clima diario de INIA Salto Grande, con normales y anomalías.
 - `salto_grande` — estaciones hidrometeorológicas de la CTM de Salto Grande.
-- `inumet`       — observaciones meteorológicas horarias de INUMET, en siete estaciones.
+- `inumet`       - observaciones meteorológicas horarias de INUMET, en siete estaciones.
+- `inumet_avisos` - los avisos meteorológicos vigentes de INUMET (JSON del sitio, sin histórico).
+- `dinagua`      - nivel y caudal de los ríos del país y reservas de OSE (Observatorio Hidrológico), ~6 días.
 - `ina`          — nivel y caudal del río Uruguay (API del INFORM de la INA), con fecha de carga.
 - `indec`        — IPC nacional de Argentina (API de series de datos.gob.ar).
 - `ibge`         — IPCA de Brasil (API SIDRA del IBGE).
