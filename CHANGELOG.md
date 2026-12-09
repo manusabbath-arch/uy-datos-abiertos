@@ -1,6 +1,6 @@
 # Cambios
 
-## Sin publicar
+## 0.21.4 - 2026-12-09
 
 - **`compras`: cada adjudicación trae `fecha_adjudicacion`, la de `awards[].date`.** `fecha` sigue
   siendo la del registro publicado, que es la que ordena los archivos por mes. No son lo mismo y no
