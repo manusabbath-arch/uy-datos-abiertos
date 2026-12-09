@@ -13,6 +13,16 @@
   - `impo_valores ver` muestra la moneda de cada monto (`$` o `N$`) y un guion cuando la fuente no publicó el valor;
     1975 mezcla las dos monedas y antes salían como números sueltos.
 
+- **`dinagua`: la serie propia, porque la API trae seis días y no tiene historia.** `acumular()` suma a un SQLite lo
+  que trae cada copia de `/api/datos` sin repetir lo que ya estaba; una lectura que llega distinta para un instante
+  guardado reemplaza a la anterior (el posterior es la corrección) y queda en la tabla `revisiones` con lo que decía
+  antes, y los días sin ninguna lectura entre la primera y la última salen como `huecos`, sin rellenar. La identidad de
+  la estación es variable, proveedor, id y nombre: `Fray Marcos` de DINAGUA y de `cessQ` son dos. El esquema usa
+  `WITHOUT ROWID` y el instante como entero `AAAAMMDDHHMM`: medido sobre seis días (44.854 lecturas), 6,2 MB con la
+  tabla normal contra 2,4 MB así, que a un año son ~165 MB. `capturar()` baja y acumula en un paso (es lo que corre a
+  diario) y `python -m uydatos.dinagua capturar|serie` lo hace desde la línea de comandos. Una estación que cambia de
+  unidad rechaza la captura entera: la transacción no deja nada a medias.
+
 ## 0.22.1 — 2026-12-09
 
 - **`revisiones.revisadas` ya no pierde un cambio con `nan` o `inf`.** `_numero()` aceptaba
