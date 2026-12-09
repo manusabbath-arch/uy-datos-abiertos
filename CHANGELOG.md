@@ -1,6 +1,6 @@
 # Cambios
 
-## Sin publicar
+## 0.22.2 - 2026-12-09
 
 - **Los cuatro hallazgos menores que quedaron abiertos al publicar la 0.22.0.**
   - `hojas`: un XLSX con la firma correcta y el ZIP roto, o un `.xls` con el OLE2 corrupto, es `HojasInvalido` y no
