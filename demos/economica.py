@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import argparse
 import sys
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from pathlib import Path
 
 from uydatos import ine_ipc, procedencia
@@ -34,10 +34,13 @@ def bajar() -> int:
 
 def reajustar(monto: str, desde: str, hasta: str) -> int:
     try:
+        base = Decimal(monto)
+        if not base.is_finite() or base < 0:
+            raise ValueError(f"monto {monto!r}: se espera un número finito y no negativo")
         datos = ine_ipc.leer(ARCHIVO)
         factor = ine_ipc.cociente(datos["indice"], hasta, desde)
-        reajustado = (Decimal(monto) * Decimal(str(factor))).quantize(Decimal("0.01"), ROUND_HALF_UP)
-    except (FileNotFoundError, ine_ipc.IpcInvalido) as e:
+        reajustado = (base * Decimal(str(factor))).quantize(Decimal("0.01"), ROUND_HALF_UP)
+    except (FileNotFoundError, ValueError, ine_ipc.IpcInvalido, InvalidOperation) as e:
         print(f"rechazado: {e}", file=sys.stderr)
         return 1
 
@@ -45,7 +48,7 @@ def reajustar(monto: str, desde: str, hasta: str) -> int:
     print(f"# {datos['base']}; {len(meses)} meses, {meses[0]} a {meses[-1]}")
     print(f"IPC {desde}: {datos['indice'][desde]}   IPC {hasta}: {datos['indice'][hasta]}")
     print(f"factor: {factor:.6f} (cociente de índices, 6 decimales)")
-    print(f"monto: {Decimal(monto):,.2f} → {reajustado:,.2f} UYU".replace(",", " "))
+    print(f"monto: {base.quantize(Decimal('0.01'), ROUND_HALF_UP):,.2f} → {reajustado:,.2f} UYU".replace(",", " "))
     print(procedencia.como_linea(ine_ipc.sello(ARCHIVO, filas=len(meses))))
     print()
     print("Límites:")

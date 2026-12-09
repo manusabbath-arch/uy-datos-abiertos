@@ -39,6 +39,9 @@ exclude = ["tests"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# `demos/` no se instala (el wheel solo lleva `src/uydatos`) y `tests/` no es un paquete: sin esto,
+# `pytest` no encuentra `demos.economica` y la colección falla en el CI aunque acá pase con `-m`.
+pythonpath = ["."]
 addopts = "-m 'not red'"
 markers = [
     "red: sale a internet contra la fuente real; se corre a mano con `pytest -m red`",

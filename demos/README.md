@@ -50,9 +50,11 @@ sin modalidad (el archivo no trae el llamado): 92.246 de 140.128 (65.8 %)
 ```
 
 Bajada 10,5 s, consulta 22,7 s. Una búsqueda vacía se rechaza antes de leer el ZIP, con el motivo
-del lector: un precio de referencia «de todo» no existe.
+del lector: un precio de referencia «de todo» no existe. El año se comprueba contra las fechas del
+contenido, no contra el nombre del archivo: un ZIP de 2024 guardado como 2025 se rechaza. Sale con 3
+cuando no hay grupos para el texto buscado, y lo dice antes de imprimir los motivos de exclusión.
 
-**Territorial** (`datos/demos/ina/serie_77.csv`, INA):
+**Territorial** (`datos/demos/ina/serie_77.csv`, INA, con `datos/demos/ina/ventana.json`):
 
 ```
 # Salto Grande Arriba (H): m, 31 lecturas de 2026-11-09 a 2026-12-09
@@ -60,8 +62,10 @@ del lector: un precio de referencia «de todo» no existe.
 fecha de carga del dato: 2026-12-09 14:39 UTC (hace 0 día(s) locales)
 ```
 
-Bajada de las seis series 3,7 s, resumen 1,4 s. Un rango invertido (`--dias -1`) se rechaza antes de
-leer: el API contestaría `200` con el cuerpo vacío y eso se podría confundir con «no hay dato».
+Bajada de las seis series 3,7 s, resumen 1,4 s. `bajar` guarda la ventana en `ventana.json` y `ver`
+la lee de ahí, así la copia se puede revisar al día siguiente: el rango no se recalcula con el reloj.
+Un rango invertido (`bajar --dias -1`) se rechaza antes de salir: el API contestaría `200` con el
+cuerpo vacío y eso se podría confundir con «no hay dato».
 
 ## Licencias
 
