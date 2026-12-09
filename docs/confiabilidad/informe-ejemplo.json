@@ -1,0 +1,1088 @@
+{
+  "version_esquema": 1,
+  "lector_version": "0.21.4",
+  "medido_en": "2026-12-09T16:54:53.284595+00:00",
+  "fuentes": [
+    {
+      "lector": "ancap",
+      "recurso": {
+        "datasets": [
+          "ancap-precio-combustible-pe"
+        ],
+        "archivo": "datos-de-precios-de-combustibles.csv",
+        "id": null
+      },
+      "parametros": {},
+      "controles": {
+        "accesibilidad": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "integridad": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "esquema": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "dominio": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "cobertura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "frescura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "revisiones": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        }
+      },
+      "sello": null
+    },
+    {
+      "lector": "ancap_ventas",
+      "recurso": {
+        "datasets": [
+          "ancap-cantidad-ventas-combustibles"
+        ],
+        "archivo": "datos-de-cantidad-de-ventas-de-combustibles.csv",
+        "id": null
+      },
+      "parametros": {
+        "modo": "local",
+        "dialecto": "CSV ; utf-8-sig",
+        "sha256_esperado": null,
+        "copia_anterior": true,
+        "tolerancia_revision": 0
+      },
+      "controles": {
+        "accesibilidad": {
+          "estado": "UNKNOWN",
+          "motivo": "Control de red no ejecutado"
+        },
+        "integridad": {
+          "estado": "PASS",
+          "motivo": "Copia privada sellada",
+          "cotejo_sha256_esperado": null
+        },
+        "esquema": {
+          "estado": "PASS",
+          "motivo": "CSV y encabezado v\u00e1lidos",
+          "columnas": [
+            "Mercado",
+            "Mes",
+            "Anio",
+            "FamiliaDeProducto",
+            "LineaDeProducto",
+            "Bandera",
+            "CantidadCorregida",
+            "Unidad"
+          ]
+        },
+        "dominio": {
+          "estado": "PASS",
+          "motivo": "Meses, a\u00f1os, unidades presentes y cantidades v\u00e1lidos",
+          "forma": {
+            "filas": 4,
+            "columnas": [
+              "mercado",
+              "anio",
+              "mes",
+              "familia",
+              "linea",
+              "bandera",
+              "cantidad",
+              "unidad"
+            ]
+          }
+        },
+        "cobertura": {
+          "estado": "PASS",
+          "motivo": "Ventana observada sin huecos ni nulos",
+          "desde": "2024-01",
+          "hasta": "2024-03",
+          "meses_ausentes": [],
+          "cantidades_nulas": 0
+        },
+        "frescura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin plazo de publicaci\u00f3n documentado",
+          "ultimo_periodo": "2024-03",
+          "meses_calendario_desde_ultimo": 33
+        },
+        "revisiones": {
+          "estado": "WARNING",
+          "motivo": "Totales por mes y unidad comparados",
+          "anterior_sha256": "c14b6d63137831f1c4846e2946700aad6919607c58a89b109f9214660b627ada",
+          "comunes": 2,
+          "revisadas": 1,
+          "nuevas": 2,
+          "borradas": 0
+        }
+      },
+      "sello": {
+        "fuente": "ancap_ventas",
+        "url": null,
+        "bajado": null,
+        "sha256": "1b9c2f20fb3239c516cdba23598988c93600340619d7a29cca7c66d36d1e8b6e",
+        "bytes": 281,
+        "filas": null
+      }
+    },
+    {
+      "lector": "bcu",
+      "recurso": {
+        "datasets": [],
+        "archivo": null,
+        "id": null
+      },
+      "parametros": {},
+      "controles": {
+        "accesibilidad": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "integridad": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "esquema": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "dominio": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "cobertura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "frescura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "revisiones": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        }
+      },
+      "sello": null
+    },
+    {
+      "lector": "catalogo",
+      "recurso": {
+        "datasets": [],
+        "archivo": null,
+        "id": null
+      },
+      "parametros": {},
+      "controles": {
+        "accesibilidad": {
+          "estado": "UNKNOWN",
+          "motivo": "no es una fuente: se mide con `python -m uydatos.catalogo --faltantes`"
+        },
+        "integridad": {
+          "estado": "UNKNOWN",
+          "motivo": "no es una fuente: se mide con `python -m uydatos.catalogo --faltantes`"
+        },
+        "esquema": {
+          "estado": "UNKNOWN",
+          "motivo": "no es una fuente: se mide con `python -m uydatos.catalogo --faltantes`"
+        },
+        "dominio": {
+          "estado": "UNKNOWN",
+          "motivo": "no es una fuente: se mide con `python -m uydatos.catalogo --faltantes`"
+        },
+        "cobertura": {
+          "estado": "UNKNOWN",
+          "motivo": "no es una fuente: se mide con `python -m uydatos.catalogo --faltantes`"
+        },
+        "frescura": {
+          "estado": "UNKNOWN",
+          "motivo": "no es una fuente: se mide con `python -m uydatos.catalogo --faltantes`"
+        },
+        "revisiones": {
+          "estado": "UNKNOWN",
+          "motivo": "no es una fuente: se mide con `python -m uydatos.catalogo --faltantes`"
+        }
+      },
+      "sello": null
+    },
+    {
+      "lector": "censo",
+      "recurso": {
+        "datasets": [],
+        "archivo": null,
+        "id": null
+      },
+      "parametros": {},
+      "controles": {
+        "accesibilidad": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "integridad": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "esquema": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "dominio": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "cobertura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "frescura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "revisiones": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        }
+      },
+      "sello": null
+    },
+    {
+      "lector": "compras",
+      "recurso": {
+        "datasets": [
+          "arce-datos-historicos-de-compras"
+        ],
+        "archivo": null,
+        "id": null
+      },
+      "parametros": {},
+      "controles": {
+        "accesibilidad": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "integridad": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "esquema": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "dominio": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "cobertura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "frescura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "revisiones": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        }
+      },
+      "sello": null
+    },
+    {
+      "lector": "elecciones",
+      "recurso": {
+        "datasets": [
+          "corte-electoral-elecciones-nacionales-2024",
+          "corte-electoral-balotaje_2024",
+          "corte-electoral-elecciones_departamentales_y_municipales_2025"
+        ],
+        "archivo": null,
+        "id": null
+      },
+      "parametros": {},
+      "controles": {
+        "accesibilidad": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "integridad": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "esquema": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "dominio": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "cobertura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "frescura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "revisiones": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        }
+      },
+      "sello": null
+    },
+    {
+      "lector": "feriados",
+      "recurso": {
+        "datasets": [],
+        "archivo": null,
+        "id": null
+      },
+      "parametros": {},
+      "controles": {
+        "accesibilidad": {
+          "estado": "UNKNOWN",
+          "motivo": "no lee una fuente: calcula los feriados desde las leyes"
+        },
+        "integridad": {
+          "estado": "UNKNOWN",
+          "motivo": "no lee una fuente: calcula los feriados desde las leyes"
+        },
+        "esquema": {
+          "estado": "UNKNOWN",
+          "motivo": "no lee una fuente: calcula los feriados desde las leyes"
+        },
+        "dominio": {
+          "estado": "UNKNOWN",
+          "motivo": "no lee una fuente: calcula los feriados desde las leyes"
+        },
+        "cobertura": {
+          "estado": "UNKNOWN",
+          "motivo": "no lee una fuente: calcula los feriados desde las leyes"
+        },
+        "frescura": {
+          "estado": "UNKNOWN",
+          "motivo": "no lee una fuente: calcula los feriados desde las leyes"
+        },
+        "revisiones": {
+          "estado": "UNKNOWN",
+          "motivo": "no lee una fuente: calcula los feriados desde las leyes"
+        }
+      },
+      "sello": null
+    },
+    {
+      "lector": "hojas",
+      "recurso": {
+        "datasets": [],
+        "archivo": null,
+        "id": null
+      },
+      "parametros": {},
+      "controles": {
+        "accesibilidad": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita un archivo de planilla"
+        },
+        "integridad": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita un archivo de planilla"
+        },
+        "esquema": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita un archivo de planilla"
+        },
+        "dominio": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita un archivo de planilla"
+        },
+        "cobertura": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita un archivo de planilla"
+        },
+        "frescura": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita un archivo de planilla"
+        },
+        "revisiones": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita un archivo de planilla"
+        }
+      },
+      "sello": null
+    },
+    {
+      "lector": "ibge",
+      "recurso": {
+        "datasets": [],
+        "archivo": null,
+        "id": null
+      },
+      "parametros": {},
+      "controles": {
+        "accesibilidad": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "integridad": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "esquema": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "dominio": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "cobertura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "frescura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "revisiones": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        }
+      },
+      "sello": null
+    },
+    {
+      "lector": "ideuy",
+      "recurso": {
+        "datasets": [],
+        "archivo": null,
+        "id": null
+      },
+      "parametros": {},
+      "controles": {
+        "accesibilidad": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita una direcci\u00f3n"
+        },
+        "integridad": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita una direcci\u00f3n"
+        },
+        "esquema": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita una direcci\u00f3n"
+        },
+        "dominio": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita una direcci\u00f3n"
+        },
+        "cobertura": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita una direcci\u00f3n"
+        },
+        "frescura": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita una direcci\u00f3n"
+        },
+        "revisiones": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita una direcci\u00f3n"
+        }
+      },
+      "sello": null
+    },
+    {
+      "lector": "ina",
+      "recurso": {
+        "datasets": [],
+        "archivo": null,
+        "id": null
+      },
+      "parametros": {},
+      "controles": {
+        "accesibilidad": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "integridad": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "esquema": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "dominio": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "cobertura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "frescura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "revisiones": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        }
+      },
+      "sello": null
+    },
+    {
+      "lector": "indec",
+      "recurso": {
+        "datasets": [],
+        "archivo": null,
+        "id": null
+      },
+      "parametros": {},
+      "controles": {
+        "accesibilidad": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "integridad": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "esquema": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "dominio": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "cobertura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "frescura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "revisiones": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        }
+      },
+      "sello": null
+    },
+    {
+      "lector": "inia",
+      "recurso": {
+        "datasets": [
+          "inia-precipitacion-temps-extremas-sg"
+        ],
+        "archivo": null,
+        "id": null
+      },
+      "parametros": {},
+      "controles": {
+        "accesibilidad": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "integridad": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "esquema": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "dominio": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "cobertura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "frescura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "revisiones": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        }
+      },
+      "sello": null
+    },
+    {
+      "lector": "inumet",
+      "recurso": {
+        "datasets": [
+          "inumet-observaciones-meteorologicas-temperatura-del-aire-en-el-uruguay",
+          "inumet-observaciones-meteorologicas-precipitacion-puntual-en-el-uruguay",
+          "inumet-observaciones-meteorologicas-humedad-relativa-en-el-uruguay",
+          "inumet-observaciones-meteorologicas-direccion-e-intensidad-del-viento-en-el-uruguay",
+          "inumet-observaciones-meteorologicas-presion-atmosferica-en-el-uruguay",
+          "inumet-observaciones-meteorologicas-insolacion-total-en-el-uruguay"
+        ],
+        "archivo": null,
+        "id": null
+      },
+      "parametros": {},
+      "controles": {
+        "accesibilidad": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "integridad": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "esquema": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "dominio": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "cobertura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "frescura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "revisiones": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        }
+      },
+      "sello": null
+    },
+    {
+      "lector": "limites",
+      "recurso": {
+        "datasets": [],
+        "archivo": null,
+        "id": null
+      },
+      "parametros": {},
+      "controles": {
+        "accesibilidad": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "integridad": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "esquema": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "dominio": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "cobertura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "frescura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "revisiones": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        }
+      },
+      "sello": null
+    },
+    {
+      "lector": "mides",
+      "recurso": {
+        "datasets": [],
+        "archivo": null,
+        "id": null
+      },
+      "parametros": {},
+      "controles": {
+        "accesibilidad": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita un n\u00famero de indicador"
+        },
+        "integridad": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita un n\u00famero de indicador"
+        },
+        "esquema": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita un n\u00famero de indicador"
+        },
+        "dominio": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita un n\u00famero de indicador"
+        },
+        "cobertura": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita un n\u00famero de indicador"
+        },
+        "frescura": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita un n\u00famero de indicador"
+        },
+        "revisiones": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita un n\u00famero de indicador"
+        }
+      },
+      "sello": null
+    },
+    {
+      "lector": "observatorio",
+      "recurso": {
+        "datasets": [],
+        "archivo": null,
+        "id": null
+      },
+      "parametros": {},
+      "controles": {
+        "accesibilidad": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita un slug de indicador"
+        },
+        "integridad": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita un slug de indicador"
+        },
+        "esquema": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita un slug de indicador"
+        },
+        "dominio": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita un slug de indicador"
+        },
+        "cobertura": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita un slug de indicador"
+        },
+        "frescura": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita un slug de indicador"
+        },
+        "revisiones": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita un slug de indicador"
+        }
+      },
+      "sello": null
+    },
+    {
+      "lector": "ose",
+      "recurso": {
+        "datasets": [],
+        "archivo": null,
+        "id": null
+      },
+      "parametros": {},
+      "controles": {
+        "accesibilidad": {
+          "estado": "UNKNOWN",
+          "motivo": "son 122 MB y el dataset se actualiza una vez al a\u00f1o: la se\u00f1al de cambio sale gratis de `ose.recursos_vigentes()` (tama\u00f1o y last_modified que declara CKAN) y de `ose.hace_falta_bajar()`; la forma la fija el test `red` de `test_ose.py`"
+        },
+        "integridad": {
+          "estado": "UNKNOWN",
+          "motivo": "son 122 MB y el dataset se actualiza una vez al a\u00f1o: la se\u00f1al de cambio sale gratis de `ose.recursos_vigentes()` (tama\u00f1o y last_modified que declara CKAN) y de `ose.hace_falta_bajar()`; la forma la fija el test `red` de `test_ose.py`"
+        },
+        "esquema": {
+          "estado": "UNKNOWN",
+          "motivo": "son 122 MB y el dataset se actualiza una vez al a\u00f1o: la se\u00f1al de cambio sale gratis de `ose.recursos_vigentes()` (tama\u00f1o y last_modified que declara CKAN) y de `ose.hace_falta_bajar()`; la forma la fija el test `red` de `test_ose.py`"
+        },
+        "dominio": {
+          "estado": "UNKNOWN",
+          "motivo": "son 122 MB y el dataset se actualiza una vez al a\u00f1o: la se\u00f1al de cambio sale gratis de `ose.recursos_vigentes()` (tama\u00f1o y last_modified que declara CKAN) y de `ose.hace_falta_bajar()`; la forma la fija el test `red` de `test_ose.py`"
+        },
+        "cobertura": {
+          "estado": "UNKNOWN",
+          "motivo": "son 122 MB y el dataset se actualiza una vez al a\u00f1o: la se\u00f1al de cambio sale gratis de `ose.recursos_vigentes()` (tama\u00f1o y last_modified que declara CKAN) y de `ose.hace_falta_bajar()`; la forma la fija el test `red` de `test_ose.py`"
+        },
+        "frescura": {
+          "estado": "UNKNOWN",
+          "motivo": "son 122 MB y el dataset se actualiza una vez al a\u00f1o: la se\u00f1al de cambio sale gratis de `ose.recursos_vigentes()` (tama\u00f1o y last_modified que declara CKAN) y de `ose.hace_falta_bajar()`; la forma la fija el test `red` de `test_ose.py`"
+        },
+        "revisiones": {
+          "estado": "UNKNOWN",
+          "motivo": "son 122 MB y el dataset se actualiza una vez al a\u00f1o: la se\u00f1al de cambio sale gratis de `ose.recursos_vigentes()` (tama\u00f1o y last_modified que declara CKAN) y de `ose.hace_falta_bajar()`; la forma la fija el test `red` de `test_ose.py`"
+        }
+      },
+      "sello": null
+    },
+    {
+      "lector": "parlamento",
+      "recurso": {
+        "datasets": [
+          "parlamento-del-uruguay-asistencias-a-la-camara-de-senadores",
+          "parlamento-del-uruguay-asistencias-a-la-camara-de-representantes",
+          "parlamento-del-uruguay-proyectos-entrados-al-parlamento",
+          "parlamento-del-uruguay-leyes-promulgadas-del-poder-ejecutivo",
+          "crr-pedidos-de-informes",
+          "crr-nominarepresentanteslegactual2"
+        ],
+        "archivo": null,
+        "id": null
+      },
+      "parametros": {},
+      "controles": {
+        "accesibilidad": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "integridad": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "esquema": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "dominio": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "cobertura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "frescura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "revisiones": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        }
+      },
+      "sello": null
+    },
+    {
+      "lector": "rut",
+      "recurso": {
+        "datasets": [],
+        "archivo": null,
+        "id": null
+      },
+      "parametros": {},
+      "controles": {
+        "accesibilidad": {
+          "estado": "UNKNOWN",
+          "motivo": "no lee una fuente: calcula el d\u00edgito verificador"
+        },
+        "integridad": {
+          "estado": "UNKNOWN",
+          "motivo": "no lee una fuente: calcula el d\u00edgito verificador"
+        },
+        "esquema": {
+          "estado": "UNKNOWN",
+          "motivo": "no lee una fuente: calcula el d\u00edgito verificador"
+        },
+        "dominio": {
+          "estado": "UNKNOWN",
+          "motivo": "no lee una fuente: calcula el d\u00edgito verificador"
+        },
+        "cobertura": {
+          "estado": "UNKNOWN",
+          "motivo": "no lee una fuente: calcula el d\u00edgito verificador"
+        },
+        "frescura": {
+          "estado": "UNKNOWN",
+          "motivo": "no lee una fuente: calcula el d\u00edgito verificador"
+        },
+        "revisiones": {
+          "estado": "UNKNOWN",
+          "motivo": "no lee una fuente: calcula el d\u00edgito verificador"
+        }
+      },
+      "sello": null
+    },
+    {
+      "lector": "salto_grande",
+      "recurso": {
+        "datasets": [],
+        "archivo": null,
+        "id": null
+      },
+      "parametros": {},
+      "controles": {
+        "accesibilidad": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita una estaci\u00f3n y una variable"
+        },
+        "integridad": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita una estaci\u00f3n y una variable"
+        },
+        "esquema": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita una estaci\u00f3n y una variable"
+        },
+        "dominio": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita una estaci\u00f3n y una variable"
+        },
+        "cobertura": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita una estaci\u00f3n y una variable"
+        },
+        "frescura": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita una estaci\u00f3n y una variable"
+        },
+        "revisiones": {
+          "estado": "UNKNOWN",
+          "motivo": "necesita una estaci\u00f3n y una variable"
+        }
+      },
+      "sello": null
+    },
+    {
+      "lector": "sanciones",
+      "recurso": {
+        "datasets": [
+          "defensa-del-consumidor-sanciones-a-empresas"
+        ],
+        "archivo": null,
+        "id": null
+      },
+      "parametros": {},
+      "controles": {
+        "accesibilidad": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "integridad": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "esquema": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "dominio": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "cobertura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "frescura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "revisiones": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        }
+      },
+      "sello": null
+    },
+    {
+      "lector": "semanas",
+      "recurso": {
+        "datasets": [],
+        "archivo": null,
+        "id": null
+      },
+      "parametros": {},
+      "controles": {
+        "accesibilidad": {
+          "estado": "UNKNOWN",
+          "motivo": "no lee una fuente: cuenta semanas ISO"
+        },
+        "integridad": {
+          "estado": "UNKNOWN",
+          "motivo": "no lee una fuente: cuenta semanas ISO"
+        },
+        "esquema": {
+          "estado": "UNKNOWN",
+          "motivo": "no lee una fuente: cuenta semanas ISO"
+        },
+        "dominio": {
+          "estado": "UNKNOWN",
+          "motivo": "no lee una fuente: cuenta semanas ISO"
+        },
+        "cobertura": {
+          "estado": "UNKNOWN",
+          "motivo": "no lee una fuente: cuenta semanas ISO"
+        },
+        "frescura": {
+          "estado": "UNKNOWN",
+          "motivo": "no lee una fuente: cuenta semanas ISO"
+        },
+        "revisiones": {
+          "estado": "UNKNOWN",
+          "motivo": "no lee una fuente: cuenta semanas ISO"
+        }
+      },
+      "sello": null
+    },
+    {
+      "lector": "ursea",
+      "recurso": {
+        "datasets": [
+          "ursea-ppi_vs_pe_v2",
+          "ursea-componentes_del_ppi_de_combustibles",
+          "ancap-precio-combustible-ex-planta"
+        ],
+        "archivo": null,
+        "id": null
+      },
+      "parametros": {},
+      "controles": {
+        "accesibilidad": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "integridad": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "esquema": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "dominio": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "cobertura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "frescura": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        },
+        "revisiones": {
+          "estado": "UNKNOWN",
+          "motivo": "Sin perfil de salud implementado"
+        }
+      },
+      "sello": null
+    }
+  ],
+  "sha256": "2146436efeec618c914dd25a3b070d620dafaa86907985857c922d7bfabc5d58"
+}

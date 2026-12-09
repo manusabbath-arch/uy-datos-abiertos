@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "desarrollo": [
+    {
+      "id": "REV-01",
+      "origen": "revisiones._numero y revisadas; baseline 9ce4cc7",
+      "clasificacion": "dominio",
+      "contrato": "Solo entran en la resta pares finitos",
+      "esperado": "Cuenta un par no numérico y deja lista de deltas vacía en ambos sentidos",
+      "fixture_sintetico": {
+        "antes": "id;valor\na;10",
+        "despues": "id;valor\na;NaN",
+        "variantes": [
+          "+inf",
+          "-Infinity",
+          "1e999"
+        ]
+      },
+      "limitaciones": "Solo pares con clave común; no impone un formato decimal nuevo",
+      "comando": "uv run --locked --extra test pytest -q tests/test_revisiones_hardening.py -k no_finitos"
+    },
+    {
+      "id": "REV-02",
+      "origen": "revisiones.revisadas; baseline 9ce4cc7",
+      "clasificacion": "dominio",
+      "contrato": "El umbral debe ser finito y no negativo; el delta coincide en magnitud al invertir copias",
+      "esperado": "Rechaza umbrales inválidos y desborde; igualdad con tolerancia no cuenta como revisión",
+      "fixture_sintetico": {
+        "a": "id;valor\na;-1e308",
+        "b": "id;valor\na;1e308",
+        "tolerancia_invalida": [
+          "NaN",
+          "inf",
+          -1
+        ]
+      },
+      "limitaciones": "Precisión flotante; el delta publicado conserva el redondeo existente",
+      "comando": "uv run --locked --extra test pytest -q tests/test_revisiones_hardening.py -k 'tolerancia_invalida or delta_fuera or permutar_filas'"
+    },
+    {
+      "id": "REV-03",
+      "origen": "revisiones.comparar y revisadas; baseline 9ce4cc7",
+      "clasificacion": "identidad",
+      "contrato": "Una clave designa a lo sumo una fila y usa columnas inequívocas",
+      "esperado": "Rechaza claves solicitadas repetidas/vacías; revisadas rechaza filas de clave vacía o duplicada",
+      "fixture_sintetico": {
+        "a": "id;valor\na;10\n a ;20",
+        "b": "id;valor\na;11",
+        "sin_clave": "id;valor\n ;10"
+      },
+      "limitaciones": "comparar sigue omitiendo y contabilizando filas de datos sin clave en sin_clave",
+      "comando": "uv run --locked --extra test pytest -q tests/test_revisiones_hardening.py -k 'clave or encabezado'"
+    },
+    {
+      "id": "REV-04",
+      "origen": "revisiones._leer; baseline 9ce4cc7",
+      "clasificacion": "esquema",
+      "contrato": "CSV bien formado y ancho de fila igual al encabezado",
+      "esperado": "Rechaza truncamiento, campos sobrantes y comillas sin cerrar con RevisionInvalida",
+      "fixture_sintetico": {
+        "encabezado": "id;valor",
+        "filas_invalidas": [
+          "a",
+          "a;10;sobra",
+          "a;\"10",
+          ";;"
+        ]
+      },
+      "limitaciones": "Ejemplos con ; y UTF-8; no evalúa otros dialectos",
+      "comando": "uv run --locked --extra test pytest -q tests/test_revisiones_hardening.py -k fila_malformada"
+    },
+    {
+      "id": "REV-05",
+      "origen": "docs/2026-10-19-informe-de-fuentes.md y tests/test_revisiones.py",
+      "clasificacion": "esquema",
+      "contrato": "Encabezado CSV posicional y forma de salida del lector por conjunto",
+      "esperado": "Reordenar columnas dispara comparar y preserva equivalencia en desde_json",
+      "fixture_sintetico": {
+        "columnas_antes": [
+          "a",
+          "b"
+        ],
+        "columnas_despues": [
+          "b",
+          "a"
+        ]
+      },
+      "limitaciones": "Caso de comportamiento contractual; el orden de filas no es parte de la forma",
+      "comando": "uv run --locked --extra test pytest -q tests/test_revisiones.py -k 'encabezado_distinto or ignora_orden'"
+    },
+    {
+      "id": "PRO-01",
+      "origen": "verificar._de_ina y verificar._de_ursea; baseline 9ce4cc7",
+      "clasificacion": "procedencia",
+      "contrato": "El sello corresponde a los bytes usados para obtener la forma",
+      "esperado": "INA sella el CSV recibido. URSEA sella el PPI; ex planta no forma parte del cómputo",
+      "fixture_sintetico": {
+        "ina": "CSV con una observación sintética de la serie 79 y archivo ajeno de 22 bytes",
+        "ursea": {
+          "ppi": "ppi sintetico",
+          "otro_archivo": "otra serie"
+        }
+      },
+      "limitaciones": "INA usa parser real con reloj del test; URSEA simula el resultado de leer_ppi",
+      "comando": "uv run --locked --extra test pytest -q tests/test_verificar.py -k 'ina_sella or ursea_sella'"
+    },
+    {
+      "id": "RED-01",
+      "origen": "test_red, trampa de Content-Length cerrada en e2454ff",
+      "clasificacion": "integridad",
+      "contrato": "Una descarga incompleta no publica destino exitoso",
+      "esperado": "El transporte no publica parcial; salud clasifica cuerpo incompleto con integridad FAIL",
+      "fixture_sintetico": {
+        "cuerpo": "x",
+        "content_length": 2
+      },
+      "limitaciones": "Transporte falso; no mide si el proveedor publica Content-Length",
+      "comando": "uv run --locked --extra test pytest -q tests/test_red.py tests/test_confiabilidad.py -k 'content_length or descarga_opt_in'"
+    },
+    {
+      "id": "ANC-01",
+      "origen": "fuentes.FUENTES.ancap_ventas, resumen y tests existentes de ventas",
+      "clasificacion": "cobertura",
+      "contrato": "Una ventana móvil puede tener huecos; una cantidad nula no vale cero; unidades no se mezclan",
+      "esperado": "El informe advierte hueco interno y nulos; revisiones compara solo totales comunes por mes/unidad",
+      "fixture_sintetico": {
+        "archivos": [
+          "tests/fixtures/confiabilidad/ventas-a.csv",
+          "tests/fixtures/confiabilidad/ventas-b.csv"
+        ]
+      },
+      "limitaciones": "Huecos de bordes y de cada segmento/mercado quedan fuera; cambios compensados se pueden cancelar",
+      "comando": "uv run --locked --extra test pytest -q tests/test_ancap_ventas.py tests/test_confiabilidad.py -k 'no_se_suman or meses_que_faltan or comparacion_temporal or sello_y_revision'"
+    }
+  ],
+  "evaluacion_reservada": {
+    "casos_en_este_catalogo": 0,
+    "protocolo": "Asignar casos nuevos antes de observar resultados y custodiar fixtures fuera del corpus de desarrollo."
+  }
+}
