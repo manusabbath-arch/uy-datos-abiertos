@@ -249,3 +249,12 @@ def test_un_nombre_de_estacion_que_no_es_un_texto_se_rechaza_sin_un_attributeerr
     serie["estacion"]["stationName"] = nombre
     with pytest.raises(DinaguaInvalido, match="serie sin `estacion.stationName`"):
         dinagua.leer_datos(_escribir(tmp_path, [serie]))
+
+
+@pytest.mark.parametrize(
+    "lat, lon", [(float("nan"), -56.2), (-34.9, float("nan")), (float("inf"), 0.0), (-95.0, -56.2)]
+)
+def test_cerca_de_rechaza_coordenadas_que_no_lo_son(lat, lon):
+    estaciones = dinagua.leer_datos(FIXTURES / "dinagua_datos.json")["nivel"]
+    with pytest.raises(DinaguaInvalido, match="no son coordenadas geográficas válidas"):
+        dinagua.cerca_de(estaciones, lat, lon, 3)

@@ -206,3 +206,10 @@ def test_una_variacion_con_algo_que_no_es_un_numero_se_rechaza(monkeypatch, valo
     _filas(monkeypatch, lambda filas: _ultima(filas).__setitem__(8, valor))
     with pytest.raises(IccInvalido, match="la variación .* no es un número"):
         leer(PLANILLA)
+
+
+def test_un_zip_roto_se_rechaza_como_planilla_y_no_con_un_badzipfile(tmp_path):
+    p = tmp_path / "roto.xlsx"
+    p.write_bytes(b"PK\x03\x04" + b"basura" * 20)
+    with pytest.raises(IccInvalido, match="el XLSX está roto"):
+        leer(p)

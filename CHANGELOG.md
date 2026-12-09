@@ -1,5 +1,18 @@
 # Cambios
 
+## Sin publicar
+
+- **Los cuatro hallazgos menores que quedaron abiertos al publicar la 0.22.0.**
+  - `hojas`: un XLSX con la firma correcta y el ZIP roto, o un `.xls` con el OLE2 corrupto, es `HojasInvalido` y no
+    `BadZipFile`/`CompDocError`; todos los lectores de planillas lo traducen a su propio rechazo y la verificación de
+    fuentes registra la fuente como rechazada en lugar de cortarse.
+  - `dinagua.cerca_de` rechaza coordenadas que no son coordenadas (`NaN`, infinito o fuera del planeta) en vez de
+    devolver estaciones en el orden de entrada con distancias `NaN`.
+  - `impo_valores` exige que cada tabla de año traiga alguna columna del CRA: una tabla con mes, UR y URA pero sin
+    coeficiente devolvía filas sin el dato sin avisar.
+  - `impo_valores ver` muestra la moneda de cada monto (`$` o `N$`) y un guion cuando la fuente no publicó el valor;
+    1975 mezcla las dos monedas y antes salían como números sueltos.
+
 ## 0.22.0 - 2026-12-09
 
 - **`dinagua`: nivel y caudal de los ríos de todo el país y las reservas de OSE.** Lee la API del

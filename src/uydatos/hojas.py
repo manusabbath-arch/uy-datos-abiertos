@@ -31,6 +31,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import sys
+import zipfile
 from pathlib import Path
 from types import ModuleType
 from typing import Optional, Sequence
@@ -68,7 +69,20 @@ def _abrir_xlsx(modulo: ModuleType, ruta: Path):
     archivo abierto no hay nombre que mirar, así que mira el contenido, que es lo que este lector
     quiere. Sin esto, el motor elegido por firma igual se caería en el nombre."""
     with Path(ruta).open("rb") as f:
-        return modulo.load_workbook(f, data_only=True)
+        try:
+            return modulo.load_workbook(f, data_only=True)
+        except (zipfile.BadZipFile, KeyError) as e:
+            # Un OOXML a medias: la firma dice XLSX pero el ZIP no se puede abrir. Es una planilla que no se
+            # puede leer, no un error del programa.
+            raise HojasInvalido(f"{ruta}: el XLSX está roto ({type(e).__name__})") from None
+
+
+def _abrir_xls(modulo: ModuleType, ruta: Path):
+    """xlrd levanta `XLRDError` para un `.xls` roto; se traduce como el XLSX."""
+    try:
+        return modulo.open_workbook(ruta)
+    except (modulo.XLRDError, modulo.compdoc.CompDocError) as e:  # tipo desconocido y OLE2 corrupto
+        raise HojasInvalido(f"{ruta}: el .xls está roto ({e})") from None
 
 
 def _motor(ruta: Path) -> ModuleType:
@@ -103,7 +117,7 @@ def nombres(ruta: Path) -> list[str]:
             return list(libro.sheetnames)
         finally:
             libro.close()
-    return list(modulo.open_workbook(ruta).sheet_names())
+    return list(_abrir_xls(modulo, ruta).sheet_names())
 
 
 def leer(ruta: Path, hoja: Optional[str] = None) -> list[list]:
@@ -117,7 +131,7 @@ def leer(ruta: Path, hoja: Optional[str] = None) -> list[list]:
             return [list(fila) for fila in libro[elegida].iter_rows(values_only=True)]
         finally:
             libro.close()
-    libro = modulo.open_workbook(ruta)
+    libro = _abrir_xls(modulo, ruta)
     elegida = _elegir(list(libro.sheet_names()), hoja, ruta)
     planilla = libro.sheet_by_name(elegida)
     return [planilla.row_values(i) for i in range(planilla.nrows)]
@@ -136,7 +150,7 @@ def resumen(ruta: Path) -> dict:
         finally:
             libro.close()
     else:
-        libro = modulo.open_workbook(ruta)
+        libro = _abrir_xls(modulo, ruta)
         hojas = [
             {"nombre": n, "filas": libro.sheet_by_name(n).nrows, "columnas": libro.sheet_by_name(n).ncols}
             for n in libro.sheet_names()
