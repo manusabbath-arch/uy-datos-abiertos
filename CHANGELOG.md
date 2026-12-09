@@ -2,6 +2,17 @@
 
 ## Sin publicar
 
+- **`revisiones.revisadas` lee la clave y las filas como `comparar()`.** Medido el 2026-12-09: una fila con menos
+  columnas que el encabezado reventaba con `IndexError` y una con más pasaba sin aviso; ahora las dos son
+  `RevisionInvalida` con el archivo y la fila. La clave no se recortaba, así que `A1 ` y `A1` salían como una fila
+  borrada y una nueva y la revisión del valor se perdía, y un duplicado que solo difería en espacios no se rechazaba;
+  ahora la clave se compara sin los espacios de los bordes. Las filas sin clave se saltean y se cuentan en el campo
+  nuevo `sin_clave`, en vez de compararse entre sí o rechazarse como repetidas. Las dos funciones usan el mismo
+  índice por clave, así que en `revisadas()` también cambian dos cosas visibles: la clave repetida se informa como
+  en `comparar()` (`<archivo> fila N: clave repetida (...)`), y la cantidad de columnas se valida antes que la clave,
+  de modo que con una fila corta y una clave repetida en el mismo archivo el rechazo nombra la fila corta. Las claves
+  de `mayores` salen sin los espacios de los bordes.
+
 - **Los cuatro hallazgos menores que quedaron abiertos al publicar la 0.22.0.**
   - `hojas`: un XLSX con la firma correcta y el ZIP roto, o un `.xls` con el OLE2 corrupto, es `HojasInvalido` y no
     `BadZipFile`/`CompDocError`; todos los lectores de planillas lo traducen a su propio rechazo y la verificación de

@@ -159,6 +159,42 @@ def test_revisadas_cuenta_cualquier_no_finito(tmp_path, no_finito):
     assert r["revisadas"] == 0 and r["no_numericas"] == 1
 
 
+@pytest.mark.parametrize("fila", ["2026-02", "2026-02;20;x"])
+def test_revisadas_rechaza_una_fila_con_otra_cantidad_de_columnas(tmp_path, fila):
+    """Una fila corta reventaba con `IndexError` y una larga pasaba sin aviso; `comparar()` ya las
+    rechazaba con el archivo y la fila (medido el 2026-12-09)."""
+    antes = _csv(tmp_path / "a.csv", ["2026-01;10", fila])
+    despues = _csv(tmp_path / "b.csv", ["2026-01;10", "2026-02;20"])
+    with pytest.raises(RevisionInvalida, match=r"a\.csv \(antes\) fila 3: \d columnas, se esperaban 2"):
+        revisiones.revisadas(antes, despues, clave=["periodo"], valor="valor")
+
+
+def test_revisadas_no_separa_una_clave_por_los_espacios(tmp_path):
+    """`A1 ` y `A1` son la misma fila, como en `comparar()`: antes salían una borrada y una nueva, y
+    la revisión del valor se perdía."""
+    antes = _csv(tmp_path / "a.csv", ["2026-01 ;10"])
+    despues = _csv(tmp_path / "b.csv", ["2026-01;12"])
+    r = revisiones.revisadas(antes, despues, clave=["periodo"], valor="valor")
+    assert (r["revisadas"], r["nuevas"], r["borradas"]) == (1, 0, 0)
+    assert r["mayores"][0]["clave"] == ["2026-01"]
+
+
+def test_revisadas_rechaza_una_clave_repetida_que_solo_difiere_en_espacios(tmp_path):
+    antes = _csv(tmp_path / "a.csv", ["2026-01;10", " 2026-01;11"])
+    despues = _csv(tmp_path / "b.csv", ["2026-01;10"])
+    with pytest.raises(RevisionInvalida, match=r"a\.csv fila 3: clave repetida \('2026-01',\)"):
+        revisiones.revisadas(antes, despues, clave=["periodo"], valor="valor")
+
+
+def test_revisadas_cuenta_aparte_las_filas_sin_clave(tmp_path):
+    """Como en `comparar()`: una fila sin clave no es una fila de dato. Antes una se comparaba
+    contra la otra y dos en el mismo archivo se rechazaban como repetidas."""
+    antes = _csv(tmp_path / "a.csv", ["2026-01;10", ";1", " ;2"])
+    despues = _csv(tmp_path / "b.csv", ["2026-01;10", ";3"])
+    r = revisiones.revisadas(antes, despues, clave=["periodo"], valor="valor")
+    assert (r["revisadas"], r["nuevas"], r["borradas"], r["sin_clave"]) == (0, 0, 0, 3)
+
+
 @pytest.mark.parametrize("antes,despues", [("1e5", "100000"), ("-0", "0"), (" 10 ", "10")])
 def test_revisadas_no_confunde_un_finito_con_un_no_numerico(tmp_path, antes, despues):
     """El filtro de no finitos no puede comerse la notación científica ni los espacios."""
