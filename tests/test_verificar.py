@@ -172,3 +172,39 @@ def test_el_esquema_se_lee_de_un_informe_y_no_baja_nada(tmp_path, capsys):
     assert "informe del 2026-10-19" in salida
     assert "ancap" in salida and "fecha, producto" in salida
     assert "ideuy" in salida and "requiere una dirección" in salida
+
+
+def test_ina_sella_el_cuerpo_que_parsea(monkeypatch, tmp_path):
+    from datetime import date, timedelta
+
+    from uydatos import ina, red
+
+    dia = (date.today() - timedelta(days=10)).isoformat()
+    instante = f"{dia}T03:00:00.000Z"
+    cuerpo = (
+        ",".join(ina.COLUMNAS) + "\n"
+        f"42,puntual,79,{instante},{instante},,,,{instante},6.04\n"
+    ).encode("utf-8")
+    monkeypatch.setattr(red, "pedir", lambda url: cuerpo)
+    (tmp_path / "ajeno.txt").write_bytes(b"no es el cuerpo de INA")
+    r = verificar.verificar("ina", tmp_path)
+    assert r["ok"], r
+    assert r["filas"] == 1
+    assert (r["bytes"], r["sha256"]) == (len(cuerpo), hashlib.sha256(cuerpo).hexdigest())
+
+
+def test_ursea_sella_solo_el_ppi_leido(monkeypatch, tmp_path):
+    from uydatos import ursea
+
+    def descargar(directorio):
+        ppi = directorio / "ppi.csv"
+        ppi.write_bytes(b"ppi sintetico")
+        ex_planta = directorio / "ex-planta.csv"
+        ex_planta.write_bytes(b"otra serie")
+        return {"ppi": ppi, "ex_planta": ex_planta}
+
+    monkeypatch.setattr(ursea, "descargar", descargar)
+    monkeypatch.setattr(ursea, "leer_ppi", lambda ruta: {"filas": [{"valor": 1}]})
+    r = verificar.verificar("ursea", tmp_path)
+    assert r["ok"], r
+    assert (r["bytes"], r["sha256"]) == (13, hashlib.sha256(b"ppi sintetico").hexdigest())

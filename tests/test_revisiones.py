@@ -212,3 +212,18 @@ def test_una_fuente_sin_medir_no_cuenta_como_sana(tmp_path):
     )
     r = revisiones.desde_json(antes, despues)
     assert r["sanos"] == ["ancap"]
+
+
+def test_desde_json_ignora_orden_de_campos_del_lector(tmp_path):
+    antes = _informe(tmp_path / "a.json", [_fuente("ancap", columnas=("a", "b"))])
+    despues = _informe(tmp_path / "b.json", [_fuente("ancap", columnas=("b", "a"))])
+    r = revisiones.desde_json(antes, despues)
+    assert r["columnas"] == [] and r["sanos"] == ["ancap"]
+
+
+@pytest.mark.parametrize("opciones", [{"variacion": float("nan")}, {"variacion": -0.2}, {"minimo": -1}])
+def test_desde_json_rechaza_umbral_invalido(tmp_path, opciones):
+    antes = _informe(tmp_path / "a.json", [_fuente("ancap", filas=10)])
+    despues = _informe(tmp_path / "b.json", [_fuente("ancap", filas=11)])
+    with pytest.raises(RevisionInvalida, match="umbral"):
+        revisiones.desde_json(antes, despues, **opciones)

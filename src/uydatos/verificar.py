@@ -44,6 +44,7 @@ from uydatos import (
     inumet,
     limites,
     parlamento,
+    red,
     revisiones,
     sanciones,
     ursea,
@@ -145,8 +146,13 @@ def _de_ina(d: Path) -> dict:
     ventana que lo incluya dependería de la hora del runner y sería un rojo del calendario, no
     de la fuente. El caudal de Concordia (928) está atrasado 3,5 meses: no entra al adaptador."""
     hoy = date.today()
-    filas = ina.observaciones(79, hoy - timedelta(days=33), hoy - timedelta(days=3))
-    return {"ruta": d, **_forma(filas)}
+    desde, hasta = hoy - timedelta(days=33), hoy - timedelta(days=3)
+    cuerpo = red.pedir(ina.url_observaciones(79, desde, hasta))
+    if not cuerpo.strip():
+        raise ina.InaInvalido(f"serie 79: el API respondió cuerpo vacío al rango {desde} a {hasta} (HTTP 200)")
+    ruta = d / "serie_79.csv"
+    ruta.write_bytes(cuerpo)
+    return {"ruta": ruta, **_forma(ina.observaciones(79, desde, hasta, crudo=ruta))}
 
 
 def _de_indec(d: Path) -> dict:
@@ -195,8 +201,8 @@ def _de_ursea(d: Path) -> dict:
     Medido el 2026-10-19: pasarlo a `_forma` tal cual da `KeyError: 0` (el dict pasa el control de
     vacío y `filas[0]` no existe), que `main` informa como si el lector no estuviera en el manifiesto.
     """
-    rutas = ursea.descargar(d)
-    return {"ruta": d, **_forma(ursea.leer_ppi(rutas["ppi"])["filas"])}
+    ruta = ursea.descargar(d)["ppi"]
+    return {"ruta": ruta, **_forma(ursea.leer_ppi(ruta)["filas"])}
 
 
 VERIFICAR: dict[str, Callable[[Path], dict]] = {

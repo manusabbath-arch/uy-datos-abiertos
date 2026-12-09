@@ -31,6 +31,10 @@ ESPERA = 2.0
 CHUNK = 64 * 1024  # el pico de una bajada: un trozo mas el buffer, nunca el archivo entero
 
 
+class _CuerpoInvalido(OSError):
+    """La respuesta llegó, pero el cuerpo incumple el contrato de descarga."""
+
+
 def _abrir(pedido: urllib.request.Request, timeout: int):
     """La unica llamada de red del paquete. Los tests la reemplazan con `monkeypatch`."""
     return urllib.request.urlopen(pedido, timeout=timeout)  # noqa: S310 - la URL la fija el lector
@@ -81,7 +85,7 @@ def _con_reintentos(lo_que_intenta, url: str):
             ultimo = e
         except http.client.HTTPException as e:
             ultimo = e
-    raise OSError(f"{url}: {ultimo} (tras {INTENTOS} intentos)")
+    raise OSError(f"{url}: {ultimo} (tras {INTENTOS} intentos)") from ultimo
 
 
 def pedir(
@@ -148,7 +152,7 @@ def bajar(url: str, destino: Path, *, timeout: int = TIMEOUT_DESCARGA) -> Path:
                 f.write(trozo)
                 total += len(trozo)
         if esperado is not None and total != esperado:
-            raise OSError(f"lectura truncada: Content-Length {esperado}, recibidos {total} bytes")
+            raise _CuerpoInvalido(f"lectura truncada: Content-Length {esperado}, recibidos {total} bytes")
         return total
 
     try:
@@ -158,7 +162,8 @@ def bajar(url: str, destino: Path, *, timeout: int = TIMEOUT_DESCARGA) -> Path:
         raise
     if not total:
         parcial.unlink(missing_ok=True)
-        raise OSError(f"{url}: la respuesta vino vacia; no se escribio nada")
+        motivo = f"{url}: la respuesta vino vacia; no se escribio nada"
+        raise OSError(motivo) from _CuerpoInvalido(motivo)
     try:
         _publicar(parcial, destino)
     except OSError:

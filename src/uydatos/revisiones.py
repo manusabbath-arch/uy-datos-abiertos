@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 from pathlib import Path
 from typing import Optional, Sequence
 
@@ -31,12 +32,25 @@ def _leer(ruta: Path, delimitador: str, codificacion: str) -> tuple[list[str], l
         raise RevisionInvalida(f"{ruta}: no está en el disco")
     try:
         with ruta.open(encoding=codificacion, newline="") as f:
-            lector = csv.reader(f, delimiter=delimitador)
+            lector = csv.reader(f, delimiter=delimitador, strict=True)
             try:
                 encabezado = [c.replace("\ufeff", "").strip() for c in next(lector)]
             except StopIteration:
                 raise RevisionInvalida(f"{ruta}: archivo vacío") from None
-            filas = [campos for campos in lector if any(c.strip() for c in campos)]
+            if not encabezado or not all(encabezado) or len(set(encabezado)) != len(encabezado):
+                raise RevisionInvalida(f"{ruta}: encabezado con columnas vacías o repetidas")
+            filas = []
+            for campos in lector:
+                if not campos or (len(campos) == 1 and not campos[0].strip()):
+                    continue
+                if len(campos) != len(encabezado):
+                    raise RevisionInvalida(
+                        f"{ruta} fila {lector.line_num}: {len(campos)} columnas, se esperaban {len(encabezado)}"
+                    )
+                if any(c.strip() for c in campos):
+                    filas.append(campos)
+    except csv.Error as e:
+        raise RevisionInvalida(f"{ruta} fila {lector.line_num}: CSV inválido ({e})") from None
     except UnicodeDecodeError as e:
         # La codificación se pide explícita porque no se adivina el dialecto: si no coincide, el
         # rechazo dice qué archivo es y con qué se intentó, en vez de dejar escapar el codec.
@@ -75,13 +89,7 @@ def comparar(
         raise RevisionInvalida(
             f"columnas distintas: agregadas {agregadas}, quitadas {quitadas}. Un cambio de columnas es otra fuente."
         )
-    for nombre, enc, filas, ruta in (("antes", enc_a, filas_a, antes), ("después", enc_d, filas_d, despues)):
-        for n, campos in enumerate(filas, start=2):
-            if len(campos) != len(enc):
-                raise RevisionInvalida(f"{ruta} ({nombre}) fila {n}: {len(campos)} columnas, se esperaban {len(enc)}")
-    indices = [enc_a.index(c) for c in clave] if all(c in enc_a for c in clave) else None
-    if indices is None:
-        raise RevisionInvalida(f"la clave {list(clave)} no está en las columnas {enc_a}")
+    indices = _posiciones(enc_a, clave)
 
     def tabla(filas: list[list[str]], ruta: Path) -> dict[tuple, list[str]]:
         salida: dict[tuple, list[str]] = {}
@@ -119,23 +127,40 @@ def _numero(texto: str) -> Optional[float]:
     if not limpio:
         return None
     try:
-        return float(limpio)
+        valor = float(limpio)
     except ValueError:
         return None
+    return valor if math.isfinite(valor) else None
 
 
-def _por_clave(encabezado: list[str], filas: list[list[str]], clave: Sequence[str]) -> dict[tuple[str, ...], list[str]]:
+def _posiciones(encabezado: list[str], clave: Sequence[str]) -> list[int]:
+    if isinstance(clave, str) or not clave or len(set(clave)) != len(clave):
+        raise RevisionInvalida("se requiere una clave con una o más columnas distintas")
     faltan = [c for c in clave if c not in encabezado]
     if faltan:
         raise RevisionInvalida(f"no están las columnas de la clave: {faltan}")
-    posiciones = [encabezado.index(c) for c in clave]
+    return [encabezado.index(c) for c in clave]
+
+
+def _por_clave(filas: list[list[str]], posiciones: list[int]) -> dict[tuple[str, ...], list[str]]:
     indice: dict[tuple[str, ...], list[str]] = {}
     for fila in filas:
-        k = tuple(fila[i] for i in posiciones)
+        k = tuple(fila[i].strip() for i in posiciones)
+        if not all(k):
+            raise RevisionInvalida("fila con clave vacía: no se puede identificar el período revisado")
         if k in indice:
             raise RevisionInvalida(f"la clave {k} se repite: no se puede decir cuál de las dos cambió")
         indice[k] = fila
     return indice
+
+
+def _no_negativo(valor: float) -> bool:
+    return (
+        not isinstance(valor, bool)
+        and isinstance(valor, (int, float))
+        and valor >= 0
+        and (not isinstance(valor, float) or math.isfinite(valor))
+    )
 
 
 def revisadas(
@@ -157,8 +182,11 @@ def revisadas(
     sin que el archivo cambiara; al revés, una fuente puede cambiar el archivo sin mover la fecha.
 
     `tolerancia` está para la fuente que publica con redondeo: por debajo de eso, no es revisión.
-    Las filas con un valor que no es número se cuentan en `no_numericas`, no se saltean en silencio.
+    Las filas con un valor no numérico o no finito se cuentan en `no_numericas`.
+    Una clave de fila vacía o duplicada impide identificar el período y se rechaza.
     """
+    if not _no_negativo(tolerancia):
+        raise RevisionInvalida("la tolerancia debe ser un número finito y no negativo")
     enc_a, filas_a = _leer(antes, delimitador, codificacion)
     enc_d, filas_d = _leer(despues, delimitador, codificacion)
     if enc_a != enc_d:
@@ -166,8 +194,9 @@ def revisadas(
     if valor not in enc_d:
         raise RevisionInvalida(f"no hay columna `{valor}`: están {enc_d}")
     i_valor = enc_d.index(valor)
-    a = _por_clave(enc_d, filas_a, clave)
-    d = _por_clave(enc_d, filas_d, clave)
+    posiciones = _posiciones(enc_d, clave)
+    a = _por_clave(filas_a, posiciones)
+    d = _por_clave(filas_d, posiciones)
     revisadas_, no_numericas = [], 0
     for k in sorted(a.keys() & d.keys()):
         va, vd = _numero(a[k][i_valor]), _numero(d[k][i_valor])
@@ -175,6 +204,8 @@ def revisadas(
             no_numericas += 1
             continue
         delta = vd - va
+        if not math.isfinite(delta):
+            raise RevisionInvalida("delta fuera del rango numérico")
         if abs(delta) > tolerancia:
             revisadas_.append({"clave": list(k), "antes": va, "despues": vd, "delta": round(delta, 6)})
     mayores = sorted(revisadas_, key=lambda r: abs(r["delta"]), reverse=True)[:muestra]
@@ -192,8 +223,12 @@ def desde_json(antes: Path, despues: Path, *, variacion: float = 0.2, minimo: in
 
     El umbral de filas es `max(minimo, variación × las de antes)`: una fuente que agrega cien filas
     por semana no es noticia; una que pierde el 20% sí. Un cambio de columnas se informa antes que
-    el de filas, porque explica el otro.
+    el de filas, porque explica el otro. Se compara el conjunto de campos del lector.
+    El orden de encabezados de los CSV se controla en `comparar()`.
     """
+
+    if not _no_negativo(variacion) or type(minimo) is not int or minimo < 0:
+        raise RevisionInvalida("umbral inválido: variación finita y no negativa, mínimo entero no negativo")
 
     def cargar(p: Path) -> dict[str, dict]:
         datos = json.loads(p.read_text(encoding="utf-8"))
@@ -214,7 +249,7 @@ def desde_json(antes: Path, despues: Path, *, variacion: float = 0.2, minimo: in
             columnas.append({"lector": lector, "nuevas": nuevas, "idas": idas})
             continue
         if fa["ok"]:
-            umbral = max(minimo, int(fa["filas"] * variacion))
+            umbral = max(minimo, fa["filas"] * variacion)
             if abs(fd["filas"] - fa["filas"]) > umbral:
                 filas.append({"lector": lector, "antes": fa["filas"], "despues": fd["filas"]})
     tocados = {r["lector"] for r in rompieron} | {c["lector"] for c in columnas} | {f["lector"] for f in filas}

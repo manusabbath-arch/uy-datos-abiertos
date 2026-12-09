@@ -1,0 +1,5 @@
+Mercado;Mes;Anio;FamiliaDeProducto;LineaDeProducto;Bandera;CantidadCorregida;Unidad
+Local;1;2024;Combustibles;Gasoil;A;4,50;Miles de m3
+Local;1;2024;Combustibles;Gasoil;B;8;Toneladas
+Local;2;2024;Combustibles;Gasoil;A;2;Miles de m3
+Local;3;2024;Combustibles;Gasoil;A;1;Miles de m3
