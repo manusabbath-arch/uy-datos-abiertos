@@ -34,6 +34,7 @@ from uydatos import (
     catalogo,
     censo,
     compras,
+    dgi_vencimientos,
     dinagua,
     elecciones,
     errores,
@@ -202,6 +203,13 @@ def _de_ursea(d: Path) -> dict:
     return {"ruta": d, **_forma(ursea.leer_ppi(rutas["ppi"])["filas"])}
 
 
+def _de_dgi(d: Path) -> dict:
+    """Los ordinales del calendario: 28 en 2026; una página sin ninguno no es el calendario."""
+    ruta = dgi_vencimientos.descargar(d / "vencimientos.html")
+    datos = dgi_vencimientos.leer(ruta)
+    return {"ruta": ruta, **_forma([{"ordinal": s["ordinal"], "titulo": s["titulo"]} for s in datos["secciones"]])}
+
+
 def _de_impo(d: Path) -> dict:
     """Los meses con valor de la UR, la URA y el CRA: 600 y pico filas desde 1974; cero no es una fuente sana."""
     ruta = impo_valores.descargar(d / "valores.html")
@@ -232,6 +240,7 @@ VERIFICAR: dict[str, Callable[[Path], dict]] = {
     "bcu": _de_bcu,
     "censo": _de_censo,
     "compras": _de_compras,
+    "dgi_vencimientos": _de_dgi,
     "dinagua": _de_dinagua,
     "elecciones": _de_elecciones,
     "ibge": _de_ibge,

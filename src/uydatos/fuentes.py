@@ -220,6 +220,18 @@ FUENTES: dict[str, Fuente] = {
             "del cuadro 12 por una o dos personas. El INE corrigió las cifras en mayo de 2026."
         ),
     },
+    "dgi_vencimientos": {
+        "lector": "dgi_vencimientos",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-09",
+        "trampa": (
+            "Las celdas dicen «22» y el mes está en la columna; el `data-title` de CEDE y NO CEDE está corrido una "
+            "columna; el asterisco es una prórroga con su resolución y se reinicia en cada ordinal; la página no "
+            "trae fecha de actualización."
+        ),
+    },
     "impo_valores": {
         "lector": "impo_valores",
         "tipo": "url",

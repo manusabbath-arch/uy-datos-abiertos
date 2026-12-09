@@ -31,7 +31,15 @@
   los espejos del catálogo, congelados desde hace años. Base octubre 2022 = 100 en toda la serie (1937 vale
   1,6e-7); un mes que falta, repetido, no positivo o con una variación publicada que no coincide con la del índice
   rechaza la lectura. `cociente()` rechaza un mes fuera de la serie en vez de estimarlo.
-- **`fuentes` y `verificar`**: las cuatro fuentes entran al manifiesto; `dinagua`, `impo_valores` e `ine_ipc` tienen
+- **`dgi_vencimientos`: el calendario general de vencimientos de la DGI, con sus prórrogas.** Lee la página
+  «Vencimientos 2026. Calendario general actualizado» (28 ordinales, 23 tablas). Trampas medidas el 09/12/2026 y
+  declaradas: las tablas mensuales dicen «22» y el mes está en la columna; **el `data-title` de CEDE y NO CEDE está
+  corrido una columna** (enero viene rotulado «Dígitos»), así que se lee por posición de la cabecera; **el asterisco
+  es una prórroga** con su resolución (`956/2026`) y se reinicia en cada ordinal; el mes de la columna es el del
+  vencimiento y no el del período; los rangos y las cuotas salen con `fecha: None` y su texto. Las 181 fechas únicas
+  caen en día hábil y ninguna en feriado, que es el control que valida la lectura. La página no trae fecha de
+  actualización.
+- **`fuentes` y `verificar`**: las cinco fuentes entran al manifiesto; `dinagua`, `dgi_vencimientos`, `impo_valores` e `ine_ipc` tienen
   adaptador y `inumet_avisos` queda en `PENDIENTES` (una lista vacía es legítima y el CI no puede ponerse rojo por buen
   tiempo).
   **Compatibilidad:** módulos nuevos; nada de lo existente cambia.
