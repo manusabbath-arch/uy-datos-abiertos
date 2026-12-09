@@ -1,4 +1,5 @@
 """Perfiles de salud sin tráfico real, incluso al simular la descarga."""
+
 import hashlib
 import json
 from io import BytesIO
@@ -34,7 +35,6 @@ def test_copia_offline_con_sello_y_revision(monkeypatch, tmp_path):
         assert privada.read_bytes() == datos
         return leer(privada)
 
-
     def leer_copia(ruta):
         return reemplazar_original(ruta) if ruta.name == "ventas.csv" else leer(ruta)
 
@@ -47,8 +47,13 @@ def test_copia_offline_con_sello_y_revision(monkeypatch, tmp_path):
     assert ventas["sello"]["bajado"] is None
     r = ventas["controles"]
     assert {k: v["estado"] for k, v in r.items()} == {
-        "accesibilidad": "UNKNOWN", "integridad": "PASS", "esquema": "PASS", "dominio": "PASS",
-        "cobertura": "PASS", "frescura": "UNKNOWN", "revisiones": "WARNING",
+        "accesibilidad": "UNKNOWN",
+        "integridad": "PASS",
+        "esquema": "PASS",
+        "dominio": "PASS",
+        "cobertura": "PASS",
+        "frescura": "UNKNOWN",
+        "revisiones": "WARNING",
     }
     assert r["revisiones"]["comunes"] == 2
     assert r["revisiones"]["revisadas"] == 1
@@ -86,7 +91,7 @@ def test_comparacion_temporal_y_abstencion(monkeypatch):
     assert {c["estado"] for f in vacio["fuentes"] for c in f["controles"].values()} == {"UNKNOWN"}
     a = confiabilidad.medir(copia=ANTES)
     b = confiabilidad.medir(copia=DESPUES, anterior=ANTES)
-    cambios, = confiabilidad.comparar(a, b)["cambios"]
+    (cambios,) = confiabilidad.comparar(a, b)["cambios"]
     assert cambios["controles"]["cobertura"]["antes"]["meses_ausentes"] == ["2024-02"]
     assert cambios["controles"]["cobertura"]["despues"]["estado"] == "PASS"
     assert cambios["sha256_antes"] != cambios["sha256_despues"]
@@ -96,8 +101,7 @@ def test_comparacion_temporal_y_abstencion(monkeypatch):
 
 @pytest.mark.parametrize(
     "cuerpo, largo, accesibilidad, integridad",
-    [(None, 0, "FAIL", "UNKNOWN"), (b"", 0, "PASS", "FAIL"),
-     (b"x", 2, "PASS", "FAIL"), (b"x", 1, "PASS", "PASS")],
+    [(None, 0, "FAIL", "UNKNOWN"), (b"", 0, "PASS", "FAIL"), (b"x", 2, "PASS", "FAIL"), (b"x", 1, "PASS", "PASS")],
 )
 def test_descarga_opt_in(monkeypatch, cuerpo, largo, accesibilidad, integridad):
     monkeypatch.setattr(ancap_ventas, "url_vigente", lambda: ancap_ventas.URL_CSV)

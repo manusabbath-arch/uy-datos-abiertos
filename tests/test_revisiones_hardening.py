@@ -1,4 +1,5 @@
 """Regresiones con copias sintéticas de dos columnas."""
+
 import pytest
 
 from uydatos import revisiones

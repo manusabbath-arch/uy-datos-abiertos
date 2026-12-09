@@ -181,10 +181,7 @@ def test_ina_sella_el_cuerpo_que_parsea(monkeypatch, tmp_path):
 
     dia = (date.today() - timedelta(days=10)).isoformat()
     instante = f"{dia}T03:00:00.000Z"
-    cuerpo = (
-        ",".join(ina.COLUMNAS) + "\n"
-        f"42,puntual,79,{instante},{instante},,,,{instante},6.04\n"
-    ).encode("utf-8")
+    cuerpo = (",".join(ina.COLUMNAS) + f"\n42,puntual,79,{instante},{instante},,,,{instante},6.04\n").encode("utf-8")
     monkeypatch.setattr(red, "pedir", lambda url: cuerpo)
     (tmp_path / "ajeno.txt").write_bytes(b"no es el cuerpo de INA")
     r = verificar.verificar("ina", tmp_path)

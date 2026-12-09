@@ -1,4 +1,5 @@
 """Medición de salud de fuentes públicas. Por ahora ejecuta el perfil de ventas de ANCAP."""
+
 from __future__ import annotations
 
 import argparse
@@ -54,8 +55,7 @@ def _serie_csv(filas: list[dict], ruta: Path) -> int:
 def _dominio(ruta: Path) -> list[dict]:
     filas = ancap_ventas.leer(ruta)
     if any(
-        not 1 <= r["anio"] <= 9999 or (r["cantidad"] is not None and not math.isfinite(r["cantidad"]))
-        for r in filas
+        not 1 <= r["anio"] <= 9999 or (r["cantidad"] is not None and not math.isfinite(r["cantidad"])) for r in filas
     ):
         raise errores.DatosInvalidos("año o cantidad fuera del dominio")
     return filas
@@ -85,13 +85,17 @@ def _evaluar(ruta: Path, anterior: Path | None, controles: dict, ahora: datetime
     controles["cobertura"] = _control(
         "WARNING" if faltantes or nulos else "PASS",
         "Huecos internos o cantidades nulas" if faltantes or nulos else "Ventana observada sin huecos ni nulos",
-        desde=_mes(primero), hasta=_mes(ultimo), meses_ausentes=faltantes, cantidades_nulas=nulos,
+        desde=_mes(primero),
+        hasta=_mes(ultimo),
+        meses_ausentes=faltantes,
+        cantidades_nulas=nulos,
     )
     edad = ahora.year * 12 + ahora.month - 1 - ultimo
     controles["frescura"] = _control(
         "WARNING" if edad < 0 else "UNKNOWN",
         "El último período es futuro" if edad < 0 else "Sin plazo de publicación documentado",
-        ultimo_periodo=_mes(ultimo), meses_calendario_desde_ultimo=edad,
+        ultimo_periodo=_mes(ultimo),
+        meses_calendario_desde_ultimo=edad,
     )
     if anterior is None:
         controles["revisiones"] = _control("UNKNOWN", "No se presentó una copia anterior")
@@ -103,9 +107,7 @@ def _evaluar(ruta: Path, anterior: Path | None, controles: dict, ahora: datetime
         antes, despues = ruta.parent / "serie-anterior.csv", ruta.parent / "serie-actual.csv"
         _serie_csv(_dominio(prev), antes)
         total = _serie_csv(filas, despues)
-        cambios = revisiones.revisadas(
-            antes, despues, clave=("unidad", "anio", "mes"), valor="cantidad", muestra=0
-        )
+        cambios = revisiones.revisadas(antes, despues, clave=("unidad", "anio", "mes"), valor="cantidad", muestra=0)
     except OSError:
         controles["revisiones"] = _control("UNKNOWN", "No se pudo leer o procesar la copia anterior")
         return
@@ -115,8 +117,10 @@ def _evaluar(ruta: Path, anterior: Path | None, controles: dict, ahora: datetime
     comunes = total - cambios["nuevas"]
     estado = ("WARNING" if cambios["revisadas"] else "PASS") if comunes else "UNKNOWN"
     controles["revisiones"] = _control(
-        estado, "Totales por mes y unidad comparados" if comunes else "Sin pares mes/unidad en común",
-        anterior_sha256=procedencia.sha256(prev), comunes=comunes,
+        estado,
+        "Totales por mes y unidad comparados" if comunes else "Sin pares mes/unidad en común",
+        anterior_sha256=procedencia.sha256(prev),
+        comunes=comunes,
         **{k: cambios[k] for k in ("revisadas", "nuevas", "borradas")},
     )
 
@@ -132,8 +136,15 @@ def _descarga_fallida(error: OSError, controles: dict) -> None:
         controles["accesibilidad"] = _control("UNKNOWN", "Error sin evidencia suficiente de transporte")
 
 
-def _medir(copia: Path | None, anterior: Path | None, en_red: bool, esperado: str | None,
-           recurso: dict, controles: dict, ahora: datetime) -> dict | None:
+def _medir(
+    copia: Path | None,
+    anterior: Path | None,
+    en_red: bool,
+    esperado: str | None,
+    recurso: dict,
+    controles: dict,
+    ahora: datetime,
+) -> dict | None:
     with tempfile.TemporaryDirectory() as directorio:
         ruta = Path(directorio) / "ventas.csv"
         if en_red:
@@ -158,7 +169,9 @@ def _medir(copia: Path | None, anterior: Path | None, en_red: bool, esperado: st
                 controles["integridad"] = _control("UNKNOWN", "No se pudo leer la copia local")
                 return None
         sello = procedencia.sello(
-            LECTOR, ruta=ruta, bajado=datetime.now(timezone.utc) if en_red else None,
+            LECTOR,
+            ruta=ruta,
+            bajado=datetime.now(timezone.utc) if en_red else None,
         )
         if not en_red:
             # El mtime de la copia privada no informa cuándo se descargó el original.
@@ -174,8 +187,9 @@ def _medir(copia: Path | None, anterior: Path | None, en_red: bool, esperado: st
         return sello
 
 
-def medir(*, copia: Path | None = None, anterior: Path | None = None, en_red: bool = False,
-          sha256_esperado: str | None = None) -> dict:
+def medir(
+    *, copia: Path | None = None, anterior: Path | None = None, en_red: bool = False, sha256_esperado: str | None = None
+) -> dict:
     """Registra todos los lectores y ejecuta el perfil ANCAP ventas si hay copia o red opt-in."""
     if copia is not None and en_red:
         raise ValueError("elegir una copia local o red")
@@ -200,8 +214,11 @@ def medir(*, copia: Path | None = None, anterior: Path | None = None, en_red: bo
         if lector == LECTOR:
             modo = "red" if en_red else "local" if copia is not None else "sin_copia"
             medicion["parametros"] = {
-                "modo": modo, "dialecto": "CSV ; utf-8-sig", "sha256_esperado": sha256_esperado,
-                "copia_anterior": anterior is not None, "tolerancia_revision": 0,
+                "modo": modo,
+                "dialecto": "CSV ; utf-8-sig",
+                "sha256_esperado": sha256_esperado,
+                "copia_anterior": anterior is not None,
+                "tolerancia_revision": 0,
             }
             if copia is not None or en_red:
                 medicion["sello"] = _medir(
@@ -209,8 +226,10 @@ def medir(*, copia: Path | None = None, anterior: Path | None = None, en_red: bo
                 )
         mediciones.append(medicion)
     informe = {
-        "version_esquema": 1, "lector_version": __version__,
-        "medido_en": ahora.isoformat(timespec="microseconds"), "fuentes": mediciones,
+        "version_esquema": 1,
+        "lector_version": __version__,
+        "medido_en": ahora.isoformat(timespec="microseconds"),
+        "fuentes": mediciones,
     }
     return {**informe, "sha256": _huella(informe)}
 
@@ -234,22 +253,35 @@ def comparar(antes: dict, despues: dict) -> dict:
         fa, fd = a[lector], d[lector]
         controles = {
             c: {"antes": fa["controles"][c], "despues": fd["controles"][c]}
-            for c in CONTROLES if fa["controles"][c] != fd["controles"][c]
+            for c in CONTROLES
+            if fa["controles"][c] != fd["controles"][c]
         }
         ha = (fa["sello"] or {}).get("sha256")
         hd = (fd["sello"] or {}).get("sha256")
         if controles or ha != hd or fa["recurso"] != fd["recurso"] or fa["parametros"] != fd["parametros"]:
-            cambios.append({
-                "lector": lector, "controles": controles,
-                "recurso_antes": fa["recurso"], "recurso_despues": fd["recurso"],
-                "parametros_antes": fa["parametros"], "parametros_despues": fd["parametros"],
-                "sha256_antes": ha, "sha256_despues": hd,
-            })
+            cambios.append(
+                {
+                    "lector": lector,
+                    "controles": controles,
+                    "recurso_antes": fa["recurso"],
+                    "recurso_despues": fd["recurso"],
+                    "parametros_antes": fa["parametros"],
+                    "parametros_despues": fd["parametros"],
+                    "sha256_antes": ha,
+                    "sha256_despues": hd,
+                }
+            )
     return {
-        "version_esquema": 1, "antes": antes["sha256"], "despues": despues["sha256"],
-        "medido_antes": antes["medido_en"], "medido_despues": despues["medido_en"],
-        "lector_version_antes": antes["lector_version"], "lector_version_despues": despues["lector_version"],
-        "aparecen": sorted(d.keys() - a.keys()), "desaparecen": sorted(a.keys() - d.keys()), "cambios": cambios,
+        "version_esquema": 1,
+        "antes": antes["sha256"],
+        "despues": despues["sha256"],
+        "medido_antes": antes["medido_en"],
+        "medido_despues": despues["medido_en"],
+        "lector_version_antes": antes["lector_version"],
+        "lector_version_despues": despues["lector_version"],
+        "aparecen": sorted(d.keys() - a.keys()),
+        "desaparecen": sorted(a.keys() - d.keys()),
+        "cambios": cambios,
     }
 
 
