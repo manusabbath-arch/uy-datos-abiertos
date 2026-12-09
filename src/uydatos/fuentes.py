@@ -27,6 +27,7 @@ from uydatos import (
     ancap_ventas,
     catalogo,
     compras,
+    diea_tierra,
     elecciones,
     inia,
     inumet,
@@ -218,6 +219,17 @@ FUENTES: dict[str, Fuente] = {
             "Datos ponderados: la capa de localidades trae otra cifra para la misma localidad (Salto "
             "112.527 acá, 114.043 en la capa), y las localidades de un departamento no suman su fila "
             "del cuadro 12 por una o dos personas. El INE corrigió las cifras en mayo de 2026."
+        ),
+    },
+    "diea_tierra": {
+        "lector": "diea_tierra",
+        "tipo": "catalogo",
+        "datasets": (diea_tierra.DATASET_COMPRAVENTAS, diea_tierra.DATASET_ARRENDAMIENTOS),
+        "recurso": diea_tierra.NOMBRE_ARRENDAMIENTOS,
+        "medido": "2026-12-09",
+        "trampa": (
+            "El CSV de compraventas no trae el departamento y parte los decimales (coma); el semestre 999 es sin "
+            "dato y se suma al año; una fila que falta no es un cero; solo operaciones de 10 o más hectáreas."
         ),
     },
     "bps_valores": {

@@ -36,6 +36,7 @@ from uydatos import (
     censo,
     compras,
     dgi_vencimientos,
+    diea_tierra,
     dinagua,
     elecciones,
     errores,
@@ -210,6 +211,12 @@ def _de_bps(d: Path) -> dict:
     return {"ruta": ruta, **_forma(bps_valores.leer(ruta, 21)["filas"])}
 
 
+def _de_diea(d: Path) -> dict:
+    """Los arrendamientos por departamento y semestre: más de ochocientas filas; cero no es una fuente sana."""
+    ruta = diea_tierra.descargar("arrendamientos", d / "arrendamientos.xlsx")
+    return {"ruta": ruta, **_forma(diea_tierra.leer(ruta, "arrendamientos"))}
+
+
 def _de_dgi(d: Path) -> dict:
     """Los ordinales del calendario: 28 en 2026; una página sin ninguno no es el calendario."""
     ruta = dgi_vencimientos.descargar(d / "vencimientos.html")
@@ -249,6 +256,7 @@ VERIFICAR: dict[str, Callable[[Path], dict]] = {
     "censo": _de_censo,
     "compras": _de_compras,
     "dgi_vencimientos": _de_dgi,
+    "diea_tierra": _de_diea,
     "dinagua": _de_dinagua,
     "elecciones": _de_elecciones,
     "ibge": _de_ibge,

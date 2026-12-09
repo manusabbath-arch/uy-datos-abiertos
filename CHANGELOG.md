@@ -47,7 +47,16 @@
   pidan**; `anio=0` es «Todos» y trae la historia entera en una llamada; antes de 1993 los valores están en `N$` y no
   se convierten. **La UR del BPS y la de IMPO difieren en 8 de 405 meses** (septiembre de 2004: 242,88 contra 202,18):
   no se decide cuál vale. La UR de diciembre de 2026 solo está en el BPS y en el BCU.
-- **`fuentes` y `verificar`**: las seis fuentes entran al manifiesto; `dinagua`, `bps_valores`, `dgi_vencimientos`, `impo_valores` e `ine_ipc` tienen
+- **`diea_tierra`: el precio de la tierra de DIEA, compraventas y arrendamientos por departamento y semestre.**
+  Lee los XLSX de los datasets `mgap-serie-precio-de-la-tierra-compraventas` y `-arrendamientos` (operaciones de 10 o
+  más hectáreas, de la DGR). Cruzado con el comunicado «Arrendamientos 2025» del MGAP: los totales (2.831 contratos,
+  900.696 ha, USD 133/ha al año) y los 18 departamentos coinciden. Trampas medidas el 09/12/2026 y declaradas: **el CSV
+  de compraventas no trae la columna del departamento** (911 filas de 19 departamentos sin decir cuál) y **parte cada
+  decimal en dos campos** (`88950,00`), por eso se lee el XLSX; **el semestre `999` es «sin dato» y se suma al año**
+  (en 2007 convive con 1 y 2); el código de departamento es la posición alfabética (verificada contra el cuadro del
+  MGAP); **Montevideo no tiene arrendamientos**; faltan 77 combinaciones de compraventas que no son ceros; el id del
+  recurso cambia al republicar y se resuelve por el nombre del archivo.
+- **`fuentes` y `verificar`**: las siete fuentes entran al manifiesto; `dinagua`, `bps_valores`, `dgi_vencimientos`, `diea_tierra`, `impo_valores` e `ine_ipc` tienen
   adaptador y `inumet_avisos` queda en `PENDIENTES` (una lista vacía es legítima y el CI no puede ponerse rojo por buen
   tiempo).
   **Compatibilidad:** módulos nuevos; nada de lo existente cambia.
