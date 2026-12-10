@@ -32,6 +32,7 @@ Módulos:
 - `ibge`         — IPCA de Brasil (API SIDRA del IBGE).
 - `ideuy`        — geocodificación de direcciones uruguayas con IDE.uy, directa e inversa.
 - `limites`      — departamentos y localidades del INE (con población 2023), y en cuál cae un punto.
+- `espacios_culturales` — bibliotecas, museos y teatros de Montevideo, y los más cercanos a un punto.
 - `rut`          — dígito verificador de RUT y cédula uruguaya.
 - `semanas`      — semanas ISO 8601 (W1, W2...) con los bordes de año resueltos.
 - `catalogo`     — recursos del catálogo de datos abiertos de Uruguay (CKAN).
