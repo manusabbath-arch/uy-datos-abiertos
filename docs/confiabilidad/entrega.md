@@ -3,8 +3,8 @@
 **ACCEPT_WITH_LIMITATIONS.** Salud ejecutable para ventas ANCAP, con el resto del manifiesto en
 `UNKNOWN`. Respuesta real de las fuentes, garantía editorial de cobertura, plazo de publicación
 de ANCAP y autenticidad externa de las copias quedan sin medir. Se probaron los estados de
-transporte con respuestas controladas. La procedencia del verificador anterior conserva las
-limitaciones documentadas para BCU e INIA en directorios de destino reutilizados.
+transporte con respuestas controladas. El seguimiento descrito al final cierra los problemas
+de procedencia de BCU e INIA en directorios de destino reutilizados.
 
 ## Refs y baseline
 
@@ -87,3 +87,30 @@ Para un entorno que haya instalado el candidato, reinstalar la distribución ori
 consumidor. `uv sync --locked --reinstall-package uydatos` restaura el pin de MCP. La instalación
 de Rastro se restaura con `uv pip install --reinstall-package uydatos -r requirements.txt`.
 Los commits se mantuvieron locales en el worktree de esta entrega.
+
+## Seguimiento de procedencia y dominio
+
+La segunda tanda parte de `11d0d7507178eacf933ef1065b43bcf72424169d`. Sus regresiones
+reprodujeron cuatro cantidades no finitas aceptadas en ventas ANCAP, la incorporación de un mes
+ajeno al verificar BCU y un rechazo espurio de INIA causado por un año residual.
+
+- BCU verifica el XML del último mes cerrado. Reutiliza ese archivo si ya está en el destino.
+- INIA verifica el conjunto de CSV devuelto por la descarga vigente. Un año residual queda fuera
+  de la lectura y del sello. Las comprobaciones de huecos y duplicados se aplican al conjunto vigente.
+- Ambos adaptadores copian la selección a un directorio temporal privado y operan sobre esa copia
+  para leer y sellar. Conservan el formato del informe y el algoritmo histórico de sellado por
+  conjunto. Los informes anteriores que incluyeron archivos adicionales pueden tener otras huellas
+  y otros conteos. El sello acredita los bytes de la copia procesada y no una instantánea
+  transaccional de toda una publicación remota.
+- `ancap_ventas.leer()` rechaza NaN, infinitos y números desbordados con `AncapVentasInvalido`
+  que identifica la fila. Las cantidades vacías siguen siendo nulas y las correcciones negativas
+  se aceptan. El control de dominio del informe usa ese mismo contrato.
+
+```bash
+uv run --offline --locked --extra test --extra hojas pytest -q
+uv run --offline --locked --extra test pytest -q tests/test_verificar.py -k 'sella_solo or reemplaza_el_original'
+uv run --offline --locked --extra test pytest -q tests/test_ancap_ventas.py -k 'no_finita or vacia or negativos'
+```
+
+Para revertir solo este seguimiento, partir del SHA anterior en otro worktree o revertir el
+commit de seguimiento en la rama que lo haya incorporado.

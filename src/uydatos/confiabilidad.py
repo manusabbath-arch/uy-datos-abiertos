@@ -54,10 +54,8 @@ def _serie_csv(filas: list[dict], ruta: Path) -> int:
 
 def _dominio(ruta: Path) -> list[dict]:
     filas = ancap_ventas.leer(ruta)
-    if any(
-        not 1 <= r["anio"] <= 9999 or (r["cantidad"] is not None and not math.isfinite(r["cantidad"])) for r in filas
-    ):
-        raise errores.DatosInvalidos("año o cantidad fuera del dominio")
+    if any(not 1 <= r["anio"] <= 9999 for r in filas):
+        raise errores.DatosInvalidos("año fuera del dominio")
     return filas
 
 

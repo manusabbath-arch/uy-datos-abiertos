@@ -205,3 +205,102 @@ def test_ursea_sella_solo_el_ppi_leido(monkeypatch, tmp_path):
     r = verificar.verificar("ursea", tmp_path)
     assert r["ok"], r
     assert (r["bytes"], r["sha256"]) == (13, hashlib.sha256(b"ppi sintetico").hexdigest())
+
+
+def _sello_conjunto(archivos):
+    huella = hashlib.sha256()
+    total = 0
+    for nombre, cuerpo in sorted(archivos.items()):
+        huella.update(nombre.encode("utf-8"))
+        huella.update(hashlib.sha256(cuerpo).digest())
+        total += len(cuerpo)
+    return total, huella.hexdigest()
+
+
+def test_bcu_sella_solo_el_mes_cerrado_aunque_ya_este_en_cache(monkeypatch, tmp_path):
+    from datetime import date
+
+    from uydatos import red
+
+    class Reloj(date):
+        @classmethod
+        def today(cls):
+            return cls(2026, 1, 5)
+
+    def xml(fecha):
+        return (
+            '<Salida xmlns="Cotiza"><respuestastatus><status>1</status><codigoerror>0</codigoerror>'
+            "</respuestastatus><datoscotizaciones.dato>"
+            f"<Fecha>{fecha}</Fecha><Moneda>9800</Moneda><TCC>6</TCC><TCV>6</TCV>"
+            "</datoscotizaciones.dato></Salida>"
+        ).encode("utf-8")
+
+    monkeypatch.setattr(verificar, "date", Reloj)
+    monkeypatch.setattr(red, "pedir", lambda *a, **k: pytest.fail("El mes ya estaba en caché"))
+    nombre = "9800_2025-12.xml"
+    cuerpo = xml("2025-12-02")
+    (tmp_path / nombre).write_bytes(cuerpo)
+    limpio = verificar.verificar("bcu", tmp_path)
+    (tmp_path / "9800_2025-11.xml").write_bytes(xml("2025-11-03"))
+    (tmp_path / "ajeno.txt").write_bytes(b"ajeno")
+    informe = verificar.verificar("bcu", tmp_path)
+    assert informe == limpio
+    assert informe["ok"] and informe["filas"] == 1
+    assert (informe["bytes"], informe["sha256"]) == _sello_conjunto({nombre: cuerpo})
+    (tmp_path / nombre).write_bytes(xml("2025-12-03"))
+    assert verificar.verificar("bcu", tmp_path)["sha256"] != informe["sha256"]
+
+
+def test_inia_sella_solo_el_conjunto_descargado(monkeypatch, tmp_path):
+    from uydatos import inia
+
+    cabecera = ",".join(inia.COLUMNAS)
+    cuerpos = {
+        "ppt_tmax_tmin_sg_2024.csv": f"{cabecera}\n2024-12-31,30,20,1\n".encode(),
+        "ppt_tmax_tmin_sg_2025.csv": f"{cabecera}\n2025-01-01,29,19,2\n".encode(),
+    }
+
+    def descargar(destino):
+        rutas = []
+        for nombre, cuerpo in reversed(tuple(cuerpos.items())):
+            ruta = destino / nombre
+            ruta.write_bytes(cuerpo)
+            rutas.append(ruta)
+        return rutas
+
+    monkeypatch.setattr(inia, "descargar", descargar)
+    limpio = verificar.verificar("inia", tmp_path)
+    (tmp_path / "ppt_tmax_tmin_sg_2023.csv").write_text(f"{cabecera}\n2023-12-31,30,20,0\n", encoding="utf-8")
+    (tmp_path / "ajeno.txt").write_bytes(b"ajeno")
+    informe = verificar.verificar("inia", tmp_path)
+    assert informe == limpio
+    assert informe["ok"] and informe["filas"] == 2
+    assert (informe["bytes"], informe["sha256"]) == _sello_conjunto(cuerpos)
+    cuerpos["ppt_tmax_tmin_sg_2025.csv"] = f"{cabecera}\n2025-01-01,29,19,3\n".encode()
+    assert verificar.verificar("inia", tmp_path)["sha256"] != informe["sha256"]
+
+
+def test_inia_sello_y_lectura_no_cambian_si_se_reemplaza_el_original(monkeypatch, tmp_path):
+    from uydatos import inia
+
+    nombre = "ppt_tmax_tmin_sg_2025.csv"
+    cuerpo = (",".join(inia.COLUMNAS) + "\n2025-01-01,29,19,2\n").encode()
+    original = tmp_path / nombre
+    leer = inia.leer_serie
+
+    def descargar(destino):
+        original.write_bytes(cuerpo)
+        return [original]
+
+    def reemplazar_original_y_leer(directorio):
+        reemplazo = tmp_path / "reemplazo.csv"
+        reemplazo.write_bytes(b"otra descarga")
+        reemplazo.replace(original)
+        return leer(directorio)
+
+    monkeypatch.setattr(inia, "descargar", descargar)
+    monkeypatch.setattr(inia, "leer_serie", reemplazar_original_y_leer)
+    informe = verificar.verificar("inia", tmp_path)
+    assert informe["ok"], informe["motivo"]
+    assert (informe["bytes"], informe["sha256"]) == _sello_conjunto({nombre: cuerpo})
+    assert original.read_bytes() == b"otra descarga"

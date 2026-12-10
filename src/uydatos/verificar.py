@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import shutil
 import tempfile
 from datetime import date, timedelta
 from pathlib import Path
@@ -86,6 +87,16 @@ def _sha(ruta: Path) -> tuple[int, str]:
     raise OSError(f"el adaptador no dejó nada en {ruta}")
 
 
+def _conjunto_sellado(rutas: Sequence[Path], leer_forma: Callable[[Path], dict]) -> dict:
+    """Lee y sella la misma copia privada de los archivos seleccionados."""
+    with tempfile.TemporaryDirectory() as tmp:
+        copia = Path(tmp)
+        for ruta in rutas:
+            shutil.copyfile(ruta, copia / ruta.name)
+        forma = leer_forma(copia)
+        return {**forma, "sello": _sha(copia)}
+
+
 # Un adaptador por fuente, con la API que esa fuente tiene. No se inventa una interfaz común: lo que
 # se unifica es la SALIDA (filas, columnas, bytes, sha256), que es lo único que se compara entre
 # semanas. Un lector nuevo agrega su adaptador o su motivo en PENDIENTES, y el test lo exige.
@@ -106,7 +117,8 @@ def _de_bcu(d: Path) -> dict:
     ayer = date.today().replace(day=1) - timedelta(days=1)
     mes = f"{ayer.year}-{ayer.month:02d}"
     bcu.descargar(9800, mes, mes, d)  # 9800 = Unidad Indexada
-    return {"ruta": d, **_serie(bcu.leer_serie(d, 9800))}
+    ruta = d / f"9800_{mes}.xml"
+    return _conjunto_sellado([ruta], lambda copia: _serie(bcu.leer_crudo(copia / ruta.name, 9800)))
 
 
 def _de_censo(d: Path) -> dict:
@@ -161,9 +173,9 @@ def _de_indec(d: Path) -> dict:
 
 
 def _de_inia(d: Path) -> dict:
-    """57 CSV, uno por año: el sello es del conjunto (ver `_sha`)."""
-    inia.descargar(d)
-    return {"ruta": d, **_forma(inia.leer_serie(d))}
+    """Solo los CSV anuales que devolvió la descarga de recursos vigentes."""
+    rutas = inia.descargar(d)
+    return _conjunto_sellado(rutas, lambda copia: _forma(inia.leer_serie(copia)))
 
 
 def _de_inumet(d: Path) -> dict:
@@ -265,8 +277,8 @@ def _en(lector: str, directorio: Path, base: dict) -> dict:
         forma = VERIFICAR[lector](directorio)
         if forma.get("filas", 0) <= 0:
             raise errores.DatosInvalidos("leyó cero filas: una fuente vacía no es una fuente sana")
-        ruta = forma.pop("ruta")
-        bytes_, sha = _sha(ruta)
+        sello = forma.pop("sello", None)
+        bytes_, sha = sello if sello is not None else _sha(forma.pop("ruta"))
     except (errores.DatosInvalidos, OSError) as e:
         return {**base, "ok": False, "motivo": f"{type(e).__name__}: {e}"}
     return {**base, **forma, "ok": True, "motivo": "", "bytes": bytes_, "sha256": sha}

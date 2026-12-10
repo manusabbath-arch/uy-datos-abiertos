@@ -31,12 +31,11 @@ cualquier acceso al catálogo quedan fuera del proceso MCP.
 
 ## Backlog priorizado
 
-1. **P1 uydatos.** Cerrar la evidencia de BCU e INIA en el verificador histórico cuando se reutiliza
-   un directorio explícito. Sus sellos de conjunto todavía pueden incluir archivos ajenos; la
-   selección del mes de BCU también merece una prueba con copias anteriores presentes.
-2. **P1 uydatos.** Acordar plazos de publicación por recurso cuando haya fuente documental. Ampliar
+1. **P1 uydatos.** Acordar plazos de publicación por recurso cuando haya fuente documental. Ampliar
    a INIA e INA con perfiles específicos, dejando trazados el período pedido, el período recibido
-   y la última carga. Evaluar finitud en el propio lector ANCAP ventas en una tanda independiente.
+   y la última carga.
+2. **P2 uydatos.** Rechazar lectores duplicados en `desde_json()`. Una entrada duplicada permite
+   que el orden de las filas oculte una rotura.
 3. **P2 MCP.** Prototipar el recurso offline con estados del artefacto y pruebas de antigüedad.
    Adoptar una política explícita de distribución de informes y verificación de autenticidad.
 4. **P2 Rastro Público.** Evaluar migración del pin en una rama propia con pruebas de archivo y

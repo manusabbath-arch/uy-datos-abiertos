@@ -131,6 +131,38 @@
       },
       "limitaciones": "Huecos de bordes y de cada segmento/mercado quedan fuera; cambios compensados se pueden cancelar",
       "comando": "uv run --locked --extra test pytest -q tests/test_ancap_ventas.py tests/test_confiabilidad.py -k 'no_se_suman or meses_que_faltan or comparacion_temporal or sello_y_revision'"
+    },
+    {
+      "id": "PRO-02",
+      "origen": "verificar._de_bcu y verificar._de_inia; baseline 11d0d75",
+      "clasificacion": "procedencia",
+      "contrato": "Los conteos y el sello corresponden a los mismos archivos seleccionados",
+      "esperado": "El mes ajeno de BCU y el año residual de INIA quedan fuera; reemplazar el original tras copiar no altera el resultado",
+      "fixture_sintetico": {
+        "bcu": "UI diciembre de 2025, con noviembre de 2025 y ajeno.txt en el mismo destino",
+        "inia": "2024-12-31 y 2025-01-01 en el conjunto descargado, con 2023-12-31 residual"
+      },
+      "limitaciones": "Pruebas locales; el conjunto privado no garantiza una publicación remota transaccional",
+      "comando": "uv run --locked --extra test pytest -q tests/test_verificar.py -k 'sella_solo or reemplaza_el_original'"
+    },
+    {
+      "id": "ANC-02",
+      "origen": "ancap_ventas.leer; baseline 11d0d75",
+      "clasificacion": "dominio",
+      "contrato": "Una cantidad no vacía tiene que ser finita",
+      "esperado": "Rechaza los no finitos con AncapVentasInvalido y la fila; conserva nulos y correcciones negativas",
+      "fixture_sintetico": {
+        "cantidades": [
+          "NaN",
+          "inf",
+          "-Infinity",
+          "1e999",
+          "",
+          "-0,160273"
+        ]
+      },
+      "limitaciones": "Verifica la lectura de cantidades individuales",
+      "comando": "uv run --locked --extra test pytest -q tests/test_ancap_ventas.py -k 'no_finita or vacia or negativos'"
     }
   ],
   "evaluacion_reservada": {

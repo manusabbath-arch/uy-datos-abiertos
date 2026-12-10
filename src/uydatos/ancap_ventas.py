@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import math
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -81,9 +82,8 @@ def leer(ruta: Path) -> list[dict]:
     `None` si viene vacía) y `unidad`. Los negativos se leen: son correcciones de la fuente.
 
     Rechaza lo que rompería una suma en silencio: columnas distintas, una fila con otro número de
-    campos, un mes que no existe y un número que no se puede leer. **No** rechaza un mercado, una
-    familia, una línea ni una bandera nueva —son vocabularios abiertos— ni una unidad nueva, que se
-    suma en su propio renglón.
+    campos, un mes que no existe y un número ilegible o no finito. Acepta vocabularios abiertos
+    para mercado, familia, línea y bandera. Una unidad nueva suma en su propio renglón.
     """
     ruta = Path(ruta)
     if not ruta.is_file():
@@ -117,6 +117,8 @@ def leer(ruta: Path) -> list[dict]:
                 cantidad = numero_europeo(cantidad_cruda)
                 if cantidad is None:
                     raise AncapVentasInvalido(f"{ruta} fila {n}: cantidad ilegible {cantidad_cruda!r}")
+                if not math.isfinite(cantidad):
+                    raise AncapVentasInvalido(f"{ruta} fila {n}: cantidad no finita {cantidad_cruda!r}")
             if not unidad:
                 raise AncapVentasInvalido(f"{ruta} fila {n}: la cantidad no dice en qué unidad viene")
             registros.append(

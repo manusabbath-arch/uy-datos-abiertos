@@ -208,6 +208,13 @@ class TestRechazos:
         with pytest.raises(AncapVentasInvalido, match="cantidad"):
             leer(f)
 
+    @pytest.mark.parametrize("cantidad", ["NaN", "inf", "-Infinity", "1e999"])
+    def test_una_cantidad_no_finita(self, tmp_path, cantidad):
+        f = tmp_path / "v.csv"
+        _escribir(f, [_fila(cantidad=cantidad)])
+        with pytest.raises(AncapVentasInvalido, match="fila 2: cantidad no finita"):
+            leer(f)
+
     def test_una_fila_sin_unidad(self, tmp_path):
         f = tmp_path / "v.csv"
         f.write_text(ENCABEZADO + "\nINTERNO;01;2026;BLANCOS;GAS OIL;B/N;1,5;\n", encoding="utf-8-sig")
