@@ -1,10 +1,6 @@
 # Cambios
 
-## 0.22.3 - 2026-12-09
-
-- **`dinagua.serie` acepta `variable` y `proveedor`.** Una estación que figura como nivel y como caudal, o con el mismo nombre en dos proveedores, devolvía la primera por orden alfabético sin avisar; con `variable` y `proveedor` se elige cuál, y el resultado trae `variable`. Sin esos filtros sigue la selección automática de la primera coincidencia. Además `%` y `_` del texto buscado se tratan como texto literal y no como comodines de LIKE.
-
-## 0.22.2 - 2026-12-09
+## Sin publicar
 
 - **`revisiones.revisadas` lee la clave y las filas como `comparar()`.** Medido el 2026-12-09: una fila con menos
   columnas que el encabezado reventaba con `IndexError` y una con más pasaba sin aviso; ahora las dos son
@@ -20,6 +16,12 @@
   sobre las filas ya filtradas y una línea en blanco los corría. Una fila sin ningún valor (línea en
   blanco o `;;`) se sigue descartando antes de cualquier control: no se rechaza ni se cuenta en
   `sin_clave`.
+
+## 0.22.3 - 2026-12-09
+
+- **`dinagua.serie` acepta `variable` y `proveedor`.** Una estación que figura como nivel y como caudal, o con el mismo nombre en dos proveedores, devolvía la primera por orden alfabético sin avisar; con `variable` y `proveedor` se elige cuál, y el resultado trae `variable`. Sin esos filtros sigue la selección automática de la primera coincidencia. Además `%` y `_` del texto buscado se tratan como texto literal y no como comodines de LIKE.
+
+## 0.22.2 - 2026-12-09
 
 - **Los cuatro hallazgos menores que quedaron abiertos al publicar la 0.22.0.**
   - `hojas`: un XLSX con la firma correcta y el ZIP roto, o un `.xls` con el OLE2 corrupto, es `HojasInvalido` y no
