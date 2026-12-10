@@ -437,3 +437,39 @@ def test_la_linea_de_comandos_captura_y_muestra_la_serie(monkeypatch, tmp_path, 
     assert "# 2 estaciones" in capsys.readouterr().out
     assert dinagua.main(["serie", str(tmp_path / "s"), "X"]) == 0
     assert "1 lecturas, 2 días" in capsys.readouterr().out
+
+
+def _par(variable: str, unidad: str, nombre: str = "Y", proveedor: str = "DINAGUA", valor: float = 1.0) -> dict:
+    return {
+        "proveedor": proveedor,
+        "id": "1",
+        "nombre": nombre,
+        "lat": -34.9,
+        "lon": -56.2,
+        "unidad": unidad,
+        "lecturas": [{"fecha": "2026-12-09", "hora": "06:00", "valor": valor, "flag": "0"}],
+    }
+
+
+def test_serie_desempata_por_variable_y_proveedor(tmp_path):
+    d = tmp_path / "serie"
+    dinagua.acumular(
+        d,
+        {
+            "nivel": [_par("nivel", "m", valor=1.5), _par("nivel", "m", proveedor="cessQ", valor=1.7)],
+            "caudal": [_par("caudal", "m3/s", valor=90.0)],
+        },
+    )
+    assert dinagua.serie(d, "Y", variable="caudal")["lecturas"][0]["valor"] == 90.0
+    assert dinagua.serie(d, "Y", variable="nivel")["variable"] == "nivel"
+    assert dinagua.serie(d, "Y", variable="nivel", proveedor="cessq")["lecturas"][0]["valor"] == 1.7
+    with pytest.raises(DinaguaInvalido, match="no coincide con ninguna estación"):
+        dinagua.serie(d, "Y", variable="caudal", proveedor="cessQ")
+
+
+def test_serie_trata_porcentaje_y_guion_bajo_como_texto_literal(tmp_path):
+    d = tmp_path / "serie"
+    dinagua.acumular(d, {"nivel": [_par("nivel", "m", nombre="Paso de los Toros")], "caudal": []})
+    for comodin in ("%", "_", "P_so"):
+        with pytest.raises(DinaguaInvalido, match="no coincide con ninguna estación"):
+            dinagua.serie(d, comodin)
