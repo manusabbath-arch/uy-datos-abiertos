@@ -1,6 +1,6 @@
 # Cambios
 
-## Sin publicar
+## 0.22.4 - 2026-12-10
 
 - **`revisiones.revisadas` lee la clave y las filas como `comparar()`.** Medido el 2026-12-09: una fila con menos
   columnas que el encabezado reventaba con `IndexError` y una con más pasaba sin aviso; ahora las dos son
