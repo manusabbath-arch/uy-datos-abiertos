@@ -169,6 +169,21 @@ def test_revisadas_rechaza_una_fila_con_otra_cantidad_de_columnas(tmp_path, fila
         revisiones.revisadas(antes, despues, clave=["periodo"], valor="valor")
 
 
+@pytest.mark.parametrize("funcion", ["revisadas", "comparar"])
+def test_la_fila_del_rechazo_es_la_del_archivo_aunque_haya_lineas_en_blanco(tmp_path, funcion):
+    """Las líneas en blanco no se comparan, pero cuentan para decir en qué fila está el error:
+    antes se numeraba sobre las filas ya filtradas y una línea en blanco corría el número."""
+    antes = tmp_path / "a.csv"
+    antes.write_text("periodo;valor\n\n2026-01;10\n2026-02;11;x\n", encoding="utf-8")
+    despues = _csv(tmp_path / "b.csv", ["2026-01;10"])
+    extra = {"valor": "valor"} if funcion == "revisadas" else {}
+    with pytest.raises(RevisionInvalida, match=r"a\.csv \(antes\) fila 4: 3 columnas"):
+        getattr(revisiones, funcion)(antes, despues, clave=["periodo"], **extra)
+    antes.write_text("periodo;valor\n\n2026-01;10\n 2026-01;11\n", encoding="utf-8")
+    with pytest.raises(RevisionInvalida, match=r"a\.csv fila 4: clave repetida"):
+        getattr(revisiones, funcion)(antes, despues, clave=["periodo"], **extra)
+
+
 def test_revisadas_no_separa_una_clave_por_los_espacios(tmp_path):
     """`A1 ` y `A1` son la misma fila, como en `comparar()`: antes salían una borrada y una nueva, y
     la revisión del valor se perdía."""

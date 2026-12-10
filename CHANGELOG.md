@@ -12,6 +12,10 @@
   en `comparar()` (`<archivo> fila N: clave repetida (...)`), y la cantidad de columnas se valida antes que la clave,
   de modo que con una fila corta y una clave repetida en el mismo archivo el rechazo nombra la fila corta. Las claves
   de `mayores` salen sin los espacios de los bordes.
+  Los números de fila de los rechazos, en las dos funciones, son los del archivo: antes se contaban
+  sobre las filas ya filtradas y una línea en blanco los corría. Una fila sin ningún valor (línea en
+  blanco o `;;`) se sigue descartando antes de cualquier control: no se rechaza ni se cuenta en
+  `sin_clave`.
 
 - **Los cuatro hallazgos menores que quedaron abiertos al publicar la 0.22.0.**
   - `hojas`: un XLSX con la firma correcta y el ZIP roto, o un `.xls` con el OLE2 corrupto, es `HojasInvalido` y no
