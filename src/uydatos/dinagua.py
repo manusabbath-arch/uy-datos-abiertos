@@ -378,8 +378,14 @@ def acumular(directorio: Path, datos: dict, *, cuando: Optional[datetime] = None
     return resumen_
 
 
-def serie(directorio: Path, texto: str = "") -> dict:
+def _literal_like(texto: str) -> str:
+    return texto.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def serie(directorio: Path, texto: str = "", *, variable: str = "", proveedor: str = "") -> dict:
     """La serie acumulada de una estación (clave exacta o la primera que contenga `texto` en el nombre).
+
+    `variable` (`nivel` o `caudal`) y `proveedor` acotan la búsqueda por nombre.
 
     Trae las `lecturas` ordenadas, las `revisiones` que anotó el acumulador y `huecos`: los días sin ninguna
     lectura entre la primera y la última, que no se rellenan. Sin `texto`, solo cuántas estaciones hay.
@@ -400,17 +406,27 @@ def serie(directorio: Path, texto: str = "") -> dict:
             "SELECT clave, proveedor, id, nombre, unidad FROM estaciones WHERE clave = ?", (texto,)
         ).fetchone()
         if fila is None:
+            # `%` y `_` del texto son literales, no comodines; `variable` y `proveedor` desempatan una estación
+            # que figura como nivel y como caudal, o con el mismo nombre en dos proveedores.
+            filtros, params = ["nombre LIKE ? ESCAPE '\\'"], [f"%{_literal_like(texto)}%"]
+            if variable:
+                filtros.append("variable = ?")
+                params.append(variable)
+            if proveedor:
+                filtros.append("proveedor = ? COLLATE NOCASE")
+                params.append(proveedor)
             fila = con.execute(
-                "SELECT clave, proveedor, id, nombre, unidad FROM estaciones "
-                "WHERE nombre LIKE ? ORDER BY nombre LIMIT 1",
-                (f"%{texto}%",),
+                "SELECT clave, proveedor, id, nombre, unidad FROM estaciones WHERE "
+                + " AND ".join(filtros)
+                + " ORDER BY nombre, proveedor LIMIT 1",
+                params,
             ).fetchone()
         if fila is None:
             nombres = [n for (n,) in con.execute("SELECT nombre FROM estaciones ORDER BY nombre LIMIT 8")]
             raise DinaguaInvalido(
                 f"{texto!r} no coincide con ninguna estación de la serie. Algunas: {', '.join(nombres)}"
             )
-        clave, proveedor, ident, nombre, unidad = fila
+        clave, prov, ident, nombre, unidad = fila
         lecturas = [
             {"fecha": _iso(i)[:10], "hora": _iso(i)[11:], "valor": v, "flag": f}
             for i, v, f in con.execute(
@@ -437,7 +453,8 @@ def serie(directorio: Path, texto: str = "") -> dict:
         ]
     return {
         "actualizado": ultima,
-        "proveedor": proveedor,
+        "variable": clave.split("|", 1)[0],
+        "proveedor": prov,
         "id": ident,
         "nombre": nombre,
         "unidad": unidad,
