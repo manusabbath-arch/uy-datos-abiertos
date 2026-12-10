@@ -2,7 +2,7 @@
 
 ## 0.22.3 - 2026-12-09
 
-- **`dinagua.serie` acepta `variable` y `proveedor`.** Una estación que figura como nivel y como caudal, o con el mismo nombre en dos proveedores, devolvía la primera por orden alfabético sin avisar; ahora se desempata y el resultado trae `variable`. Además `%` y `_` del texto buscado se tratan como texto literal y no como comodines de LIKE.
+- **`dinagua.serie` acepta `variable` y `proveedor`.** Una estación que figura como nivel y como caudal, o con el mismo nombre en dos proveedores, devolvía la primera por orden alfabético sin avisar; con `variable` y `proveedor` se elige cuál, y el resultado trae `variable`. Sin esos filtros sigue la selección automática de la primera coincidencia. Además `%` y `_` del texto buscado se tratan como texto literal y no como comodines de LIKE.
 
 ## 0.22.2 - 2026-12-09
 
