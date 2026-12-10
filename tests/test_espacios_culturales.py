@@ -20,10 +20,9 @@ def _csv(tmp_path: Path, filas: list[str], cabecera: str = CABECERA) -> Path:
 
 
 FLORENCIO = (
-    'Teatro,IM,Centro Cultural Florencio Sánchez,Grecia 3281,1950 interno 8921,,,"Talleres, ciclos",'
-    "A,-34.89221239,-56.24776268"
+    'Teatro,IM,Centro Cultural Florencio Sánchez,Grecia 3281,1950 interno 8921,,,"Talleres, ciclos",A,-34.8922,-56.2478'
 )
-VIANA = "Biblioteca,IM,Biblioteca Javier de Viana,Grecia 3190,,,,,A,-34.8941009,-56.24716034"
+VIANA = "Biblioteca,IM,Biblioteca Javier de Viana,Grecia 3190,,,,,A,-34.8941,-56.2472"
 CERRO = "Museo,IM,Museo del Cerro,Cerro 1,,,,,A,-34.8800000,-56.2600000"
 
 
@@ -32,8 +31,8 @@ def test_lee_las_filas_con_vacios_como_nulo_y_coordenadas_como_numero(tmp_path):
     assert [f["nombre"] for f in filas] == ["Centro Cultural Florencio Sánchez", "Biblioteca Javier de Viana"]
     assert filas[0]["informacion"] == "Talleres, ciclos"
     assert filas[1]["telefono"] is None  # un vacio es nulo, nunca cero ni ""
-    assert filas[0]["lat"] == pytest.approx(-34.89221239)
-    assert filas[0]["lon"] == pytest.approx(-56.24776268)
+    assert filas[0]["lat"] == pytest.approx(-34.8922)
+    assert filas[0]["lon"] == pytest.approx(-56.2478)
 
 
 def test_rechaza_una_columna_cambiada(tmp_path):
