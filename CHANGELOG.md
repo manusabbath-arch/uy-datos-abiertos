@@ -1,5 +1,22 @@
 # Cambios
 
+## Sin publicar
+
+- **`revisiones.revisadas` lee la clave y las filas como `comparar()`.** Medido el 2026-12-09: una fila con menos
+  columnas que el encabezado reventaba con `IndexError` y una con más pasaba sin aviso; ahora las dos son
+  `RevisionInvalida` con el archivo y la fila. La clave no se recortaba, así que `A1 ` y `A1` salían como una fila
+  borrada y una nueva y la revisión del valor se perdía, y un duplicado que solo difería en espacios no se rechazaba;
+  ahora la clave se compara sin los espacios de los bordes. Las filas sin clave se saltean y se cuentan en el campo
+  nuevo `sin_clave`, en vez de compararse entre sí o rechazarse como repetidas. Las dos funciones usan el mismo
+  índice por clave, así que en `revisadas()` también cambian dos cosas visibles: la clave repetida se informa como
+  en `comparar()` (`<archivo> fila N: clave repetida (...)`), y la cantidad de columnas se valida antes que la clave,
+  de modo que con una fila corta y una clave repetida en el mismo archivo el rechazo nombra la fila corta. Las claves
+  de `mayores` salen sin los espacios de los bordes.
+  Los números de fila de los rechazos, en las dos funciones, son los del archivo: antes se contaban
+  sobre las filas ya filtradas y una línea en blanco los corría. Una fila sin ningún valor (línea en
+  blanco o `;;`) se sigue descartando antes de cualquier control: no se rechaza ni se cuenta en
+  `sin_clave`.
+
 ## 0.22.3 - 2026-12-09
 
 - **`dinagua.serie` acepta `variable` y `proveedor`.** Una estación que figura como nivel y como caudal, o con el mismo nombre en dos proveedores, devolvía la primera por orden alfabético sin avisar; con `variable` y `proveedor` se elige cuál, y el resultado trae `variable`. Sin esos filtros sigue la selección automática de la primera coincidencia. Además `%` y `_` del texto buscado se tratan como texto literal y no como comodines de LIKE.
