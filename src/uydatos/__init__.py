@@ -17,6 +17,7 @@ Módulos:
 - `inumet`       - observaciones meteorológicas horarias de INUMET, en siete estaciones.
 - `inumet_avisos` - los avisos meteorológicos vigentes de INUMET (JSON del sitio, sin histórico).
 - `bps_valores` - el salario mínimo, la BPC, la BFC y la UR del BPS, mes por mes desde 1992.
+- `bps_observatorio` - el tablero «BPS en Cifras»: menú, paneles e indicadores desde su API JSON.
 - `diea_tierra` - el precio de la tierra de DIEA (compraventas y arrendamientos por departamento y semestre).
 - `dgi_vencimientos` - el calendario de vencimientos de la DGI (CEDE, NO CEDE y por impuesto) con sus prórrogas.
 - `dgi_tasas` - las tasas de interés mensuales de la DGI (mora, facilidades y reducida) del año en curso.

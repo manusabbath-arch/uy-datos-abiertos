@@ -237,6 +237,18 @@ FUENTES: dict[str, Fuente] = {
             "dato y se suma al año; una fila que falta no es un cero; solo operaciones de 10 o más hectáreas."
         ),
     },
+    "bps_observatorio": {
+        "lector": "bps_observatorio",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-13",
+        "trampa": (
+            "El menú trae días conmemorativos y nodos de prueba; de los 118 bloques de los paneles solo 16 "
+            "devuelven datos (el resto, lista vacía) y la página 2 del bloque 2 también viene vacía; las "
+            "respuestas son de Elasticsearch y el payload está en `_source`."
+        ),
+    },
     "bps_valores": {
         "lector": "bps_valores",
         "tipo": "url",

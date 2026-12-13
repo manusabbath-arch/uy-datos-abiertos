@@ -7,6 +7,13 @@
   traen enero a diciembre de 2026 (mora 1,00 → 0,80; facilidades 0,80 → 0,70; reducida 0,90 → 0,70),
   con la vigencia como texto «01 al 31.01.2026» y coma decimal; el `?date=` de la página se ignora y
   la historia solo está en los `.ods`, que este lector no lee y declara.
+- **`bps_observatorio`:** lector del Observatorio del BPS («BPS en Cifras»). La API JSON del tablero
+  (POST, sin clave) se midió el 13/12/2026: `menu` trae 91 nodos (16.000 bytes, sha256 `05d008f9…`),
+  `panel` 12 paneles con sus bloques y `instancia_de_indicador` el indicador en `_source`; de los 118
+  bloques de los paneles, 16 devuelven datos y el resto lista vacía, así que el lector devuelve `None`
+  en vez de inventar filas. Los valores de `datos` son heterogéneos (entero, texto, `None`) y no se
+  convierten; `pagina` no siempre pagina (la 2 del bloque 2 viene vacía) y el menú trae días
+  conmemorativos que no se filtran.
 
 ## 0.22.6 - 2026-12-13
 
