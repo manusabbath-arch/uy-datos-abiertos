@@ -1,5 +1,9 @@
 # Cambios
 
+## Sin publicar
+
+- **`ine_ech`: la tasa de desempleo por área geográfica de la ECH (ECH0013).** Medido el 2026-12-13 sobre el XLSX del INE (3.550.161 bytes, sha256 `12778e5d…b81d4a`, una hoja, 452 filas): cinco áreas (total país, Montevideo, interior, localidades de 5.000 o más habitantes y localidades pequeñas o rurales), mensual de 2006-01 a 2026-10, trimestral y anual. El lector devuelve las tres frecuencias separadas, conserva la etiqueta original del trimestre y las 22 notas de revisión, y deja los períodos sin valor en `sin_dato` en vez de interpolarlos. La hoja declara 16.384 columnas: una lectura sin tope pide 1,8 GB y mata el proceso (medido), así que se leen 32 y se rechaza un dato fuera de las cinco áreas. Un año salteado, un mes repetido, un trimestre con otro año, una tasa fuera de 0–100 o una etiqueta desconocida rechazan el archivo con la fila y el valor.
+
 ## 0.22.5 - 2026-12-10
 
 - **`espacios_culturales`: bibliotecas, museos, teatros y parques de Montevideo, con `cerca_de()`.** Medido el 2026-12-10 sobre el CSV de la Intendencia (249 filas, 11 columnas, coordenadas en grados y todas dentro de Montevideo, recurso del 2026-12-08). El 73% son «espacios descentralizados» (183 de 249), así que `cerca_de` filtra por tipo y rechaza un tipo inexistente diciendo cuáles hay. Rechaza columnas distintas, filas de otro ancho, filas sin coordenadas y puntos fuera de Montevideo, siempre con el número de fila. No trae agenda ni horarios.

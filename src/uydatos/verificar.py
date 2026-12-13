@@ -47,6 +47,7 @@ from uydatos import (
     inac_hacienda,
     inale_leche,
     indec,
+    ine_ech,
     ine_icc,
     ine_ims,
     ine_ipc,
@@ -275,6 +276,13 @@ def _de_ine_ipc(d: Path) -> dict:
     return {"ruta": ruta, **_serie(datos["indice"])}
 
 
+def _de_ine_ech(d: Path) -> dict:
+    """Las quince series de ECH0013 (cinco áreas por tres frecuencias); una serie vacía rechaza el archivo."""
+    ruta = ine_ech.descargar(d / "ech0013.xlsx")
+    datos = ine_ech.leer(ruta)
+    return {"ruta": ruta, **_forma(datos["series"])}
+
+
 def _de_dinagua(d: Path) -> dict:
     """Las estaciones de nivel: una respuesta sin ninguna no es una fuente sana, y se mide sobre lo fusionado.
 
@@ -306,6 +314,7 @@ VERIFICAR: dict[str, Callable[[Path], dict]] = {
     "ine_icc": _de_ine_icc,
     "ine_ims": _de_ine_ims,
     "ine_ipc": _de_ine_ipc,
+    "ine_ech": _de_ine_ech,
     "inia": _de_inia,
     "inumet": _de_inumet,
     "limites": _de_limites,

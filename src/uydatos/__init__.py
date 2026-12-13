@@ -26,6 +26,7 @@ Módulos:
 - `ine_icc`      - el Índice de Costo de la Construcción de Vivienda del INE (tres series), desde 1976.
 - `ine_ims`      - el Índice Medio de Salarios (nominal) del INE mes por mes desde 1968, base julio 2008 = 100.
 - `ine_ipc`      - el IPC del INE mes por mes desde 1937 (base octubre 2022 = 100).
+- `ine_ech`      - la tasa de desempleo por área geográfica del INE (ECH0013), mensual, trimestral y anual.
 - `dinagua`      - nivel y caudal de los ríos del país y reservas de OSE (Observatorio Hidrológico), ~6 días.
 - `ina`          — nivel y caudal del río Uruguay (API del INFORM de la INA), con fecha de carga.
 - `indec`        — IPC nacional de Argentina (API de series de datos.gob.ar).
