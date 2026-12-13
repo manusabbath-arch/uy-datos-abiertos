@@ -1,5 +1,13 @@
 # Cambios
 
+## Sin publicar
+
+- **`dgi_tasas`:** lector de las tasas de interés mensuales de la DGI (mora Art. 94, facilidades Art.
+  33 y reducida) desde la tabla HTML de su página de datos. Medido el 13/12/2026: las tres series
+  traen enero a diciembre de 2026 (mora 1,00 → 0,80; facilidades 0,80 → 0,70; reducida 0,90 → 0,70),
+  con la vigencia como texto «01 al 31.01.2026» y coma decimal; el `?date=` de la página se ignora y
+  la historia solo está en los `.ods`, que este lector no lee y declara.
+
 ## 0.22.5 - 2026-12-10
 
 - **`espacios_culturales`: bibliotecas, museos, teatros y parques de Montevideo, con `cerca_de()`.** Medido el 2026-12-10 sobre el CSV de la Intendencia (249 filas, 11 columnas, coordenadas en grados y todas dentro de Montevideo, recurso del 2026-12-08). El 73% son «espacios descentralizados» (183 de 249), así que `cerca_de` filtra por tipo y rechaza un tipo inexistente diciendo cuáles hay. Rechaza columnas distintas, filas de otro ancho, filas sin coordenadas y puntos fuera de Montevideo, siempre con el número de fila. No trae agenda ni horarios.

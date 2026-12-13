@@ -35,6 +35,7 @@ from uydatos import (
     catalogo,
     censo,
     compras,
+    dgi_tasas,
     dgi_vencimientos,
     diea_tierra,
     dinagua,
@@ -229,6 +230,12 @@ def _de_dgi(d: Path) -> dict:
     return {"ruta": ruta, **_forma([{"ordinal": s["ordinal"], "titulo": s["titulo"]} for s in datos["secciones"]])}
 
 
+def _de_dgi_tasas(d: Path) -> dict:
+    """Los meses de la tasa de mora del año en curso: 12 el 13/12/2026; cero no es una fuente sana."""
+    ruta = dgi_tasas.descargar(d / "mora.html", "mora")
+    return {"ruta": ruta, **_forma(dgi_tasas.leer(ruta, "mora"))}
+
+
 def _de_impo(d: Path) -> dict:
     """Los meses con valor de la UR, la URA y el CRA: 600 y pico filas desde 1974; cero no es una fuente sana."""
     ruta = impo_valores.descargar(d / "valores.html")
@@ -292,6 +299,7 @@ VERIFICAR: dict[str, Callable[[Path], dict]] = {
     "bps_valores": _de_bps,
     "censo": _de_censo,
     "compras": _de_compras,
+    "dgi_tasas": _de_dgi_tasas,
     "dgi_vencimientos": _de_dgi,
     "diea_tierra": _de_diea,
     "dinagua": _de_dinagua,

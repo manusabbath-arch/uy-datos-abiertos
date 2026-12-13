@@ -249,6 +249,18 @@ FUENTES: dict[str, Fuente] = {
             "difiere de la de IMPO en 8 meses."
         ),
     },
+    "dgi_tasas": {
+        "lector": "dgi_tasas",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-13",
+        "trampa": (
+            "La tabla HTML trae el año en curso completo (diciembre incluido por adelantado), el período sale "
+            "de la vigencia «01 al 31.01.2026» y el valor es un porcentaje mensual con coma; la historia solo "
+            "está en los .ods y no se lee."
+        ),
+    },
     "dgi_vencimientos": {
         "lector": "dgi_vencimientos",
         "tipo": "url",
