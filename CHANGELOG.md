@@ -1,6 +1,6 @@
 # Cambios
 
-## 0.22.10 - 2026-12-13
+## Sin publicar
 
 - **`arce_llamados`:** los llamados vigentes de compras del Estado con su plazo, desde el RSS de ARCE, de
   todo el Estado o de un inciso. Un llamado sin plazo legible rechaza el archivo. ARCE responde 403 a un
@@ -12,7 +12,7 @@
 - **`rupe`:** si un RUT o una cédula figura en el registro de proveedores del Estado, y con qué estado, en
   el último mes publicado.
 
-## Sin publicar
+## 0.22.10 - 2026-12-13
 
 - **`capas` y `limites` rechazan una geometría sin coordenadas con su propio error.** Salía como `ValueError: min() arg is an empty sequence`, que un consumidor que atrapa `DatosInvalidos` no veía.
 
