@@ -171,3 +171,13 @@ class TestLocalidades:
 
     def test_las_capas_declaran_su_fuente(self):
         assert "INE" in CAPAS["departamentos"]["fuente"] and "INE" in CAPAS["localidades"]["fuente"]
+
+
+@pytest.mark.parametrize("coordenadas", [[], [[]], [[[]]]])
+def test_una_geometria_sin_coordenadas_es_un_rechazo(tmp_path, coordenadas):
+    p = _departamentos(tmp_path)
+    d = json.loads(p.read_text(encoding="utf-8"))
+    d["features"][0]["geometry"]["coordinates"] = coordenadas
+    p.write_text(json.dumps(d), encoding="utf-8")
+    with pytest.raises(LimitesInvalido, match="sin coordenadas"):
+        leer("departamentos", p)

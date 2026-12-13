@@ -1,5 +1,9 @@
 # Cambios
 
+## Sin publicar
+
+- **`capas` y `limites` rechazan una geometría sin coordenadas con su propio error.** Salía como `ValueError: min() arg is an empty sequence`, que un consumidor que atrapa `DatosInvalidos` no veía.
+
 ## 0.22.7 - 2026-12-13
 
 - **`capas`: once capas geográficas oficiales en GeoJSON.** Cuencas hidrográficas de nivel 1 a 5, áreas protegidas, playas, planos de balnearios, cursos de agua navegables, lagunas públicas y asentamientos irregulares. Medido el 2026-12-13 (ver `docs/2026-12-13-capas-geograficas.md`). La capa de balnearios son planos de fraccionamiento y trae nombres de propietarios y agrimensores: no se piden al servidor. Los asentamientos son de 2014 y sus departamentos salen del código del INE, porque el texto viene mal codificado.

@@ -84,6 +84,8 @@ def _poligonos(geom: dict, donde: str) -> list:
     if not geom or geom.get("type") not in ("Polygon", "MultiPolygon"):
         raise LimitesInvalido(f"{donde}: geometría {geom.get('type') if geom else None}, se esperaba un polígono")
     polis = [geom["coordinates"]] if geom["type"] == "Polygon" else geom["coordinates"]
+    if not polis or not all(poli and all(poli) for poli in polis):
+        raise LimitesInvalido(f"{donde}: geometría sin coordenadas")
     for poli in polis:
         for anillo in poli:
             for lon, lat, *_ in anillo:

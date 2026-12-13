@@ -223,15 +223,21 @@ def _geometria(geom: Optional[dict], clase: str, donde: str) -> tuple[str, Any, 
     tipo = (geom or {}).get("type")
     if tipo not in _TIPOS[clase]:
         raise CapasInvalido(f"{donde}: geometría {tipo}, se esperaba {clase}")
-    c = geom["coordinates"]
+    c = geom.get("coordinates")
+    if not c:
+        raise CapasInvalido(f"{donde}: geometría sin coordenadas")
     if clase == "punto":
         p = _punto(c, donde)
         return "punto", p, [p]
     partes = c if tipo.startswith("Multi") else [c]
     if clase == "linea":
         lineas = [[_punto(p, donde) for p in linea] for linea in partes]
+        if not all(lineas):
+            raise CapasInvalido(f"{donde}: una línea sin puntos")
         return "lineas", lineas, [p for linea in lineas for p in linea]
     polis = [[[_punto(p, donde) for p in anillo] for anillo in poli] for poli in partes]
+    if not all(poli and all(poli) for poli in polis):
+        raise CapasInvalido(f"{donde}: un polígono sin puntos")
     return "poligonos", polis, [p for poli in polis for anillo in poli for p in anillo]
 
 
