@@ -17,9 +17,12 @@ Módulos:
 - `inumet`       - observaciones meteorológicas horarias de INUMET, en siete estaciones.
 - `inumet_avisos` - los avisos meteorológicos vigentes de INUMET (JSON del sitio, sin histórico).
 - `bps_valores` - el salario mínimo, la BPC, la BFC y la UR del BPS, mes por mes desde 1992.
+- `bps_observatorio` - el tablero «BPS en Cifras»: menú, paneles e indicadores desde su API JSON.
 - `diea_tierra` - el precio de la tierra de DIEA (compraventas y arrendamientos por departamento y semestre).
 - `dgi_vencimientos` - el calendario de vencimientos de la DGI (CEDE, NO CEDE y por impuesto) con sus prórrogas.
+- `dgi_tasas` - las tasas de interés mensuales de la DGI (mora, facilidades y reducida) del año en curso.
 - `impo_valores` - la UR, la URA y el CRA mes por mes desde 1974 (IMPO, con sus typos y su `N$` declarados).
+- `impo_normas` - el texto oficial de una norma de IMPO por tipo, año y número (datos abiertos JSON).
 - `inac_hacienda` - los precios de la hacienda gorda de INAC (novillo, vaca, vaquillona, ovinos) mes por mes desde 1998.
 - `inale_leche`  - la remisión de leche a plantas de INALE (litros, sólidos, grasa, proteína) mes por mes desde 2002.
 - `inia_grilla`  - el balance hídrico de INIA-GRAS (IBH, ANR, PAD) por celda de 30 km, décadas y meses, desde 2000.
@@ -51,7 +54,7 @@ Módulos:
 - `errores`      — la base común de los rechazos: `DatosInvalidos`, que atrapa a los diecinueve.
 """
 
-__version__ = "0.22.8"
+__version__ = "0.22.9"
 
 # `Mozilla/5.0 (compatible; nombre/versión; +url)` es la convención de un cliente que no es navegador.
 # parlamento.gub.uy (CloudFront) responde 403 a `uydatos/X (…)` y 200 a esta forma (medido el

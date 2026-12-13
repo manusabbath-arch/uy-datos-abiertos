@@ -237,6 +237,18 @@ FUENTES: dict[str, Fuente] = {
             "dato y se suma al año; una fila que falta no es un cero; solo operaciones de 10 o más hectáreas."
         ),
     },
+    "bps_observatorio": {
+        "lector": "bps_observatorio",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-13",
+        "trampa": (
+            "El menú trae días conmemorativos y nodos de prueba; de los 118 bloques de los paneles solo 16 "
+            "devuelven datos (el resto, lista vacía) y la página 2 del bloque 2 también viene vacía; las "
+            "respuestas son de Elasticsearch y el payload está en `_source`."
+        ),
+    },
     "bps_valores": {
         "lector": "bps_valores",
         "tipo": "url",
@@ -249,6 +261,18 @@ FUENTES: dict[str, Fuente] = {
             "difiere de la de IMPO en 8 meses."
         ),
     },
+    "dgi_tasas": {
+        "lector": "dgi_tasas",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-13",
+        "trampa": (
+            "La tabla HTML trae el año en curso completo (diciembre incluido por adelantado), el período sale "
+            "de la vigencia «01 al 31.01.2026» y el valor es un porcentaje mensual con coma; la historia solo "
+            "está en los .ods y no se lee."
+        ),
+    },
     "dgi_vencimientos": {
         "lector": "dgi_vencimientos",
         "tipo": "url",
@@ -259,6 +283,17 @@ FUENTES: dict[str, Fuente] = {
             "Las celdas dicen «22» y el mes está en la columna; el `data-title` de CEDE y NO CEDE está corrido una "
             "columna; el asterisco es una prórroga con su resolución y se reinicia en cada ordinal; la página no "
             "trae fecha de actualización."
+        ),
+    },
+    "impo_normas": {
+        "lector": "impo_normas",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-13",
+        "trampa": (
+            "Un número inexistente contesta 200 con HTML (no 404), el JSON no es UTF-8 sino ISO-8859-1, y la "
+            "búsqueda por texto ya no existe como JSON: /bases/search redirige a Google CSE y /bases es HTML."
         ),
     },
     "impo_valores": {
