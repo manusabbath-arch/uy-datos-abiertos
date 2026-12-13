@@ -118,7 +118,9 @@ def _publicar(parcial: Path, destino: Path) -> None:
             time.sleep(0.05 * (intento + 1))
 
 
-def bajar(url: str, destino: Path, *, timeout: int = TIMEOUT_DESCARGA) -> Path:
+def bajar(
+    url: str, destino: Path, *, timeout: int = TIMEOUT_DESCARGA, cabeceras: Optional[dict[str, str]] = None
+) -> Path:
     """Baja a `destino`, creando las carpetas que falten. **Una respuesta vacia no se escribe.**
 
     El cuerpo se escribe en trozos a un temporal en la misma carpeta, y el temporal se publica
@@ -139,7 +141,7 @@ def bajar(url: str, destino: Path, *, timeout: int = TIMEOUT_DESCARGA) -> Path:
 
     def lo_baja() -> int:
         total = 0
-        with _abrir(pedido(url), timeout=timeout) as r, open(parcial, "wb") as f:
+        with _abrir(pedido(url, cabeceras=cabeceras), timeout=timeout) as r, open(parcial, "wb") as f:
             try:
                 esperado = int(r.headers.get("Content-Length", ""))
             except ValueError:  # no lo declara (chunked) o no es un numero: no hay promesa que verificar

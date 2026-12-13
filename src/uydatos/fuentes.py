@@ -34,6 +34,7 @@ from uydatos import (
     inumet,
     parlamento,
     sanciones,
+    senaclaft_pep,
     ursea,
 )
 
@@ -472,6 +473,39 @@ FUENTES: dict[str, Fuente] = {
         "recurso": None,
         "medido": "2026-10-17",
         "trampa": "El arreglo SOAP encoded se llama item: buscar Estacion da lista vacía sin error.",
+    },
+    "arce_llamados": {
+        "lector": "arce_llamados",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-13",
+        "trampa": (
+            "El plazo no es un campo del RSS: va escrito en `description` con entidades HTML; un organismo "
+            "inexistente contesta un RSS válido y vacío."
+        ),
+    },
+    "rupe": {
+        "lector": "rupe",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-13",
+        "trampa": (
+            "Un dataset por año y un recurso por mes: el vigente es el mes más alto por el nombre, no el último "
+            "subido. La identificación va en solo dígitos y con puntos el filtro devuelve cero filas."
+        ),
+    },
+    "senaclaft_pep": {
+        "lector": "senaclaft_pep",
+        "tipo": "catalogo",
+        "datasets": (senaclaft_pep.DATASET,),
+        "recurso": None,
+        "medido": "2026-12-13",
+        "trampa": (
+            "La cédula está en solo dígitos: buscada con puntos y guion devuelve cero filas, que se lee como "
+            "«no es PEP»."
+        ),
     },
     "sanciones": {
         "lector": "sanciones",

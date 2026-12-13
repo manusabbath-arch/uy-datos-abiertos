@@ -30,6 +30,7 @@ from typing import Callable, Optional, Sequence
 from uydatos import (
     ancap,
     ancap_ventas,
+    arce_llamados,
     bcu,
     bps_observatorio,
     bps_valores,
@@ -61,7 +62,9 @@ from uydatos import (
     limites,
     parlamento,
     revisiones,
+    rupe,
     sanciones,
+    senaclaft_pep,
     ursea,
 )
 
@@ -211,6 +214,28 @@ def _de_sanciones(d: Path) -> dict:
     return {"ruta": ruta, **_forma(sanciones.leer(ruta))}
 
 
+def _de_arce_llamados(d: Path) -> dict:
+    ruta = arce_llamados.descargar(d / "llamados.xml")
+    return {"ruta": ruta, **_forma(arce_llamados.leer(ruta))}
+
+
+def _resumen_sin_personas(ruta: Path, forma: dict) -> dict:
+    """Guarda solo filas y columnas: el sello no escribe datos de nadie en el disco."""
+    if not forma["filas"]:
+        raise errores.DatosInvalidos("leyó cero filas: una fuente vacía no es una fuente sana")
+    ruta.write_text(json.dumps(forma), encoding="utf-8")
+    return {"ruta": ruta, **forma}
+
+
+def _de_rupe(d: Path) -> dict:
+    return _resumen_sin_personas(d / "rupe.json", rupe.comprobar(rupe.recurso_vigente()["id"]))
+
+
+def _de_senaclaft_pep(d: Path) -> dict:
+    recurso = senaclaft_pep.recurso_vigente()["id"]
+    return _resumen_sin_personas(d / "pep.json", senaclaft_pep.comprobar(recurso))
+
+
 def _de_ursea(d: Path) -> dict:
     """`leer_ppi` devuelve `{"filas", "descartadas"}`, no una lista: el adaptador indexa las filas.
 
@@ -352,6 +377,9 @@ VERIFICAR: dict[str, Callable[[Path], dict]] = {
     "limites": _de_limites,
     "parlamento": _de_parlamento,
     "sanciones": _de_sanciones,
+    "arce_llamados": _de_arce_llamados,
+    "rupe": _de_rupe,
+    "senaclaft_pep": _de_senaclaft_pep,
     "ursea": _de_ursea,
 }
 

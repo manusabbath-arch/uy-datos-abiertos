@@ -2,6 +2,18 @@
 
 ## Sin publicar
 
+- **`arce_llamados`:** los llamados vigentes de compras del Estado con su plazo, desde el RSS de ARCE, de
+  todo el Estado o de un inciso. Un llamado sin plazo legible rechaza el archivo. ARCE responde 403 a un
+  `User-Agent` con la URL del proyecto, así que este lector manda el nombre y la versión; `red.bajar`
+  acepta `cabeceras`.
+- **`senaclaft_pep`:** si una cédula figura en la lista de Personas Expuestas Políticamente. Normaliza
+  puntos y guion antes de preguntar (con ellos el filtro del catálogo da cero filas) y rechaza si la lista
+  cambiara de formato. Solo contesta por una cédula dada.
+- **`rupe`:** si un RUT o una cédula figura en el registro de proveedores del Estado, y con qué estado, en
+  el último mes publicado.
+
+## Sin publicar
+
 - **`capas` y `limites` rechazan una geometría sin coordenadas con su propio error.** Salía como `ValueError: min() arg is an empty sequence`, que un consumidor que atrapa `DatosInvalidos` no veía.
 
 ## 0.22.9 - 2026-12-13
