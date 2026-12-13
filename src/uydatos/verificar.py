@@ -31,11 +31,13 @@ from uydatos import (
     ancap,
     ancap_ventas,
     bcu,
+    bps_observatorio,
     bps_valores,
     capas,
     catalogo,
     censo,
     compras,
+    dgi_tasas,
     dgi_vencimientos,
     diea_tierra,
     dinagua,
@@ -43,6 +45,7 @@ from uydatos import (
     errores,
     fuentes,
     ibge,
+    impo_normas,
     impo_valores,
     ina,
     inac_hacienda,
@@ -224,6 +227,12 @@ def _de_bps(d: Path) -> dict:
     return {"ruta": ruta, **_forma(bps_valores.leer(ruta, 21)["filas"])}
 
 
+def _de_bps_observatorio(d: Path) -> dict:
+    """Los nodos del menú del tablero: 91 el 13/12/2026; cero no es una fuente sana."""
+    ruta = bps_observatorio.descargar(d / "menu.json", "menu")
+    return {"ruta": ruta, **_forma(bps_observatorio.menu(bps_observatorio.leer(ruta)))}
+
+
 def _de_diea(d: Path) -> dict:
     """Los arrendamientos por departamento y semestre: más de ochocientas filas; cero no es una fuente sana."""
     ruta = diea_tierra.descargar("arrendamientos", d / "arrendamientos.xlsx")
@@ -237,11 +246,23 @@ def _de_dgi(d: Path) -> dict:
     return {"ruta": ruta, **_forma([{"ordinal": s["ordinal"], "titulo": s["titulo"]} for s in datos["secciones"]])}
 
 
+def _de_dgi_tasas(d: Path) -> dict:
+    """Los meses de la tasa de mora del año en curso: 12 el 13/12/2026; cero no es una fuente sana."""
+    ruta = dgi_tasas.descargar(d / "mora.html", "mora")
+    return {"ruta": ruta, **_forma(dgi_tasas.leer(ruta, "mora"))}
+
+
 def _de_impo(d: Path) -> dict:
     """Los meses con valor de la UR, la URA y el CRA: 600 y pico filas desde 1974; cero no es una fuente sana."""
     ruta = impo_valores.descargar(d / "valores.html")
     datos = impo_valores.leer(ruta)
     return {"ruta": ruta, **_forma(datos["filas"])}
+
+
+def _de_impo_normas(d: Path) -> dict:
+    """La ley 19.850/2019 no cambia: la forma de su articulado sirve de referencia semana a semana."""
+    ruta = impo_normas.descargar(d / "ley-19850.json", "leyes", 2019, "19850")
+    return {"ruta": ruta, **_forma(impo_normas.leer(ruta)["articulos"])}
 
 
 def _de_inac_hacienda(d: Path) -> dict:
@@ -304,14 +325,17 @@ VERIFICAR: dict[str, Callable[[Path], dict]] = {
     "ancap": _de_ancap,
     "ancap_ventas": _de_ancap_ventas,
     "bcu": _de_bcu,
+    "bps_observatorio": _de_bps_observatorio,
     "bps_valores": _de_bps,
     "censo": _de_censo,
     "compras": _de_compras,
+    "dgi_tasas": _de_dgi_tasas,
     "dgi_vencimientos": _de_dgi,
     "diea_tierra": _de_diea,
     "dinagua": _de_dinagua,
     "elecciones": _de_elecciones,
     "ibge": _de_ibge,
+    "impo_normas": _de_impo_normas,
     "impo_valores": _de_impo,
     "ina": _de_ina,
     "indec": _de_indec,
