@@ -1,6 +1,6 @@
 # Cambios
 
-## Sin publicar
+## 0.22.10 - 2026-12-13
 
 - **`arce_llamados`:** los llamados vigentes de compras del Estado con su plazo, desde el RSS de ARCE, de
   todo el Estado o de un inciso. Un llamado sin plazo legible rechaza el archivo. ARCE responde 403 a un
