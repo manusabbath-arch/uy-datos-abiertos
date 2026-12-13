@@ -1,6 +1,6 @@
 # Cambios
 
-## Sin publicar
+## 0.22.12 - 2026-12-13
 
 - **`parlamento_comisiones`:** las comisiones de Senado y Diputados: citaciones por rango (con las anuladas
   marcadas) y su orden del día, asuntos a estudio, correo y días de reunión, y las actas con sus asuntos
