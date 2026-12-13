@@ -1,5 +1,15 @@
 # Cambios
 
+## Sin publicar
+
+- **`bps_observatorio`:** lector del Observatorio del BPS («BPS en Cifras»). La API JSON del tablero
+  (POST, sin clave) se midió el 13/12/2026: `menu` trae 91 nodos (16.000 bytes, sha256 `05d008f9…`),
+  `panel` 12 paneles con sus bloques y `instancia_de_indicador` el indicador en `_source`; de los 118
+  bloques de los paneles, 16 devuelven datos y el resto lista vacía, así que el lector devuelve `None`
+  en vez de inventar filas. Los valores de `datos` son heterogéneos (entero, texto, `None`) y no se
+  convierten; `pagina` no siempre pagina (la 2 del bloque 2 viene vacía) y el menú trae días
+  conmemorativos que no se filtran.
+
 ## 0.22.5 - 2026-12-10
 
 - **`espacios_culturales`: bibliotecas, museos, teatros y parques de Montevideo, con `cerca_de()`.** Medido el 2026-12-10 sobre el CSV de la Intendencia (249 filas, 11 columnas, coordenadas en grados y todas dentro de Montevideo, recurso del 2026-12-08). El 73% son «espacios descentralizados» (183 de 249), así que `cerca_de` filtra por tipo y rechaza un tipo inexistente diciendo cuáles hay. Rechaza columnas distintas, filas de otro ancho, filas sin coordenadas y puntos fuera de Montevideo, siempre con el número de fila. No trae agenda ni horarios.

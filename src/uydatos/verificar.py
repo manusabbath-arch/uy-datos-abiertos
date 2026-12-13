@@ -31,6 +31,7 @@ from uydatos import (
     ancap,
     ancap_ventas,
     bcu,
+    bps_observatorio,
     bps_valores,
     catalogo,
     censo,
@@ -216,6 +217,12 @@ def _de_bps(d: Path) -> dict:
     return {"ruta": ruta, **_forma(bps_valores.leer(ruta, 21)["filas"])}
 
 
+def _de_bps_observatorio(d: Path) -> dict:
+    """Los nodos del menú del tablero: 91 el 13/12/2026; cero no es una fuente sana."""
+    ruta = bps_observatorio.descargar(d / "menu.json", "menu")
+    return {"ruta": ruta, **_forma(bps_observatorio.menu(bps_observatorio.leer(ruta)))}
+
+
 def _de_diea(d: Path) -> dict:
     """Los arrendamientos por departamento y semestre: más de ochocientas filas; cero no es una fuente sana."""
     ruta = diea_tierra.descargar("arrendamientos", d / "arrendamientos.xlsx")
@@ -289,6 +296,7 @@ VERIFICAR: dict[str, Callable[[Path], dict]] = {
     "ancap": _de_ancap,
     "ancap_ventas": _de_ancap_ventas,
     "bcu": _de_bcu,
+    "bps_observatorio": _de_bps_observatorio,
     "bps_valores": _de_bps,
     "censo": _de_censo,
     "compras": _de_compras,
