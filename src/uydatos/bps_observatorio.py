@@ -12,6 +12,8 @@ consume el tablero del BPS: POST con cuerpo JSON, sin clave. Medido el 13/12/202
   (con `fechaUpload` en dd/mm/aaaa). De los 118 bloques que listan los paneles, 16 devolvieron datos;
   el resto, `[]` (medido el 13/12/2026). El bloque 2 se llama «Jubilciones» (así, con la errata) y
   trae 20 filas con Departamento, Valor, Importe $, Dólar, IPC e IMS; su `fechaUpload` es 06/03/2024.
+  El fixture versionado conserva 18: se quitaron Colonia y San José porque sus importes en dólares
+  validan como cédula por azar y `test_privacidad` no versiona eso.
 - `series_por_paginas?paginas=N` devuelve `{"zip": "<base64>"}`: para N=1, 545.210 bytes de JSON y
   408.900 de ZIP, con archivos `.csv` que son XLSX (magic `PK`). El lector no lo baja: el tablero
   entrega los datos armados y el ZIP es la descarga completa de la página, para otro consumidor.

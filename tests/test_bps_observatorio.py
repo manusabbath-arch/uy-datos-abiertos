@@ -66,7 +66,7 @@ class TestIndicador:
         assert ind["nombre"] == "Jubilciones"  # con la errata de la fuente
         assert ind["descripcion"] == "Jubilaciones en Home"
         assert ind["columnas"] == ["Importe $", "Dólar", "Departamento", "Valor", "IPC", "IMS"]
-        assert len(ind["filas"]) == 20
+        assert len(ind["filas"]) == 18  # recorte: el fixture omite Colonia y San José (privacidad)
         assert ind["filas"][0]["Departamento"] == "Total" and ind["filas"][0]["Valor"] == 526587
         assert ind["filas"][-1]["Departamento"] == "Treinta y Tres" and ind["filas"][-1]["Valor"] == 7268
         assert ind["fecha_upload"] == "06/03/2024"
