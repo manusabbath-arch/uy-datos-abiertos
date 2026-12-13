@@ -22,6 +22,7 @@ Módulos:
 - `dgi_vencimientos` - el calendario de vencimientos de la DGI (CEDE, NO CEDE y por impuesto) con sus prórrogas.
 - `dgi_tasas` - las tasas de interés mensuales de la DGI (mora, facilidades y reducida) del año en curso.
 - `impo_valores` - la UR, la URA y el CRA mes por mes desde 1974 (IMPO, con sus typos y su `N$` declarados).
+- `parlamento_comisiones` - citaciones, asuntos a estudio y actas de las comisiones del Parlamento.
 - `arce_llamados` - los llamados vigentes de compras del Estado con su plazo (RSS de ARCE).
 - `rupe` - si un RUT o una cédula figura en el registro de proveedores del Estado.
 - `senaclaft_pep` - si una cédula figura en la lista PEP de SENACLAFT.

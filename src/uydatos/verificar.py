@@ -61,6 +61,8 @@ from uydatos import (
     inumet,
     limites,
     parlamento,
+    parlamento_comisiones,
+    red,
     revisiones,
     rupe,
     sanciones,
@@ -236,6 +238,16 @@ def _de_senaclaft_pep(d: Path) -> dict:
     return _resumen_sin_personas(d / "pep.json", senaclaft_pep.comprobar(recurso))
 
 
+def _de_parlamento_comisiones(d: Path) -> dict:
+    """El recorrido entero sobre una comisión permanente (Diputados, Ganadería): catálogo, ficha y actas."""
+    codigo = 212
+    nodo = parlamento_comisiones.nodo("diputados", codigo)
+    ruta = d / "actuacion.html"
+    ruta.write_bytes(red.pedir(parlamento_comisiones.url_actuaciones(nodo)))
+    parlamento_comisiones.ficha(nodo)
+    return {"ruta": ruta, **_forma(parlamento_comisiones.leer_actuaciones(ruta.read_bytes())["actuaciones"])}
+
+
 def _de_ursea(d: Path) -> dict:
     """`leer_ppi` devuelve `{"filas", "descartadas"}`, no una lista: el adaptador indexa las filas.
 
@@ -378,6 +390,7 @@ VERIFICAR: dict[str, Callable[[Path], dict]] = {
     "parlamento": _de_parlamento,
     "sanciones": _de_sanciones,
     "arce_llamados": _de_arce_llamados,
+    "parlamento_comisiones": _de_parlamento_comisiones,
     "rupe": _de_rupe,
     "senaclaft_pep": _de_senaclaft_pep,
     "ursea": _de_ursea,
