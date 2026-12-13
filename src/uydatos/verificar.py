@@ -44,6 +44,7 @@ from uydatos import (
     errores,
     fuentes,
     ibge,
+    impo_normas,
     impo_valores,
     ina,
     inac_hacienda,
@@ -251,6 +252,12 @@ def _de_impo(d: Path) -> dict:
     return {"ruta": ruta, **_forma(datos["filas"])}
 
 
+def _de_impo_normas(d: Path) -> dict:
+    """La ley 19.850/2019 no cambia: la forma de su articulado sirve de referencia semana a semana."""
+    ruta = impo_normas.descargar(d / "ley-19850.json", "leyes", 2019, "19850")
+    return {"ruta": ruta, **_forma(impo_normas.leer(ruta)["articulos"])}
+
+
 def _de_inac_hacienda(d: Path) -> dict:
     """Los meses de la serie de hacienda: 337 desde 1998; un mes que falta rechaza la lectura."""
     ruta = inac_hacienda.descargar(d / "hacienda.xlsx")
@@ -321,6 +328,7 @@ VERIFICAR: dict[str, Callable[[Path], dict]] = {
     "dinagua": _de_dinagua,
     "elecciones": _de_elecciones,
     "ibge": _de_ibge,
+    "impo_normas": _de_impo_normas,
     "impo_valores": _de_impo,
     "ina": _de_ina,
     "indec": _de_indec,

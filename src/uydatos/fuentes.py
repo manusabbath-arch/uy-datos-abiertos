@@ -285,6 +285,17 @@ FUENTES: dict[str, Fuente] = {
             "trae fecha de actualización."
         ),
     },
+    "impo_normas": {
+        "lector": "impo_normas",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-13",
+        "trampa": (
+            "Un número inexistente contesta 200 con HTML (no 404), el JSON no es UTF-8 sino ISO-8859-1, y la "
+            "búsqueda por texto ya no existe como JSON: /bases/search redirige a Google CSE y /bases es HTML."
+        ),
+    },
     "impo_valores": {
         "lector": "impo_valores",
         "tipo": "url",

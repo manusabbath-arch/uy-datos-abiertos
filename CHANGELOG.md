@@ -14,6 +14,13 @@
   en vez de inventar filas. Los valores de `datos` son heterogéneos (entero, texto, `None`) y no se
   convierten; `pagina` no siempre pagina (la 2 del bloque 2 viene vacía) y el menú trae días
   conmemorativos que no se filtran.
+- **`impo_normas`:** lector del API de datos abiertos de IMPO. Recupera una norma por tipo, año y
+  número (`/bases/{tipo}/{nro}-{anio}?json=true`) y devuelve su metadata y el texto de cada
+  artículo. Medido el 13/12/2026 con la ley 19.850/2019 (1.149 bytes, sha256 `d0808c14c938…`): el
+  JSON es `ISO-8859-1` y un número inexistente contesta `200` con HTML, así que el lector rechaza
+  por el cuerpo y no por el código. La búsqueda por texto ya no existe como JSON (`/bases/search`
+  redirige a Google CSE y `/bases` es HTML): buscar sigue en `parlamento`, y este lector lo
+  complementa con el texto oficial.
 
 ## 0.22.6 - 2026-12-13
 
