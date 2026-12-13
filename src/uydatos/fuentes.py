@@ -340,6 +340,17 @@ FUENTES: dict[str, Fuente] = {
             "mes que falta rompe los cocientes. Los espejos del catálogo llevan años congelados."
         ),
     },
+    "ine_ech": {
+        "lector": "ine_ech",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-13",
+        "trampa": (
+            "La hoja declara 16.384 columnas y leerla sin tope pide 1,8 GB; las tres frecuencias están apiladas "
+            "y el trimestre no se recalcula con los meses redondeados; las notas numeran 22 revisiones."
+        ),
+    },
     "limites": {
         "lector": "limites",
         "tipo": "url",
