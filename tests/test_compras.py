@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from uydatos import compras
 from uydatos.compras import (
     BCU_POR_MONEDA,
     ComprasInvalido,
@@ -35,7 +36,14 @@ def _item(descripcion, cantidad, precio, moneda="UYU", catalogo="10233"):
 
 
 def _adjudicacion(
-    ocid, comprador, items, estado="active", fecha="2025-03-05T10:00:00Z", con_buyer=True, proveedor=True
+    ocid,
+    comprador,
+    items,
+    estado="active",
+    fecha="2025-03-05T10:00:00Z",
+    con_buyer=True,
+    proveedor=True,
+    fecha_adjudicacion=None,
 ):
     r = {
         "tag": ["award"],
@@ -45,6 +53,8 @@ def _adjudicacion(
         "parties": [{"id": comprador[0], "roles": ["buyer", "procuringEntity"], "name": comprador[1]}],
         "awards": [{"id": "R/210000000019", "status": estado, "items": items}],
     }
+    if fecha_adjudicacion:
+        r["awards"][0]["date"] = fecha_adjudicacion
     if con_buyer:
         r["buyer"] = {"id": comprador[0], "name": comprador[1]}
     if proveedor:
@@ -111,6 +121,38 @@ class TestImporte:
         )
         assert a["importes"] == {"UYU": 320700.0}
         assert [i["importe"] for i in a["items"]] == [700.0, 320000.0]
+
+    def test_la_fecha_de_la_adjudicacion_es_la_del_award_no_la_del_registro(self, tmp_path):
+        """Medido el 09/12/2026: las cinco ambulancias del Ejército se adjudicaron el 21/01/2025 y el
+        registro se publicó el 27/02/2025. Convertir con una fecha u otra cambia el importe 3,1 %."""
+        (a,) = leer_adjudicaciones(
+            _zip(
+                tmp_path,
+                [
+                    _adjudicacion(
+                        1,
+                        BSE,
+                        [_item("AMBULANCIA", 5, 1000)],
+                        fecha="2025-02-27T10:00:00Z",
+                        fecha_adjudicacion="2025-01-21T09:30:00Z",
+                    )
+                ],
+            )
+        )
+        assert a["fecha"] == date(2025, 2, 27)
+        assert a["fecha_adjudicacion"] == date(2025, 1, 21)
+
+    def test_sin_fecha_de_award_queda_en_none(self, tmp_path):
+        """El OCDS no la obliga: hay adjudicaciones sin `awards[].date` y el archivo se lee igual."""
+        (a,) = leer_adjudicaciones(_zip(tmp_path, [_adjudicacion(1, BSE, [_item("X", 1, 100)])]))
+        assert a["fecha"] == date(2025, 3, 5)
+        assert a["fecha_adjudicacion"] is None
+
+    def test_una_fecha_de_award_ilegible_no_rechaza_el_archivo(self, tmp_path):
+        (a,) = leer_adjudicaciones(
+            _zip(tmp_path, [_adjudicacion(1, BSE, [_item("X", 1, 100)], fecha_adjudicacion="no es una fecha")])
+        )
+        assert a["fecha_adjudicacion"] is None and a["fecha"] == date(2025, 3, 5)
 
     def test_monedas_por_separado_y_sin_moneda_aparte(self, tmp_path):
         items = [_item("A", 2, 10, "USD"), _item("B", 1, 5, "UYI"), _item("C", 3, 1, None)]
@@ -322,6 +364,7 @@ class TestPreciosDeReferencia:
         ]
         g = precios_de_referencia(leer_adjudicaciones(_zip(tmp_path, r)), buscar="guantes de látex")
         claves = [(x["catalogo"], x["unidad"], x["moneda"], x["n"]) for x in g["grupos"]]
+        assert len(claves) == 3, "un grupo por catálogo, unidad y moneda: ni uno más"
         assert claves[0] == ("37021", "UNIDAD", "UYU", 3)
         assert set(claves[1:]) == {("37021", "CAJA", "UYU", 1), ("37021", "UNIDAD", "USD", 1)}
         primero = g["grupos"][0]
@@ -374,3 +417,41 @@ class TestModalidadPorOrganismo:
         s = resumen(leer_adjudicaciones(_zip_con_llamados(tmp_path, a, [_llamado(1, "Compra Directa")])))
         por = {c["nombre"]: c["sin_modalidad"] for c in s["por_comprador"]}
         assert por == {IM[1]: 1, BSE[1]: 1}
+
+
+class TestDescargar:
+    """El paso de `descargar()` que no toca la red: que lo bajado sea un ZIP. Se fingen
+    `catalogo.recursos` y `red.bajar`; si llegó otra cosa (una página de error del catálogo),
+    el mensaje tiene que alcanzar para reconocerla: tamaño y primeros bytes."""
+
+    def test_lo_bajado_que_no_es_zip_dice_el_tamano_y_los_primeros_bytes(self, monkeypatch, tmp_path):
+        monkeypatch.setattr(
+            compras.catalogo, "recursos", lambda dataset: [{"nombre": "Compras 2025", "url": "https://x/c.zip"}]
+        )
+        contenido = b"<html>Service Unavailable</html>" + b"x" * 100
+
+        def bajar(url, destino):
+            Path(destino).write_bytes(contenido)
+            return Path(destino)
+
+        monkeypatch.setattr(compras.red, "bajar", bajar)
+        with pytest.raises(ComprasInvalido) as e:
+            compras.descargar(2025, tmp_path / "compras2025.zip")
+        m = str(e.value)
+        assert "lo bajado no es un ZIP" in m
+        assert f"{len(contenido)} bytes" in m
+        assert repr(contenido[:32]) in m
+
+    def test_un_zip_de_verdad_pasa(self, monkeypatch, tmp_path):
+        monkeypatch.setattr(
+            compras.catalogo, "recursos", lambda dataset: [{"nombre": "Compras 2025", "url": "https://x/c.zip"}]
+        )
+        zip_ok = _zip(tmp_path, [_adjudicacion(1, BSE, [_item("X", 1, 100)])])
+
+        def bajar(url, destino):
+            Path(destino).write_bytes(zip_ok.read_bytes())
+            return Path(destino)
+
+        monkeypatch.setattr(compras.red, "bajar", bajar)
+        destino = tmp_path / "descargado.zip"
+        assert compras.descargar(2025, destino) == destino

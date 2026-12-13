@@ -120,7 +120,9 @@ def _ancap_invertidas(p: Path) -> Path:
 def _inumet_error_sin_fecha(p: Path) -> Path:
     ruta = _inumet(p, ["; please try again later.;", "2026-10-01 00:00;Salto G3;20.0"])
     assert filas_sin_dato(ruta) == 1
-    assert len(leer_archivo(ruta, ("temp_aire",))) == 1
+    filas = leer_archivo(ruta, ("temp_aire",))
+    assert len(filas) == 1
+    assert (filas[0]["estacion"], filas[0]["temp_aire"]) == ("Salto G3", 20.0)
     return ruta
 
 

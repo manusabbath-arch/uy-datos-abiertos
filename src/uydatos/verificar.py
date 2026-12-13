@@ -11,7 +11,7 @@ Medido el 2026-10-19: `limites` da un sha256 distinto en dos bajadas seguidas, c
 (4.709.102) y las mismas 20 filas —el WFS no serializa igual dos veces—. Ahí el sello no se compara
 entre semanas; la forma sí.
 
-    python -m uydatos.verificar                      # las trece que se verifican sin parámetros
+    python -m uydatos.verificar                      # las que se verifican sin parámetros
     python -m uydatos.verificar ancap sanciones      # solo esas
     python -m uydatos.verificar --salida datos/fuentes-2026-10-18.json
     python -m uydatos.verificar --salida hoy.json --baseline docs/fuentes.json --falla-si-cambio
@@ -31,16 +31,32 @@ from uydatos import (
     ancap,
     ancap_ventas,
     bcu,
+    bps_observatorio,
+    bps_valores,
+    capas,
     catalogo,
     censo,
     compras,
+    dgi_tasas,
+    dgi_vencimientos,
+    diea_tierra,
+    dinagua,
     elecciones,
     errores,
     fuentes,
     ibge,
+    impo_normas,
+    impo_valores,
     ina,
+    inac_hacienda,
+    inale_leche,
     indec,
+    ine_ech,
+    ine_icc,
+    ine_ims,
+    ine_ipc,
     inia,
+    inia_grilla,
     inumet,
     limites,
     parlamento,
@@ -165,6 +181,12 @@ def _de_inumet(d: Path) -> dict:
     return {"ruta": ruta, **_forma(inumet.leer_archivo(ruta, inumet.DATASETS["temperatura"][1]))}
 
 
+def _de_capas(d: Path) -> dict:
+    """Una sola de las once, la más liviana: las demás las miden los tests `red` de `test_capas.py`."""
+    ruta = capas.descargar("playas", d / "playas.json")
+    return {"ruta": ruta, **_forma(capas.leer("playas", ruta))}
+
+
 def _de_limites(d: Path) -> dict:
     ruta = limites.descargar("departamentos", d / "deptos.json")
     return {"ruta": ruta, **_forma(limites.leer("departamentos", ruta))}
@@ -199,18 +221,134 @@ def _de_ursea(d: Path) -> dict:
     return {"ruta": d, **_forma(ursea.leer_ppi(rutas["ppi"])["filas"])}
 
 
+def _de_bps(d: Path) -> dict:
+    """La historia del salario mínimo (59 vigencias desde 1992); una tabla sin filas no es una fuente sana."""
+    ruta = bps_valores.descargar(21, d / "salario_minimo.html")
+    return {"ruta": ruta, **_forma(bps_valores.leer(ruta, 21)["filas"])}
+
+
+def _de_bps_observatorio(d: Path) -> dict:
+    """Los nodos del menú del tablero: 91 el 13/12/2026; cero no es una fuente sana."""
+    ruta = bps_observatorio.descargar(d / "menu.json", "menu")
+    return {"ruta": ruta, **_forma(bps_observatorio.menu(bps_observatorio.leer(ruta)))}
+
+
+def _de_diea(d: Path) -> dict:
+    """Los arrendamientos por departamento y semestre: más de ochocientas filas; cero no es una fuente sana."""
+    ruta = diea_tierra.descargar("arrendamientos", d / "arrendamientos.xlsx")
+    return {"ruta": ruta, **_forma(diea_tierra.leer(ruta, "arrendamientos"))}
+
+
+def _de_dgi(d: Path) -> dict:
+    """Los ordinales del calendario: 28 en 2026; una página sin ninguno no es el calendario."""
+    ruta = dgi_vencimientos.descargar(d / "vencimientos.html")
+    datos = dgi_vencimientos.leer(ruta)
+    return {"ruta": ruta, **_forma([{"ordinal": s["ordinal"], "titulo": s["titulo"]} for s in datos["secciones"]])}
+
+
+def _de_dgi_tasas(d: Path) -> dict:
+    """Los meses de la tasa de mora del año en curso: 12 el 13/12/2026; cero no es una fuente sana."""
+    ruta = dgi_tasas.descargar(d / "mora.html", "mora")
+    return {"ruta": ruta, **_forma(dgi_tasas.leer(ruta, "mora"))}
+
+
+def _de_impo(d: Path) -> dict:
+    """Los meses con valor de la UR, la URA y el CRA: 600 y pico filas desde 1974; cero no es una fuente sana."""
+    ruta = impo_valores.descargar(d / "valores.html")
+    datos = impo_valores.leer(ruta)
+    return {"ruta": ruta, **_forma(datos["filas"])}
+
+
+def _de_impo_normas(d: Path) -> dict:
+    """La ley 19.850/2019 no cambia: la forma de su articulado sirve de referencia semana a semana."""
+    ruta = impo_normas.descargar(d / "ley-19850.json", "leyes", 2019, "19850")
+    return {"ruta": ruta, **_forma(impo_normas.leer(ruta)["articulos"])}
+
+
+def _de_inac_hacienda(d: Path) -> dict:
+    """Los meses de la serie de hacienda: 337 desde 1998; un mes que falta rechaza la lectura."""
+    ruta = inac_hacienda.descargar(d / "hacienda.xlsx")
+    return {"ruta": ruta, **_forma([{"mes": m["mes"]} for m in inac_hacienda.leer(ruta)])}
+
+
+def _de_inale_leche(d: Path) -> dict:
+    """Los meses de remisión de leche: casi trescientos desde 2002; la URL cambia y se resuelve en la página."""
+    ruta = inale_leche.descargar(d / "remision.xls")
+    return {"ruta": ruta, **_forma(inale_leche.leer(ruta))}
+
+
+def _de_inia_grilla(d: Path) -> dict:
+    """Las celdas del IBH del último año cerrado: la grilla entera (179), no un archivo vacío."""
+    anio = 2025
+    ruta = inia_grilla.descargar("ibh", anio, d / f"ibh_{anio}.csv")
+    celdas = inia_grilla.leer(ruta, "ibh", anio)["celdas"]
+    return {"ruta": ruta, **_forma([{"lon": c["lon"], "lat": c["lat"]} for c in celdas])}
+
+
+def _de_ine_icc(d: Path) -> dict:
+    """Los meses de la serie larga del ICCV: más de seiscientos desde 1976; un mes que falta rechaza la lectura."""
+    ruta = ine_icc.descargar(d / "icc.xlsx")
+    return {"ruta": ruta, **_serie(ine_icc.leer(ruta)["series"]["iccv_pu"])}
+
+
+def _de_ine_ims(d: Path) -> dict:
+    """Los meses del IMS: más de setecientos desde 1968. Un mes que falta rechaza la lectura entera."""
+    ruta = ine_ims.descargar(d / "ims.xls")
+    return {"ruta": ruta, **_serie(ine_ims.leer(ruta)["indice"])}
+
+
+def _de_ine_ipc(d: Path) -> dict:
+    """Los meses del IPC: más de mil desde 1937. Un mes que falta rechaza la lectura entera."""
+    ruta = ine_ipc.descargar(d / "ipc.xlsx")
+    datos = ine_ipc.leer(ruta)
+    return {"ruta": ruta, **_serie(datos["indice"])}
+
+
+def _de_ine_ech(d: Path) -> dict:
+    """Las quince series de ECH0013 (cinco áreas por tres frecuencias); una serie vacía rechaza el archivo."""
+    ruta = ine_ech.descargar(d / "ech0013.xlsx")
+    datos = ine_ech.leer(ruta)
+    return {"ruta": ruta, **_forma(datos["series"])}
+
+
+def _de_dinagua(d: Path) -> dict:
+    """Las estaciones de nivel: una respuesta sin ninguna no es una fuente sana, y se mide sobre lo fusionado.
+
+    Cuenta estaciones y no series: 662 series de nivel son 106 estaciones, y si el lector dejara de fusionar el
+    número se multiplicaría por seis sin que ningún campo cambiara de nombre."""
+    ruta = dinagua.descargar_datos(d / "datos.json")
+    datos = dinagua.leer_datos(ruta)
+    return {"ruta": ruta, **_forma([{"nombre": e["nombre"], "proveedor": e["proveedor"]} for e in datos["nivel"]])}
+
+
 VERIFICAR: dict[str, Callable[[Path], dict]] = {
     "ancap": _de_ancap,
     "ancap_ventas": _de_ancap_ventas,
     "bcu": _de_bcu,
+    "bps_observatorio": _de_bps_observatorio,
+    "bps_valores": _de_bps,
     "censo": _de_censo,
     "compras": _de_compras,
+    "dgi_tasas": _de_dgi_tasas,
+    "dgi_vencimientos": _de_dgi,
+    "diea_tierra": _de_diea,
+    "dinagua": _de_dinagua,
     "elecciones": _de_elecciones,
     "ibge": _de_ibge,
+    "impo_normas": _de_impo_normas,
+    "impo_valores": _de_impo,
     "ina": _de_ina,
     "indec": _de_indec,
+    "inac_hacienda": _de_inac_hacienda,
+    "inale_leche": _de_inale_leche,
+    "inia_grilla": _de_inia_grilla,
+    "ine_icc": _de_ine_icc,
+    "ine_ims": _de_ine_ims,
+    "ine_ipc": _de_ine_ipc,
+    "ine_ech": _de_ine_ech,
     "inia": _de_inia,
     "inumet": _de_inumet,
+    "capas": _de_capas,
     "limites": _de_limites,
     "parlamento": _de_parlamento,
     "sanciones": _de_sanciones,
@@ -222,6 +360,10 @@ PENDIENTES: dict[str, str] = {
     "feriados": "no lee una fuente: calcula los feriados desde las leyes",
     "hojas": "necesita un archivo de planilla",
     "ideuy": "necesita una dirección",
+    "inumet_avisos": (
+        "una lista vacía es legítima (sin avisos vigentes): `_forma` la rechazaría y el CI se pondría rojo por "
+        "buen tiempo, un rojo del clima y no de la fuente. La forma la fija `tests/test_inumet_avisos.py`"
+    ),
     "mides": "necesita un número de indicador",
     "observatorio": "necesita un slug de indicador",
     "ose": (
@@ -240,7 +382,7 @@ def verificar(lector: str, destino: Optional[Path] = None) -> dict:
 
     `destino` deja los archivos en disco (para mirarlos); si no se pasa, se usa un directorio
     temporal que se borra. Nunca levanta: un rechazo del lector se informa con `ok: False` y el
-    motivo, porque el informe semanal tiene que decir las trece aunque una esté rota.
+    motivo, porque el informe semanal tiene que decirlas todas aunque una esté rota.
     """
     if lector not in fuentes.FUENTES:
         raise KeyError(f"{lector}: no está en el manifiesto")

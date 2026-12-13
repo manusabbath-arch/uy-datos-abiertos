@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.2.0
       - name: Lint
-        run: uvx ruff check src tests && uvx ruff format --check src tests
+        run: uvx ruff check src tests demos && uvx ruff format --check src tests demos
       - name: Tests sin red
         run: uv run --python ${{ matrix.python }} --with pytest --with openpyxl --with xlrd --with-editable . pytest -q
 
@@ -59,7 +59,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p informes
-          uv run --python 3.13 --with-editable . python -m uydatos.verificar \
+          uv run --python 3.13 --with openpyxl --with xlrd --with-editable . python -m uydatos.verificar \
             --salida "$INFORME" --destino "$RUNNER_TEMP/fuentes" \
             --baseline docs/fuentes.json --falla-si-cambio | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Guardar el informe

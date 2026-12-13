@@ -101,6 +101,12 @@ PERMITIDOS = {
 # Cédulas con DV válido que están permitidas porque son inventadas.
 CIS_PERMITIDAS = {
     "12345672",  # el ejemplo del README y de `rut.validar_ci` (1.234.567-2)
+    # Dos volúmenes (m³) de Canelón Grande en `fixtures/dinagua_reservas.json`, copiados tal cual de la API
+    # pública de DINAGUA el 09/12/2026. Cierran el dígito verificador por azar (una de cada diez corridas de
+    # ocho dígitos) y no son de nadie: el fixture es la forma real de la respuesta y no se retoca para
+    # esquivar la guarda.
+    "16385004",
+    "16318867",
 }
 
 # Ni pegado a otros dígitos ni metido dentro de un hash hexadecimal: una corrida de 8 dígitos
