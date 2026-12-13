@@ -1,5 +1,9 @@
 # Cambios
 
+## Sin publicar
+
+- **`capas`: once capas geográficas oficiales en GeoJSON.** Cuencas hidrográficas de nivel 1 a 5, áreas protegidas, playas, planos de balnearios, cursos de agua navegables, lagunas públicas y asentamientos irregulares. Medido el 2026-12-13 (ver `docs/2026-12-13-capas-geograficas.md`). La capa de balnearios son planos de fraccionamiento y trae nombres de propietarios y agrimensores: no se piden al servidor. Los asentamientos son de 2014 y sus departamentos salen del código del INE, porque el texto viene mal codificado.
+
 ## 0.22.5 - 2026-12-10
 
 - **`espacios_culturales`: bibliotecas, museos, teatros y parques de Montevideo, con `cerca_de()`.** Medido el 2026-12-10 sobre el CSV de la Intendencia (249 filas, 11 columnas, coordenadas en grados y todas dentro de Montevideo, recurso del 2026-12-08). El 73% son «espacios descentralizados» (183 de 249), así que `cerca_de` filtra por tipo y rechaza un tipo inexistente diciendo cuáles hay. Rechaza columnas distintas, filas de otro ancho, filas sin coordenadas y puntos fuera de Montevideo, siempre con el número de fila. No trae agenda ni horarios.
