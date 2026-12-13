@@ -507,6 +507,17 @@ FUENTES: dict[str, Fuente] = {
             "«no es PEP»."
         ),
     },
+    "parlamento_comisiones": {
+        "lector": "parlamento_comisiones",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-13",
+        "trampa": (
+            "A quién recibió una comisión no está en el export: está en el HTML, en texto libre. Una citación anulada "
+            "sigue en la lista, las especiales tienen fecha de cese futura y los exports usan el nodo del sitio."
+        ),
+    },
     "sanciones": {
         "lector": "sanciones",
         "tipo": "catalogo",

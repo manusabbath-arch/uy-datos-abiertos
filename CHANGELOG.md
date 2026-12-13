@@ -1,5 +1,11 @@
 # Cambios
 
+## Sin publicar
+
+- **`parlamento_comisiones`:** las comisiones de Senado y Diputados: citaciones por rango (con las anuladas
+  marcadas) y su orden del día, asuntos a estudio, correo y días de reunión, y las actas con sus asuntos
+  entrados y tratados. A quién recibió una comisión queda en texto libre del acta; el export JSON no lo trae.
+
 ## 0.22.11 - 2026-12-13
 
 - **`arce_llamados`:** los llamados vigentes de compras del Estado con su plazo, desde el RSS de ARCE, de
