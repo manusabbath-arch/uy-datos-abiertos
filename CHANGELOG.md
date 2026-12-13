@@ -1,5 +1,9 @@
 # Cambios
 
+## Sin publicar
+
+- **`capas` y `limites` rechazan una geometría sin coordenadas con su propio error.** Salía como `ValueError: min() arg is an empty sequence`, que un consumidor que atrapa `DatosInvalidos` no veía.
+
 ## 0.22.9 - 2026-12-13
 
 - **`dgi_tasas`:** lector de las tasas de interés mensuales de la DGI (mora Art. 94, facilidades Art.
