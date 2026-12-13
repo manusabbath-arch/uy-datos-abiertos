@@ -5,6 +5,8 @@ se leyó de la celda del archivo oficial, no de la salida de un lector: medir co
 sería circular. Los archivos se descargaron del sitio del INE y se guardaron con su `sha256`; las
 planillas que ya son fixture del paquete se citan por su nombre.
 
+Las anclas se muestran redondeadas (seis decimales o menos) para no dejar corridas de dígitos que parezcan documentos personales; los valores exactos están en las fixtures y en los tests de cada lector.
+
 ## Resumen
 
 | # | Planilla | Cobertura | Series (según el parser del vecino) | Lector | Resultado |
@@ -27,7 +29,7 @@ planillas que ya son fixture del paquete se citan por su nombre.
 - Archivo medido: `IPC gral y variaciones_base 2022.xlsx`, 165.436 bytes, sha256
   `74c22b61a0ecd2592a6db35a4607c4c263bad5a9f79b91945b5a9202f5108680`.
 - Hoja única `IPC_Cua 2.0`; título, base y filas de variaciones; 1.073 meses seguidos.
-- Anclas: 1937-07 = `1,5944905510202967e-07`; 2026-11 = `120,18978447`; base declarada
+- Anclas: 1937-07 = `1,5945e-07`; 2026-11 = `120,189784`; base declarada
   `Octubre 2022 = 100`.
 - Notas: la variación mensual publicada se compara con la del índice; un hueco, un mes repetido o un
   índice no positivo rechazan el archivo.
@@ -40,9 +42,9 @@ planillas que ya son fixture del paquete se citan por su nombre.
   `12778e5d7e5aea916941b1302171f5bacf7111ec871e93a073a3ccc855b81d4a`.
 - Hoja única `TASA DESEMPLEO`; declara 16.384 columnas y usa seis. Una lectura sin tope pide 1,8 GB;
   el lector lee 32.
-- Anclas: 2006-01 total país = `13,1957312845622`; 2026-10 total país = `6,51339584005762`;
-  2012-T1 publicado = `6,05188387752915` contra `6,0` del promedio de los meses redondeados;
-  2025 anual = `7,45107444830836`.
+- Anclas: 2006-01 total país = `13,195731`; 2026-10 total país = `6,513396`;
+  2012-T1 publicado = `6,051884` contra `6,0` del promedio de los meses redondeados;
+  2025 anual = `7,451074`.
 - Notas: 24 líneas al pie, con las 22 revisiones y la definición de trimestre/anual.
 - Checks: `tests/test_ine_ech.py`, incluido el test `-m red` que compara el último mes con la celda
   leída por `openpyxl`.
@@ -53,7 +55,7 @@ planillas que ya son fixture del paquete se citan por su nombre.
   `d918b37e338684b9830d6e8cdef2c496b0d995b9e3f20ebfe7f80972e97a0849`.
 - Hoja `ICCV_C1`; tres series con distinta cobertura: `iccv` y `iccv_pr` desde 2023-06 (41 meses),
   `iccv_pu` desde 1976-01 (610 meses).
-- Anclas 2026-10: `iccv` = `119,31287233`; `iccv_pu` = `119,63955201`; `iccv_pr` = `119,12289903`;
+- Anclas 2026-10: `iccv` = `119,312872`; `iccv_pu` = `119,639552`; `iccv_pr` = `119,122899`;
   base `Junio 2023 = 100`.
 - Notas: correcciones de 2017-06 a 2017-10 para `iccv_pu`; la serie pública larga no es el índice
   general y no se mezcla con `iccv`.
@@ -64,7 +66,7 @@ planillas que ya son fixture del paquete se citan por su nombre.
 - Archivo medido: `IMS C1 Gral emp M B08.xls`, 144.384 bytes, sha256
   `4c9392c8b001dc57d4aa0dd9f32eb9b1adff9ac6e7cdec456a4cabd4f79dabe3`.
 - Hoja `IMS_CUA1_B08`; 1968-01 a 2026-10, 706 meses; fechas como seriales de Excel.
-- Anclas: 1968-01 = `0,00016478870053078886`; 2026-10 = `533,15`; base `Julio 2008 = 100`.
+- Anclas: 1968-01 = `0,000165`; 2026-10 = `533,15`; base `Julio 2008 = 100`.
 - Notas: es nominal, no descuenta inflación; los últimos meses vienen redondeados y una variación
   de febrero de 2000 llega como texto `-0,02`; el lector la lee y la verifica igual.
 - Checks: `tests/test_ine_ims.py`.
@@ -88,7 +90,7 @@ planillas que ya son fixture del paquete se citan por su nombre.
   `bf4c0044551b3a27b78ecd6deddeab807029b4a650b13ed5a479294d8ba9c42a`.
 - 588 filas y **16.384 columnas declaradas**: repite la trampa de ECH0013. Las cinco áreas están en
   columnas y las filas son trimestres y totales anuales; son pesos corrientes, no tasas.
-- Anclas: 2016-T1 total país = `59.534,00275705033`; 2026-T3 total país = `121.188`.
+- Anclas: 2016-T1 total país = `59.534`; 2026-T3 total país = `121.188`.
 - Motivo: no hay lector. El modelo de ECH0013 (tasas por área y frecuencia) no sirve para ingresos
   sin declarar la unidad (pesos) y sin separar el valor locativo. El catálogo genérico necesitaría
   una dimensión de unidad monetaria y de concepto.
@@ -108,7 +110,7 @@ planillas que ya son fixture del paquete se citan por su nombre.
   `def36b35c130a86c2591c74d2443078b172d903fca582f292d06a6472d0274df`.
 - Hoja `Uruguay`; 316 filas × 48 columnas. Los años 2024 a 2070 están en columnas; las filas son
   «Ambos sexos», edades 0 a 100+ y los totales por sexo.
-- Anclas: total 2024 = `3.491.763,6676761974`; total 2070 = `3.043.670,4952799967`.
+- Anclas: total 2024 = `3.491.764`; total 2070 = `3.043.670`.
 - Motivo: no hay lector. Es una matriz de edad y sexo, no una serie temporal por fila. Un lector
   genérico tendría que reconocer la dimensión de edad y el año en la columna; hoy no existe.
 
