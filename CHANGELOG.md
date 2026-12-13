@@ -11,6 +11,8 @@
   cambiara de formato. Solo contesta por una cédula dada.
 - **`rupe`:** si un RUT o una cédula figura en el registro de proveedores del Estado, y con qué estado, en
   el último mes publicado.
+- **`catalogo` rechaza con su propio error una respuesta que no es JSON** (CKAN en mantenimiento contesta
+  200 con HTML). Salía como `JSONDecodeError` y cortaba `verificar` entero.
 
 ## 0.22.10 - 2026-12-13
 

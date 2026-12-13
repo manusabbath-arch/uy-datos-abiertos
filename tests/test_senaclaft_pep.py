@@ -63,3 +63,17 @@ def test_una_lista_vacia_se_rechaza(ckan):
     ckan["filas"].clear()
     with pytest.raises(senaclaft_pep.PepInvalido):
         senaclaft_pep.buscar(CI)
+
+
+def test_un_fallo_de_red_no_deja_la_cedula_en_el_mensaje(ckan, monkeypatch):
+    original = catalogo.datastore_search
+
+    def cae(recurso, *, filtros=None, **kw):
+        if filtros:
+            raise OSError(f"https://catalogo/?filters={filtros}: el servidor respondio 500")
+        return original(recurso, **kw)
+
+    monkeypatch.setattr(catalogo, "datastore_search", cae)
+    with pytest.raises(OSError) as e:
+        senaclaft_pep.buscar(CI)
+    assert CI not in str(e.value) and e.value.__cause__ is None and e.value.__suppress_context__

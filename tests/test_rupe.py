@@ -82,3 +82,24 @@ def test_si_el_formato_cambia_no_se_contesta_no_figura(ckan):
 def test_sin_ningun_dataset_el_rechazo_es_del_catalogo(ckan):
     with pytest.raises(errores.DatosInvalidos):
         rupe.buscar(RUT, anio=2030)
+
+
+def test_una_sola_identificacion_local_rara_ya_rechaza(ckan):
+    """Si la fila rara fuera la consultada, el filtro exacto daría «no figura»."""
+    ckan["filas"] = [FILA] * 9 + [{**FILA, "identificacion_prov": "21.000.000-0001"}]
+    with pytest.raises(rupe.RupeInvalido, match="formato"):
+        rupe.buscar(RUT, anio=2026)
+
+
+def test_un_fallo_de_red_no_deja_el_documento_en_el_mensaje(ckan, monkeypatch):
+    original = catalogo.datastore_search
+
+    def cae(recurso, *, filtros=None, **kw):
+        if filtros:
+            raise OSError(f"https://catalogo/?filters={filtros}: el servidor respondio 500")
+        return original(recurso, **kw)
+
+    monkeypatch.setattr(catalogo, "datastore_search", cae)
+    with pytest.raises(OSError) as e:
+        rupe.buscar(RUT, anio=2026)
+    assert RUT not in str(e.value) and e.value.__cause__ is None and e.value.__suppress_context__

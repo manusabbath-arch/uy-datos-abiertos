@@ -12,7 +12,10 @@ Las trampas, y por qué el lector las corta
 2. **Si la lista cambiara de formato, todo el mundo dejaría de figurar.** Antes de responder se miran
    filas reales: si sus cédulas no son solo dígitos, se rechaza.
 3. «No figura» es de la copia publicada en la fecha que se devuelve. No es un certificado.
-4. Son datos personales: el lector solo contesta por una cédula dada. No busca por nombre ni lista.
+4. Son datos personales: el lector solo contesta por una cédula dada. No busca por nombre ni lista, y un
+   fallo de red no repite la URL, que lleva la cédula.
+5. La forma se mira sobre una muestra de 20 filas: «no figura» quiere decir que ninguna fila dice
+   exactamente esa cédula.
 
 Uso:
     python -m uydatos.senaclaft_pep <cédula>
@@ -74,7 +77,11 @@ def buscar(documento: str) -> dict:
     ci = normalizar_ci(documento)
     recurso = recurso_vigente()
     comprobar(recurso["id"])
-    filas = catalogo.datastore_search(recurso["id"], limite=100, filtros={"CI": ci})["filas"]
+    try:
+        filas = catalogo.datastore_search(recurso["id"], limite=100, filtros={"CI": ci})["filas"]
+    except OSError:
+        # El mensaje original trae la URL, y la URL trae la cédula consultada.
+        raise OSError("no se pudo consultar la lista PEP en el catálogo") from None
     return {
         "figura": bool(filas),
         "cargos": [{"nombre": f["NOMBRE"], "cargo": f["CARGO"], "organismo": f["ORGANISMO"]} for f in filas],

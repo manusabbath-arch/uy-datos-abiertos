@@ -14,7 +14,10 @@ Las trampas, y por qué el lector las corta
    traen letras). El filtro compara texto exacto: con puntos o guion daría cero filas. Si las filas
    uruguayas dejaran de ser dígitos, se rechaza antes de contestar «no figura».
 3. **`estado_prov` es parte de la respuesta**: figurar no es estar habilitado.
-4. Puede haber personas físicas: el lector solo contesta por un número dado.
+4. Puede haber personas físicas: el lector solo contesta por un número dado. Un fallo de red no repite
+   la URL, que lleva el número.
+5. La forma se mira sobre una muestra de 100 filas: «no figura» quiere decir que ninguna fila dice
+   exactamente ese número.
 
 Uso:
     python -m uydatos.rupe <rut-o-cedula>
@@ -85,7 +88,7 @@ def comprobar(recurso: str) -> dict:
     if faltan or not muestra["filas"]:
         raise RupeInvalido(f"el registro llegó sin {', '.join(faltan) or 'filas'}: cambió de forma")
     locales = [str(f.get("identificacion_prov") or "") for f in muestra["filas"] if f.get("pais_prov") == "URUGUAY"]
-    if not locales or sum(bool(re.fullmatch(r"\d{7,12}", x)) for x in locales) < 0.9 * len(locales):
+    if not locales or not all(re.fullmatch(r"\d{7,12}", x) for x in locales):
         raise RupeInvalido("las identificaciones cambiaron de formato: no se puede afirmar que alguien no figure")
     return {"filas": muestra["total"], "columnas": muestra["campos"]}
 
@@ -95,7 +98,11 @@ def buscar(documento: str, anio: Optional[int] = None) -> dict:
     numero = normalizar_documento(documento)
     recurso = recurso_vigente(anio)
     comprobar(recurso["id"])
-    filas = catalogo.datastore_search(recurso["id"], limite=100, filtros={"identificacion_prov": numero})["filas"]
+    try:
+        filas = catalogo.datastore_search(recurso["id"], limite=100, filtros={"identificacion_prov": numero})["filas"]
+    except OSError:
+        # El mensaje original trae la URL, y la URL trae el número consultado.
+        raise OSError("no se pudo consultar el registro de proveedores en el catálogo") from None
     return {
         "figura": bool(filas),
         "proveedores": [
