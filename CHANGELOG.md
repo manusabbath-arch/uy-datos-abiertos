@@ -1,5 +1,17 @@
 # Cambios
 
+## Sin publicar
+
+- **`impo_normas`:** lector del API de datos abiertos de IMPO. Recupera una norma por tipo, año y
+  número (`/bases/{tipo}/{nro}-{anio}?json=true`) y devuelve su metadata y el texto de cada
+  artículo. Medido el 13/12/2026 con la ley 19.850/2019 (1.149 bytes, sha256 `d0808c14c938…`): el
+  JSON es `ISO-8859-1` y un número inexistente contesta `200` con HTML, así que el lector rechaza
+  por el cuerpo y no por el código. La búsqueda por texto ya no existe como JSON (`/bases/search`
+  redirige a Google CSE y `/bases` es HTML): buscar sigue en `parlamento`, y este lector lo
+  complementa con el texto oficial.
+
+## 0.21.3 — 2026-12-07
+
 ## 0.22.5 - 2026-12-10
 
 - **`espacios_culturales`: bibliotecas, museos, teatros y parques de Montevideo, con `cerca_de()`.** Medido el 2026-12-10 sobre el CSV de la Intendencia (249 filas, 11 columnas, coordenadas en grados y todas dentro de Montevideo, recurso del 2026-12-08). El 73% son «espacios descentralizados» (183 de 249), así que `cerca_de` filtra por tipo y rechaza un tipo inexistente diciendo cuáles hay. Rechaza columnas distintas, filas de otro ancho, filas sin coordenadas y puntos fuera de Montevideo, siempre con el número de fila. No trae agenda ni horarios.
