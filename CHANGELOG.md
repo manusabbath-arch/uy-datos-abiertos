@@ -1,6 +1,6 @@
 # Cambios
 
-## Sin publicar
+## 0.22.9 - 2026-12-13
 
 - **`dgi_tasas`:** lector de las tasas de interés mensuales de la DGI (mora Art. 94, facilidades Art.
   33 y reducida) desde la tabla HTML de su página de datos. Medido el 13/12/2026: las tres series
