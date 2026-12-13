@@ -1,6 +1,6 @@
 # Cambios
 
-## Sin publicar
+## 0.22.10 - 2026-12-13
 
 - **`capas` y `limites` rechazan una geometría sin coordenadas con su propio error.** Salía como `ValueError: min() arg is an empty sequence`, que un consumidor que atrapa `DatosInvalidos` no veía.
 
