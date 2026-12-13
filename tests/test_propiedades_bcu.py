@@ -24,6 +24,7 @@ import tempfile
 from contextlib import contextmanager
 from datetime import date, timedelta
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 import pytest
 from hypothesis import assume, given, settings
@@ -191,13 +192,14 @@ def test_el_dia_repetido_se_rechaza(moneda, f, v1, v2):
 
 @settings(max_examples=20, deadline=None)
 @given(
-    st.text(min_size=0, max_size=12).filter(lambda s: not _es_fecha_iso(s)),
+    # El lector recorta los espacios antes de leer la fecha: « 2026-01-02» es válida.
+    st.text(min_size=0, max_size=12).filter(lambda s: not _es_fecha_iso(s.strip())),
     MONEDAS_,
     VALORES,
 )
 def test_una_fecha_ilegible_se_rechaza_con_el_contrato(fecha, moneda, v):
     with _dir_fresco() as base:
-        p = _archivo(base, f"{moneda}_2026-01.xml", _xml([(fecha, moneda, v, v)]))
+        p = _archivo(base, f"{moneda}_2026-01.xml", _xml([(escape(fecha), moneda, v, v)]))
         with pytest.raises(BcuInvalido):
             leer_crudo(p, moneda=moneda)
 
@@ -209,10 +211,29 @@ def test_un_tcc_no_numerico_se_rechaza_con_el_contrato(tcc, moneda, f):
         p = _archivo(
             base,
             f"{moneda}_2026-01.xml",
-            _xml([(f.isoformat(), moneda, 40.0, 40.0)]).replace("<TCC>40.000000</TCC>", f"<TCC>{tcc}</TCC>"),
+            _xml([(f.isoformat(), moneda, 40.0, 40.0)]).replace("<TCC>40.000000</TCC>", f"<TCC>{escape(tcc)}</TCC>"),
         )
         with pytest.raises(BcuInvalido):
             leer_crudo(p, moneda=moneda)
+
+
+def test_una_referencia_numerica_xml_en_tcc_se_lee_como_texto():
+    """«&#52;0» no es un número: escapado, el lector ve ese texto y no un 40 decodificado por el XML."""
+    with _dir_fresco() as base:
+        p = _archivo(
+            base,
+            "2225_2026-01.xml",
+            _xml([("2026-01-02", 2225, 40.0, 40.0)]).replace("<TCC>40.000000</TCC>", f"<TCC>{escape('&#52;0')}</TCC>"),
+        )
+        with pytest.raises(BcuInvalido):
+            leer_crudo(p, moneda=2225)
+
+
+def test_una_fecha_con_espacios_en_los_bordes_no_cuenta_como_ilegible():
+    assert _es_fecha_iso(" 2026-01-02 ".strip())
+    with _dir_fresco() as base:
+        p = _archivo(base, "2225_2026-01.xml", _xml([(" 2026-01-02 ", 2225, 40.0, 40.0)]))
+        assert leer_crudo(p, moneda=2225) == {date(2026, 1, 2): 40.0}
 
 
 @settings(max_examples=100)

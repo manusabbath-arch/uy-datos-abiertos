@@ -155,7 +155,12 @@ def _dir_fresco():
 
 
 def _sin_romper_el_csv(texto: str) -> bool:
-    return not any(c in texto for c in (";", '"', "\n", "\r"))
+    # NUL también: en Python 3.10 `csv.reader` corta con `csv.Error` antes de que el lector valide la celda.
+    return not any(c in texto for c in (";", '"', "\n", "\r", "\x00"))
+
+
+def test_el_filtro_de_celdas_excluye_nul():
+    assert not _sin_romper_el_csv("a\x00b")
 
 
 # ── Generadores (S7: lo único que una iteración de mejora puede tocar) ────────
