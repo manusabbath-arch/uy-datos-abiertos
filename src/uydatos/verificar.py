@@ -11,7 +11,7 @@ Medido el 2026-10-19: `limites` da un sha256 distinto en dos bajadas seguidas, c
 (4.709.102) y las mismas 20 filas —el WFS no serializa igual dos veces—. Ahí el sello no se compara
 entre semanas; la forma sí.
 
-    python -m uydatos.verificar                      # las trece que se verifican sin parámetros
+    python -m uydatos.verificar                      # las que se verifican sin parámetros
     python -m uydatos.verificar ancap sanciones      # solo esas
     python -m uydatos.verificar --salida datos/fuentes-2026-10-18.json
     python -m uydatos.verificar --salida hoy.json --baseline docs/fuentes.json --falla-si-cambio
@@ -33,6 +33,7 @@ from uydatos import (
     bcu,
     bps_observatorio,
     bps_valores,
+    capas,
     catalogo,
     censo,
     compras,
@@ -178,6 +179,12 @@ def _de_inia(d: Path) -> dict:
 def _de_inumet(d: Path) -> dict:
     ruta = inumet.descargar("temperatura", d / "inumet.csv")
     return {"ruta": ruta, **_forma(inumet.leer_archivo(ruta, inumet.DATASETS["temperatura"][1]))}
+
+
+def _de_capas(d: Path) -> dict:
+    """Una sola de las once, la más liviana: las demás las miden los tests `red` de `test_capas.py`."""
+    ruta = capas.descargar("playas", d / "playas.json")
+    return {"ruta": ruta, **_forma(capas.leer("playas", ruta))}
 
 
 def _de_limites(d: Path) -> dict:
@@ -341,6 +348,7 @@ VERIFICAR: dict[str, Callable[[Path], dict]] = {
     "ine_ech": _de_ine_ech,
     "inia": _de_inia,
     "inumet": _de_inumet,
+    "capas": _de_capas,
     "limites": _de_limites,
     "parlamento": _de_parlamento,
     "sanciones": _de_sanciones,
@@ -374,7 +382,7 @@ def verificar(lector: str, destino: Optional[Path] = None) -> dict:
 
     `destino` deja los archivos en disco (para mirarlos); si no se pasa, se usa un directorio
     temporal que se borra. Nunca levanta: un rechazo del lector se informa con `ok: False` y el
-    motivo, porque el informe semanal tiene que decir las trece aunque una esté rota.
+    motivo, porque el informe semanal tiene que decirlas todas aunque una esté rota.
     """
     if lector not in fuentes.FUENTES:
         raise KeyError(f"{lector}: no está en el manifiesto")

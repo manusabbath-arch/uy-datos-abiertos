@@ -375,6 +375,17 @@ FUENTES: dict[str, Fuente] = {
             "mes que falta rompe los cocientes. Los espejos del catálogo llevan años congelados."
         ),
     },
+    "capas": {
+        "lector": "capas",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-13",
+        "trampa": (
+            "La capa «balnearios» son 1.110 planos de fraccionamiento de 206 balnearios, con nombres de propietarios "
+            "que no se piden. Los asentamientos son de 2014 y traen los departamentos mal codificados."
+        ),
+    },
     "ine_ech": {
         "lector": "ine_ech",
         "tipo": "url",

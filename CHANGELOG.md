@@ -22,6 +22,10 @@
   redirige a Google CSE y `/bases` es HTML): buscar sigue en `parlamento`, y este lector lo
   complementa con el texto oficial.
 
+## 0.22.7 - 2026-12-13
+
+- **`capas`: once capas geográficas oficiales en GeoJSON.** Cuencas hidrográficas de nivel 1 a 5, áreas protegidas, playas, planos de balnearios, cursos de agua navegables, lagunas públicas y asentamientos irregulares. Medido el 2026-12-13 (ver `docs/2026-12-13-capas-geograficas.md`). La capa de balnearios son planos de fraccionamiento y trae nombres de propietarios y agrimensores: no se piden al servidor. Los asentamientos son de 2014 y sus departamentos salen del código del INE, porque el texto viene mal codificado.
+
 ## 0.22.6 - 2026-12-13
 
 - **`ine_ech`: la tasa de desempleo por área geográfica de la ECH (ECH0013).** Medido el 2026-12-13 sobre el XLSX del INE (3.550.161 bytes, sha256 `12778e5d…b81d4a`, una hoja, 452 filas): cinco áreas (total país, Montevideo, interior, localidades de 5.000 o más habitantes y localidades pequeñas o rurales), mensual de 2006-01 a 2026-10, trimestral y anual. El lector devuelve las tres frecuencias separadas, conserva la etiqueta original del trimestre y las 22 notas de revisión, y deja los períodos sin valor en `sin_dato` en vez de interpolarlos. La hoja declara 16.384 columnas: una lectura sin tope pide 1,8 GB y mata el proceso (medido), así que se leen 32 y se rechaza un dato fuera de las cinco áreas. Un año salteado, un mes repetido, un trimestre con otro año, una tasa fuera de 0–100 o una etiqueta desconocida rechazan el archivo con la fila y el valor.
