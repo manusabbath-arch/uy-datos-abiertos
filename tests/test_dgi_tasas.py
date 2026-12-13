@@ -24,7 +24,7 @@ FIXTURES = Path(__file__).parent / "fixtures"
 MORA = FIXTURES / "dgi_tasas_mora.html"
 FACILIDADES = FIXTURES / "dgi_tasas_facilidades.html"
 REDUCIDA = FIXTURES / "dgi_tasas_reducida.html"
-SHA256_MORA = "19b4813d9dd28fe4bd9c146d8e3f411fe62b9711908376b142c03db6c4c7680c"
+SHA256_MORA = "86df03d219cd6d6f9d2ec2467f7c92874a367a01dae92bcae83b0660dd7fb8f4"
 
 
 class TestFixtures:

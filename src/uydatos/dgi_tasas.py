@@ -4,11 +4,17 @@ La DGI no tiene API: publica una tabla HTML por serie en su página de datos, co
 Medido el 13/12/2026, hora de Montevideo:
 
 - mora (Art. 94 C.T.): 12 filas, enero a diciembre de 2026, sin encabezado; la vigencia es texto
-  «01 al 31.01.2026» y la tasa va con coma («1,00»). 40.798 bytes, sha256 `19b4813d…`.
+  «01 al 31.01.2026» y la tasa va con coma («1,00»). Página completa: 40.798 bytes, sha256
+  `19b4813d…`; el fixture versionado es el recorte de su tabla (1.424 bytes, sha256 `86df03d2…`).
 - facilidades (Art. 33 C.T.): encabezado «Vigencia | Tasa mensual %», una fila «Año 2026» y 12
-  meses: 0,80 de enero a abril y 0,70 de mayo a diciembre. 40.525 bytes, sha256 `fb4d76f5…`.
+  meses: 0,80 de enero a abril y 0,70 de mayo a diciembre. Página completa: 40.525 bytes; fixture,
+  el recorte de la tabla (1.198 bytes, sha256 `b7705ec1…`).
 - reducida: encabezado «Vigencia | Tasa mensual capitalizable cuatrimestralmente %», «Año 2026» y
-  12 meses: 0,90 en enero, 0,80 hasta abril y 0,70 después. 40.175 bytes, sha256 `f6fb0858…`.
+  12 meses: 0,90 en enero, 0,80 hasta abril y 0,70 después. Página completa: 40.175 bytes; fixture,
+  el recorte de la tabla (1.237 bytes, sha256 `38cb6676…`).
+
+Los fixtures son el recorte de la tabla y no la página entera: las páginas de Drupal traen números
+que pueden validar como cédula por azar y el paquete no versiona eso (lo exige `test_privacidad`).
 
 El `?date=` de las páginas de detalle se ignora (probado 1990, 2010 y 2025: siempre el año en curso).
 La historia vive solo en los `.ods` y en el ZIP de adjuntos (`…/download/node/field_documento/474`
