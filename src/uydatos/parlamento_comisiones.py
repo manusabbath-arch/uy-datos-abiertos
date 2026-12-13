@@ -37,7 +37,7 @@ import html
 import json
 import re
 import sys
-from datetime import date
+from datetime import date, datetime
 from html.parser import HTMLParser
 from typing import Any, Iterator, Optional, Sequence
 
@@ -212,13 +212,15 @@ def leer_citaciones(cuerpo: bytes) -> list[dict]:
     salida = []
     for f in _json_lista(cuerpo, "citaciones"):
         fecha = str(_campo(f, "FechaHora", "citaciones"))
-        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}.*", fecha):
-            raise ComisionInvalida(f"citaciones: fecha ilegible {fecha!r}")
+        try:
+            cuando = datetime.strptime(fecha[:16], "%Y-%m-%dT%H:%M")
+        except ValueError:
+            raise ComisionInvalida(f"citaciones: fecha u hora ilegible {fecha!r}") from None
         codigo = str(_campo(f, "Cms_Codigo", "citaciones") or "").strip()
         enlace = str(f.get("link_citacion") or "").strip()
         salida.append(
             {
-                "fecha_hora": fecha[:16],
+                "fecha_hora": cuando.strftime("%Y-%m-%dT%H:%M"),
                 "comision_codigo": int(codigo) if codigo.isdigit() and codigo != "0" else None,
                 "comision": _texto(f.get("Cms_Nombre")) or _texto(f.get("Actividad")),
                 "sala": _texto(f.get("Sala")),
@@ -262,13 +264,16 @@ def url_ficha(camara: str, codigo: int) -> str:
     return f"{BASE}/camarasycomisiones/{_camara(camara)[1]}/comisiones/{int(codigo)}"
 
 
-def nodo(camara: str, codigo: int) -> int:
-    """El número con que el sitio publica las páginas de una comisión. **Sale a la red.**"""
-    cuerpo = red.pedir(url_ficha(camara, codigo)).decode("utf-8", "replace")
-    encontrados = set(re.findall(r'data-comision-tab-url="/comisiones/ajax/(\d+)/', cuerpo))
+def leer_nodo(cuerpo: bytes, codigo: int) -> int:
+    encontrados = set(re.findall(r'data-comision-tab-url="/comisiones/ajax/(\d+)/', cuerpo.decode("utf-8", "replace")))
     if len(encontrados) != 1:
         raise ComisionInvalida(f"comisión {codigo}: la ficha no identifica una sola comisión")
     return int(encontrados.pop())
+
+
+def nodo(camara: str, codigo: int) -> int:
+    """El número con que el sitio publica las páginas de una comisión. **Sale a la red.**"""
+    return leer_nodo(red.pedir(url_ficha(camara, codigo)), codigo)
 
 
 def leer_ficha(cuerpo: bytes) -> dict:
@@ -301,14 +306,24 @@ def leer_ficha(cuerpo: bytes) -> dict:
     }
 
 
+def url_de_ficha(nodo_: int) -> str:
+    return f"{BASE}/comisiones/ajax/{int(nodo_)}/ficha"
+
+
 def ficha(nodo_: int) -> dict:
     """Tipo, correo y días de reunión. **Sale a la red.**"""
-    return leer_ficha(red.pedir(f"{BASE}/comisiones/ajax/{int(nodo_)}/ficha"))
+    return leer_ficha(red.pedir(url_de_ficha(nodo_)))
 
 
 def _fecha_dmy(texto: Any) -> Optional[str]:
-    encontrada = re.fullmatch(r"(\d{2})/(\d{2})/(\d{4})", str(texto or "").strip())
-    return f"{encontrada[3]}-{encontrada[2]}-{encontrada[1]}" if encontrada else None
+    """«24/11/2026» -> «2026-11-24»; vacío es `None`, y lo que no es una fecha se rechaza."""
+    crudo = str(texto or "").strip()
+    if not crudo:
+        return None
+    try:
+        return datetime.strptime(crudo, "%d/%m/%Y").date().isoformat()
+    except ValueError:
+        raise ComisionInvalida(f"asuntos: fecha ilegible {crudo!r}") from None
 
 
 def url_asuntos(nodo_: int) -> str:

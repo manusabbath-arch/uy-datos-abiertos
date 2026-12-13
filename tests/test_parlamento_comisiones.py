@@ -222,3 +222,17 @@ def test_los_entrados_traen_las_notas_que_piden_audiencia_con_su_tipo():
             "tratamiento": None,
         }
     ]
+
+
+@pytest.mark.parametrize("fecha", ["2026-13-40T29:70:00-0300", "2026-02-30T09:00:00-0300", "mañana"])
+def test_una_fecha_u_hora_imposible_rechaza_la_citacion(fecha):
+    fila = {"CC_Anulada": "0", "Cms_Codigo": "1", "FechaHora": fecha, "Cms_Nombre": "A"}
+    with pytest.raises(pc.ComisionInvalida, match="fecha"):
+        pc.leer_citaciones(json.dumps([fila]).encode())
+
+
+@pytest.mark.parametrize("destinado", ["31/02/2026", "pronto"])
+def test_un_destinado_ilegible_no_se_convierte_en_vacio_ni_en_otra_fecha(destinado):
+    fila = {"Código asunto": 1, "Tipo": "NOTA", "Título": "T", "Carpeta": "1/2026", "Destinado": destinado}
+    with pytest.raises(pc.ComisionInvalida, match="fecha"):
+        pc.leer_asuntos(json.dumps([fila]).encode())
