@@ -219,3 +219,11 @@ def test_las_cuencas_reales_estan_anidadas_y_cubren_el_pais(tmp_path):
         assert 176_000 < sum(c["datos"]["area_km2"] for c in cuencas) < 176_500, capa
         assert not anterior or {c["codigo"] // 10 for c in cuencas} <= anterior, capa
         anterior = {c["codigo"] for c in cuencas}
+
+
+@pytest.mark.parametrize("coordenadas", [[], [[]], [[[]]]])
+def test_una_geometria_sin_coordenadas_es_un_rechazo_de_la_capa(tmp_path, coordenadas):
+    """Antes salía como `ValueError: min() arg is an empty sequence`, que nadie atrapa como dato malo."""
+    props, _, _ = _cuenca()
+    with pytest.raises(CapasInvalido):
+        leer("cuencas_2", _capa(tmp_path, (props, "MultiPolygon", coordenadas)))
