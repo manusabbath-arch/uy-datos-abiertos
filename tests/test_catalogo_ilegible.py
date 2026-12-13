@@ -7,7 +7,9 @@ import pytest
 from uydatos import catalogo, red
 
 
-@pytest.mark.parametrize("cuerpo", [b"<!DOCTYPE html><html>mantenimiento</html>", b"\xff\xfe"])
+@pytest.mark.parametrize(
+    "cuerpo", [b"<!DOCTYPE html><html>mantenimiento</html>", b"\xff\xfe", b"[]", b"null", b"1", b'"ok"']
+)
 def test_una_respuesta_que_no_es_json_se_rechaza_como_fuente_invalida(monkeypatch, cuerpo):
     monkeypatch.setattr(red, "pedir", lambda url, **kw: cuerpo)
     with pytest.raises(catalogo.CatalogoInvalido, match="package_show") as e:
