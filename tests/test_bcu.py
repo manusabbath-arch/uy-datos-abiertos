@@ -24,7 +24,6 @@ from pathlib import Path
 import pytest
 
 from uydatos.bcu import (
-    MAX_DIAS_ATRAS,
     MONEDAS,
     BcuInvalido,
     _meses,
@@ -122,9 +121,11 @@ class TestDiaSinPublicacion:
         assert cotizacion_del_dia(self._serie(tmp_path), date(2026, 2, 20), hacia_atras=True) is None
 
     def test_hacia_atras_el_borde_es_exacto(self):
-        """MAX_DIAS_ATRAS días atrás todavía vale; uno más ya no. Los dos lados del borde."""
+        """Siete días atrás todavía vale; ocho ya no. Los dos lados del borde.
+
+        El borde va fijo y no con `MAX_DIAS_ATRAS`: si la constante bajara, el test tiene que fallar."""
         serie = {date(2026, 1, 2): 40.0}
-        tope = date(2026, 1, 2) + timedelta(days=MAX_DIAS_ATRAS)
+        tope = date(2026, 1, 2) + timedelta(days=7)
         assert cotizacion_del_dia(serie, tope, hacia_atras=True) == 40.0
         assert cotizacion_del_dia(serie, tope + timedelta(days=1), hacia_atras=True) is None
 
