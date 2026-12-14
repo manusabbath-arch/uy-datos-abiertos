@@ -1,5 +1,14 @@
 # Cambios
 
+## Sin publicar
+
+- `arce_adjudicaciones`: las adjudicaciones del año en curso, que el archivo anual de `compras` no trae
+  hasta que el año termina (no hay «Compras 2026»; en 2025 faltan cinco intendencias). Lee el RSS de
+  publicaciones de adjudicación por `inciso` y rango de fechas, la página de detalle de cada compra
+  (estado, monto total, participantes e ítems con adjudicatario, cantidad y unidad) y la lista de incisos.
+  Medido el 14/12/2026: el RSS corta en 1.000 sin avisar, una vigilancia figura por $ 361,45 que es
+  1,00 HORA, y un proveedor extranjero no trae RUT. Ver `docs/2026-12-14-arce-adjudicaciones.md`.
+
 ## 0.22.13 - 2026-12-14
 
 - `ideuy.misma_calle` ya no acepta una calle por compartir una sola palabra ("JULIO DELGADO" por

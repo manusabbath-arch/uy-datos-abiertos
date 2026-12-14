@@ -474,6 +474,17 @@ FUENTES: dict[str, Fuente] = {
         "medido": "2026-10-17",
         "trampa": "El arreglo SOAP encoded se llama item: buscar Estacion da lista vacía sin error.",
     },
+    "arce_adjudicaciones": {
+        "lector": "arce_adjudicaciones",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-14",
+        "trampa": (
+            "El RSS corta en 1.000 publicaciones sin avisar (sin inciso son cuatro días); el monto puede ser una "
+            "tarifa (1,00 HORA) y no el contrato; un proveedor extranjero no trae RUT."
+        ),
+    },
     "arce_llamados": {
         "lector": "arce_llamados",
         "tipo": "url",

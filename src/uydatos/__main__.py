@@ -15,6 +15,7 @@ from typing import Optional, Sequence
 from uydatos import (
     ancap,
     ancap_ventas,
+    arce_adjudicaciones,
     arce_llamados,
     bcu,
     bps_observatorio,
@@ -78,6 +79,7 @@ LECTORES = {
     "ibge": ibge,
     "ideuy": ideuy,
     "impo_normas": impo_normas,
+    "arce_adjudicaciones": arce_adjudicaciones,
     "arce_llamados": arce_llamados,
     "parlamento_comisiones": parlamento_comisiones,
     "rupe": rupe,

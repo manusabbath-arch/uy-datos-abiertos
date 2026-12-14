@@ -24,6 +24,7 @@ Módulos:
 - `impo_valores` - la UR, la URA y el CRA mes por mes desde 1974 (IMPO, con sus typos y su `N$` declarados).
 - `parlamento_comisiones` - citaciones, asuntos a estudio y actas de las comisiones del Parlamento.
 - `arce_llamados` - los llamados vigentes de compras del Estado con su plazo (RSS de ARCE).
+- `arce_adjudicaciones` - las adjudicaciones del año en curso, con proveedor, cantidad y unidad (RSS y detalle de ARCE).
 - `rupe` - si un RUT o una cédula figura en el registro de proveedores del Estado.
 - `senaclaft_pep` - si una cédula figura en la lista PEP de SENACLAFT.
 - `impo_normas` - el texto oficial de una norma de IMPO por tipo, año y número (datos abiertos JSON).

@@ -30,6 +30,7 @@ from typing import Callable, Optional, Sequence
 from uydatos import (
     ancap,
     ancap_ventas,
+    arce_adjudicaciones,
     arce_llamados,
     bcu,
     bps_observatorio,
@@ -218,6 +219,13 @@ def _de_sanciones(d: Path) -> dict:
     return {"ruta": ruta, **_forma(sanciones.leer(ruta))}
 
 
+def _de_arce_adjudicaciones(d: Path) -> dict:
+    # Un mes de un inciso chico: el RSS general corta en 1.000 y eso son cuatro días.
+    hoy = date.today()
+    ruta = arce_adjudicaciones.descargar(d / "adjudicaciones.xml", 88, hoy.replace(day=1), hoy)
+    return {"ruta": ruta, **_forma(arce_adjudicaciones.leer(ruta))}
+
+
 def _de_arce_llamados(d: Path) -> dict:
     ruta = arce_llamados.descargar(d / "llamados.xml")
     return {"ruta": ruta, **_forma(arce_llamados.leer(ruta))}
@@ -391,6 +399,7 @@ VERIFICAR: dict[str, Callable[[Path], dict]] = {
     "limites": _de_limites,
     "parlamento": _de_parlamento,
     "sanciones": _de_sanciones,
+    "arce_adjudicaciones": _de_arce_adjudicaciones,
     "arce_llamados": _de_arce_llamados,
     "parlamento_comisiones": _de_parlamento_comisiones,
     "rupe": _de_rupe,
