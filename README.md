@@ -107,44 +107,7 @@ validar_ci("1.234.567-2")    # ('valido', '12345672')
 validar_ci("1.234.567-3")    # ('dv_no_valida', '12345673')
 ```
 
-Desde la línea de comandos:
-
-```sh
-python -m uydatos.bcu bajar datos/bcu 2225 2026-01 2026-09
-python -m uydatos.bcu serie datos/bcu 2225
-python -m uydatos.ancap bajar datos/ancap.csv
-python -m uydatos.ancap serie datos/ancap.csv "GASOIL 50-S *"
-python -m uydatos.inia bajar datos/inia && python -m uydatos.inia resumen datos/inia
-python -m uydatos.dinagua bajar datos/dinagua && python -m uydatos.dinagua resumen datos/dinagua/datos.json "santa lucia"
-python -m uydatos.dinagua capturar datos/serie && python -m uydatos.dinagua serie datos/serie "paso de los toros"
-python -m uydatos.inumet_avisos bajar datos/avisos.json && python -m uydatos.inumet_avisos ver datos/avisos.json
-python -m uydatos.diea_tierra bajar arrendamientos datos/arrendamientos.xlsx && python -m uydatos.diea_tierra resumen arrendamientos datos/arrendamientos.xlsx Soriano
-python -m uydatos.bps_valores bajar 21 datos/salario_minimo.html && python -m uydatos.bps_valores ver 21 datos/salario_minimo.html
-python -m uydatos.bps_observatorio bajar datos/menu.json menu && python -m uydatos.bps_observatorio leer datos/menu.json
-python -m uydatos.dgi_vencimientos bajar datos/vencimientos.html && python -m uydatos.dgi_vencimientos ver datos/vencimientos.html 3
-python -m uydatos.dgi_tasas bajar datos/mora.html mora && python -m uydatos.dgi_tasas leer datos/mora.html mora
-python -m uydatos.impo_valores bajar datos/valores.html && python -m uydatos.impo_valores ver datos/valores.html 2026
-python -m uydatos.impo_normas bajar datos/ley-19850.json leyes 2019 19850 && python -m uydatos.impo_normas leer datos/ley-19850.json
-python -m uydatos.inac_hacienda bajar datos/hacienda.xlsx && python -m uydatos.inac_hacienda ver datos/hacienda.xlsx 2026-01 2026-11
-python -m uydatos.inale_leche bajar datos/remision.xls && python -m uydatos.inale_leche ver datos/remision.xls 2025-10 2026-10
-python -m uydatos.inia_grilla bajar ibh 2025 datos/ibh_2025.csv && python -m uydatos.inia_grilla ver ibh datos/ibh_2025.csv 2025 -34.9 -56.2
-python -m uydatos.ine_icc bajar datos/icc.xlsx && python -m uydatos.ine_icc ver datos/icc.xlsx iccv_pu 2025-10 2026-10
-python -m uydatos.ine_ims bajar datos/ims.xls && python -m uydatos.ine_ims ver datos/ims.xls 2025-10 2026-10
-python -m uydatos.ine_ipc bajar datos/ipc.xlsx && python -m uydatos.ine_ipc ver datos/ipc.xlsx 2025-10 2026-10
-python -m uydatos.ine_ech bajar datos/ech0013.xlsx && python -m uydatos.ine_ech ver datos/ech0013.xlsx
-python -m uydatos.salto_grande bajar datos/estaciones.xml
-python -m uydatos.salto_grande cerca datos/estaciones.xml -31.383 -57.960
-python -m uydatos.indec bajar datos/ipc_ar.json
-python -m uydatos.ibge bajar datos/ipca.json
-python -m uydatos.catalogo inia-precipitacion-temps-extremas-sg
-python -m uydatos.inumet bajar precipitacion datos/inumet_precip.csv
-python -m uydatos.inumet diaria datos/inumet_precip.csv precip_horario "Salto G3" suma
-python -m uydatos.ideuy "Avenida 18 de Julio 1360" --localidad Montevideo --departamento Montevideo
-python -m uydatos.ose recursos
-python -m uydatos.arce_llamados bajar datos/llamados.xml && python -m uydatos.arce_llamados ver datos/llamados.xml
-python -m uydatos.sanciones bajar datos/sanciones.csv
-python -m uydatos.sanciones resumen datos/sanciones.csv
-```
+Desde la línea de comandos, cada lector trae `bajar` y una orden de lectura o resumen: [la lista completa](docs/cli.md).
 
 ## Lo que estos lectores se niegan a hacer
 
@@ -156,8 +119,9 @@ python -m uydatos.sanciones resumen datos/sanciones.csv
 
 ## Demos
 
-Tres recorridos completos —un reajuste por IPC, precios de compras y el nivel del río— que muestran
-la copia, su sello y un caso de rechazo: ver [`demos/`](demos/README.md).
+Cuatro recorridos completos —un reajuste por IPC, precios de compras, el nivel del río y el
+separador decimal del agua— que muestran la copia, su sello y un caso de rechazo: ver
+[`demos/`](demos/README.md).
 
 ## Datos personales
 
@@ -167,25 +131,7 @@ se cruza no lo decide el lector**. El repositorio no publica esos datos.
 
 ## Tests
 
-```sh
-pip install -e ".[test]"
-pytest              # sin red: todo con archivos de prueba
-pytest -m red       # contra las fuentes reales
-pytest tests/test_trampas.py   # las trampas declaradas, reproducidas sobre archivos armados
-```
-
-Y una vez por semana, el lunes:
-
-```sh
-python -m uydatos.fuentes estado   # qué fuente del catálogo se movió desde la última medición
-python -m uydatos.verificar        # qué fuente dejó de leerse, o cambió de columnas
-python -m uydatos.verificar --salida hoy.json --baseline docs/fuentes.json   # qué cambió desde la línea de base
-python -m uydatos.verificar --esquema docs/fuentes.json                     # el diccionario, sin red
-python -m uydatos.revisiones desde-json datos/   # qué cambió entre el informe anterior y este
-```
-
-`estado` pregunta la fecha del recurso que cada lector usa, no la de una URL recordada: `movido`
-significa «volver a medir», no «el dato cambió».
+Sin red, con archivos de prueba: `pytest`. Contra las fuentes reales: `pytest -m red`. Una vez por semana, `uydatos.verificar` avisa qué fuente dejó de leerse o cambió de columnas. [Cómo correrlos y qué mide cada uno](docs/tests.md).
 
 ## Datos
 
