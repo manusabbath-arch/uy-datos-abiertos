@@ -93,12 +93,14 @@ Se movió 0,019: el agregado casi no lo muestra.
 Valor imposible: pH 251,0 en 2017-T2, Melo (Lab.Reg. Treinta y Tres). Es 1 fila de 133.287.
 ```
 
-Bajada de los dos archivos 4,0 s y lectura del fisicoquímico 4,3 s: el demo completo corre en 14 s
-con red. **El punto decimal es de Montevideo** (35.062 de 35.070; los otros ocho, de Florida) y el
-ingenuo lo lee como separador de miles: `7.5` se vuelve 75, cae fuera del rango 0-14 y se descarta
-en silencio. La capital pierde el 64,5 % de sus lecturas y el promedio nacional se mueve 0,019: por
-eso nadie lo nota. El 251,0 se descarta con el mismo movimiento, y ahí está la diferencia: el lector
-estricto no lo corrige ni lo borra, lo declara como extremo y deja la columna sin rango.
+Bajada de los dos archivos 3,5 s; `trampa` 9 s y **sin salir a la red**: `bajar` deja las URLs de CKAN
+en `datos/demos/ose/recursos.json` y el sello las toma de ahí, porque la latencia de CKAN no puede
+decidir si el demo cumple el minuto. El recorrido completo, unos 12 s. **El punto decimal es de
+Montevideo** (35.062 de 35.070; los otros ocho, de Florida) y el ingenuo lo lee como separador de
+miles: `7.5` se vuelve 75, cae fuera del rango 0-14 y se descarta en silencio. La capital pierde el
+64,5 % de sus lecturas y el promedio nacional se mueve 0,019: por eso nadie lo nota. El 251,0 se
+descarta con el mismo movimiento, y ahí está la diferencia: el lector estricto no lo corrige ni lo
+borra, lo declara como extremo y deja la columna sin rango.
 
 ## Licencias
 
