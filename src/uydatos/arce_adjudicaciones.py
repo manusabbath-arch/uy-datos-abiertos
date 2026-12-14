@@ -236,7 +236,11 @@ def leer_detalle(ruta: Path) -> dict:
         fecha_tipo, fecha = None, None
     participantes = []
     tabla = re.search(r"<caption[^>]*>Proveedores participantes</caption>.*?<tbody>(.*?)</tbody>", h, re.S)
-    for fila in re.findall(r"<tr>(.*?)</tr>", tabla.group(1) if tabla else "", re.S):
+    cuerpo = tabla.group(1) if tabla else ""
+    filas = re.findall(r"<tr\b[^>]*>(.*?)</tr>", cuerpo, re.S)
+    if len(filas) != len(re.findall(r"<tr\b", cuerpo)):
+        raise AdjudicacionInvalida(f"{donde}: una fila de participantes sin cerrar")
+    for fila in filas:
         celdas = [_texto(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", fila, re.S)]
         if len(celdas) != 3:
             raise AdjudicacionInvalida(f"{donde}: un participante sin tipo, documento y nombre")

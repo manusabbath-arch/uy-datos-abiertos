@@ -254,3 +254,21 @@ def test_contra_arce_maldonado_2026_y_un_detalle_real(tmp_path):
     ((proveedor),) = [i["proveedor"] for i in c["items"]]
     assert proveedor["tipo"] == "RUT" and rut.es_rut_valido(proveedor["documento"])
     assert len(a.leer_incisos(a.descargar_incisos(tmp_path / "c.html"))) >= 70
+
+
+def test_un_participante_en_una_fila_con_atributos_no_se_pierde(tmp_path):
+    """Revisión del PR #69: `<tr class=...>` no calzaba con el patrón y la fila se perdía sin aviso."""
+    ruta = _detalle(tmp_path, LICITACION)
+    ruta.write_text(
+        ruta.read_text(encoding="utf-8").replace("<tbody><tr>", '<tbody><tr class="impar">', 1), encoding="utf-8"
+    )
+    assert [p["nombre"] for p in a.leer_detalle(ruta)["participantes"]] == ["EMPRESA UNO SA", "EMPRESA DOS SA"]
+
+
+def test_una_fila_de_participante_ilegible_rechaza_en_vez_de_perderse(tmp_path):
+    ruta = _detalle(tmp_path, LICITACION)
+    ruta.write_text(
+        ruta.read_text(encoding="utf-8").replace("</tbody>", "<tr><td>RUT</td></tr></tbody>", 1), encoding="utf-8"
+    )
+    with pytest.raises(a.AdjudicacionInvalida, match="participante"):
+        a.leer_detalle(ruta)

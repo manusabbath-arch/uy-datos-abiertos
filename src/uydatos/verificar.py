@@ -221,14 +221,16 @@ def _de_sanciones(d: Path) -> dict:
 
 
 def _de_arce_adjudicaciones(d: Path) -> dict:
-    # Un mes de un inciso chico: el RSS general corta en 1.000 y eso son cuatro días.
+    # Noventa días de un inciso chico (Maldonado): el RSS general corta en 1.000, que son cuatro días, y solo el
+    # mes en curso puede venir vacío el día 1 sin que la fuente falle.
     hoy = date.today()
-    ruta = arce_adjudicaciones.descargar(d / "adjudicaciones.xml", 88, hoy.replace(day=1), hoy)
+    ruta = arce_adjudicaciones.descargar(d / "adjudicaciones.xml", 88, hoy - timedelta(days=90), hoy)
     return {"ruta": ruta, **_forma(arce_adjudicaciones.leer(ruta))}
 
 
 def _de_opp_fdi(d: Path) -> dict:
-    ruta = opp_fdi.descargar(d / "fdi.html", 29, date.today().year)  # Maldonado: chico y con datos
+    # Maldonado, el año de hace dos meses: en enero, el año nuevo puede devolver la página vacía.
+    ruta = opp_fdi.descargar(d / "fdi.html", 29, (date.today() - timedelta(days=60)).year)
     return {"ruta": ruta, **_forma(opp_fdi.leer(ruta)["proyectos"])}
 
 

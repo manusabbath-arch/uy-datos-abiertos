@@ -55,7 +55,31 @@ URL_TABLERO = "https://www.opp.gub.uy/dashboard_fdi/"
 PROGRAMA_FDI = 2
 PRIMER_ANIO = 2015
 ESTADOS = frozenset({"APROBADO", "EJECUCIÓN", "SUSPENDIDO", "CIERRE", "FINALIZADO", "CERRADO"})
-_CARTERA = ["Código", "Nombre", "Categoría", "Estado", "Financiamiento OPP del proyecto"]
+#: Las cabeceras medidas el 14/12/2026, completas: los montos se leen por posición y una columna cambiada
+#: de lugar cruzaría certificado y saldo sin cambiar el ancho (con la errata «acumuldas» de la fuente).
+_CARTERA = [
+    "Código",
+    "Nombre",
+    "Categoría",
+    "Estado",
+    "Financiamiento OPP del proyecto",
+    "Certificaciones acumuladas (precios básicos)",
+    "%",
+    "Saldo a ejecutar (precios básicos)",
+    "%",
+]
+
+
+def _cabecera_presupuesto(anio: int) -> list[str]:
+    return [
+        "Departamento",
+        "Alicuota",
+        f"Presupuesto {anio} ($)",
+        f"Presupuesto comprometido {anio} ($)",
+        "Presupuesto sin ejecución ($)",
+        "Certificaciones acumuldas precios básicos ($)",
+        "Certificaciones acumuldas con ajustes ($)",
+    ]
 
 
 class FdiInvalido(DatosInvalidos):
@@ -115,10 +139,13 @@ def leer_departamentos(ruta: Path) -> dict[int, str]:
     return deptos
 
 
-def leer(ruta: Path) -> dict:
+def leer(ruta: Path, bajado: Optional[date] = None) -> dict:
     """El presupuesto del departamento, su cartera de proyectos y las certificaciones por mes.
 
-    Rechaza la página vacía que el tablero devuelve para un departamento o un año sin datos.
+    Rechaza la página vacía que el tablero devuelve para un departamento o un año sin datos. `bajado` es la
+    fecha de la copia (por defecto, la de modificación del archivo): un mes que no había terminado ese día
+    viene en 0 y se devuelve `None`. Se usa la fecha de la copia y no la de hoy para que la misma copia se
+    lea igual en enero que en diciembre.
     """
     ruta = Path(ruta)
     try:
@@ -130,16 +157,22 @@ def leer(ruta: Path) -> dict:
     if len(tablas) != 4:
         raise FdiInvalido(f"{donde}: {len(tablas)} tablas, se esperan 4: el tablero cambió de forma")
     presupuesto, _, cartera, certificaciones = tablas
+    anio_pagina = re.search(r"acumulada (\d{4})", h)
+    if not anio_pagina:
+        raise FdiInvalido(f"{donde}: no dice de qué año es")
+    anio = int(anio_pagina.group(1))
     if len(presupuesto) != 2 or len(presupuesto[1]) != 7:
         raise FdiInvalido(f"{donde}: la tabla de presupuesto no tiene una fila de 7 columnas")
+    if presupuesto[0] != _cabecera_presupuesto(anio):
+        raise FdiInvalido(f"{donde}: el presupuesto tiene otras columnas o en otro orden: {presupuesto[0]}")
     fila = presupuesto[1]
     if not fila[0]:
         raise FdiInvalido(
             f"{donde}: el tablero devolvió la página vacía (sin departamento, todo en 0): ese departamento o año "
             "no tiene datos del FDI, que no es lo mismo que cero proyectos"
         )
-    if cartera[0][: len(_CARTERA)] != _CARTERA:
-        raise FdiInvalido(f"{donde}: la cartera tiene otras columnas: {cartera[0]}")
+    if not cartera or cartera[0] != _CARTERA:
+        raise FdiInvalido(f"{donde}: la cartera tiene otras columnas o en otro orden: {cartera[0] if cartera else []}")
     proyectos = []
     for f in cartera[1:]:
         if len(f) != 9:
@@ -160,27 +193,31 @@ def leer(ruta: Path) -> dict:
                 "saldo": _pesos(f[7], d),
             }
         )
-    anio_pagina = re.search(r"acumulada (\d{4})", h)
-    if not anio_pagina:
-        raise FdiInvalido(f"{donde}: no dice de qué año es")
-    anio = int(anio_pagina.group(1))
-    hoy = date.today()
-    # Un mes del año en curso que no terminó trae 0 en vez de vacío.
-    abierto = (lambda m: m >= hoy.month) if anio == hoy.year else (lambda m: anio > hoy.year)
+    if bajado is None:
+        bajado = date.fromtimestamp(ruta.stat().st_mtime)
+    # Un mes que no había terminado cuando se bajó la copia trae 0 en vez de vacío.
+    abierto = (lambda m: m >= bajado.month) if anio == bajado.year else (lambda m: anio > bajado.year)
     cab = next((f for f in certificaciones if f[:3] == ["Código", "Nombre", "Estado"]), None)
     if cab is None:
         raise FdiInvalido(f"{donde}: la tabla de certificaciones no trae su encabezado")
-    meses = [int(m) for m in cab[3:-1]]
+    try:
+        meses = [int(m) for m in cab[3:-1]]
+    except ValueError:
+        raise FdiInvalido(f"{donde}: un mes no numérico en las certificaciones: {cab[3:-1]}") from None
     por_mes = {}
     for f in certificaciones:
         if f and re.fullmatch(r"[A-Z]+\d{4}/\d+", f[0]):
             if len(f) != len(cab):
                 raise FdiInvalido(f"{donde}: {f[0]} con {len(f)} columnas de certificación, se esperan {len(cab)}")
             por_mes[f[0]] = {m: None if abierto(m) else _pesos(v, f"{donde} {f[0]}") for m, v in zip(meses, f[3:-1])}
+    try:
+        alicuota = float(fila[1].rstrip("%").replace(",", "."))
+    except ValueError:
+        raise FdiInvalido(f"{donde}: alícuota {fila[1]!r} no es un porcentaje") from None
     return {
         "departamento": fila[0],
         "anio": anio,
-        "alicuota_pct": float(fila[1].rstrip("%").replace(",", ".")),
+        "alicuota_pct": alicuota,
         "presupuesto": _pesos(fila[2], donde),
         "comprometido": _pesos(fila[3], donde),
         "sin_ejecucion": _pesos(fila[4], donde),

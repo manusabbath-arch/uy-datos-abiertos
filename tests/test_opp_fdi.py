@@ -2,71 +2,88 @@
 
 from __future__ import annotations
 
-from datetime import date
+import os
+from datetime import date, datetime
 
 import pytest
 
 from uydatos import opp_fdi as o
 from uydatos import red
 
+#: Las cabeceras medidas el 14/12/2026 (con la errata «acumuldas» de la fuente).
+CABECERA_CARTERA = [
+    "Código",
+    "Nombre",
+    "Categoría",
+    "Estado",
+    "Financiamiento OPP del proyecto",
+    "Certificaciones acumuladas (precios básicos)",
+    "%",
+    "Saldo a ejecutar (precios básicos)",
+    "%",
+]
+
+
+def _cabecera_presupuesto(anio: int) -> list[str]:
+    return [
+        "Departamento",
+        "Alicuota",
+        f"Presupuesto {anio} ($)",
+        f"Presupuesto comprometido {anio} ($)",
+        "Presupuesto sin ejecución ($)",
+        "Certificaciones acumuldas precios básicos ($)",
+        "Certificaciones acumuldas con ajustes ($)",
+    ]
+
 
 def _tabla(*filas: list[str]) -> str:
     return "<table>" + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in f) + "</tr>" for f in filas) + "</table>"
 
 
-def _pagina(tmp_path, departamento="Ejemplo", anio=2025, proyectos=None, meses=12, nombre="c.html"):
-    proyectos = (
-        proyectos
-        if proyectos is not None
-        else [
-            [
-                "FDI2025/1040",
-                "Ensanche de una calle",
-                "Infraestructura integral",
-                "EJECUCIÓN",
-                "142.687.557",
-                "142.056.876",
-                "100%",
-                "630.681",
-                "0%",
-            ]
-        ]
-    )
+PROYECTO = [
+    "FDI2025/1040",
+    "Ensanche de una calle",
+    "Infraestructura integral",
+    "EJECUCIÓN",
+    "142.687.557",
+    "142.056.876",
+    "100%",
+    "630.681",
+    "0%",
+]
+
+
+def _pagina(
+    tmp_path,
+    departamento="Ejemplo",
+    anio=2025,
+    proyectos=None,
+    meses=12,
+    nombre="c.html",
+    bajado=None,
+    cartera=None,
+    cambiar=None,
+):
+    proyectos = proyectos if proyectos is not None else [PROYECTO]
     cab_cert = ["Código", "Nombre", "Estado", *[str(m) for m in range(1, meses + 1)], "Total"]
     certs = [[p[0], p[1], p[3], *(["1.000"] * meses), f"{meses}.000"] for p in proyectos]
     cuerpo = (
         f"<h4>Gráfica 1 – Porcentaje ejecución acumulada {anio}</h4>"
         + _tabla(
-            [
-                "Departamento",
-                "Alicuota",
-                "Presupuesto",
-                "Comprometido",
-                "Sin ejecución",
-                "Cert. básicos",
-                "Cert. ajustes",
-            ],
+            _cabecera_presupuesto(anio),
             [departamento, "2,93%" if departamento else "0,00%", *(["97.242.496"] * 5 if departamento else ["0"] * 5)],
         )
         + _tabla(["Categoría", "Cantidad de proyectos", "%"], ["Total", str(len(proyectos)), "100%"])
-        + _tabla(
-            [
-                "Código",
-                "Nombre",
-                "Categoría",
-                "Estado",
-                "Financiamiento OPP del proyecto",
-                "Certificaciones",
-                "%",
-                "Saldo",
-                "%",
-            ],
-            *proyectos,
-        )
+        + (cartera if cartera is not None else _tabla(CABECERA_CARTERA, *proyectos))
         + _tabla(["Proyectos", "Certificaciones", "Total"], cab_cert, *certs)
     )
+    if cambiar:
+        cuerpo = cambiar(cuerpo)
     ruta = tmp_path / nombre
     ruta.write_text(f"<div>{cuerpo}</div>", encoding="utf-8")
+    # La fecha de la copia es su mtime: 14/12/2026 por defecto, para que el test no dependa del día en que corre.
+    marca = datetime.combine(bajado or date(2026, 12, 14), datetime.min.time()).timestamp() + 12 * 3600
+    os.utime(ruta, (marca, marca))
     return ruta
 
 
@@ -93,12 +110,19 @@ def test_la_pagina_vacia_de_un_departamento_sin_datos_se_rechaza(tmp_path):
         o.leer(_pagina(tmp_path, departamento="", proyectos=[]))
 
 
-def test_un_mes_que_no_termino_es_none_y_no_cero(tmp_path):
-    hoy = date.today()
-    c = o.leer(_pagina(tmp_path, anio=hoy.year))
-    meses = c["certificaciones_por_mes"]["FDI2025/1040"]
-    assert meses[hoy.month] is None
-    assert all(meses[m] == 1000 for m in range(1, hoy.month))
+def test_un_mes_que_no_termino_al_bajar_la_copia_es_none_y_no_cero(tmp_path):
+    meses = o.leer(_pagina(tmp_path, anio=2026))["certificaciones_por_mes"]["FDI2025/1040"]
+    assert meses[12] is None and meses[11] == 1000
+
+
+def test_la_misma_copia_se_lee_igual_despues_de_cambiar_el_mes(tmp_path):
+    """Revisión del PR #69: con el reloj de quien lee, la copia del 14/12 releída en enero cambiaba None por 0.
+    Cuenta la fecha de la copia (su mtime, o `bajado` explícito), no la de hoy."""
+    ruta = _pagina(tmp_path, anio=2026)
+    assert o.leer(ruta)["certificaciones_por_mes"]["FDI2025/1040"][12] is None
+    assert o.leer(ruta, bajado=date(2026, 12, 14))["certificaciones_por_mes"]["FDI2025/1040"][12] is None
+    # Una copia bajada cuando diciembre ya terminó sí trae el dato.
+    assert o.leer(ruta, bajado=date(2027, 1, 2))["certificaciones_por_mes"]["FDI2025/1040"][12] == 1000
 
 
 def test_un_departamento_sin_proyectos_pero_con_presupuesto_es_una_cartera_vacia(tmp_path):
@@ -161,3 +185,35 @@ def test_contra_el_tablero_de_la_opp(tmp_path):
     with pytest.raises(o.FdiInvalido, match="vacía"):
         o.leer(o.descargar(tmp_path / "mvd.html", 30, 2026))
     assert len(o.leer_departamentos(o.descargar_departamentos(tmp_path / "t.html"))) == 19
+
+
+def _cruzar(cuerpo: str, a: str, b: str) -> str:
+    return cuerpo.replace(a, "\0").replace(b, a).replace("\0", b)
+
+
+@pytest.mark.parametrize(
+    "cambiar",
+    [
+        lambda c: _cruzar(c, "Certificaciones acumuladas (precios básicos)", "Saldo a ejecutar (precios básicos)"),
+        lambda c: _cruzar(c, "Presupuesto comprometido 2025 ($)", "Presupuesto sin ejecución ($)"),
+    ],
+)
+def test_una_columna_de_monto_cambiada_de_lugar_se_rechaza(tmp_path, cambiar):
+    """Revisión del PR #69: con nueve columnas igual, certificado y saldo cruzados pasaban."""
+    with pytest.raises(o.FdiInvalido, match="columnas"):
+        o.leer(_pagina(tmp_path, cambiar=cambiar))
+
+
+@pytest.mark.parametrize(
+    "argumentos",
+    [
+        {"cartera": "<table></table>"},
+        {"cambiar": lambda c: c.replace("<td>12</td><td>Total</td>", "<td>dic</td><td>Total</td>")},
+        {"cambiar": lambda c: c.replace("2,93%", "-")},
+    ],
+)
+def test_una_forma_rara_se_rechaza_con_fdi_invalido_y_no_con_otro_error(tmp_path, argumentos):
+    """Revisión del PR #69: una cartera vacía, un mes no numérico o una alícuota «-» tiraban IndexError o
+    ValueError, que `verificar` no atrapa."""
+    with pytest.raises(o.FdiInvalido):
+        o.leer(_pagina(tmp_path, **argumentos))
