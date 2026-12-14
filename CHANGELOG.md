@@ -8,6 +8,11 @@
   (estado, monto total, participantes e ítems con adjudicatario, cantidad y unidad) y la lista de incisos.
   Medido el 14/12/2026: el RSS corta en 1.000 sin avisar, una vigilancia figura por $ 361,45 que es
   1,00 HORA, y un proveedor extranjero no trae RUT. Ver `docs/2026-12-14-arce-adjudicaciones.md`.
+- `opp_fdi`: la cartera de proyectos del Fondo de Desarrollo del Interior por departamento y año, del
+  tablero de ejecución de la OPP (código, nombre, categoría, estado, financiamiento, certificado, saldo y
+  certificaciones por mes). No hay dataset en el catálogo. Medido el 14/12/2026: 239 proyectos en 2026;
+  un departamento o año sin datos devuelve una página válida con todo en 0 y se rechaza; un mes que no
+  terminó viene en 0 y se devuelve `None`. Ver `docs/2026-12-14-opp-fdi.md`.
 
 ## 0.22.13 - 2026-12-14
 

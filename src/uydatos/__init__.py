@@ -23,6 +23,7 @@ Módulos:
 - `dgi_tasas` - las tasas de interés mensuales de la DGI (mora, facilidades y reducida) del año en curso.
 - `impo_valores` - la UR, la URA y el CRA mes por mes desde 1974 (IMPO, con sus typos y su `N$` declarados).
 - `parlamento_comisiones` - citaciones, asuntos a estudio y actas de las comisiones del Parlamento.
+- `opp_fdi` - la cartera de proyectos del Fondo de Desarrollo del Interior por departamento (tablero de la OPP).
 - `arce_llamados` - los llamados vigentes de compras del Estado con su plazo (RSS de ARCE).
 - `arce_adjudicaciones` - las adjudicaciones del año en curso, con proveedor, cantidad y unidad (RSS y detalle de ARCE).
 - `rupe` - si un RUT o una cédula figura en el registro de proveedores del Estado.

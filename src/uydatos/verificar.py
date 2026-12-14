@@ -61,6 +61,7 @@ from uydatos import (
     inia_grilla,
     inumet,
     limites,
+    opp_fdi,
     parlamento,
     parlamento_comisiones,
     red,
@@ -224,6 +225,11 @@ def _de_arce_adjudicaciones(d: Path) -> dict:
     hoy = date.today()
     ruta = arce_adjudicaciones.descargar(d / "adjudicaciones.xml", 88, hoy.replace(day=1), hoy)
     return {"ruta": ruta, **_forma(arce_adjudicaciones.leer(ruta))}
+
+
+def _de_opp_fdi(d: Path) -> dict:
+    ruta = opp_fdi.descargar(d / "fdi.html", 29, date.today().year)  # Maldonado: chico y con datos
+    return {"ruta": ruta, **_forma(opp_fdi.leer(ruta)["proyectos"])}
 
 
 def _de_arce_llamados(d: Path) -> dict:
@@ -401,6 +407,7 @@ VERIFICAR: dict[str, Callable[[Path], dict]] = {
     "sanciones": _de_sanciones,
     "arce_adjudicaciones": _de_arce_adjudicaciones,
     "arce_llamados": _de_arce_llamados,
+    "opp_fdi": _de_opp_fdi,
     "parlamento_comisiones": _de_parlamento_comisiones,
     "rupe": _de_rupe,
     "senaclaft_pep": _de_senaclaft_pep,
