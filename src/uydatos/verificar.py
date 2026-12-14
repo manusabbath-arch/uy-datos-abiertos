@@ -30,6 +30,7 @@ from typing import Callable, Optional, Sequence
 from uydatos import (
     ancap,
     ancap_ventas,
+    arce_adjudicaciones,
     arce_llamados,
     bcu,
     bps_observatorio,
@@ -60,6 +61,7 @@ from uydatos import (
     inia_grilla,
     inumet,
     limites,
+    opp_fdi,
     parlamento,
     parlamento_comisiones,
     red,
@@ -216,6 +218,20 @@ def _de_parlamento(d: Path) -> dict:
 def _de_sanciones(d: Path) -> dict:
     ruta = sanciones.descargar(d / "sanciones.csv")
     return {"ruta": ruta, **_forma(sanciones.leer(ruta))}
+
+
+def _de_arce_adjudicaciones(d: Path) -> dict:
+    # Noventa días de un inciso chico (Maldonado): el RSS general corta en 1.000, que son cuatro días, y solo el
+    # mes en curso puede venir vacío el día 1 sin que la fuente falle.
+    hoy = date.today()
+    ruta = arce_adjudicaciones.descargar(d / "adjudicaciones.xml", 88, hoy - timedelta(days=90), hoy)
+    return {"ruta": ruta, **_forma(arce_adjudicaciones.leer(ruta))}
+
+
+def _de_opp_fdi(d: Path) -> dict:
+    # Maldonado, el año de hace dos meses: en enero, el año nuevo puede devolver la página vacía.
+    ruta = opp_fdi.descargar(d / "fdi.html", 29, (date.today() - timedelta(days=60)).year)
+    return {"ruta": ruta, **_forma(opp_fdi.leer(ruta)["proyectos"])}
 
 
 def _de_arce_llamados(d: Path) -> dict:
@@ -391,7 +407,9 @@ VERIFICAR: dict[str, Callable[[Path], dict]] = {
     "limites": _de_limites,
     "parlamento": _de_parlamento,
     "sanciones": _de_sanciones,
+    "arce_adjudicaciones": _de_arce_adjudicaciones,
     "arce_llamados": _de_arce_llamados,
+    "opp_fdi": _de_opp_fdi,
     "parlamento_comisiones": _de_parlamento_comisiones,
     "rupe": _de_rupe,
     "senaclaft_pep": _de_senaclaft_pep,
