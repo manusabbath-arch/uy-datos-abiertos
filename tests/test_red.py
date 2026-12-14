@@ -248,6 +248,18 @@ class TestBajar:
         assert not (tmp_path / "compras.csv").exists()
         assert list(tmp_path.iterdir()) == []  # tampoco queda el temporal
 
+    def test_un_destino_que_es_carpeta_falla_antes_de_salir_a_la_red(self, monkeypatch, tmp_path):
+        """Issue #36: con una carpeta como `destino` se bajaban los ~27 MB enteros y recien al
+        publicar fallaba `os.replace` con `IsADirectoryError`."""
+
+        def abrir(pedido, timeout):
+            raise AssertionError("no deberia salir a la red")
+
+        monkeypatch.setattr(red, "_abrir", abrir)
+        with pytest.raises(IsADirectoryError, match="carpeta"):
+            red.bajar("https://ejemplo.uy/x", tmp_path)
+        assert list(tmp_path.iterdir()) == []
+
     def test_una_respuesta_mas_corta_que_su_content_length_se_rebaja(self, monkeypatch, tmp_path):
         """`read(CHUNK)` devuelve b"" antes de llegar al Content-Length y eso se daba por una
         bajada entera: el archivo cortado llego a publicarse como si estuviera bueno."""
