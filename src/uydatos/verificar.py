@@ -164,10 +164,12 @@ def _de_ina(d: Path) -> dict:
 
     El dato del día entra en la tarde (medido el 2026-10-27: 12:43 a 18:01 UY), así que una
     ventana que lo incluya dependería de la hora del runner y sería un rojo del calendario, no
-    de la fuente. El caudal de Concordia (928) está atrasado 3,5 meses: no entra al adaptador."""
+    de la fuente. El caudal de Concordia (928) está atrasado 3,5 meses: no entra al adaptador.
+    El archivo se guarda: el sello tiene que ser de lo que se bajó, no del directorio vacío."""
     hoy = date.today()
-    filas = ina.observaciones(79, hoy - timedelta(days=33), hoy - timedelta(days=3))
-    return {"ruta": d, **_forma(filas)}
+    desde, hasta = hoy - timedelta(days=33), hoy - timedelta(days=3)
+    ruta = red.bajar(ina.url_observaciones(79, desde, hasta), d / "serie_79.csv")
+    return {"ruta": ruta, **_forma(ina.observaciones(79, desde, hasta, crudo=ruta))}
 
 
 def _de_indec(d: Path) -> dict:
@@ -421,9 +423,10 @@ PENDIENTES: dict[str, str] = {
 def verificar(lector: str, destino: Optional[Path] = None) -> dict:
     """Baja y lee una fuente; devuelve su forma y su sello. **Sale a la red.**
 
-    `destino` deja los archivos en disco (para mirarlos); si no se pasa, se usa un directorio
-    temporal que se borra. Nunca levanta: un rechazo del lector se informa con `ok: False` y el
-    motivo, porque el informe semanal tiene que decirlas todas aunque una esté rota.
+    `destino` deja los archivos en un subdirectorio nuevo por adquisición (para mirarlos);
+    si no se pasa, se usa un directorio temporal que se borra. Nunca levanta: un rechazo del
+    lector se informa con `ok: False` y el motivo, porque el informe semanal tiene que decirlas
+    todas aunque una esté rota.
     """
     if lector not in fuentes.FUENTES:
         raise KeyError(f"{lector}: no está en el manifiesto")
@@ -432,7 +435,9 @@ def verificar(lector: str, destino: Optional[Path] = None) -> dict:
         return {**base, "ok": False, "motivo": PENDIENTES[lector]}
     if destino is not None:
         destino.mkdir(parents=True, exist_ok=True)
-        return _en(lector, destino, base)
+        # Cada adquisición tiene su propio directorio, incluso al repetir un lector.
+        captura = Path(tempfile.mkdtemp(prefix=f"{lector}-", dir=destino))
+        return _en(lector, captura, base)
     with tempfile.TemporaryDirectory() as tmp:
         return _en(lector, Path(tmp), base)
 
