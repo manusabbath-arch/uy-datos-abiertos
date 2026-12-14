@@ -65,8 +65,8 @@ _CON_PUERTA = (PUERTA_EXACTA, PUERTA_APROXIMADA)
 # Palabras que no identifican una calle: tipos de vía, títulos y conectores.
 _GENERICAS = {
     "AVENIDA", "AVDA", "CALLE", "BULEVAR", "BLVR", "CAMINO", "PASAJE", "RAMBLA", "RUTA",
-    "DOCTOR", "GENERAL", "GRAL", "INGENIERO", "ING", "PROF", "PROFESOR", "PROFESORA", "ARQ", "ARQUITECTO", "PRESIDENTE", "CORONEL", "CNEL", "MAESTRO", "SANTA", "SAN",
-    "DEL", "LAS", "LOS", "ESQ", "ESQUINA",
+    "DOCTOR", "GENERAL", "GRAL", "INGENIERO", "ING", "PROF", "PROFESOR", "PROFESORA", "ARQ", "ARQUITECTO",
+    "PRESIDENTE", "CORONEL", "CNEL", "MAESTRO", "SANTA", "SAN", "DEL", "LAS", "LOS", "ESQ", "ESQUINA",
 }  # fmt: skip
 
 
