@@ -1,9 +1,20 @@
 # uydatos
 
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg" />
+  <img alt="uydatos: lectores estrictos de datos públicos, en Python puro" src="assets/banner-light.svg" width="100%" />
+</picture>
+
 [![tests](https://github.com/manusabbath-arch/uy-datos-abiertos/actions/workflows/tests.yml/badge.svg)](https://github.com/manusabbath-arch/uy-datos-abiertos/actions/workflows/tests.yml)
-[![PyPI](https://img.shields.io/pypi/v/uydatos)](https://pypi.org/project/uydatos/)
+[![PyPI](https://img.shields.io/badge/PyPI-uydatos-1F6FB2)](https://pypi.org/project/uydatos/)
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
+
+**46 lectores** · [Módulos](#módulos) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+
+</div>
 
 > **In English:** strict, dependency-free Python readers for Uruguayan and regional public data
 > Central Bank of Uruguay exchange rates, ANCAP fuel prices, INIA weather in Salto, INUMET hourly
@@ -19,6 +30,8 @@ trampa que no da error y produce una serie creíble pero falsa: una respuesta de
 como si fuera un mes sin datos, columnas con los nombres invertidos, un archivo que apila
 publicaciones en vez de ser una serie, una API que sigue sirviendo índices discontinuados. Cada
 lector conoce las trampas de su fuente, las documenta y levanta una excepción con el motivo.
+
+## Módulos
 
 | Módulo | Fuente | Qué trae | La trampa principal |
 |---|---|---|---|
