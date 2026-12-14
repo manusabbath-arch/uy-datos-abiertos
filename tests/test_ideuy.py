@@ -109,6 +109,14 @@ class TestMismaCalle:
         assert not misma_calle("18 DE JULIO", "JULIO DELGADO")
         assert not misma_calle("Avenida 18 de Julio 1360", "MERCADO 18 DE JULIO")
 
+    def test_el_cero_inicial_de_la_fecha_no_cambia_la_calle(self):
+        assert misma_calle("01 de Mayo 1200", "1 DE MAYO")
+        assert not misma_calle("01 de Mayo 1200", "10 DE MAYO")
+
+    def test_un_titulo_abreviado_no_cambia_la_calle(self):
+        assert misma_calle("Prof. Jose Pedro Varela 1500", "PROFESOR JOSE PEDRO VARELA")
+        assert misma_calle("Dr. Luis Morquio 100", "DOCTOR LUIS MORQUIO")
+
     def test_bulevar_artigas_sigue_siendo_artigas(self):
         """Los tipos de vía se quitan al comparar: 'Bulevar Artigas' es 'BULEVAR ARTIGAS'."""
         assert misma_calle("Bulevar Artigas 300", "BULEVAR ARTIGAS")

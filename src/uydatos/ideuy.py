@@ -65,7 +65,7 @@ _CON_PUERTA = (PUERTA_EXACTA, PUERTA_APROXIMADA)
 # Palabras que no identifican una calle: tipos de vía, títulos y conectores.
 _GENERICAS = {
     "AVENIDA", "AVDA", "CALLE", "BULEVAR", "BLVR", "CAMINO", "PASAJE", "RAMBLA", "RUTA",
-    "DOCTOR", "GENERAL", "GRAL", "INGENIERO", "PRESIDENTE", "CORONEL", "CNEL", "MAESTRO", "SANTA", "SAN",
+    "DOCTOR", "GENERAL", "GRAL", "INGENIERO", "ING", "PROF", "PROFESOR", "PROFESORA", "ARQ", "ARQUITECTO", "PRESIDENTE", "CORONEL", "CNEL", "MAESTRO", "SANTA", "SAN",
     "DEL", "LAS", "LOS", "ESQ", "ESQUINA",
 }  # fmt: skip
 
@@ -109,7 +109,7 @@ def _palabras(texto: str) -> set[str]:
 
 def _fechas(texto: str) -> set[str]:
     """Los días de las calles con fecha: el '18' de '18 DE JULIO', que `_palabras` no ve."""
-    return set(re.findall(r"\b(\d{1,2})\s+DE\s+[^\W\d]", texto.upper()))
+    return {str(int(d)) for d in re.findall(r"\b(\d{1,2})\s+DE\s+[^\W\d]", texto.upper())}
 
 
 def misma_calle(pedida: str, devuelta: str) -> bool:
