@@ -15,13 +15,14 @@ pip install -e ".[hojas]"
 uv sync --extra hojas --extra test
 ```
 
-## Los tres
+## Los cuatro
 
 | Demo | Pregunta | Comandos |
 |---|---|---|
 | `economica.py` | ¿cuánto equivale hoy un monto de 2020, según el IPC? | `bajar` · `reajustar 1000 2020-01 2026-11` |
 | `civica.py` | ¿a qué precio se adjudicaron los guantes de látex en 2025? | `bajar 2025` · `ver "guantes de latex" --anio 2025` |
 | `territorial.py` | ¿cuánto marcó el río Uruguay en Salto Grande y cuándo se cargó? | `bajar` · `ver 77` |
+| `agua.py` | ¿cuántas lecturas de pH pierde un lector que asume un solo separador decimal? | `bajar` · `trampa` · `trampa --localidad Montevideo` |
 
 ## Medido el 2026-12-09
 
@@ -67,6 +68,38 @@ la lee de ahí, así la copia se puede revisar al día siguiente: el rango no se
 Un rango invertido (`bajar --dias -1`) se rechaza antes de salir: el API contestaría `200` con el
 cuerpo vacío y eso se podría confundir con «no hay dato».
 
+**Agua** (`datos/demos/ose/fisicoquimico.csv`, 531.679 análisis de OSE, 96.317.443 bytes):
+
+```
+# fisicoquimico.csv: 133.287 lecturas de pH
+OSE — calidad de agua potable (fisicoquimico) · bajado 2026-12-13 22:34 · 133.287 filas · sha256:ae052ae069d7 · ...
+
+pH, regla estricta: 133.287 lecturas
+  con coma decimal:  98.217
+  con punto decimal: 35.070
+
+pH, lector que asume coma decimal y descarta fuera de 0-14:
+  lecturas:    98.216
+  descartadas: 35.071 (26,3 %)
+  sin una excepción, sin un aviso.
+
+Dónde duele:
+  Montevideo      pierde 35.062 de 54.337 (64,5 %)
+  Florida         pierde 8 de 2.026 (0,4 %)
+
+Media: 6,946 con la regla estricta, 6,964 con el lector ingenuo.
+Se movió 0,019: el agregado casi no lo muestra.
+
+Valor imposible: pH 251,0 en 2017-T2, Melo (Lab.Reg. Treinta y Tres). Es 1 fila de 133.287.
+```
+
+Bajada de los dos archivos 4,0 s y lectura del fisicoquímico 4,3 s: el demo completo corre en 14 s
+con red. **El punto decimal es de Montevideo** (35.062 de 35.070; los otros ocho, de Florida) y el
+ingenuo lo lee como separador de miles: `7.5` se vuelve 75, cae fuera del rango 0-14 y se descarta
+en silencio. La capital pierde el 64,5 % de sus lecturas y el promedio nacional se mueve 0,019: por
+eso nadie lo nota. El 251,0 se descarta con el mismo movimiento, y ahí está la diferencia: el lector
+estricto no lo corrige ni lo borra, lo declara como extremo y deja la columna sin rango.
+
 ## Licencias
 
 | Fuente | Estado al usar el demo |
@@ -74,6 +107,7 @@ cuerpo vacío y eso se podría confundir con «no hay dato».
 | INE, IPC | Licencia del endpoint **no verificada**; la copia queda en `datos/` y no se redistribuye |
 | ARCE, compras (OCDS) | Conjunto del catálogo nacional bajo DAG; verificar la licencia del recurso usado antes de republicar |
 | INA (Argentina), observaciones | API pública del INFORM; no se redistribuyen las copias |
+| OSE, calidad de agua | Datos abiertos de OSE en su propio CKAN; la copia de 127 MB queda en `datos/` y no se redistribuye |
 
 El código de los demos es MIT, como el paquete. La licencia del código no concede permisos sobre los
 datos.

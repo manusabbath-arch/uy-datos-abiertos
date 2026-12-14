@@ -14,9 +14,9 @@ from datetime import datetime
 
 import pytest
 
-from demos import civica, economica, territorial
+from demos import agua, civica, economica, territorial
 
-DEMOS = [economica, civica, territorial]
+DEMOS = [economica, civica, territorial, agua]
 
 
 @pytest.mark.parametrize("demo", DEMOS, ids=[d.__name__.rsplit(".", 1)[-1] for d in DEMOS])
@@ -165,6 +165,88 @@ def test_civica_sin_la_copia_lo_dice(monkeypatch, tmp_path, capsys):
     monkeypatch.chdir(tmp_path)
     assert civica.ver("guantes", 2025) == 1
     assert "rechazado" in capsys.readouterr().err
+
+
+# ----------------------------------------------------------------------- agua
+
+COLUMNAS_OSE = [
+    "ANIO",
+    "TRIMESTRE",
+    "DEPARTAMENTO",
+    "LOCALIDAD",
+    "LABORATORIO",
+    "AREA_ANALISIS",
+    "PARAMETRO",
+    "METODO",
+    "ID_MUESTRA_M",
+    "VALOR",
+]
+
+# Tres filas de Montevideo con punto decimal, una del interior con coma y el pH imposible de Melo.
+FILAS_OSE = [
+    ["2017", "trimestre 1", "Montevideo", "Montevideo", "Lab. Central", "Red", "PH", "SM", "m1", "7.2"],
+    ["2017", "trimestre 1", "Montevideo", "Montevideo", "Lab. Central", "Red", "PH", "SM", "m2", "7.4"],
+    ["2018", "trimestre 2", "Montevideo", "Montevideo", "Lab. Central", "Red", "PH", "SM", "m3", "6.9"],
+    ["2017", "trimestre 1", "Salto", "Salto", "Lab. Central", "Red", "PH", "SM", "m4", "7,1"],
+    ["2017", "trimestre 2", "Cerro Largo", "Melo", "Lab.Reg. Treinta y Tres", "Red", "PH", "SM", "m5", "251,0"],
+]
+
+
+def _ose(tmp_path, filas=None):
+    carpeta = tmp_path / "datos" / "demos" / "ose"
+    carpeta.mkdir(parents=True)
+    ruta = carpeta / "fisicoquimico.csv"
+    cuerpo = [";".join(COLUMNAS_OSE)]
+    cuerpo += [";".join(f) for f in (FILAS_OSE if filas is None else filas)]
+    ruta.write_text("\n".join(cuerpo) + "\n", encoding="utf-8")
+    return ruta
+
+
+def _sin_red(monkeypatch):
+    """`ose.sello` consulta CKAN para la URL: el demo tiene que seguir sin red, y el test lo prueba."""
+
+    def falla():
+        raise OSError("sin red")
+
+    monkeypatch.setattr(agua.ose, "recursos_vigentes", falla)
+
+
+def test_agua_muestra_la_perdida_y_el_valor_imposible(monkeypatch, tmp_path, capsys):
+    """El punto decimal de Montevideo se pierde sin error; el 251,0 se declara, no se corrige."""
+    monkeypatch.chdir(tmp_path)
+    _ose(tmp_path)
+    _sin_red(monkeypatch)
+    assert agua.trampa() == 0
+    texto = capsys.readouterr().out
+    assert "con punto decimal: 3" in texto
+    assert "descartadas: 4" in texto, "los 3 de Montevideo con punto y el 251,0 de Melo"
+    assert "Montevideo" in texto
+    assert "pierde 3 de 3 (100,0 %)" in texto
+    assert "251,0" in texto and "Melo" in texto
+    assert "sha256:" in texto
+
+
+def test_agua_sin_la_copia_lo_dice(monkeypatch, tmp_path, capsys):
+    monkeypatch.chdir(tmp_path)
+    assert agua.trampa() == 1
+    assert "falta" in capsys.readouterr().err
+
+
+def test_agua_rechaza_una_localidad_sin_lecturas(monkeypatch, tmp_path, capsys):
+    monkeypatch.chdir(tmp_path)
+    _ose(tmp_path)
+    assert agua.trampa("Rivera") == 1
+    assert "sin lecturas de pH" in capsys.readouterr().err
+
+
+def test_agua_por_localidad_solo_cuenta_esa(monkeypatch, tmp_path, capsys):
+    monkeypatch.chdir(tmp_path)
+    _ose(tmp_path)
+    _sin_red(monkeypatch)
+    assert agua.trampa("Salto") == 0
+    texto = capsys.readouterr().out
+    assert "en Salto" in texto
+    assert "descartadas: 0" in texto, "Salto viene con coma: el ingenuo no pierde nada ahí"
 
 
 # ---------------------------------------------------------------- territorial
