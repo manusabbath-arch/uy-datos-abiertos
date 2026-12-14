@@ -14,7 +14,7 @@
 
 **46 lectores** · [Módulos](#módulos) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
-**Español** · [English](README.en.md)
+**Español** · [English](https://github.com/manusabbath-arch/uy-datos-abiertos/blob/main/README.en.md)
 
 </div>
 
