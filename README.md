@@ -14,6 +14,8 @@
 
 **46 lectores** · [Módulos](#módulos) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
+**Español** · [English](https://github.com/manusabbath-arch/uy-datos-abiertos/blob/main/README.en.md)
+
 </div>
 
 > **In English:** strict, dependency-free Python readers for Uruguayan and regional public data
