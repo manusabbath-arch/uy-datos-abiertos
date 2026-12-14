@@ -1,6 +1,6 @@
 # Cambios
 
-## Sin publicar
+## 0.22.13 - 2026-12-14
 
 - `ideuy.misma_calle` ya no acepta una calle por compartir una sola palabra ("JULIO DELGADO" por
   "18 DE JULIO"): las palabras de una tienen que estar todas en la otra y, si la calle pedida tiene
