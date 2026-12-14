@@ -164,10 +164,12 @@ def _de_ina(d: Path) -> dict:
 
     El dato del día entra en la tarde (medido el 2026-10-27: 12:43 a 18:01 UY), así que una
     ventana que lo incluya dependería de la hora del runner y sería un rojo del calendario, no
-    de la fuente. El caudal de Concordia (928) está atrasado 3,5 meses: no entra al adaptador."""
+    de la fuente. El caudal de Concordia (928) está atrasado 3,5 meses: no entra al adaptador.
+    El archivo se guarda: el sello tiene que ser de lo que se bajó, no del directorio vacío."""
     hoy = date.today()
-    filas = ina.observaciones(79, hoy - timedelta(days=33), hoy - timedelta(days=3))
-    return {"ruta": d, **_forma(filas)}
+    desde, hasta = hoy - timedelta(days=33), hoy - timedelta(days=3)
+    ruta = red.bajar(ina.url_observaciones(79, desde, hasta), d / "serie_79.csv")
+    return {"ruta": ruta, **_forma(ina.observaciones(79, desde, hasta, crudo=ruta))}
 
 
 def _de_indec(d: Path) -> dict:
