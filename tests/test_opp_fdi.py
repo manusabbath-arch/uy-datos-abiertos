@@ -217,3 +217,22 @@ def test_una_forma_rara_se_rechaza_con_fdi_invalido_y_no_con_otro_error(tmp_path
     ValueError, que `verificar` no atrapa."""
     with pytest.raises(o.FdiInvalido):
         o.leer(_pagina(tmp_path, **argumentos))
+
+
+@pytest.mark.skipif(not hasattr(__import__("time"), "tzset"), reason="time.tzset no existe en Windows")
+@pytest.mark.parametrize("zona", ["UTC", "Asia/Tokyo", "America/Montevideo"])
+def test_la_fecha_de_la_copia_no_depende_de_la_zona_de_quien_lee(tmp_path, monkeypatch, zona):
+    """Revisión del PR #69: el mtime 2027-01-01 01:00 UTC es diciembre en Uruguay y enero en UTC; con la zona
+    local, la misma copia daba None o 0 para diciembre según la máquina."""
+    import time
+
+    ruta = _pagina(tmp_path, anio=2026)
+    instante = datetime(2027, 1, 1, 1, 0, tzinfo=__import__("datetime").timezone.utc).timestamp()
+    os.utime(ruta, (instante, instante))
+    monkeypatch.setenv("TZ", zona)
+    time.tzset()
+    try:
+        assert o.leer(ruta)["certificaciones_por_mes"]["FDI2025/1040"][12] is None
+    finally:
+        monkeypatch.undo()
+        time.tzset()

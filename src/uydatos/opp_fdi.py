@@ -43,7 +43,7 @@ import argparse
 import html
 import re
 import sys
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional, Sequence
 
@@ -54,6 +54,9 @@ URL = "https://www.opp.gub.uy/dashboard_fdi/ejecucion_2.php"
 URL_TABLERO = "https://www.opp.gub.uy/dashboard_fdi/"
 PROGRAMA_FDI = 2
 PRIMER_ANIO = 2015
+#: La hora de la fuente. Uruguay no tiene horario de verano desde 2015: un desfase fijo no necesita la base
+#: de zonas (`tzdata`), que en Windows no viene con Python y este paquete no tiene dependencias.
+MONTEVIDEO = timezone(timedelta(hours=-3))
 ESTADOS = frozenset({"APROBADO", "EJECUCIÓN", "SUSPENDIDO", "CIERRE", "FINALIZADO", "CERRADO"})
 #: Las cabeceras medidas el 14/12/2026, completas: los montos se leen por posición y una columna cambiada
 #: de lugar cruzaría certificado y saldo sin cambiar el ancho (con la errata «acumuldas» de la fuente).
@@ -143,9 +146,9 @@ def leer(ruta: Path, bajado: Optional[date] = None) -> dict:
     """El presupuesto del departamento, su cartera de proyectos y las certificaciones por mes.
 
     Rechaza la página vacía que el tablero devuelve para un departamento o un año sin datos. `bajado` es la
-    fecha de la copia (por defecto, la de modificación del archivo): un mes que no había terminado ese día
-    viene en 0 y se devuelve `None`. Se usa la fecha de la copia y no la de hoy para que la misma copia se
-    lea igual en enero que en diciembre.
+    fecha de la copia (por defecto, la de modificación del archivo en hora de Montevideo): un mes que no
+    había terminado ese día viene en 0 y se devuelve `None`. Se usa la fecha de la copia y no la de hoy
+    para que la misma copia se lea igual en enero que en diciembre.
     """
     ruta = Path(ruta)
     try:
@@ -194,7 +197,8 @@ def leer(ruta: Path, bajado: Optional[date] = None) -> dict:
             }
         )
     if bajado is None:
-        bajado = date.fromtimestamp(ruta.stat().st_mtime)
+        # En hora de Montevideo y no en la de quien lee: 01:00 UTC del 1/1 todavía es diciembre acá.
+        bajado = datetime.fromtimestamp(ruta.stat().st_mtime, MONTEVIDEO).date()
     # Un mes que no había terminado cuando se bajó la copia trae 0 en vez de vacío.
     abierto = (lambda m: m >= bajado.month) if anio == bajado.year else (lambda m: anio > bajado.year)
     cab = next((f for f in certificaciones if f[:3] == ["Código", "Nombre", "Estado"]), None)
