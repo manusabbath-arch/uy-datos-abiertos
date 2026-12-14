@@ -1,6 +1,6 @@
 # Cambios
 
-## Sin publicar
+## 0.22.14 - 2026-12-14
 
 - `arce_adjudicaciones`: las adjudicaciones del año en curso, que el archivo anual de `compras` no trae
   hasta que el año termina (no hay «Compras 2026»; en 2025 faltan cinco intendencias). Lee el RSS de
@@ -12,7 +12,9 @@
   tablero de ejecución de la OPP (código, nombre, categoría, estado, financiamiento, certificado, saldo y
   certificaciones por mes). No hay dataset en el catálogo. Medido el 14/12/2026: 239 proyectos en 2026;
   un departamento o año sin datos devuelve una página válida con todo en 0 y se rechaza; un mes que no
-  terminó viene en 0 y se devuelve `None`. Ver `docs/2026-12-14-opp-fdi.md`.
+  terminó cuando se bajó la copia viene en 0 y se devuelve `None`: cuenta la fecha de la copia en hora de
+  Montevideo, no la de quien lee, así que la misma copia se lee igual en enero. Se validan las cabeceras
+  completas: certificado y saldo cruzados se rechazan. Ver `docs/2026-12-14-opp-fdi.md`.
 
 ## 0.22.13 - 2026-12-14
 
