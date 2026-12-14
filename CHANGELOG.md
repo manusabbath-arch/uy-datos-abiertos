@@ -1,5 +1,15 @@
 # Cambios
 
+## Sin publicar
+
+- `ideuy.misma_calle` ya no acepta una calle por compartir una sola palabra ("JULIO DELGADO" por
+  "18 DE JULIO"): las palabras de una tienen que estar todas en la otra y, si la calle pedida tiene
+  fecha, el día coincide y la respuesta no trae palabras de más. Una respuesta más corta ("JULIO" por
+  "Julio Delgado") se sigue aceptando.
+- `geocodificar` avisa cuando, sin `localidad`, las respuestas v0 de la calidad elegida caen en varias
+  localidades. No es una comprobación completa: que no avise no garantiza que la dirección sea única, y
+  una esquina resuelta por v1 no se revisa (#61).
+
 ## 0.22.12 - 2026-12-13
 
 - **`parlamento_comisiones`:** las comisiones de Senado y Diputados: citaciones por rango (con las anuladas
