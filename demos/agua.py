@@ -17,6 +17,10 @@ rango a propósito, porque rechazar 531.679 filas por una sería peor que avisar
 Códigos de salida: 0 con la comparación, 1 si falta el archivo, si el lector rechaza la copia o si
 la localidad pedida no tiene lecturas.
 
+`bajar` deja las URLs de CKAN en `datos/demos/ose/recursos.json`, así `trampa` cita el sello completo
+sin salir a la red: la latencia de CKAN no puede decidir si el demo cumple el minuto. Los dos comandos
+son separados, como en los otros demos: uno baja, el otro lee.
+
 Uso:
     python demos/agua.py bajar
     python demos/agua.py trampa
@@ -27,8 +31,10 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import sys
 from collections import Counter
+from datetime import datetime, timezone
 from pathlib import Path
 
 from uydatos import ose, procedencia
@@ -54,11 +60,32 @@ def _d(valor: float, decimales: int = 3) -> str:
     return f"{valor:,.{decimales}f}".replace(",", "\x00").replace(".", ",").replace("\x00", ".")
 
 
+def _recursos() -> Path:
+    return _carpeta() / "recursos.json"
+
+
 def bajar() -> int:
+    """Baja los dos CSV y deja las URLs de CKAN al lado, para que `trampa` no tenga que salir a la red."""
+    vigentes = ose.recursos_vigentes()
     destino = ose.descargar(_carpeta())
+    metadatos = {
+        "bajado": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
+        "recursos": {area: {"url": v.get("url"), "bytes": v.get("bytes")} for area, v in vigentes.items()},
+    }
+    _recursos().write_text(json.dumps(metadatos, ensure_ascii=False, indent=2), encoding="utf-8")
     for area, ruta in sorted(destino.items()):
         print(f"{area:15} {ruta} ({_n(ruta.stat().st_size)} bytes)")
+        print(f"                {vigentes.get(area, {}).get('url') or 'sin URL declarada'}")
+    print(f"metadatos: {_recursos()}")
     return 0
+
+
+def _url(area: str = AREA) -> str | None:
+    """La URL que `bajar` dejó anotada. Sin ese archivo, el sello va sin URL y no se inventa ninguna."""
+    try:
+        return json.loads(_recursos().read_text(encoding="utf-8"))["recursos"][area]["url"]
+    except (OSError, KeyError, ValueError):
+        return None
 
 
 def _ingenuo(ruta: Path) -> tuple[list[dict], list[dict]]:
@@ -88,13 +115,11 @@ def _ingenuo(ruta: Path) -> tuple[list[dict], list[dict]]:
 
 
 def _sello(ruta: Path, filas: list[dict]) -> str:
-    """El sello de la copia. Sin red no se pierde el demo: se cita la fuente sin la URL."""
-    try:
-        return procedencia.como_linea(ose.sello(AREA, ruta, filas))
-    except (OSError, ValueError):
-        return procedencia.como_linea(
-            procedencia.sello(f"OSE — calidad de agua potable ({AREA})", ruta=ruta, filas=len(filas))
-        )
+    """El sello de la copia, con la URL que dejó `bajar`. No sale a la red: la latencia de CKAN no
+    puede decidir si el demo cumple el minuto."""
+    return procedencia.como_linea(
+        procedencia.sello(f"OSE — calidad de agua potable ({AREA})", ruta=ruta, url=_url(), filas=len(filas))
+    )
 
 
 def trampa(localidad: str = "") -> int:
