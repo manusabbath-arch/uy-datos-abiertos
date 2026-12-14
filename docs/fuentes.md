@@ -1,7 +1,7 @@
 # El contrato observado de las fuentes (informe del 2026-12-14)
 ancap            26618 filas  anio, mes, producto, precio, unidad
 ancap_ventas      1223 filas  mercado, anio, mes, familia, linea, bandera, cantidad, unidad
-arce_llamados      659 filas  id, titulo, organismo, unidad, objeto, cierra, publicado, modificado, url
+arce_llamados      634 filas  id, titulo, organismo, unidad, objeto, cierra, publicado, modificado, url
 bcu                 30 filas  fecha, valor
 bps_observatorio      91 filas  id, padre, orden, nombre
 bps_valores         59 filas  vigencia, valor, moneda

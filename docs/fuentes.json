@@ -36,7 +36,7 @@
     },
     {
       "lector": "arce_llamados",
-      "filas": 659,
+      "filas": 634,
       "columnas": [
         "id",
         "titulo",
@@ -48,8 +48,8 @@
         "modificado",
         "url"
       ],
-      "bytes": 626157,
-      "sha256": "2c80321cba7b810bf5eae74abacfe584296c3d5cd920ddd9eb78c0360583718a",
+      "bytes": 600825,
+      "sha256": "32d6731bce5d5d6cc10dd1dc762b5f27b7b86f62742349ed091f5d8663e76d8c",
       "ok": true,
       "motivo": ""
     },
@@ -60,8 +60,8 @@
         "fecha",
         "valor"
       ],
-      "bytes": 1604790,
-      "sha256": "c1ee8cce48234335cc27813764f5213173407ef25afbe25605ab53cc53091177",
+      "bytes": 11522,
+      "sha256": "b03c29ed74e3ce2603d587960ac0772867be7b6a4f424a5653cd513b2b59a218",
       "ok": true,
       "motivo": ""
     },
@@ -104,7 +104,7 @@
         "punto"
       ],
       "bytes": 54779,
-      "sha256": "e5d0372b22203176b0377b14c049bfbcaedda2a93436fe2e845454ee18fc6e3c",
+      "sha256": "b17704ef1d5307e890d441a61234ae2950e3916cbd30203f6fd2dde769cc9184",
       "ok": true,
       "motivo": ""
     },
@@ -159,7 +159,7 @@
         "tasa"
       ],
       "bytes": 40798,
-      "sha256": "2c9625e1f4bc944cac3cd153a5e2ba169d0c40dfca4e964e8aa47054a6703594",
+      "sha256": "6d7b79a5b6822efff7c8b4b14daaf57a948e0d1d4208a0e7a8bc8eb253d5863f",
       "ok": true,
       "motivo": ""
     },
@@ -171,7 +171,7 @@
         "titulo"
       ],
       "bytes": 70739,
-      "sha256": "1d76c3f57f20e71244968fd3fcc112c0c796efaa5117296863112c037c0b4276",
+      "sha256": "4224861fb64412829389c75992556129df6d913019a3c352a1b3c1cb777d1cc6",
       "ok": true,
       "motivo": ""
     },
@@ -314,8 +314,8 @@
         "carga",
         "nombre_fuente"
       ],
-      "bytes": 34295876,
-      "sha256": "d5e90dfded33beedc84d7b2ba3e55d3f24115ed528aee7d4b9e1e90cbbc7255b",
+      "bytes": 4297,
+      "sha256": "2867e2105431b397cb324bf7be5df49e80399efcb5d4b18d9e958daf86868f81",
       "ok": true,
       "motivo": ""
     },
@@ -417,8 +417,8 @@
         "temperaturaMinima",
         "pluviometro"
       ],
-      "bytes": 39059498,
-      "sha256": "564e603df3a062b2f67247d64c08ceeb1af230f96a968b7dfaabc5781506b384",
+      "bytes": 514351,
+      "sha256": "99707bc0db24add75d7396c3e786b42ab09d0be02e8e6ba22f541388f1a9d657",
       "ok": true,
       "motivo": ""
     },
@@ -469,7 +469,7 @@
         "poligonos"
       ],
       "bytes": 4709102,
-      "sha256": "faed982e7986e63ef48356392d320c9b2cbd4c9ab96c1545268f263c22926ef9",
+      "sha256": "d2908d43c24366a8f5e6693a8a941100ab980199bc3c676a41a22fad9dbb2ba5",
       "ok": true,
       "motivo": ""
     },
@@ -623,8 +623,8 @@
         "sin_impuestos_con_agro",
         "con_impuestos"
       ],
-      "bytes": 59680096,
-      "sha256": "ec961ff0833ea7725c3db44522dd9c0bf3c896ecafbe7d301765e48356bfea57",
+      "bytes": 776867,
+      "sha256": "40e0d3cddfac09d1056f22bf200f2e990e7e064d5685f24a80f4bd97ddf8972c",
       "ok": true,
       "motivo": ""
     }
