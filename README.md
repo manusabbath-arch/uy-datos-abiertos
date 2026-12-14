@@ -3,8 +3,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg" />
-  <img alt="uydatos: lectores estrictos de datos públicos, en Python puro" src="assets/banner-light.svg" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/assets/banner-dark.svg" />
+  <img alt="uydatos: lectores estrictos de datos públicos, en Python puro" src="https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/assets/banner-light.svg" width="100%" />
 </picture>
 
 [![tests](https://github.com/manusabbath-arch/uy-datos-abiertos/actions/workflows/tests.yml/badge.svg)](https://github.com/manusabbath-arch/uy-datos-abiertos/actions/workflows/tests.yml)
