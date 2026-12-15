@@ -31,6 +31,10 @@ Las trampas, y por qué el lector las corta
 4. **Un mes que todavía no terminó viene en 0**, no vacío: el 14/12/2026, diciembre figuraba con 0 en
    todos los proyectos. El lector lo devuelve como `None`.
 5. Los montos van con punto de miles y sin decimales; los porcentajes no se devuelven: se derivan.
+6. **El tablero puede rechazar el pedido entero.** El 15/12/2026 respondió 403 desde servidores fuera de
+   Uruguay a la consulta y a la raíz `/dashboard_fdi/`, cuando el 14/12 respondía 200. Puede ser un bloqueo
+   a pedidos del exterior; no está confirmado. `descargar` lo dice con `FdiSinAcceso` en vez de un error
+   genérico de red.
 
 Uso:
     python -m uydatos.opp_fdi bajar cartera.html 29 2026
@@ -90,6 +94,39 @@ class FdiInvalido(DatosInvalidos):
     """El tablero no devolvió la forma medida, o devolvió la página vacía de un departamento o año sin datos."""
 
 
+class FdiSinAcceso(OSError):
+    """El tablero rechazó el pedido (401, 403 o 451): no es un problema de los datos ni del lector.
+
+    Hereda de `OSError`, como cualquier falla de red del paquete: un `except OSError` la sigue atrapando.
+    El código HTTP queda en `codigo`, y el error de red original en `__cause__`.
+    """
+
+    def __init__(self, mensaje: str, codigo: int):
+        super().__init__(mensaje)
+        self.codigo = codigo
+
+
+#: Las respuestas que dicen «no te dejo pasar», no «esto no existe» ni «estoy caído».
+_RECHAZOS = frozenset({401, 403, 451})
+
+
+def _bajar(url_pedida: str, destino: Path) -> Path:
+    try:
+        return red.bajar(url_pedida, destino, cabeceras={"User-Agent": f"uydatos/{__version__}"})
+    except OSError as e:
+        # `red` deja la respuesta HTTP en `__cause__` (como lo lee `rupe`): sin `urllib` suelto en el lector.
+        codigo = getattr(e.__cause__, "code", None)
+        if codigo in _RECHAZOS:
+            raise FdiSinAcceso(
+                f"el tablero del FDI de la OPP rechazó el acceso (HTTP {codigo}) a {url_pedida}. No es un "
+                "problema de los datos: el servidor no deja pasar el pedido. El 15/12/2026 respondió 403 desde "
+                "servidores fuera de Uruguay, cuando el 14/12 respondía 200; puede ser un bloqueo a pedidos desde "
+                "el exterior (no confirmado). Probar desde una conexión en Uruguay.",
+                codigo,
+            ) from e
+        raise
+
+
 def url(departamento: int, anio: int, mes: int = 12) -> str:
     if isinstance(departamento, bool) or not isinstance(departamento, int) or departamento <= 0:
         raise FdiInvalido(f"departamento {departamento!r}: se espera el número del tablero (21 a 39)")
@@ -101,13 +138,13 @@ def url(departamento: int, anio: int, mes: int = 12) -> str:
 
 
 def descargar(destino: Path, departamento: int, anio: int, mes: int = 12) -> Path:
-    """Baja la página del tablero. **Sale a la red.**"""
-    return red.bajar(url(departamento, anio, mes), destino, cabeceras={"User-Agent": f"uydatos/{__version__}"})
+    """Baja la página del tablero. **Sale a la red.** Si el tablero rechaza el pedido, `FdiSinAcceso`."""
+    return _bajar(url(departamento, anio, mes), destino)
 
 
 def descargar_departamentos(destino: Path) -> Path:
-    """Baja el tablero, que trae la lista de departamentos. **Sale a la red.**"""
-    return red.bajar(URL_TABLERO, destino, cabeceras={"User-Agent": f"uydatos/{__version__}"})
+    """Baja el tablero, que trae la lista de departamentos. **Sale a la red.** Si lo rechaza, `FdiSinAcceso`."""
+    return _bajar(URL_TABLERO, destino)
 
 
 def _texto(fragmento: str) -> str:

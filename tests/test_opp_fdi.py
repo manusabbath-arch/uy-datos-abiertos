@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import urllib.error
 from datetime import date, datetime
 
 import pytest
@@ -174,6 +175,44 @@ def test_descargar_va_al_programa_fdi_con_user_agent_sin_url(monkeypatch, tmp_pa
     o.descargar(tmp_path / "c.html", 29, 2026)
     assert "id_programa=2&id_organismo=29&mes=12&anio=2026" in vistos[0][0]
     assert "http" not in vistos[0][1]["User-Agent"]
+
+
+def _responde(monkeypatch, codigo, razon):
+    """Reemplaza la única llamada de red del paquete por una respuesta HTTP con `codigo`."""
+
+    def abrir(pedido, timeout):
+        raise urllib.error.HTTPError(pedido.full_url, codigo, razon, None, None)
+
+    monkeypatch.setattr(red, "_abrir", abrir)
+    monkeypatch.setattr(red, "ESPERA", 0)
+
+
+@pytest.mark.parametrize("codigo,razon", [(403, "Forbidden"), (401, "Unauthorized"), (451, "Unavailable")])
+@pytest.mark.parametrize("baja", [lambda d: o.descargar(d, 29, 2026), o.descargar_departamentos])
+def test_un_rechazo_del_tablero_lo_dice_en_vez_de_un_error_generico(monkeypatch, tmp_path, codigo, razon, baja):
+    """Medido el 15/12/2026: 403 desde fuera de Uruguay, cuando el 14/12 respondía 200."""
+    _responde(monkeypatch, codigo, razon)
+    destino = tmp_path / "c.html"
+    with pytest.raises(o.FdiSinAcceso, match=f"rechazó el acceso \\(HTTP {codigo}\\)") as rechazo:
+        baja(destino)
+    assert rechazo.value.codigo == codigo
+    assert "fuera de Uruguay" in str(rechazo.value)
+    assert isinstance(rechazo.value, OSError)  # un `except OSError` la sigue atrapando
+    assert not destino.exists()
+
+
+@pytest.mark.parametrize("codigo,razon", [(404, "Not Found"), (500, "Internal Server Error")])
+def test_otro_error_http_sigue_siendo_de_red(monkeypatch, tmp_path, codigo, razon):
+    _responde(monkeypatch, codigo, razon)
+    with pytest.raises(OSError) as error:
+        o.descargar(tmp_path / "c.html", 29, 2026)
+    assert not isinstance(error.value, o.FdiSinAcceso)
+
+
+def test_main_muestra_el_rechazo_y_sale_con_1(monkeypatch, tmp_path, capsys):
+    _responde(monkeypatch, 403, "Forbidden")
+    assert o.main(["bajar", str(tmp_path / "c.html"), "29", "2026"]) == 1
+    assert "rechazó el acceso (HTTP 403)" in capsys.readouterr().err
 
 
 @pytest.mark.red
