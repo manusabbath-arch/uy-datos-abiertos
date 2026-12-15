@@ -1,5 +1,9 @@
 # Cambios
 
+## Sin publicar
+
+- `opp_fdi` rechaza una alícuota «NaN» o «Infinity», que `float()` aceptaba.
+
 ## 0.22.14 - 2026-12-14
 
 - `arce_adjudicaciones`: las adjudicaciones del año en curso, que el archivo anual de `compras` no trae

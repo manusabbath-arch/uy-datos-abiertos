@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import math
 import re
 import sys
 from datetime import date, datetime, timedelta, timezone
@@ -218,6 +219,8 @@ def leer(ruta: Path, bajado: Optional[date] = None) -> dict:
         alicuota = float(fila[1].rstrip("%").replace(",", "."))
     except ValueError:
         raise FdiInvalido(f"{donde}: alícuota {fila[1]!r} no es un porcentaje") from None
+    if not math.isfinite(alicuota):  # float() acepta «NaN» e «Infinity»
+        raise FdiInvalido(f"{donde}: alícuota {fila[1]!r} no es un porcentaje finito")
     return {
         "departamento": fila[0],
         "anio": anio,
