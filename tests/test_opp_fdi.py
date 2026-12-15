@@ -236,3 +236,10 @@ def test_la_fecha_de_la_copia_no_depende_de_la_zona_de_quien_lee(tmp_path, monke
     finally:
         monkeypatch.undo()
         time.tzset()
+
+
+@pytest.mark.parametrize("alicuota", ["NaN%", "inf%", "Infinity%"])
+def test_una_alicuota_no_finita_se_rechaza(tmp_path, alicuota):
+    """Revisión del PR #70 de mcp-uruguay: `float()` acepta «NaN» e «Infinity»."""
+    with pytest.raises(o.FdiInvalido, match="alícuota"):
+        o.leer(_pagina(tmp_path, cambiar=lambda c: c.replace("2,93%", alicuota)))
