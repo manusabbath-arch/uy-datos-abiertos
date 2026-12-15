@@ -3,6 +3,10 @@
 ## Sin publicar
 
 - `opp_fdi` rechaza una alícuota «NaN» o «Infinity», que `float()` aceptaba.
+- `opp_fdi` dice cuándo el tablero rechaza el pedido (401, 403 o 451) con `FdiSinAcceso`, que hereda de
+  `OSError` y trae el código en `codigo`, en vez de un error de red genérico. Medido el 15/12/2026: la
+  consulta y la raíz `/dashboard_fdi/` respondieron 403 desde servidores fuera de Uruguay, cuando el 14/12
+  respondían 200; puede ser un bloqueo a pedidos del exterior, sin confirmar.
 
 ## 0.22.14 - 2026-12-14
 
