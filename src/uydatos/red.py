@@ -31,6 +31,20 @@ ESPERA = 2.0
 CHUNK = 64 * 1024  # el pico de una bajada: un trozo mas el buffer, nunca el archivo entero
 
 
+class ErrorDeRed(OSError):
+    """No se pudo traer la respuesta. `codigo` es el estado HTTP, o `None` si no hubo respuesta.
+
+    Un 404 o un 410 dicen que la direccion cambio y que esperar no la arregla; un 5xx o un `None`
+    (DNS, corte, lectura truncada, respuesta vacia) dicen que la fuente no responde ahora. El texto
+    ya traia el codigo, pero quien consume no tiene por que leerlo de un mensaje. Hereda de
+    `OSError` a proposito: un `except OSError` escrito contra una version anterior sigue valiendo.
+    """
+
+    def __init__(self, mensaje: str, *, codigo: Optional[int] = None) -> None:
+        super().__init__(mensaje)
+        self.codigo = codigo
+
+
 def _abrir(pedido: urllib.request.Request, timeout: int):
     """La unica llamada de red del paquete. Los tests la reemplazan con `monkeypatch`."""
     return urllib.request.urlopen(pedido, timeout=timeout)  # noqa: S310 - la URL la fija el lector
@@ -75,13 +89,14 @@ def _con_reintentos(lo_que_intenta, url: str):
             return lo_que_intenta()
         except urllib.error.HTTPError as e:
             if 400 <= e.code < 500:
-                raise OSError(f"{url}: el servidor respondio {e.code} {e.reason}") from e
+                raise ErrorDeRed(f"{url}: el servidor respondio {e.code} {e.reason}", codigo=e.code) from e
             ultimo = e
         except OSError as e:
             ultimo = e
         except http.client.HTTPException as e:
             ultimo = e
-    raise OSError(f"{url}: {ultimo} (tras {INTENTOS} intentos)")
+    codigo = ultimo.code if isinstance(ultimo, urllib.error.HTTPError) else None
+    raise ErrorDeRed(f"{url}: {ultimo} (tras {INTENTOS} intentos)", codigo=codigo) from ultimo
 
 
 def pedir(
@@ -160,7 +175,7 @@ def bajar(
         raise
     if not total:
         parcial.unlink(missing_ok=True)
-        raise OSError(f"{url}: la respuesta vino vacia; no se escribio nada")
+        raise ErrorDeRed(f"{url}: la respuesta vino vacia; no se escribio nada")
     try:
         _publicar(parcial, destino)
     except OSError:

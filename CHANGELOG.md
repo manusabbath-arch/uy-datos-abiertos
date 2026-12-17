@@ -3,6 +3,10 @@
 ## Sin publicar
 
 - `opp_fdi` rechaza una alícuota «NaN» o «Infinity», que `float()` aceptaba.
+- `red`: los fallos de red salen como `red.ErrorDeRed`, con el estado HTTP en `.codigo` (`None` si no
+  hubo respuesta: DNS, corte, lectura truncada o respuesta vacía). Un 404 (la dirección cambió) y un
+  503 (la fuente no responde ahora) eran el mismo `OSError` y solo se distinguían leyendo el mensaje.
+  Hereda de `OSError` y los mensajes no cambian: un `except OSError` existente sigue valiendo.
 
 ## 0.22.14 - 2026-12-14
 
