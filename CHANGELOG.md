@@ -9,6 +9,12 @@
   nombre y forma; las tablas centrales siguen valiendo para los lectores sin migrar. Migrados de
   prueba: `ancap`, `ibge` y `semanas`. Ver `docs/plantilla-lector.md`, punto 8.
 - `opp_fdi` rechaza una alícuota «NaN» o «Infinity», que `float()` aceptaba.
+- `ose_consumo`: consumo de agua potable en m3 y conexiones de agua y saneamiento por departamento y
+  tarifa, de los tres datasets del CKAN propio de OSE (consumo de 2017-01 a 2026-11; conexiones de
+  2019-01 a 2026-11), con sus metadatos oficiales de unidad y significado de cada conteo. Medido el
+  17/12/2026: el consumo trae siete valores negativos y dos ceros; las conexiones agregan la tarifa
+  «Otros»; saneamiento no publica Montevideo; «fecha_foto» es el día de extracción, no el mes de
+  referencia. Ver `docs/2026-12-17-ose-consumo.md`.
 
 ## 0.22.14 - 2026-12-14
 

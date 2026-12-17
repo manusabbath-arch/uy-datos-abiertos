@@ -21,9 +21,14 @@ from uydatos import (
     ine_ipc,
     inia_grilla,
     inumet_avisos,
+    ose_consumo,
 )
 
 F = Path(__file__).parent / "fixtures"
+URL_OSE_CONSUMO = (
+    "https://datos.ose.com.uy/dataset/20cf176a-2a6e-40e7-a7fe-4c81cfb9364a/"
+    "resource/cd05c929-0d1c-4e49-9dd3-ef6ffbc6431b/download/consumos_m3_departamento.csv"
+)
 
 CASOS = [
     (
@@ -51,6 +56,13 @@ CASOS = [
     (lambda r: inia_grilla.sello(r, "ibh", 2025), "inia_gras_ibh2025_recorte.csv", "IBH 2025", None, None),
     (lambda r: inale_leche.sello(r), "inale_remision_a_planta.xls", "INALE", None, None),
     (lambda r: inac_hacienda.sello(r), "inac_serie_mensual_hacienda.xlsx", "INAC", None, None),
+    (
+        lambda r: ose_consumo.sello("consumo", r, filas=41, url=URL_OSE_CONSUMO),
+        "ose_consumos_m3_departamento.csv",
+        "OSE",
+        URL_OSE_CONSUMO,
+        41,
+    ),
 ]
 
 
