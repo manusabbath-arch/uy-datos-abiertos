@@ -62,6 +62,7 @@ from uydatos import (
     inumet,
     limites,
     opp_fdi,
+    ose_reservas,
     parlamento,
     parlamento_comisiones,
     red,
@@ -376,6 +377,12 @@ def _de_dinagua(d: Path) -> dict:
     return {"ruta": ruta, **_forma([{"nombre": e["nombre"], "proveedor": e["proveedor"]} for e in datos["nivel"]])}
 
 
+def _de_ose_reservas(d: Path) -> dict:
+    """Las filas diarias del Sistema Metropolitano: 5.157 el 17/12/2026; cero no es una fuente sana."""
+    ruta = ose_reservas.descargar(d)["datos"]
+    return {"ruta": ruta, **_forma(ose_reservas.leer(ruta)["filas"])}
+
+
 VERIFICAR: dict[str, Callable[[Path], dict]] = {
     "ancap": _de_ancap,
     "ancap_ventas": _de_ancap_ventas,
@@ -410,6 +417,7 @@ VERIFICAR: dict[str, Callable[[Path], dict]] = {
     "arce_adjudicaciones": _de_arce_adjudicaciones,
     "arce_llamados": _de_arce_llamados,
     "opp_fdi": _de_opp_fdi,
+    "ose_reservas": _de_ose_reservas,
     "parlamento_comisiones": _de_parlamento_comisiones,
     "rupe": _de_rupe,
     "senaclaft_pep": _de_senaclaft_pep,

@@ -32,6 +32,7 @@ from uydatos import (
     inia,
     inia_grilla,
     inumet,
+    ose_reservas,
     parlamento,
     sanciones,
     senaclaft_pep,
@@ -444,6 +445,17 @@ FUENTES: dict[str, Fuente] = {
             "Montevideo), el 93,7% de los valores de color son límites de detección `<5`, cuatro "
             "filas traen el signo al revés (`>0,2`), el pH llega a 251,0 en una escala de 0 a 14 y "
             "una misma muestra aparece con más de un laboratorio."
+        ),
+    },
+    "ose_reservas": {
+        "lector": "ose_reservas",
+        "tipo": "catalogo",
+        "datasets": (ose_reservas.DATASET,),
+        "recurso": None,
+        "medido": "2026-12-17",
+        "trampa": (
+            "`-1` es sin dato (no cero ni número), Canelón Grande y el total metropolitano no existen "
+            "antes de 2022 y el nombre del archivo de datos cambió entre el 15 y el 17/12."
         ),
     },
     "parlamento": {

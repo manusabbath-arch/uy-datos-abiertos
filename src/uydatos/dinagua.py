@@ -37,6 +37,11 @@ justifica leerla. Medido el 09/12/2026 sobre `/api/datos` (4,3 MB, 662 series de
    `revisiones`, con lo que decía antes: un cambio de la fuente no se borra, se declara. Los días sin ninguna
    lectura entre la primera y la última van en `huecos`: no se rellenan.
 
+**Reservas de OSE: cada fuente cubre otra cosa.** `/api/reservas` de esta API es la lectura **en vivo**, de una
+ventana corta de unos 6 días por estación; `leer_reservas` no tiene historia. Para la **historia diaria** de las
+reservas del Sistema Metropolitano —Paso Severino desde 2012, Canelón Grande y el total metropolitano desde 2022—
+está `uydatos.ose_reservas`, que lee el dataset del catálogo nacional. Una no reemplaza a la otra.
+
 El lector **rechaza en vez de arreglar** lo estructural: una sección que no es una lista, una estación sin
 nombre, una lectura sin fecha o con una hora que no es hora, unidades distintas en una misma estación.
 
