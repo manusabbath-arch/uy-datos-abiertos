@@ -26,6 +26,10 @@ from uydatos import USER_AGENT
 
 TIMEOUT = 60
 TIMEOUT_DESCARGA = 180
+# Un servidor que gotea bytes no dispara el timeout de socket (cada `recv` recibe algo). Medido el 2026-12-17 en
+# `ckan-data.montevideo.gub.uy`: ~50 KB/s normal. Si en una ventana de 60 s el ritmo cae bajo 2 KB/s, se corta.
+VENTANA_LENTA = 60.0
+MINIMO_BYTES_S = 2048
 INTENTOS = 3
 ESPERA = 2.0
 CHUNK = 64 * 1024  # el pico de una bajada: un trozo mas el buffer, nunca el archivo entero
@@ -186,10 +190,18 @@ def bajar(
             except ValueError:  # no lo declara (chunked) o no es un numero: no hay promesa que verificar
                 esperado = None
             total = ya
+            marca, en_marca = time.monotonic(), total
             with open(parcial, modo) as f:
                 while trozo := r.read(CHUNK):
                     f.write(trozo)
                     total += len(trozo)
+                    ahora = time.monotonic()
+                    if ahora - marca >= VENTANA_LENTA:
+                        if (total - en_marca) / (ahora - marca) < MINIMO_BYTES_S:
+                            raise OSError(
+                                f"bajada demasiado lenta: menos de {MINIMO_BYTES_S} B/s durante {VENTANA_LENTA:.0f} s"
+                            )
+                        marca, en_marca = ahora, total
         if esperado is not None and total != esperado:
             raise OSError(f"lectura truncada: Content-Length {esperado}, recibidos {total} bytes")
         return total

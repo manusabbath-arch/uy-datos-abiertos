@@ -2,6 +2,8 @@
 
 ## Sin publicar
 
+- `red.bajar` corta una bajada que gotea bytes (menos de 2 KB/s durante 60 s) y la reintenta: el timeout de socket solo
+  detecta silencio total, no un servidor lento. Medido: `ckan-data.montevideo.gub.uy` rinde ~50 KB/s. Parte de #36.
 - docs/2026-12-17-im-medicion.md: lo medido en las fuentes de la Intendencia de Montevideo antes de escribir sus lectores (columnas, codificación, huecos, soporte de Range) y diez correcciones a los issues que las describían.
 
 - `red.bajar` retoma una bajada cortada desde el byte recibido (`Range` + `If-Range` con el ETag o
