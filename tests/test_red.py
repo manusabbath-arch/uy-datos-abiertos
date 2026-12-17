@@ -342,3 +342,98 @@ class TestBajar:
         monkeypatch.setattr(red, "_abrir", lambda pedido, timeout: _Respuesta(b"a;b\n"))
         destino = red.bajar("https://ejemplo.uy/x", tmp_path / "compras.csv")
         assert destino.read_bytes() == b"a;b\n"
+
+
+class _Servidor:
+    """Un servidor de juguete: sirve `cuerpo`, corta el primer intento en `corta_en` bytes y atiende `Range`."""
+
+    def __init__(self, cuerpo: bytes, *, corta_en: int | None = None, respeta_range: bool = True, etag: str = '"v1"'):
+        self.cuerpo, self.corta_en, self.respeta_range, self.etag = cuerpo, corta_en, respeta_range, etag
+        self.pedidos: list[dict[str, str | None]] = []
+
+    def __call__(self, pedido, timeout):
+        rango, si_rango = pedido.get_header("Range"), pedido.get_header("If-range")
+        self.pedidos.append({"range": rango, "if-range": si_rango})
+        desde = 0
+        status, headers = 200, {"ETag": self.etag}
+        if rango and self.respeta_range and si_rango in (None, self.etag):
+            desde = int(rango.removeprefix("bytes=").rstrip("-"))
+            status = 206
+            headers["Content-Range"] = f"bytes {desde}-{len(self.cuerpo) - 1}/{len(self.cuerpo)}"
+        resto = self.cuerpo[desde:]
+        headers["Content-Length"] = str(len(resto))
+        corta = self.corta_en if len(self.pedidos) == 1 else None
+        return _RespuestaServida(resto, headers, status, corta)
+
+
+class _RespuestaServida(_Respuesta):
+    def __init__(self, datos: bytes, headers: dict[str, str], status: int, corta_en: int | None):
+        super().__init__(datos, headers)
+        self.status, self._pos, self._corta = status, 0, corta_en
+
+    def read(self, n=None) -> bytes:
+        limite = len(self._datos) if self._corta is None else self._corta
+        if self._pos >= limite:
+            if self._corta is not None and self._pos >= self._corta:
+                raise http.client.IncompleteRead(b"", len(self._datos) - self._pos)
+            return b""
+        trozo = self._datos[self._pos : min(limite, self._pos + (n or limite))]
+        self._pos += len(trozo)
+        return trozo
+
+
+class TestReanudar:
+    CUERPO = b"a;b\n" + b"1;2\n" * 50
+
+    def test_una_bajada_cortada_retoma_desde_el_byte_recibido(self, monkeypatch, tmp_path):
+        srv = _Servidor(self.CUERPO, corta_en=60)
+        monkeypatch.setattr(red, "_abrir", srv)
+        monkeypatch.setattr(red.time, "sleep", lambda s: None)
+        destino = red.bajar("https://ejemplo.uy/x", tmp_path / "x.csv")
+        assert destino.read_bytes() == self.CUERPO
+        assert srv.pedidos[0]["range"] is None
+        assert srv.pedidos[1]["range"] == "bytes=60-"
+        assert srv.pedidos[1]["if-range"] == '"v1"'  # solo se retoma si el archivo no cambio
+
+    def test_si_el_servidor_ignora_el_range_se_rebaja_entero_sin_duplicar(self, monkeypatch, tmp_path):
+        srv = _Servidor(self.CUERPO, corta_en=60, respeta_range=False)
+        monkeypatch.setattr(red, "_abrir", srv)
+        monkeypatch.setattr(red.time, "sleep", lambda s: None)
+        destino = red.bajar("https://ejemplo.uy/x", tmp_path / "x.csv")
+        assert destino.read_bytes() == self.CUERPO
+
+    def test_si_el_archivo_cambio_entre_intentos_no_mezcla_versiones(self, monkeypatch, tmp_path):
+        srv = _Servidor(self.CUERPO, corta_en=60)
+
+        def abrir(pedido, timeout):
+            r = srv(pedido, timeout)
+            if len(srv.pedidos) == 1:
+                srv.etag = '"v2"'  # lo republican justo despues del corte
+                srv.cuerpo = b"a;b\n" + b"9;9\n" * 50
+            return r
+
+        monkeypatch.setattr(red, "_abrir", abrir)
+        monkeypatch.setattr(red.time, "sleep", lambda s: None)
+        destino = red.bajar("https://ejemplo.uy/x", tmp_path / "x.csv")
+        assert destino.read_bytes() == b"a;b\n" + b"9;9\n" * 50
+
+    def test_un_206_con_otro_rango_no_se_publica(self, monkeypatch, tmp_path):
+        srv = _Servidor(self.CUERPO, corta_en=60)
+
+        def abrir(pedido, timeout):
+            r = srv(pedido, timeout)
+            if len(srv.pedidos) > 1:
+                r.headers["Content-Range"] = "bytes 0-9/204"  # no empieza donde se pidio
+            return r
+
+        monkeypatch.setattr(red, "_abrir", abrir)
+        monkeypatch.setattr(red.time, "sleep", lambda s: None)
+        destino = red.bajar("https://ejemplo.uy/x", tmp_path / "x.csv")
+        assert destino.read_bytes() == self.CUERPO
+
+    def test_si_siempre_falla_no_queda_parcial(self, monkeypatch, tmp_path):
+        monkeypatch.setattr(red, "_abrir", lambda pedido, timeout: _Servidor(self.CUERPO, corta_en=10)(pedido, timeout))
+        monkeypatch.setattr(red.time, "sleep", lambda s: None)
+        with pytest.raises(red.ErrorDeRed):
+            red.bajar("https://ejemplo.uy/x", tmp_path / "x.csv")
+        assert list(tmp_path.iterdir()) == []

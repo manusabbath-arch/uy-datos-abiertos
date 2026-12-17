@@ -146,7 +146,11 @@ def bajar(
 
     Entera es, si la respuesta declara `Content-Length`, solo la que llega a esa cifra: con menos
     bytes se lanza una lectura truncada adentro del bucle de reintentos y el `destino` no se
-    publica. Sin `Content-Length` no hay promesa contra la que medir y el comportamiento no cambia.
+    publica. **Un reintento retoma, no reinicia**: el temporal se conserva y se pide `Range: bytes=N-` con
+    `If-Range` (el validador de la primera respuesta); un 200 en vez de 206 significa que el servidor no
+    puede retomar o que el archivo cambio, y entonces se rebaja entero.
+
+    Sin `Content-Length` no hay promesa contra la que medir y el comportamiento no cambia.
     """
     destino = Path(destino)
     if destino.is_dir():
@@ -156,16 +160,36 @@ def bajar(
     # mismo destino a la vez escriben el mismo archivo y una publica la copia mezclada de las dos.
     parcial = destino.parent / f".{destino.name}.{secrets.token_hex(4)}.parcial"
 
+    validador: list[str] = []  # el ETag o Last-Modified de la primera respuesta: con eso se pide `If-Range`
+
     def lo_baja() -> int:
-        total = 0
-        with _abrir(pedido(url, cabeceras=cabeceras), timeout=timeout) as r, open(parcial, "wb") as f:
+        ya = parcial.stat().st_size if parcial.exists() else 0
+        cab = dict(cabeceras or {})
+        if ya and validador:
+            cab["Range"] = f"bytes={ya}-"
+            cab["If-Range"] = validador[0]
+        else:
+            ya = 0
+        with _abrir(pedido(url, cabeceras=cab), timeout=timeout) as r:
+            if ya and getattr(r, "status", 200) == 206:
+                # Solo se acepta si el rango empieza justo donde quedo el parcial; cualquier otra cosa
+                # mezclaria trozos de lugares distintos y publicaria un archivo que parece bueno.
+                if not str(r.headers.get("Content-Range", "")).startswith(f"bytes {ya}-"):
+                    parcial.unlink(missing_ok=True)
+                    raise OSError(f"{url}: el servidor devolvio un rango distinto del pedido (bytes={ya}-)")
+                modo = "ab"
+            else:  # 200: bajada nueva, o el servidor ignoro el Range, o el archivo cambio (If-Range)
+                ya, modo = 0, "wb"
+                validador[:] = [v for v in (r.headers.get("ETag"), r.headers.get("Last-Modified")) if v][:1]
             try:
-                esperado = int(r.headers.get("Content-Length", ""))
+                esperado = int(r.headers.get("Content-Length", "")) + ya
             except ValueError:  # no lo declara (chunked) o no es un numero: no hay promesa que verificar
                 esperado = None
-            while trozo := r.read(CHUNK):
-                f.write(trozo)
-                total += len(trozo)
+            total = ya
+            with open(parcial, modo) as f:
+                while trozo := r.read(CHUNK):
+                    f.write(trozo)
+                    total += len(trozo)
         if esperado is not None and total != esperado:
             raise OSError(f"lectura truncada: Content-Length {esperado}, recibidos {total} bytes")
         return total
