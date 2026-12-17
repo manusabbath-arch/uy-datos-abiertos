@@ -73,7 +73,7 @@ from datetime import date
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import catalogo, procedencia, red
+from uydatos import catalogo, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 ACCIONES = "https://datos.ose.com.uy/api/3/action/"
@@ -691,6 +691,39 @@ def sello(clave: str, ruta: Path, filas: Optional[int] = None, *, url: Optional[
         url=url,
         filas=filas,
     )
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "ose_consumo",
+    "tipo": "catalogo",
+    # Los tres datasets viven en el CKAN propio de OSE, no en catalogodatos.gub.uy: `deriva()`
+    # consulta el catálogo nacional y no los encontraría. Quedan sin datasets a propósito, como
+    # `ose`; los vigila el test `red` de `test_ose_consumo.py`, que le pregunta a su CKAN por los
+    # seis nombres de archivo.
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-12-17",
+    "trampa": (
+        "Siete consumos negativos y dos ceros; las conexiones traen una quinta tarifa «Otros»; "
+        "saneamiento no publica Montevideo; faltan combinaciones mes × departamento × tarifa y "
+        "«fecha_foto» es el día de extracción, no el mes."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """Baja los tres CSV y sus tres metadatos, y valida las tres formas y los tres metadatos.
+
+    La forma que se informa es la del consumo (9.044 filas el 17/12/2026); el sello es del conjunto de
+    seis archivos, así que un cambio en conexiones o en un metadato también mueve el sha256.
+    """
+    rutas = descargar(d)
+    consumo = leer_consumo(rutas["consumo"])
+    leer_conexiones(rutas["agua"])
+    leer_conexiones(rutas["saneamiento"])
+    for area in ("consumo", "agua", "saneamiento"):
+        leer_metadatos(area, rutas[f"{area}_metadatos"])
+    return {"ruta": d, **registro.forma(consumo)}
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
