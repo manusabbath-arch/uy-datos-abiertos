@@ -127,6 +127,49 @@ class TestReintentos:
             red.pedir("https://ejemplo.uy/x")
 
 
+class TestErrorDeRed:
+    """Un 404 (la URL se mudo) y un 503 (el servidor esta caido) piden cosas distintas a quien
+    consume: el codigo viaja en el error, no solo en el texto."""
+
+    def test_un_404_lleva_su_codigo(self, monkeypatch):
+        def abrir(pedido, timeout):
+            raise urllib.error.HTTPError("https://ejemplo.uy/x", 404, "Not Found", {}, None)
+
+        monkeypatch.setattr(red, "_abrir", abrir)
+        with pytest.raises(red.ErrorDeRed, match="404") as e:
+            red.pedir("https://ejemplo.uy/x")
+        assert e.value.codigo == 404
+
+    def test_un_503_que_agota_los_intentos_lleva_su_codigo(self, monkeypatch):
+        def abrir(pedido, timeout):
+            raise urllib.error.HTTPError("https://ejemplo.uy/x", 503, "Service Unavailable", {}, None)
+
+        monkeypatch.setattr(red, "_abrir", abrir)
+        monkeypatch.setattr(red.time, "sleep", lambda s: None)
+        with pytest.raises(red.ErrorDeRed, match="3 intentos") as e:
+            red.pedir("https://ejemplo.uy/x")
+        assert e.value.codigo == 503
+
+    def test_sin_respuesta_http_el_codigo_es_none(self, monkeypatch):
+        def abrir(pedido, timeout):
+            raise urllib.error.URLError("sin ruta al host")
+
+        monkeypatch.setattr(red, "_abrir", abrir)
+        monkeypatch.setattr(red.time, "sleep", lambda s: None)
+        with pytest.raises(red.ErrorDeRed) as e:
+            red.pedir("https://ejemplo.uy/x")
+        assert e.value.codigo is None
+
+    def test_una_respuesta_vacia_al_bajar_no_tiene_codigo(self, monkeypatch, tmp_path):
+        monkeypatch.setattr(red, "_abrir", lambda pedido, timeout: _Respuesta(b""))
+        with pytest.raises(red.ErrorDeRed, match="vacia") as e:
+            red.bajar("https://ejemplo.uy/x", tmp_path / "x.csv")
+        assert e.value.codigo is None
+
+    def test_sigue_siendo_un_oserror(self):
+        assert issubclass(red.ErrorDeRed, OSError)
+
+
 class TestBajar:
     def test_una_respuesta_vacia_no_se_escribe(self, monkeypatch, tmp_path):
         monkeypatch.setattr(red, "_abrir", lambda pedido, timeout: _Respuesta(b""))

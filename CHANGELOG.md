@@ -9,6 +9,10 @@
   nombre y forma; las tablas centrales siguen valiendo para los lectores sin migrar. Migrados de
   prueba: `ancap`, `ibge` y `semanas`. Ver `docs/plantilla-lector.md`, punto 8.
 - `opp_fdi` rechaza una alícuota «NaN» o «Infinity», que `float()` aceptaba.
+- `red`: los fallos de red salen como `red.ErrorDeRed`, con el estado HTTP en `.codigo` (`None` si no
+  hubo respuesta: DNS, corte, lectura truncada o respuesta vacía). Un 404 (la dirección cambió) y un
+  503 (la fuente no responde ahora) eran el mismo `OSError` y solo se distinguían leyendo el mensaje.
+  Hereda de `OSError` y los mensajes no cambian: un `except OSError` existente sigue valiendo.
 - `ose_consumo`: consumo de agua potable en m3 y conexiones de agua y saneamiento por departamento y
   tarifa, de los tres datasets del CKAN propio de OSE (consumo de 2017-01 a 2026-11; conexiones de
   2019-01 a 2026-11), con sus metadatos oficiales de unidad y significado de cada conteo. Medido el
