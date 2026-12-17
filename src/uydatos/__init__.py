@@ -23,7 +23,9 @@ Módulos:
 - `dgi_tasas` - las tasas de interés mensuales de la DGI (mora, facilidades y reducida) del año en curso.
 - `impo_valores` - la UR, la URA y el CRA mes por mes desde 1974 (IMPO, con sus typos y su `N$` declarados).
 - `parlamento_comisiones` - citaciones, asuntos a estudio y actas de las comisiones del Parlamento.
+- `opp_fdi` - la cartera de proyectos del Fondo de Desarrollo del Interior por departamento (tablero de la OPP).
 - `arce_llamados` - los llamados vigentes de compras del Estado con su plazo (RSS de ARCE).
+- `arce_adjudicaciones` - las adjudicaciones del año en curso, con proveedor, cantidad y unidad (RSS y detalle de ARCE).
 - `rupe` - si un RUT o una cédula figura en el registro de proveedores del Estado.
 - `senaclaft_pep` - si una cédula figura en la lista PEP de SENACLAFT.
 - `impo_normas` - el texto oficial de una norma de IMPO por tipo, año y número (datos abiertos JSON).
@@ -50,15 +52,18 @@ Módulos:
 - `mides`        — la familia de indicadores de MIDES, todos con la misma forma (copia de 2019).
 - `observatorio` — los indicadores del Observatorio Social del MIDES, de su página viva en gub.uy.
 - `ose`          — calidad del agua potable de OSE, de su propio CKAN: 36 trimestres de 2017 a 2025.
+- `ose_consumo`  — consumo de agua en m3 y conexiones de agua y saneamiento de OSE por departamento y tarifa.
+- `ose_reservas` — reservas diarias de OSE del Sistema Metropolitano (Paso Severino y Canelón Grande) desde 2012.
 - `hojas`        — hojas de cálculo XLSX y XLS, con el motor elegido por la firma del archivo.
 - `sanciones`    — sanciones a empresas de Defensa del Consumidor, con su límite de datos personales.
+- `registro`     — cada lector se declara en su módulo y las tablas se arman solas.
 - `fuentes`      — el manifiesto de las fuentes y si alguna se movió desde la última medición.
 - `revisiones`   — qué cambió entre dos copias de una fuente, y si el cambio es de dominio.
 - `verificar`    — el contrato de forma de las fuentes: filas, columnas y sha256, semana a semana.
 - `errores`      — la base común de los rechazos: `DatosInvalidos`, que atrapa a los diecinueve.
 """
 
-__version__ = "0.22.12"
+__version__ = "0.22.14"
 
 # `Mozilla/5.0 (compatible; nombre/versión; +url)` es la convención de un cliente que no es navegador.
 # parlamento.gub.uy (CloudFront) responde 403 a `uydatos/X (…)` y 200 a esta forma (medido el

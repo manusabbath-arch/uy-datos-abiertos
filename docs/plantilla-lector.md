@@ -73,6 +73,39 @@ mandaba `User-Agent` hasta que se unifico, y nadie lo sabia.
   adentro y el por que de ese numero. Medido: 23 tests de unidad daban verde con un lector que no
   leia ningun archivo real.
 
+## 8. El registro
+
+El lector se declara **en su propio modulo**, no en las tablas de `fuentes.py`, `verificar.py` ni
+`__main__.py`:
+
+```python
+from uydatos import registro
+
+REGISTRO: registro.Fuente = {
+    "lector": "mi_lector",          # el nombre del modulo
+    "tipo": "catalogo",             # catalogo | url | offline | archivo
+    "datasets": (DATASET,),
+    "recurso": NOMBRE_CSV,          # o None
+    "medido": "2026-12-17",
+    "trampa": "La de la tabla del README, en una linea.",
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    ruta = descargar(d / "mi_lector.csv")
+    return {"ruta": ruta, **registro.forma(leer(ruta))}
+```
+
+Si la fuente no se puede verificar sin parametros, en vez del adaptador va el motivo:
+`SIN_VERIFICAR = "necesita una direccion"`. Si el modulo trae `main`, queda como subcomando de
+`python -m uydatos` sin tocar nada mas.
+
+Motivo: medido el 2026-12-17, un lector nuevo tocaba cinco archivos centrales, y dos lectores
+escritos en paralelo (`ose_reservas` y `ose_consumo`) chocaban entre si en los cinco. Una declaracion
+a medias, o un lector declarado tambien en la tabla central, se rechaza al importar. Los lectores
+viejos siguen en las tablas centrales hasta que se los migre: se mueve la fila y el adaptador, y se
+borra la entrada central.
+
 ## El ciclo
 
 1. Medir el archivo real y anotar las trampas **antes** de escribir el lector.

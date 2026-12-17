@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-10-19",
+  "fecha": "2026-12-14",
   "fuentes": [
     {
       "lector": "ancap",
@@ -35,14 +35,76 @@
       "motivo": ""
     },
     {
+      "lector": "arce_llamados",
+      "filas": 634,
+      "columnas": [
+        "id",
+        "titulo",
+        "organismo",
+        "unidad",
+        "objeto",
+        "cierra",
+        "publicado",
+        "modificado",
+        "url"
+      ],
+      "bytes": 600825,
+      "sha256": "32d6731bce5d5d6cc10dd1dc762b5f27b7b86f62742349ed091f5d8663e76d8c",
+      "ok": true,
+      "motivo": ""
+    },
+    {
       "lector": "bcu",
       "filas": 30,
       "columnas": [
         "fecha",
         "valor"
       ],
-      "bytes": 49106270,
-      "sha256": "a4e1876d4d8f5fdcdc5bc483ec443b6cdbcbc2ce713a1c651e68ad3251acad3d",
+      "bytes": 11522,
+      "sha256": "b03c29ed74e3ce2603d587960ac0772867be7b6a4f424a5653cd513b2b59a218",
+      "ok": true,
+      "motivo": ""
+    },
+    {
+      "lector": "bps_observatorio",
+      "filas": 91,
+      "columnas": [
+        "id",
+        "padre",
+        "orden",
+        "nombre"
+      ],
+      "bytes": 16000,
+      "sha256": "05d008f9e817d2e27922c99bd3e4737cb973962d4f570eff6743aecacd71d37f",
+      "ok": true,
+      "motivo": ""
+    },
+    {
+      "lector": "bps_valores",
+      "filas": 59,
+      "columnas": [
+        "vigencia",
+        "valor",
+        "moneda"
+      ],
+      "bytes": 1432,
+      "sha256": "39dc57525c702a28480a036cfe2f988c1bd796f4e6ccd1ebd9de80cb265b7e68",
+      "ok": true,
+      "motivo": ""
+    },
+    {
+      "lector": "capas",
+      "filas": 237,
+      "columnas": [
+        "codigo",
+        "nombre",
+        "departamento",
+        "datos",
+        "bbox",
+        "punto"
+      ],
+      "bytes": 54779,
+      "sha256": "b17704ef1d5307e890d441a61234ae2950e3916cbd30203f6fd2dde769cc9184",
       "ok": true,
       "motivo": ""
     },
@@ -56,20 +118,89 @@
       "motivo": "no es una fuente: se mide con `python -m uydatos.catalogo --faltantes`"
     },
     {
+      "lector": "censo",
+      "filas": 660,
+      "columnas": [
+        "codigo",
+        "departamento",
+        "localidad",
+        "poblacion"
+      ],
+      "bytes": 40005,
+      "sha256": "220933b3720117e02942a1ea2ba9652f3024f8cc9d6303f6a841d515666b52cb",
+      "ok": true,
+      "motivo": ""
+    },
+    {
       "lector": "compras",
       "filas": 140144,
       "columnas": [
         "ocid",
         "fecha",
+        "fecha_adjudicacion",
         "comprador",
         "proveedor",
         "estado",
+        "modalidad",
         "items",
         "importes",
         "sin_moneda"
       ],
       "bytes": 27132122,
       "sha256": "7c0b8ed906118bf2316562702ee9627e7332acdb8853f4b5beee5abf0c302f42",
+      "ok": true,
+      "motivo": ""
+    },
+    {
+      "lector": "dgi_tasas",
+      "filas": 12,
+      "columnas": [
+        "periodo",
+        "tasa"
+      ],
+      "bytes": 40798,
+      "sha256": "6d7b79a5b6822efff7c8b4b14daaf57a948e0d1d4208a0e7a8bc8eb253d5863f",
+      "ok": true,
+      "motivo": ""
+    },
+    {
+      "lector": "dgi_vencimientos",
+      "filas": 28,
+      "columnas": [
+        "ordinal",
+        "titulo"
+      ],
+      "bytes": 70739,
+      "sha256": "4224861fb64412829389c75992556129df6d913019a3c352a1b3c1cb777d1cc6",
+      "ok": true,
+      "motivo": ""
+    },
+    {
+      "lector": "diea_tierra",
+      "filas": 817,
+      "columnas": [
+        "depto",
+        "departamento",
+        "anio",
+        "semestre",
+        "monto_usd",
+        "hectareas",
+        "contratos"
+      ],
+      "bytes": 43343,
+      "sha256": "6d4a9aee6b6935b5c9a2279637aa4eaf9283598327f36ae0e34ce94cef6fa935",
+      "ok": true,
+      "motivo": ""
+    },
+    {
+      "lector": "dinagua",
+      "filas": 109,
+      "columnas": [
+        "nombre",
+        "proveedor"
+      ],
+      "bytes": 4570243,
+      "sha256": "ea79780b8dd7255dd3385301af1577434397da96b02c14e2ac32bd4aadd988b1",
       "ok": true,
       "motivo": ""
     },
@@ -97,6 +228,15 @@
       "motivo": ""
     },
     {
+      "lector": "feriados",
+      "filas": 0,
+      "columnas": [],
+      "bytes": 0,
+      "sha256": "",
+      "ok": false,
+      "motivo": "no lee una fuente: calcula los feriados desde las leyes"
+    },
+    {
       "lector": "hojas",
       "filas": 0,
       "columnas": [],
@@ -107,13 +247,13 @@
     },
     {
       "lector": "ibge",
-      "filas": 562,
+      "filas": 564,
       "columnas": [
         "periodo",
         "valor"
       ],
-      "bytes": 170403,
-      "sha256": "f3b75095981322b5f0b2b261d18b76c32a5430812ef491d98c5134a368c26b97",
+      "bytes": 171012,
+      "sha256": "e16c5d12c55a51cf5a0335626d88bbc0557b5b98c39a03e9291edb2b6495aade",
       "ok": true,
       "motivo": ""
     },
@@ -127,43 +267,194 @@
       "motivo": "necesita una dirección"
     },
     {
+      "lector": "impo_normas",
+      "filas": 1,
+      "columnas": [
+        "numero",
+        "titulo",
+        "texto",
+        "notas",
+        "url"
+      ],
+      "bytes": 1149,
+      "sha256": "d0808c14c938a26073ecdd289bd041d317e1702aaef1f4c4ecd11d71cae983e6",
+      "ok": true,
+      "motivo": ""
+    },
+    {
+      "lector": "impo_valores",
+      "filas": 628,
+      "columnas": [
+        "mes",
+        "ur",
+        "ur_moneda",
+        "ura",
+        "ura_moneda",
+        "cra_industria_comercio",
+        "cra_casa_habitacion",
+        "decreto_ur",
+        "decreto_ura"
+      ],
+      "bytes": 263958,
+      "sha256": "635955fbe02d59cfaf93e7ce6906b50e11e3487f0bd06d93a72b32432a16b534",
+      "ok": true,
+      "motivo": ""
+    },
+    {
+      "lector": "ina",
+      "filas": 32,
+      "columnas": [
+        "id",
+        "serie_id",
+        "var",
+        "unidad",
+        "instancia",
+        "dia_local",
+        "valor",
+        "carga",
+        "nombre_fuente"
+      ],
+      "bytes": 4297,
+      "sha256": "2867e2105431b397cb324bf7be5df49e80399efcb5d4b18d9e958daf86868f81",
+      "ok": true,
+      "motivo": ""
+    },
+    {
+      "lector": "inac_hacienda",
+      "filas": 337,
+      "columnas": [
+        "mes"
+      ],
+      "bytes": 142480,
+      "sha256": "045c1970f5c84945db88dd52b935358fecaddb16903abba5299caca8aab0f7f7",
+      "ok": true,
+      "motivo": ""
+    },
+    {
+      "lector": "inale_leche",
+      "filas": 298,
+      "columnas": [
+        "mes",
+        "litros",
+        "solidos_kg",
+        "grasa",
+        "proteina"
+      ],
+      "bytes": 165376,
+      "sha256": "b6a6341e6c0bd5af3396b4b2f73f380f9f280906f83875fe0f819de155e6463e",
+      "ok": true,
+      "motivo": ""
+    },
+    {
       "lector": "indec",
-      "filas": 117,
+      "filas": 119,
       "columnas": [
         "periodo",
         "valor"
       ],
-      "bytes": 4265,
-      "sha256": "2665c6881e89ad8f651a863df3b6426711b9d30006c54a286e54ec8e99b33fc6",
+      "bytes": 4321,
+      "sha256": "68bd3e1b148edd9ca0090ce24f400854d276cff4949f5b9be41b5200606e8b45",
+      "ok": true,
+      "motivo": ""
+    },
+    {
+      "lector": "ine_ech",
+      "filas": 15,
+      "columnas": [
+        "zona",
+        "zona_etiqueta",
+        "frecuencia",
+        "puntos",
+        "sin_dato"
+      ],
+      "bytes": 3550161,
+      "sha256": "12778e5d7e5aea916941b1302171f5bacf7111ec871e93a073a3ccc855b81d4a",
+      "ok": true,
+      "motivo": ""
+    },
+    {
+      "lector": "ine_icc",
+      "filas": 610,
+      "columnas": [
+        "fecha",
+        "valor"
+      ],
+      "bytes": 77113,
+      "sha256": "d918b37e338684b9830d6e8cdef2c496b0d995b9e3f20ebfe7f80972e97a0849",
+      "ok": true,
+      "motivo": ""
+    },
+    {
+      "lector": "ine_ims",
+      "filas": 706,
+      "columnas": [
+        "fecha",
+        "valor"
+      ],
+      "bytes": 144384,
+      "sha256": "4c9392c8b001dc57d4aa0dd9f32eb9b1adff9ac6e7cdec456a4cabd4f79dabe3",
+      "ok": true,
+      "motivo": ""
+    },
+    {
+      "lector": "ine_ipc",
+      "filas": 1073,
+      "columnas": [
+        "fecha",
+        "valor"
+      ],
+      "bytes": 165436,
+      "sha256": "74c22b61a0ecd2592a6db35a4607c4c263bad5a9f79b91945b5a9202f5108680",
       "ok": true,
       "motivo": ""
     },
     {
       "lector": "inia",
-      "filas": 20526,
+      "filas": 20607,
       "columnas": [
         "fecha",
         "temperaturaMaxima",
         "temperaturaMinima",
         "pluviometro"
       ],
-      "bytes": 49106270,
-      "sha256": "a4e1876d4d8f5fdcdc5bc483ec443b6cdbcbc2ce713a1c651e68ad3251acad3d",
+      "bytes": 514351,
+      "sha256": "99707bc0db24add75d7396c3e786b42ab09d0be02e8e6ba22f541388f1a9d657",
+      "ok": true,
+      "motivo": ""
+    },
+    {
+      "lector": "inia_grilla",
+      "filas": 179,
+      "columnas": [
+        "lon",
+        "lat"
+      ],
+      "bytes": 159956,
+      "sha256": "03a903e0e17e4d3998182c3cb664549d3235f119618f9c3c15238a0192aa9adc",
       "ok": true,
       "motivo": ""
     },
     {
       "lector": "inumet",
-      "filas": 393534,
+      "filas": 402948,
       "columnas": [
         "fecha",
         "estacion",
         "temp_aire"
       ],
-      "bytes": 14287903,
-      "sha256": "720edc0f8867f26c603da70e5d2b11cd72a6733ffdf44a87c3dd338abc203a3d",
+      "bytes": 14629969,
+      "sha256": "9905595c5a566f454e0f408e666593ddb1dbdab5873fc9f35073a81f7766e54a",
       "ok": true,
       "motivo": ""
+    },
+    {
+      "lector": "inumet_avisos",
+      "filas": 0,
+      "columnas": [],
+      "bytes": 0,
+      "sha256": "",
+      "ok": false,
+      "motivo": "una lista vacía es legítima (sin avisos vigentes): `_forma` la rechazaría y el CI se pondría rojo por buen tiempo, un rojo del clima y no de la fuente. La forma la fija `tests/test_inumet_avisos.py`"
     },
     {
       "lector": "limites",
@@ -178,7 +469,7 @@
         "poligonos"
       ],
       "bytes": 4709102,
-      "sha256": "f534e3110e003be9556322c178f2af18a94541eed30277d10f035bd697015a34",
+      "sha256": "d2908d43c24366a8f5e6693a8a941100ab980199bc3c676a41a22fad9dbb2ba5",
       "ok": true,
       "motivo": ""
     },
@@ -201,8 +492,17 @@
       "motivo": "necesita un slug de indicador"
     },
     {
+      "lector": "ose",
+      "filas": 0,
+      "columnas": [],
+      "bytes": 0,
+      "sha256": "",
+      "ok": false,
+      "motivo": "son 122 MB y el dataset se actualiza una vez al año: la señal de cambio sale gratis de `ose.recursos_vigentes()` (tamaño y last_modified que declara CKAN) y de `ose.hace_falta_bajar()`; la forma la fija el test `red` de `test_ose.py`"
+    },
+    {
       "lector": "parlamento",
-      "filas": 508,
+      "filas": 569,
       "columnas": [
         "fecha",
         "asunto",
@@ -210,8 +510,42 @@
         "titulo",
         "tipo"
       ],
-      "bytes": 81544,
-      "sha256": "34a2c3e12b05153d8c9116745aa5f3acc60d1ab0a2004f15ba7915267813b79a",
+      "bytes": 93774,
+      "sha256": "230146bb4125f21f649ed538ec08b5fbd4b73d58be933b8d2fe93436b0fcf3dc",
+      "ok": true,
+      "motivo": ""
+    },
+    {
+      "lector": "parlamento_comisiones",
+      "filas": 10,
+      "columnas": [
+        "fecha",
+        "acta",
+        "version_taquigrafica",
+        "asuntos",
+        "entrados",
+        "temas"
+      ],
+      "bytes": 58765,
+      "sha256": "70102ff5d951c143cadb7bce386dd128b213680c289891262beece6df59f8ccf",
+      "ok": true,
+      "motivo": ""
+    },
+    {
+      "lector": "rupe",
+      "filas": 118749,
+      "columnas": [
+        "_id",
+        "pais_prov",
+        "identificacion_prov",
+        "denominacion_social_prov",
+        "domicilio_fiscal",
+        "localidad_prov",
+        "departamento_prov",
+        "estado_prov"
+      ],
+      "bytes": 176,
+      "sha256": "c9cde3ab6bc604ad2a33ca00464516e564e27f6d7cd9888efe4601f6df5bcaba",
       "ok": true,
       "motivo": ""
     },
@@ -262,8 +596,23 @@
       "motivo": "no lee una fuente: cuenta semanas ISO"
     },
     {
+      "lector": "senaclaft_pep",
+      "filas": 5595,
+      "columnas": [
+        "_id",
+        "CI",
+        "NOMBRE",
+        "CARGO",
+        "ORGANISMO"
+      ],
+      "bytes": 74,
+      "sha256": "431b2add20d1d01bc2f29a4711c52c91ef9c6bd6917409fd9c7193a9c26469ba",
+      "ok": true,
+      "motivo": ""
+    },
+    {
       "lector": "ursea",
-      "filas": 580,
+      "filas": 590,
       "columnas": [
         "inicio",
         "fin",
@@ -274,8 +623,8 @@
         "sin_impuestos_con_agro",
         "con_impuestos"
       ],
-      "bytes": 49106270,
-      "sha256": "45843cc6dcf7717290bc2d40ffe9e40bb739167234344ef7acce288c5371a083",
+      "bytes": 776867,
+      "sha256": "40e0d3cddfac09d1056f22bf200f2e990e7e064d5685f24a80f4bd97ddf8972c",
       "ok": true,
       "motivo": ""
     }

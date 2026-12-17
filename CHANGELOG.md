@@ -1,5 +1,47 @@
 # Cambios
 
+## Sin publicar
+
+- `registro`: un lector se declara en su propio módulo (`REGISTRO`, y `verificar_fuente` o
+  `SIN_VERIFICAR`) y entra solo al manifiesto, al informe semanal y a `python -m uydatos`. Medido el
+  17/12/2026: un lector nuevo tocaba cinco archivos centrales y dos lectores en paralelo chocaban en
+  los cinco. `fuentes.FUENTES`, `verificar.VERIFICAR`, `verificar.PENDIENTES` y `LECTORES` conservan
+  nombre y forma; las tablas centrales siguen valiendo para los lectores sin migrar. Migrados de
+  prueba: `ancap`, `ibge` y `semanas`. Ver `docs/plantilla-lector.md`, punto 8.
+- `opp_fdi` rechaza una alícuota «NaN» o «Infinity», que `float()` aceptaba.
+- `ose_consumo`: consumo de agua potable en m3 y conexiones de agua y saneamiento por departamento y
+  tarifa, de los tres datasets del CKAN propio de OSE (consumo de 2017-01 a 2026-11; conexiones de
+  2019-01 a 2026-11), con sus metadatos oficiales de unidad y significado de cada conteo. Medido el
+  17/12/2026: el consumo trae siete valores negativos y dos ceros; las conexiones agregan la tarifa
+  «Otros»; saneamiento no publica Montevideo; «fecha_foto» es el día de extracción, no el mes de
+  referencia. Ver `docs/2026-12-17-ose-consumo.md`.
+
+## 0.22.14 - 2026-12-14
+
+- `arce_adjudicaciones`: las adjudicaciones del año en curso, que el archivo anual de `compras` no trae
+  hasta que el año termina (no hay «Compras 2026»; en 2025 faltan cinco intendencias). Lee el RSS de
+  publicaciones de adjudicación por `inciso` y rango de fechas, la página de detalle de cada compra
+  (estado, monto total, participantes e ítems con adjudicatario, cantidad y unidad) y la lista de incisos.
+  Medido el 14/12/2026: el RSS corta en 1.000 sin avisar, una vigilancia figura por $ 361,45 que es
+  1,00 HORA, y un proveedor extranjero no trae RUT. Ver `docs/2026-12-14-arce-adjudicaciones.md`.
+- `opp_fdi`: la cartera de proyectos del Fondo de Desarrollo del Interior por departamento y año, del
+  tablero de ejecución de la OPP (código, nombre, categoría, estado, financiamiento, certificado, saldo y
+  certificaciones por mes). No hay dataset en el catálogo. Medido el 14/12/2026: 239 proyectos en 2026;
+  un departamento o año sin datos devuelve una página válida con todo en 0 y se rechaza; un mes que no
+  terminó cuando se bajó la copia viene en 0 y se devuelve `None`: cuenta la fecha de la copia en hora de
+  Montevideo, no la de quien lee, así que la misma copia se lee igual en enero. Se validan las cabeceras
+  completas: certificado y saldo cruzados se rechazan. Ver `docs/2026-12-14-opp-fdi.md`.
+
+## 0.22.13 - 2026-12-14
+
+- `ideuy.misma_calle` ya no acepta una calle por compartir una sola palabra ("JULIO DELGADO" por
+  "18 DE JULIO"): las palabras de una tienen que estar todas en la otra y, si la calle pedida tiene
+  fecha, el día coincide y la respuesta no trae palabras de más. Una respuesta más corta ("JULIO" por
+  "Julio Delgado") se sigue aceptando.
+- `geocodificar` avisa cuando, sin `localidad`, las respuestas v0 de la calidad elegida caen en varias
+  localidades. No es una comprobación completa: que no avise no garantiza que la dirección sea única, y
+  una esquina resuelta por v1 no se revisa (#61).
+
 ## 0.22.12 - 2026-12-13
 
 - **`parlamento_comisiones`:** las comisiones de Senado y Diputados: citaciones por rango (con las anuladas

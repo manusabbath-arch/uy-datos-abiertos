@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import red
+from uydatos import red, registro
 from uydatos.errores import DatosInvalidos
 
 URL = "https://apisidra.ibge.gov.br/values/t/1737/n1/all/v/2266/p/all"
@@ -70,6 +70,22 @@ def _pedido():
 def descargar(destino: Path) -> Path:
     """Baja la serie completa a `destino`. **Única función que sale a la red.**"""
     return red.bajar(URL, destino)
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "ibge",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-10-17",
+    "trampa": "La tabla trae varias variables; una variación leída como índice no da error.",
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """El adaptador del informe semanal (`uydatos.verificar`): baja la serie y devuelve su forma."""
+    ruta = descargar(d / "ipca.csv")
+    return {"ruta": ruta, **registro.forma(leer(ruta))}
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

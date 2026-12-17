@@ -1,0 +1,154 @@
+# uydatos
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/assets/banner-en-dark.svg" />
+  <img alt="uydatos: strict public-data readers, in pure Python" src="https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/assets/banner-en-light.svg" width="100%" />
+</picture>
+
+[![tests](https://github.com/manusabbath-arch/uy-datos-abiertos/actions/workflows/tests.yml/badge.svg)](https://github.com/manusabbath-arch/uy-datos-abiertos/actions/workflows/tests.yml)
+[![PyPI](https://img.shields.io/badge/PyPI-uydatos-1F6FB2)](https://pypi.org/project/uydatos/)
+[![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+**46 readers** · [Modules](#modules) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+
+[Español](README.md) · **English**
+
+</div>
+
+**Strict** readers for public data from Uruguay and the region, in pure Python (no dependencies).
+
+There is a single idea behind them: **reject instead of fixing**. Every source here has at least
+one trap that raises no error and produces a believable but false series: an error response saved as
+if it were a month with no data, columns with swapped names, a file that stacks publications
+instead of being a series, an API that keeps serving discontinued indices. Each reader knows the
+traps of its source, documents them and raises an exception with the reason.
+
+## Modules
+
+| Module | Source | What it brings | The main trap |
+|---|---|---|---|
+| `uydatos.bcu` | Central Bank of Uruguay (SOAP web service) | Dollar, Indexed Unit, Argentine peso, real | An error response is stored anyway and looks like a month with no quote. |
+| `uydatos.ancap` | ANCAP, open data catalogue | Maximum retail fuel price | The `Unidad` and `Valor` columns are swapped, and the file stacks publications. |
+| `uydatos.ancap_ventas` | ANCAP, open data catalogue | Fuel sales volume by market, product and month: the market denominator | The `Unidad` column **mixes thousands of m³ with tonnes**, and the file is a rolling five-year window with gaps in the middle, not only at the end. |
+| `uydatos.inia` | INIA, Salto Grande station | Daily rain and temperatures since 1970, normals and anomalies | The day runs 9:00 to 9:00; a gap is null, not zero. |
+| `uydatos.inumet` | INUMET, national network | Hourly observations of temperature, rain, humidity, wind and pressure at seven national stations | The `estacion_id` column carries the name and **can carry a server error message**; the time is UTC, not local. |
+| `uydatos.ina` | INA (Argentina), INFORM alert system (`alerta.ina.gob.ar`) | Level and flow of the Uruguay River on the Prefecture scales (Salto Grande upstream/downstream and Concordia, since 1931), with upload date | The id is the **series**, not the station: by name you can read station 283 "CONCORDIA (DNCPVN-61…)", which is in Brazil. The API does not validate the range (200 with an empty body) and does not declare the unit; Concordia's flow (928) runs 3.5 months late and the cache chain serves old versions on the first query of the day. |
+| `uydatos.dinagua` | DINAGUA, Hydrological Observatory (`ambiente.gub.uy/dinagua-obh/api`) | Level and flow of 106 river stations across the country (Negro, Santa Lucía, Cuareim, Yí, Laguna Merín...) from six providers, and OSE's reserves; about 6 days | **One station arrives split into one-day pieces that repeat** (662 series are 106 stations; 3 of 803 readings repeated with a different value). `-999.0` means no data, not a level. Height **is not comparable between stations** (the zero changes) and none is called "río Negro": they are searched by place. |
+| `uydatos.inumet_avisos` | INUMET, `inumet.gub.uy/tiempo/avisos` | Current weather warnings (site JSON, no history) | The text is escaped twice and `&nbsp;` acts as a paragraph separator; `active` is text; `due_date` has no time. An empty list does not prove calm: it is what the site publishes. No zones or colours are inferred. |
+| `uydatos.diea_tierra` | MGAP-DIEA, "Land price" series (open data catalogue) | Farm sales and leases of 10 hectares or more by department and semester, with USD amount, area and contracts | The sales CSV does not carry the department and splits decimals; semester 999 means no data; a missing row is not a zero |
+| `uydatos.bps_valores` | BPS, historical values (`bps.gub.uy`) | National minimum wage, BPC, BFC and UR month by month since 1992 | A year with no data returns the current table with no error; the server responds gzip without being asked; before 1993 the values are in `N$` |
+| `uydatos.bps_observatorio` | BPS, "BPS en Cifras" Observatory (JSON API) | Menu, panels and indicators (pensions, contributors) of the dashboard | Of the 118 blocks in the panels only 16 return data and the rest list an empty array; `pagina` does not always paginate; the values in `datos` are heterogeneous and are not converted |
+| `uydatos.dgi_vencimientos` | DGI, general due-date calendar (`gub.uy/direccion-general-impositiva`) | The dates of each obligation for the year (CEDE, NO CEDE and by tax) with the resolution of each extension | The month is in the column and the `data-title` is offset; the asterisk restarts at each ordinal; no update date |
+| `uydatos.dgi_tasas` | DGI, monthly interest rates (`gub.uy/direccion-general-impositiva`) | Late payment (Art. 94), payment facilities (Art. 33) and reduced, month by month for the current year | The table carries the whole year in advance; the period comes from the validity "01 al 31.01.2026"; the value is a percentage with a comma; history is only in the `.ods` files |
+| `uydatos.impo_valores` | IMPO, `impo.com.uy/valores` | UR, URA and CRA month by month since 1974, with their decrees | The HTML leaves cells unclosed, there are 9 typos from the source, before 1993 the values are in `N$` and the CRA does not always come from the CPI |
+| `uydatos.impo_normas` | IMPO, open data JSON | The official text of a norm by type, year and number, with its articles | A non-existent number answers `200` with HTML (not 404), the JSON is `ISO-8859-1` and text search does not exist as JSON: `/bases/search` redirects to Google CSE and `/bases` is HTML |
+| `uydatos.inac_hacienda` | INAC, monthly cattle price series (site XLSX) | Prices for steer, cow, heifer and sheep in USD per kilo, month by month since 1998 | The Date column does not match Year and Month; the month comes as `Set` and `set`; "en pie" and "en 4ta balanza" are not comparable |
+| `uydatos.inale_leche` | INALE, plant delivery and milk composition (site XLS) | Litres, kilos of solids, fat and protein of milk delivered to plants, month by month since 2002 | The URL changes every month; solids are a calculation; part of the series is estimated and does not say which months |
+| `uydatos.inia_grilla` | INIA-GRAS, water balance grid (open data catalogue) | IBH, ANR and PAD per 30 km cell, by decade and month, since 2000 | The "ANR 2022" resource downloads the PAD file; 2003's IBH comes empty; the format changes between years; it is a model and there are no drought thresholds |
+| `uydatos.ine_icc` | INE, Construction Cost Index spreadsheet (`www5.ine.gub.uy`) | The general ICCV, with public and private shares, month by month (the public series since 1976), base June 2023 = 100 | The long series is not the general index; there is an official version and one recalculated by the arbitration award; 2017 months were corrected |
+| `uydatos.ine_ims` | INE, Wage Index spreadsheet (`www5.ine.gub.uy`) | The nominal IMS month by month since 1968, base July 2008 = 100 | It is an `.xls` with Excel serial dates; the last months come rounded; it does not discount inflation |
+| `uydatos.ine_ipc` | INE, CPI spreadsheet (`www5.ine.gub.uy`) | National CPI month by month since 1937, base October 2022 = 100 | A missing month breaks the ratios and is rejected; the catalogue's mirrors are frozen |
+| `uydatos.ine_ech` | INE, ECH spreadsheet (`www5.ine.gub.uy`) | Unemployment rate by geographic area (whole country, Montevideo, interior and two locality sizes), monthly, quarterly and annual, since 2006 | The sheet declares 16,384 columns and reading it without a bound asks for 1.8 GB; the three frequencies are stacked and the quarter is not recomputed from the rounded months; 22 revision notes |
+| `uydatos.salto_grande` | Salto Grande Mixed Technical Commission (SOAP) | Hydrometeorological stations in the Uruguay River basin | The SOAP encoded array is called `item`: searching for `Estacion` gives an empty list with no error. |
+| `uydatos.indec` | data.gob.ar series API | Argentina's national CPI, base Dec-2016 | The API keeps serving bases 2003 and 2008, discontinued. |
+| `uydatos.ibge` | IBGE SIDRA API | Brazil's IPCA, index number | The table carries several variables; a variation read as an index raises no error. |
+| `uydatos.compras` | ARCE (OCDS 1.1) | State awards since 2002: agency, items, quantity, price, unit, currency, procurement method; reference prices by product | **A single item is 77% of what was awarded in pesos in 2024** (and another 53% in 2025), with an impossible quantity × price. The total is quantity × price; tenders and cancellations are mixed in; the ZIP changes structure between years. **Two out of three awards carry no procurement method**, and the same product is declared in different units (a "box" of gloves at $0.14). Five municipalities do not appear as buyers in 2025. |
+| `uydatos.ursea` | URSEA and ANCAP, open data catalogue | Fuel import parity price (PPI), its breakdown from FOB, and ANCAP's ex-plant price, compared month by month | It compares **tax-free against tax-free**; a window's PPI applies the following month; ANCAP's ex-plant file is an accumulated log with three date formats and 93 contradictory pairs (all gases); one PPI window ends before it starts; the "PPI to final consumer" resource was overwritten with another file. |
+| `uydatos.parlamento` | Parliament of Uruguay | Senate and Chamber attendance by legislature (since 2005), bills introduced (since 1985), enacted laws, **information requests from the Chamber** (one by one, with their status) and the roster | There are 3 to 4 times more people than seats (the substitutes): a ranking without a minimum number of citations says nothing. There is no person identifier, so homonyms cannot be told apart. Every resource is called `csv`. |
+| `uydatos.elecciones` | Electoral Court | Results by polling station (totals, votes by party, circuit plan) for the 2024 national election, the 2024 runoff and the 2025 departmental elections | Observed votes are not in each station: they are counted in **special stations** with no registered voters or locality. Adding everything gives the final figure; a map by locality never matches the total. |
+| `uydatos.ose` | OSE, its own CKAN (`datos.ose.com.uy`) | Drinking-water quality by locality and quarter: coliforms, E. coli, pH, turbidity, colour and odour, 2017-Q1 to 2025-Q4 complete | **The decimal separator splits by locality**: 35,062 of the 35,070 pH values with a dot are from Montevideo, and a reader that assumes only one loses 26% with no error. 93.7% of colour values are detection limits (`<5`), four rows carry the sign the wrong way round (`>0.2`) and pH reaches **251.0** on a 0 to 14 scale. |
+| `uydatos.parlamento_comisiones` | Parliament, open data and committee pages | When each committee meets and with what agenda, what it has under study, its email and what was recorded in each minute | Who was received is not in the export: it is in the HTML, as free text. A cancelled hearing stays in the list |
+| `uydatos.arce_llamados` | ARCE, government purchasing RSS | Current tenders with their deadline, the one closing first at the top, for the whole State or one office | The deadline is written inside the description, with HTML entities; a non-existent office answers with an empty RSS |
+| `uydatos.rupe` | ARCE (RUPE), open data catalogue | Whether a RUT or an ID is in the supplier registry, and with what status | Identification goes in digits only: with dots the filter returns zero rows. The current one is the highest month by resource name |
+| `uydatos.senaclaft_pep` | SENACLAFT, open data catalogue | Whether an ID is on the Politically Exposed Persons list, and with what position | ID in digits only: with dots and a dash it returns zero rows, which reads as "not a PEP" |
+| `uydatos.sanciones` | Consumer Defence (SIPC), open data catalogue | Sanctions applied to companies by Consumer Defence | The resource name is not the file name and the `rut` comes padded. Since 2026-11, **1,738 of 1,835 RUTs come in scientific notation** (Excel lost digits): they are returned as `None`, never rebuilt. |
+| `uydatos.limites` | INE, via IDE and MIDES (WFS) | The 19 departments and 652 localities, with 2023 population and dwellings, and which one a point falls in | There are 20 department polygons: one is the **disputed border** with Brazil, with Artigas's code. Without `srsName=EPSG:4326` the layer arrives in metres and no point falls inside. |
+| `uydatos.capas` | DINAGUA, Environment, MTOP and PMB (WFS) | Basins (5 levels), protected areas, beaches, resort plans, navigable waters, lagoons and irregular settlements | The "balnearios" layer is **1,110 plans of 206 resorts** and carries owners' names, which are not requested. The settlements are a **2014** snapshot. |
+| `uydatos.censo` | INE, 2023 Census tables (XLSX) | Official population by department (table 12) and by locality (table 13), weighted data | The cartographic layer carries another figure for the same locality (Salto: 112,527 here, 114,043 in the layer), and the localities of a department do not add up to its row in table 12. |
+| `uydatos.ideuy` | IDE.uy (direcciones.ide.uy) | Coordinates of an address or corner, with their quality | For what it cannot find it returns the town centre, a neighbouring door or another street, with no error. |
+| `uydatos.rut` | Offline | Check digit of RUT and ID | Excel turns the RUT into a float and eats the leading zero. |
+| `uydatos.semanas` | Offline | ISO 8601 weeks (`W41`) | 2027-01-01 is `2026-W53`. |
+| `uydatos.feriados` | Offline (laws in IMPO) | National holidays (paid, working, moved) and business days | 2027-05-18 is a Tuesday: the holiday is observed on Monday the 17th. "Business day" has two definitions and both are returned. |
+| `uydatos.catalogo` | catalogodatos.gub.uy (CKAN) | Current URLs of a dataset's resources | Download URLs change when the agency re-uploads a file. |
+| `uydatos.observatorio` | MIDES, Social Observatory on gub.uy | The 1,264 live social indicators (poverty, employment, education, housing...), with their sheet: unit, source and calculation | **The catalogue's copy stayed in 2019**; the live page reaches 2024. Two number formats (older pages use a decimal dot and are rejected), `-` and `.` mean "no data", "Total" rows are mixed in and department maps show a single year. |
+| `uydatos.mides` | MIDES, open data catalogue | The 1,869 indicators of the organisation, all with the same shape: free dimension and `year, value` at the end | The CSV comes in **cp1252**, not UTF-8: reading it wrong turns `ñ` into garbage and does not fail. |
+| `uydatos.hojas` | The file you give it (optional: `openpyxl` and `xlrd`) | The rows of an XLSX or XLS spreadsheet, with values already typed | The `formato` the catalogue declares lies: **23 of 24** "XLS" resources are XLSX. The engine comes from the file signature, not from the metadata. |
+
+## Install
+
+```sh
+pip install uydatos
+```
+
+Requires Python 3.10 or later. The base package **has no dependencies**; reading spreadsheets needs
+the extra:
+
+```sh
+pip install "uydatos[hojas]"
+```
+
+## Usage
+
+Every module separates **download** (the only function that goes online) from **read** (which works
+on the file on disk). That way what was downloaded stays exactly as it came, and what is read can be
+verified again.
+
+```python
+from pathlib import Path
+from uydatos import bcu
+
+bcu.descargar(9800, "2025-01", "2026-09", Path("datos/bcu"))   # one XML per month
+ui = bcu.leer_serie(Path("datos/bcu"), 9800)                    # {date: value}
+
+ui_mensual = {f["mes"]: f["promedio"] for f in bcu.promedio_mensual(ui)}
+bcu.a_pesos_de({"2025-01": 1000.0}, base="2026-09", ui=ui_mensual)  # constant pesos
+```
+
+```python
+from uydatos.rut import validar_rut, validar_ci
+
+validar_rut(12345678919.0)  # ('dv_ok_estructura_rara', '012345678919'): Excel had eaten the 0
+validar_ci("1.234.567-2")    # ('valido', '12345672')
+validar_ci("1.234.567-3")    # ('dv_no_valida', '12345673')
+```
+
+From the command line, every reader ships `bajar` plus a read or summary command: [the full
+list](docs/cli.md) (in Spanish).
+
+## What these readers refuse to do
+
+- **Fill gaps.** A weekend with no quote returns `None`, unless the last business day is explicitly
+  requested (`hacia_atras=True`), and even then it does not jump more than a week.
+- **Turn an index into inflation.** That is an analysis decision, not a reading.
+- **Invent units** the source does not declare.
+- **Choose for you** which quote applies to a fiscal weekend.
+
+## Demos
+
+Four complete walkthroughs — an IPC adjustment, purchase prices, the river level and water's
+decimal separator — that show the copy, its seal and a rejection case: see
+[`demos/`](demos/README.md) (in Spanish).
+
+## Personal data
+
+`uydatos.sanciones` returns `razon_social` and `rut` of legal entities and, in some cases, of natural
+persons: the file is public and sits in the open catalogue, but **what gets versioned and what gets
+cross-referenced is not decided by the reader**. The repository does not publish that data.
+
+## Tests
+
+Offline, with test files: `pytest`. Against the real sources: `pytest -m red`. Once a week,
+`uydatos.verificar` reports which source stopped reading or changed columns.
+[How to run them and what each one measures](docs/tests.md) (in Spanish).
+
+## Data
+
+This repository publishes **code**, not data. Each source has its own terms of use; data from
+Uruguayan catalogues is published under Uruguay's Open Data Licence.
+
+## License
+
+MIT. Use it, adapt it and share it; just keep the attribution notice.
