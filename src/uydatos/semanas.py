@@ -17,6 +17,18 @@ import re
 from dataclasses import dataclass
 from datetime import date, timedelta
 
+from uydatos import registro
+
+REGISTRO: registro.Fuente = {
+    "lector": "semanas",
+    "tipo": "offline",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-10-17",
+    "trampa": "El 01/01/2027 es la 2026-W53.",
+}
+SIN_VERIFICAR = "no lee una fuente: cuenta semanas ISO"
+
 
 @dataclass(frozen=True, order=True)
 class Semana:
