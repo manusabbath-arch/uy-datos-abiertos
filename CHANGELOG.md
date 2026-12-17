@@ -10,6 +10,8 @@
   `package_show`: `odc-uy` en catalogodatos.gub.uy y `dag-uy` en el CKAN propio de OSE; el sello repite
   el identificador que da cada portal. Los otros diez lectores del catálogo no arman sello, y de los
   trece que sellan fuera del catálogo (INE, IMPO, DGI, BPS, DINAGUA y otros) no se midió la licencia.
+- docs/2026-12-17-im-medicion.md: lo medido en las fuentes de la Intendencia de Montevideo antes de escribir sus lectores (columnas, codificación, huecos, soporte de Range) y diez correcciones a los issues que las describían.
+
 - `red.bajar` retoma una bajada cortada desde el byte recibido (`Range` + `If-Range` con el ETag o
   Last-Modified de la primera respuesta) en vez de empezar de cero. Si el servidor ignora el `Range`, o el
   archivo cambió entre intentos, rebaja entero; un 206 que no empieza donde quedó el parcial se descarta. Un
