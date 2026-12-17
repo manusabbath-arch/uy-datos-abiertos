@@ -62,6 +62,7 @@ from uydatos import (
     inumet,
     limites,
     opp_fdi,
+    ose_consumo,
     parlamento,
     parlamento_comisiones,
     red,
@@ -232,6 +233,21 @@ def _de_opp_fdi(d: Path) -> dict:
     # Maldonado, el año de hace dos meses: en enero, el año nuevo puede devolver la página vacía.
     ruta = opp_fdi.descargar(d / "fdi.html", 29, (date.today() - timedelta(days=60)).year)
     return {"ruta": ruta, **_forma(opp_fdi.leer(ruta)["proyectos"])}
+
+
+def _de_ose_consumo(d: Path) -> dict:
+    """Baja los tres CSV y sus tres metadatos, y valida las tres formas y los tres metadatos.
+
+    La forma que se informa es la del consumo (9.044 filas el 17/12/2026); el sello es del conjunto de
+    seis archivos, así que un cambio en conexiones o en un metadato también mueve el sha256.
+    """
+    rutas = ose_consumo.descargar(d)
+    consumo = ose_consumo.leer_consumo(rutas["consumo"])
+    ose_consumo.leer_conexiones(rutas["agua"])
+    ose_consumo.leer_conexiones(rutas["saneamiento"])
+    for area in ("consumo", "agua", "saneamiento"):
+        ose_consumo.leer_metadatos(area, rutas[f"{area}_metadatos"])
+    return {"ruta": d, **_forma(consumo)}
 
 
 def _de_arce_llamados(d: Path) -> dict:
@@ -410,6 +426,7 @@ VERIFICAR: dict[str, Callable[[Path], dict]] = {
     "arce_adjudicaciones": _de_arce_adjudicaciones,
     "arce_llamados": _de_arce_llamados,
     "opp_fdi": _de_opp_fdi,
+    "ose_consumo": _de_ose_consumo,
     "parlamento_comisiones": _de_parlamento_comisiones,
     "rupe": _de_rupe,
     "senaclaft_pep": _de_senaclaft_pep,

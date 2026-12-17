@@ -446,6 +446,22 @@ FUENTES: dict[str, Fuente] = {
             "una misma muestra aparece con más de un laboratorio."
         ),
     },
+    "ose_consumo": {
+        "lector": "ose_consumo",
+        "tipo": "catalogo",
+        # Los tres datasets viven en el CKAN propio de OSE, no en catalogodatos.gub.uy: `deriva()`
+        # consulta el catálogo nacional y no los encontraría. Quedan sin datasets a propósito, como
+        # `ose`; los vigila el test `red` de `test_ose_consumo.py`, que le pregunta a su CKAN por los
+        # seis nombres de archivo.
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-17",
+        "trampa": (
+            "Siete consumos negativos y dos ceros; las conexiones traen una quinta tarifa «Otros»; "
+            "saneamiento no publica Montevideo; faltan combinaciones mes × departamento × tarifa y "
+            "«fecha_foto» es el día de extracción, no el mes."
+        ),
+    },
     "parlamento": {
         "lector": "parlamento",
         "tipo": "catalogo",
