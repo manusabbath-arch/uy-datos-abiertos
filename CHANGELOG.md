@@ -2,6 +2,14 @@
 
 ## Sin publicar
 
+- `procedencia`: el sello lleva `proveedor`, `licencia` y `modificaciones`, la nota de origen que pide
+  la Licencia de Datos Abiertos - Uruguay (versión 0.1). Son argumentos opcionales de `sello()` y
+  quedan en `None` si no se declaran; `como_linea` los nombra solo cuando están. Los declaran los seis
+  lectores del catálogo que sellan: `diea_tierra` (MGAP), `inia_grilla` (INIA), `mides` (que suma
+  `mides.sello()`), `ose_reservas`, `ose` y `ose_consumo` (OSE). Medido el 17/12/2026 con
+  `package_show`: `odc-uy` en catalogodatos.gub.uy y `dag-uy` en el CKAN propio de OSE; el sello repite
+  el identificador que da cada portal. Los otros diez lectores del catálogo no arman sello, y de los
+  trece que sellan fuera del catálogo (INE, IMPO, DGI, BPS, DINAGUA y otros) no se midió la licencia.
 - `red.bajar` retoma una bajada cortada desde el byte recibido (`Range` + `If-Range` con el ETag o
   Last-Modified de la primera respuesta) en vez de empezar de cero. Si el servidor ignora el `Range`, o el
   archivo cambió entre intentos, rebaja entero; un 206 que no empieza donde quedó el parcial se descarta. Un

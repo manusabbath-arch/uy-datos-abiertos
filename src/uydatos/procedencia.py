@@ -14,7 +14,14 @@ from typing import Optional, TypedDict
 
 
 class Sello(TypedDict):
-    """Lo que hay que poder citar de un numero: quien lo publica y de cuando es la copia."""
+    """Lo que hay que poder citar de un numero: quien lo publica y de cuando es la copia.
+
+    `proveedor`, `licencia` y `modificaciones` son la nota de origen que pide la Licencia de Datos
+    Abiertos - Uruguay (version 0.1): el nombre del proveedor, la referencia a la licencia, y los
+    cambios hechos al dato. El conjunto ya va en `fuente` y `url`. Los tres son `None` mientras
+    quien arma el sello no los declare: una licencia supuesta es peor que una sin declarar, y no
+    todas las fuentes publican bajo la misma (el catalogo admite `notspecified` y `other`).
+    """
 
     fuente: str
     url: Optional[str]
@@ -22,6 +29,9 @@ class Sello(TypedDict):
     sha256: Optional[str]
     bytes: Optional[int]
     filas: Optional[int]
+    proveedor: Optional[str]
+    licencia: Optional[str]  # el identificador que da la fuente (`odc-uy`) o la URL de sus terminos
+    modificaciones: Optional[str]  # que se le hizo al dato antes de devolverlo: un promedio, otra unidad
 
 
 def sha256(ruta: Path) -> str:
@@ -40,11 +50,15 @@ def sello(
     url: Optional[str] = None,
     filas: Optional[int] = None,
     bajado: Optional[datetime] = None,
+    proveedor: Optional[str] = None,
+    licencia: Optional[str] = None,
+    modificaciones: Optional[str] = None,
 ) -> Sello:
     """Arma el sello. Con `ruta`, el sha256 y la fecha salen del archivo; `bajado` los puede pisar.
 
     Una `ruta` que no existe se rechaza: un sello sin sha256 de un archivo que se dijo tener no es un
     sello, es una cita sin respaldo."""
+    origen = {"proveedor": proveedor, "licencia": licencia, "modificaciones": modificaciones}
     if ruta is not None:
         p = Path(ruta)
         if not p.is_file():
@@ -57,6 +71,7 @@ def sello(
             "sha256": sha256(p),
             "bytes": p.stat().st_size,
             "filas": filas,
+            **origen,
         }
     return {
         "fuente": fuente,
@@ -65,6 +80,7 @@ def sello(
         "sha256": None,
         "bytes": None,
         "filas": filas,
+        **origen,
     }
 
 
@@ -81,4 +97,8 @@ def como_linea(s: Sello) -> str:
         partes.append(f"{s['bytes']:,} bytes".replace(",", "."))
     if s["url"]:
         partes.append(s["url"])
+    # con `.get`: un sello guardado antes de que existieran estos campos se sigue pudiendo imprimir
+    for clave, rotulo in (("proveedor", "proveedor"), ("licencia", "licencia"), ("modificaciones", "modificado")):
+        if s.get(clave):
+            partes.append(f"{rotulo}: {s[clave]}")
     return " · ".join(partes)

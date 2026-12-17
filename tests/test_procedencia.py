@@ -46,3 +46,50 @@ class TestSello:
         ruta.write_bytes(b"1")
         linea = procedencia.como_linea(procedencia.sello("BCU", ruta=ruta, filas=332070))
         assert "BCU" in linea and "332.070 filas" in linea and "sha256:" in linea
+
+
+class TestNotaDeOrigen:
+    """La Licencia de Datos Abiertos - Uruguay pide citar al proveedor, la licencia y el conjunto, y
+    mencionar las modificaciones. El conjunto ya iba en `fuente` y `url`; lo demas no tenia lugar."""
+
+    def test_el_sello_lleva_proveedor_licencia_y_modificaciones(self, tmp_path):
+        ruta = tmp_path / "x.csv"
+        ruta.write_bytes(b"1")
+        s = procedencia.sello(
+            "ANCAP, precios de combustibles",
+            ruta=ruta,
+            proveedor="ANCAP",
+            licencia="odc-uy",
+            modificaciones="promedio mensual de los precios diarios",
+        )
+        assert s["proveedor"] == "ANCAP"
+        assert s["licencia"] == "odc-uy"
+        assert s["modificaciones"] == "promedio mensual de los precios diarios"
+
+    def test_lo_que_no_se_declara_es_none_no_un_valor_supuesto(self, tmp_path):
+        ruta = tmp_path / "x.csv"
+        ruta.write_bytes(b"1")
+        for s in (procedencia.sello("BCU", ruta=ruta), procedencia.sello("IDE.uy", url="https://ejemplo.uy")):
+            assert s["proveedor"] is None and s["licencia"] is None and s["modificaciones"] is None
+
+    def test_tambien_viajan_en_un_sello_sin_archivo(self):
+        s = procedencia.sello("IDE.uy", url="https://ejemplo.uy", proveedor="IDE.uy", licencia="odc-uy")
+        assert s["proveedor"] == "IDE.uy" and s["licencia"] == "odc-uy" and s["sha256"] is None
+
+    def test_la_linea_los_nombra_si_estan(self, tmp_path):
+        ruta = tmp_path / "x.csv"
+        ruta.write_bytes(b"1")
+        linea = procedencia.como_linea(
+            procedencia.sello("precios", ruta=ruta, proveedor="ANCAP", licencia="odc-uy", modificaciones="promedio")
+        )
+        assert "proveedor: ANCAP" in linea and "licencia: odc-uy" in linea and "modificado: promedio" in linea
+
+    def test_la_linea_de_un_sello_sin_declarar_no_cambia(self, tmp_path):
+        ruta = tmp_path / "x.csv"
+        ruta.write_bytes(b"1")
+        linea = procedencia.como_linea(procedencia.sello("BCU", ruta=ruta, filas=3))
+        assert "proveedor" not in linea and "licencia" not in linea and "modificado" not in linea
+
+    def test_un_sello_armado_antes_de_estos_campos_se_sigue_pudiendo_imprimir(self):
+        viejo = {"fuente": "BCU", "url": None, "bajado": None, "sha256": None, "bytes": None, "filas": 3}
+        assert procedencia.como_linea(viejo) == "BCU · 3 filas"

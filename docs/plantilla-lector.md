@@ -57,6 +57,13 @@ La regla de fondo: **rechazar el archivo entero solo cuando el defecto cambia el
 
 - Toda funcion publica que devuelve un numero cierra con el sello de `uydatos.procedencia`: fuente,
   fecha de la copia, sha256 y filas.
+- El sello declara la **nota de origen** cuando se midio: `proveedor` (el organismo), `licencia` (el
+  identificador que da la fuente, o la URL de sus terminos) y `modificaciones` (que se le hizo al
+  dato: un promedio, otra unidad). Lo que no se midio queda en `None`; no se supone una licencia.
+
+Motivo: la Licencia de Datos Abiertos - Uruguay (version 0.1) pide citar al proveedor, la licencia y
+el conjunto, y mencionar los cambios. Medido el 2026-12-17 con `package_show`: los 30 conjuntos del
+catalogo que usan los lectores declaran `odc-uy`; de las 30 fuentes de tipo `url` no se midio ninguna.
 - El resumen declara los **extremos por columna**: es lo que deja ver el valor imposible sin romper
   la lectura.
 

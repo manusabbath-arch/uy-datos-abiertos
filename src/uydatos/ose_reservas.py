@@ -378,6 +378,11 @@ def resumen(serie: Any) -> dict:
     }
 
 
+# La nota de origen del sello. Medido el 2026-12-17 con `package_show` en catalogodatos.gub.uy.
+PROVEEDOR = "OSE"
+LICENCIA = "odc-uy"
+
+
 def sello(area: str, ruta: Path, filas: Any = None, *, url: Optional[str] = None) -> procedencia.Sello:
     """El sello de procedencia de una copia: fuente, URL, fecha, sha256, bytes y filas.
 
@@ -395,6 +400,8 @@ def sello(area: str, ruta: Path, filas: Any = None, *, url: Optional[str] = None
         ruta=Path(ruta),
         url=url,
         filas=filas,
+        proveedor=PROVEEDOR,
+        licencia=LICENCIA,
     )
 
 

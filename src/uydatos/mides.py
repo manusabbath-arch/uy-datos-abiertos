@@ -185,6 +185,17 @@ def leer_archivo(ruta: Path) -> list[dict]:
         return filas
 
 
+# La nota de origen del sello. Medido el 2026-12-17 en catalogodatos.gub.uy: los 1.875 conjuntos de la
+# organización declaran `odc-uy` (faceta de `package_search`).
+PROVEEDOR = "MIDES"
+LICENCIA = "odc-uy"
+
+
+def sello(nombre: str, ruta: Path, *, filas: Optional[int] = None) -> procedencia.Sello:
+    """El sello de procedencia de la copia de un indicador: fuente, fecha, sha256, filas y nota de origen."""
+    return procedencia.sello(f"MIDES {nombre}", ruta=Path(ruta), filas=filas, proveedor=PROVEEDOR, licencia=LICENCIA)
+
+
 def resumen(ruta: Path) -> dict:
     """El resumen de un indicador ya bajado, con su sello. **No sale a la red.**"""
     columnas = encabezado(ruta)
@@ -192,7 +203,7 @@ def resumen(ruta: Path) -> dict:
     valores = [f["valor"] for f in filas]
     anios = sorted({f["año"] for f in filas})
     return {
-        "sello": procedencia.sello(f"MIDES {ruta.stem}", ruta=ruta, filas=len(filas)),
+        "sello": sello(ruta.stem, ruta, filas=len(filas)),
         "columnas": columnas,
         "dimensiones": dimensiones(columnas),
         "filas": len(filas),
@@ -229,7 +240,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             nombre = numero_de_indicador(args.indicador)
             destino = descargar(nombre, args.destino)
             print(f"bajado {destino}")
-            print(procedencia.como_linea(procedencia.sello(f"MIDES {nombre}", ruta=destino)))
+            print(procedencia.como_linea(sello(nombre, destino)))
         else:
             s = resumen(args.ruta)
             for clave, valor in s.items():
