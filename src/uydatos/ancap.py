@@ -32,7 +32,7 @@ import sys
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import red
+from uydatos import red, registro
 from uydatos.errores import DatosInvalidos
 
 DATASET = "ancap-precio-combustible-pe"
@@ -185,6 +185,22 @@ def descargar(destino: Path, url: Optional[str] = None) -> Path:
     republica, y una URL fija se rompe en silencio hasta que alguien la corre.
     """
     return red.bajar(url or url_vigente(), destino)
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "ancap",
+    "tipo": "catalogo",
+    "datasets": (DATASET,),
+    "recurso": NOMBRE_CSV,
+    "medido": "2026-10-17",
+    "trampa": "Las columnas Unidad y Valor vienen invertidas, y el archivo apila publicaciones.",
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """El adaptador del informe semanal (`uydatos.verificar`): baja el CSV y devuelve su forma."""
+    ruta = descargar(d / "ancap.csv")
+    return {"ruta": ruta, **registro.forma(leer_publicaciones(ruta))}
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

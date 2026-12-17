@@ -54,6 +54,7 @@ Módulos:
 - `ose`          — calidad del agua potable de OSE, de su propio CKAN: 36 trimestres de 2017 a 2025.
 - `hojas`        — hojas de cálculo XLSX y XLS, con el motor elegido por la firma del archivo.
 - `sanciones`    — sanciones a empresas de Defensa del Consumidor, con su límite de datos personales.
+- `registro`     — cada lector se declara en su módulo y las tablas se arman solas.
 - `fuentes`      — el manifiesto de las fuentes y si alguna se movió desde la última medición.
 - `revisiones`   — qué cambió entre dos copias de una fuente, y si el cambio es de dominio.
 - `verificar`    — el contrato de forma de las fuentes: filas, columnas y sha256, semana a semana.
