@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+- `red.bajar` retoma una bajada cortada desde el byte recibido (`Range` + `If-Range` con el ETag o
+  Last-Modified de la primera respuesta) en vez de empezar de cero. Si el servidor ignora el `Range`, o el
+  archivo cambió entre intentos, rebaja entero; un 206 que no empieza donde quedó el parcial se descarta. Un
+  destino que es carpeta ya falla antes de bajar nada (#57). Medido: los CKAN de la Intendencia y de OSE ignoran Range, así que ahí se rebaja entero; es parte de #36, no lo cierra.
 - `registro`: un lector se declara en su propio módulo (`REGISTRO`, y `verificar_fuente` o
   `SIN_VERIFICAR`) y entra solo al manifiesto, al informe semanal y a `python -m uydatos`. Medido el
   17/12/2026: un lector nuevo tocaba cinco archivos centrales y dos lectores en paralelo chocaban en
