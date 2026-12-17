@@ -28,7 +28,6 @@ from pathlib import Path
 from typing import Callable, Optional, Sequence
 
 from uydatos import (
-    ancap,
     ancap_ventas,
     arce_adjudicaciones,
     arce_llamados,
@@ -46,7 +45,6 @@ from uydatos import (
     elecciones,
     errores,
     fuentes,
-    ibge,
     impo_normas,
     impo_valores,
     ina,
@@ -62,10 +60,10 @@ from uydatos import (
     inumet,
     limites,
     opp_fdi,
-    ose_reservas,
     parlamento,
     parlamento_comisiones,
     red,
+    registro,
     revisiones,
     rupe,
     sanciones,
@@ -73,19 +71,9 @@ from uydatos import (
     ursea,
 )
 
-
-def _forma(filas: list[dict]) -> dict:
-    """La forma de una lista de filas. Cero filas no es una fuente sana: es una fuente vacía."""
-    if not filas:
-        raise errores.DatosInvalidos("leyó cero filas: una fuente vacía no es una fuente sana")
-    return {"filas": len(filas), "columnas": list(filas[0])}
-
-
-def _serie(serie: dict) -> dict:
-    """Una serie `{fecha: valor}` tiene la misma forma que una lista, con dos columnas."""
-    if not serie:
-        raise errores.DatosInvalidos("la serie llegó vacía")
-    return {"filas": len(serie), "columnas": ["fecha", "valor"]}
+# Viven en `registro` para que un lector que se declara en su módulo las use sin importar este.
+_forma = registro.forma
+_serie = registro.serie
 
 
 def _sha(ruta: Path) -> tuple[int, str]:
@@ -111,12 +99,8 @@ def _sha(ruta: Path) -> tuple[int, str]:
 
 # Un adaptador por fuente, con la API que esa fuente tiene. No se inventa una interfaz común: lo que
 # se unifica es la SALIDA (filas, columnas, bytes, sha256), que es lo único que se compara entre
-# semanas. Un lector nuevo agrega su adaptador o su motivo en PENDIENTES, y el test lo exige.
-
-
-def _de_ancap(d: Path) -> dict:
-    ruta = ancap.descargar(d / "ancap.csv")
-    return {"ruta": ruta, **_forma(ancap.leer_publicaciones(ruta))}
+# semanas. Un lector nuevo declara su adaptador (`verificar_fuente`) o su motivo (`SIN_VERIFICAR`) en
+# su propio módulo, y `registro` lo suma a estas tablas; el test exige que no falte ninguno.
 
 
 def _de_ancap_ventas(d: Path) -> dict:
@@ -155,11 +139,6 @@ def _de_compras(d: Path) -> dict:
 def _de_elecciones(d: Path) -> dict:
     ruta = elecciones.descargar("nacionales-2024", "totales", d / "totales.csv")
     return {"ruta": ruta, **_forma(elecciones.leer_totales(ruta))}
-
-
-def _de_ibge(d: Path) -> dict:
-    ruta = ibge.descargar(d / "ipca.csv")
-    return {"ruta": ruta, **_forma(ibge.leer(ruta))}
 
 
 def _de_ina(d: Path) -> dict:
@@ -377,14 +356,7 @@ def _de_dinagua(d: Path) -> dict:
     return {"ruta": ruta, **_forma([{"nombre": e["nombre"], "proveedor": e["proveedor"]} for e in datos["nivel"]])}
 
 
-def _de_ose_reservas(d: Path) -> dict:
-    """Las filas diarias del Sistema Metropolitano: 5.157 el 17/12/2026; cero no es una fuente sana."""
-    ruta = ose_reservas.descargar(d)["datos"]
-    return {"ruta": ruta, **_forma(ose_reservas.leer(ruta)["filas"])}
-
-
-VERIFICAR: dict[str, Callable[[Path], dict]] = {
-    "ancap": _de_ancap,
+_ADAPTADORES: dict[str, Callable[[Path], dict]] = {
     "ancap_ventas": _de_ancap_ventas,
     "bcu": _de_bcu,
     "bps_observatorio": _de_bps_observatorio,
@@ -396,7 +368,6 @@ VERIFICAR: dict[str, Callable[[Path], dict]] = {
     "diea_tierra": _de_diea,
     "dinagua": _de_dinagua,
     "elecciones": _de_elecciones,
-    "ibge": _de_ibge,
     "impo_normas": _de_impo_normas,
     "impo_valores": _de_impo,
     "ina": _de_ina,
@@ -417,14 +388,13 @@ VERIFICAR: dict[str, Callable[[Path], dict]] = {
     "arce_adjudicaciones": _de_arce_adjudicaciones,
     "arce_llamados": _de_arce_llamados,
     "opp_fdi": _de_opp_fdi,
-    "ose_reservas": _de_ose_reservas,
     "parlamento_comisiones": _de_parlamento_comisiones,
     "rupe": _de_rupe,
     "senaclaft_pep": _de_senaclaft_pep,
     "ursea": _de_ursea,
 }
 
-PENDIENTES: dict[str, str] = {
+_MOTIVOS: dict[str, str] = {
     "catalogo": "no es una fuente: se mide con `python -m uydatos.catalogo --faltantes`",
     "feriados": "no lee una fuente: calcula los feriados desde las leyes",
     "hojas": "necesita un archivo de planilla",
@@ -442,8 +412,15 @@ PENDIENTES: dict[str, str] = {
     ),
     "rut": "no lee una fuente: calcula el dígito verificador",
     "salto_grande": "necesita una estación y una variable",
-    "semanas": "no lee una fuente: cuenta semanas ISO",
 }
+
+_DECLARADOS = registro.descubrir()
+VERIFICAR: dict[str, Callable[[Path], dict]] = registro.unir(
+    _ADAPTADORES, {n: d["verificar"] for n, d in _DECLARADOS.items() if d["verificar"]}, "los adaptadores"
+)
+PENDIENTES: dict[str, str] = registro.unir(
+    _MOTIVOS, {n: d["pendiente"] for n, d in _DECLARADOS.items() if d["pendiente"]}, "los pendientes"
+)
 
 
 def verificar(lector: str, destino: Optional[Path] = None) -> dict:

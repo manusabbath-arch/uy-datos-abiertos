@@ -13,7 +13,6 @@ import sys
 from typing import Optional, Sequence
 
 from uydatos import (
-    ancap,
     ancap_ventas,
     arce_adjudicaciones,
     arce_llamados,
@@ -30,7 +29,6 @@ from uydatos import (
     dinagua,
     elecciones,
     hojas,
-    ibge,
     ideuy,
     impo_normas,
     impo_valores,
@@ -51,10 +49,10 @@ from uydatos import (
     observatorio,
     opp_fdi,
     ose,
-    ose_reservas,
     parlamento,
     parlamento_comisiones,
     red,
+    registro,
     rupe,
     salto_grande,
     sanciones,
@@ -62,8 +60,7 @@ from uydatos import (
     ursea,
 )
 
-LECTORES = {
-    "ancap": ancap,
+_CENTRALES = {
     "ancap_ventas": ancap_ventas,
     "bcu": bcu,
     "bps_observatorio": bps_observatorio,
@@ -78,7 +75,6 @@ LECTORES = {
     "dinagua": dinagua,
     "elecciones": elecciones,
     "hojas": hojas,
-    "ibge": ibge,
     "ideuy": ideuy,
     "impo_normas": impo_normas,
     "arce_adjudicaciones": arce_adjudicaciones,
@@ -104,13 +100,19 @@ LECTORES = {
     "mides": mides,
     "observatorio": observatorio,
     "ose": ose,
-    "ose_reservas": ose_reservas,
     "parlamento": parlamento,
     "ursea": ursea,
     "red": red,
     "salto_grande": salto_grande,
     "sanciones": sanciones,
 }
+
+# Un lector que se declara en su módulo (ver `uydatos.registro`) entra solo, si trae `main`.
+LECTORES = registro.unir(
+    _CENTRALES,
+    {n: d["modulo"] for n, d in registro.descubrir().items() if hasattr(d["modulo"], "main")},
+    "los subcomandos",
+)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

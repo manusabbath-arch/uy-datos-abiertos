@@ -20,10 +20,9 @@ from __future__ import annotations
 
 import argparse
 import sys
-from typing import Optional, Sequence, TypedDict, Union
+from typing import Optional, Sequence
 
 from uydatos import (
-    ancap,
     ancap_ventas,
     catalogo,
     compras,
@@ -32,35 +31,17 @@ from uydatos import (
     inia,
     inia_grilla,
     inumet,
-    ose_reservas,
     parlamento,
+    registro,
     sanciones,
     senaclaft_pep,
     ursea,
 )
+from uydatos.registro import Fuente
 
-
-class Fuente(TypedDict):
-    """Lo que hay que saber para preguntar «¿se movió?», sin recordar una URL."""
-
-    lector: str
-    tipo: str  # "catalogo" | "url" | "offline" | "archivo"
-    datasets: tuple[str, ...]
-    # el nombre del ARCHIVO a buscar entre los recursos, si el lector lo usa: uno solo o uno por dataset
-    recurso: Optional[Union[str, dict[str, str]]]
-    medido: str  # AAAA-MM-DD, hora de Montevideo
-    trampa: str  # una línea, la de la tabla del README
-
-
-FUENTES: dict[str, Fuente] = {
-    "ancap": {
-        "lector": "ancap",
-        "tipo": "catalogo",
-        "datasets": (ancap.DATASET,),
-        "recurso": ancap.NOMBRE_CSV,
-        "medido": "2026-10-17",
-        "trampa": "Las columnas Unidad y Valor vienen invertidas, y el archivo apila publicaciones.",
-    },
+# Las filas de los lectores que todavía no se declaran en su módulo. Un lector nuevo no entra acá:
+# declara `REGISTRO` en su archivo (ver `uydatos.registro`) y se suma solo, al final de esta tabla.
+_CENTRALES: dict[str, Fuente] = {
     "ancap_ventas": {
         "lector": "ancap_ventas",
         "tipo": "catalogo",
@@ -154,14 +135,6 @@ FUENTES: dict[str, Fuente] = {
             "El 19/4, el 18/5 y el 12/10 se observan el lunes más cercano (Ley 16.805): el 18/05/2027 "
             "es martes y el feriado es el lunes 17. Dos feriados pueden caer el mismo día."
         ),
-    },
-    "ibge": {
-        "lector": "ibge",
-        "tipo": "url",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-10-17",
-        "trampa": "La tabla trae varias variables; una variación leída como índice no da error.",
     },
     "ideuy": {
         "lector": "ideuy",
@@ -447,17 +420,6 @@ FUENTES: dict[str, Fuente] = {
             "una misma muestra aparece con más de un laboratorio."
         ),
     },
-    "ose_reservas": {
-        "lector": "ose_reservas",
-        "tipo": "catalogo",
-        "datasets": (ose_reservas.DATASET,),
-        "recurso": None,
-        "medido": "2026-12-17",
-        "trampa": (
-            "`-1` es sin dato (no cero ni número), Canelón Grande y el total metropolitano no existen "
-            "antes de 2022 y el nombre del archivo de datos cambió entre el 15 y el 17/12."
-        ),
-    },
     "parlamento": {
         "lector": "parlamento",
         "tipo": "catalogo",
@@ -565,14 +527,6 @@ FUENTES: dict[str, Fuente] = {
             "apercibimientos de 2025 traen el monto vacío."
         ),
     },
-    "semanas": {
-        "lector": "semanas",
-        "tipo": "offline",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-10-17",
-        "trampa": "El 01/01/2027 es la 2026-W53.",
-    },
     "ursea": {
         "lector": "ursea",
         "tipo": "catalogo",
@@ -587,6 +541,10 @@ FUENTES: dict[str, Fuente] = {
         ),
     },
 }
+
+FUENTES: dict[str, Fuente] = registro.unir(
+    _CENTRALES, {nombre: d["fuente"] for nombre, d in registro.descubrir().items()}, "el manifiesto"
+)
 
 
 # Las fuentes que se republican solas: su fecha cambia todos los días y no dice nada. El aviso del

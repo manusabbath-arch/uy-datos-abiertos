@@ -62,7 +62,7 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Optional, Sequence
 
-from uydatos import catalogo, procedencia, red
+from uydatos import catalogo, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 ACCIONES = catalogo.ACCIONES
@@ -408,6 +408,25 @@ def _linea(fila: dict) -> str:
         f"CG {mostrar('nivel_cg_m')} m / {mostrar('volumen_cg_m3')} m3  "
         f"total {mostrar('reserva_metropolitana_m3')} m3"
     )
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "ose_reservas",
+    "tipo": "catalogo",
+    "datasets": (DATASET,),
+    "recurso": None,
+    "medido": "2026-12-17",
+    "trampa": (
+        "`-1` es sin dato (no cero ni número), Canelón Grande y el total metropolitano no existen "
+        "antes de 2022 y el nombre del archivo de datos cambió entre el 15 y el 17/12."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """El adaptador del informe semanal (`uydatos.verificar`): las filas diarias; cero no es una fuente sana."""
+    ruta = descargar(d)["datos"]
+    return {"ruta": ruta, **registro.forma(leer(ruta)["filas"])}
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
