@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+- `registro`: un lector se declara en su propio módulo (`REGISTRO`, y `verificar_fuente` o
+  `SIN_VERIFICAR`) y entra solo al manifiesto, al informe semanal y a `python -m uydatos`. Medido el
+  17/12/2026: un lector nuevo tocaba cinco archivos centrales y dos lectores en paralelo chocaban en
+  los cinco. `fuentes.FUENTES`, `verificar.VERIFICAR`, `verificar.PENDIENTES` y `LECTORES` conservan
+  nombre y forma; las tablas centrales siguen valiendo para los lectores sin migrar. Migrados de
+  prueba: `ancap`, `ibge` y `semanas`. Ver `docs/plantilla-lector.md`, punto 8.
 - `opp_fdi` rechaza una alícuota «NaN» o «Infinity», que `float()` aceptaba.
 
 ## 0.22.14 - 2026-12-14
