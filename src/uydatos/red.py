@@ -134,6 +134,8 @@ def bajar(
     publica. Sin `Content-Length` no hay promesa contra la que medir y el comportamiento no cambia.
     """
     destino = Path(destino)
+    if destino.is_dir():
+        raise IsADirectoryError(f"{destino}: es una carpeta; `destino` tiene que ser la ruta del archivo")
     destino.parent.mkdir(parents=True, exist_ok=True)
     # El temporal lleva sufijo propio: con un nombre fijo (`.<archivo>.parcial`), dos bajadas del
     # mismo destino a la vez escriben el mismo archivo y una publica la copia mezclada de las dos.
