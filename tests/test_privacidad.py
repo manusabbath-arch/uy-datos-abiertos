@@ -107,6 +107,12 @@ CIS_PERMITIDAS = {
     # esquivar la guarda.
     "16385004",
     "16318867",
+    # Tres decimales de concentraciones de polen (granos/m3) de `fixtures/polen_*.csv`, copiadas tal cual del CSV
+    # de la Intendencia el 18/12/2026 (`0.54141074`, `0.32059938`, `0.65739983`): ocho dígitos tras el punto que
+    # cierran el DV por azar. No son de nadie y el fixture no se retoca para esquivar la guarda.
+    "54141074",
+    "32059938",
+    "65739983",
 }
 
 # Ni pegado a otros dígitos ni metido dentro de un hash hexadecimal: una corrida de 8 dígitos

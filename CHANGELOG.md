@@ -7,6 +7,12 @@
   las acciones fijadas por SHA; Dependabot propone los SHA nuevos. La licencia pasa a expresión SPDX
   (`license = "MIT"`, PEP 639). El sdist lleva una lista cerrada de archivos: medido el 18/12/2026,
   empaquetaba todo lo que `.gitignore` no nombra, incluso carpetas sin trackear. Suma `SECURITY.md`.
+- `polen`: polen y esporas de hongos en el aire de Montevideo (Intendencia y Facultad de Ciencias), 2.016 filas de
+  2023-03-13 a 2026-12-10 en 4 CSV anuales. Medido el 18/12/2026: **los umbrales bajo/medio/alto sí están en el
+  metadato** (el issue decía que no) y los 4.154 niveles publicados comprobables coinciden con ellos; la columna
+  `otras` cambia de significado por fila (se lee por nombre de taxón), una celda vacía no es cero, cada fecha cubre
+  una ventana de 24 a 144 h con huecos de hasta 158 días, y el `nivel` de la fila no siempre es el máximo de sus
+  grupos. Repite el aviso de la Facultad en cada resultado. `python -m uydatos.polen`. Cierra #53.
 
 ## 0.22.15 — 2026-12-18
 
