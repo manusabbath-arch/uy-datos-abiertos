@@ -8,8 +8,8 @@ estandar y nada mas.
 ```bash
 uvx ruff check src tests                                  # All checks passed!
 uvx ruff format src tests                                 # o --check, si no queres que escriba
-uv run --with pytest --with-editable . pytest -q          # la suite sin red, segundos
-uv run --with pytest --with-editable . pytest -m red -q   # contra las fuentes reales, minutos
+uv run --with-editable ".[test,hojas]" pytest -q          # la suite sin red
+uv run --with-editable ".[test,hojas]" pytest -m red -q   # contra las fuentes reales, minutos
 ```
 
 ## Las reglas del paquete
