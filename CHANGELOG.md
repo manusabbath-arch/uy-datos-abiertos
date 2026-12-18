@@ -13,6 +13,11 @@
   `origen=`. Sin él, el sello queda igual que antes y no sale a la red por la licencia. Medido el
   18/12/2026: el CKAN de OSE declara `dag-uy`, no `odc-uy`, y
   `intendencia-montevideo-espacios-culturales` no declara licencia.
+- `arroyos_montevideo`: el monitoreo de calidad de agua en los arroyos de Montevideo (Intendencia), 1.146 filas de
+  2012-01-04 a 2026-07-29. Medido el 18/12/2026: **el CSV trae 32 de los 65 puntos de la ficha**, no declara
+  unidades, `nombre_arroyo` es el curso principal de la cuenca (4 valores), el ISCA viene calculado pero falta en
+  380 filas (el lector no lo calcula) y valores como `sst` = 25 se repiten sin marca (903 de 1.092). Último dato de
+  hace casi cinco meses. `python -m uydatos.arroyos_montevideo`. Cierra #73.
 - `polen`: polen y esporas de hongos en el aire de Montevideo (Intendencia y Facultad de Ciencias), 2.016 filas de
   2023-03-13 a 2026-12-10 en 4 CSV anuales. Medido el 18/12/2026: **los umbrales bajo/medio/alto sí están en el
   metadato** (el issue decía que no) y los 4.154 niveles publicados comprobables coinciden con ellos; la columna
