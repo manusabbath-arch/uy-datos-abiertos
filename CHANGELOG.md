@@ -10,6 +10,8 @@
   `package_show`: `odc-uy` en catalogodatos.gub.uy y `dag-uy` en el CKAN propio de OSE; el sello repite
   el identificador que da cada portal. Los otros diez lectores del catálogo no arman sello, y de los
   trece que sellan fuera del catálogo (INE, IMPO, DGI, BPS, DINAGUA y otros) no se midió la licencia.
+- `red.bajar` corta una bajada que gotea bytes (menos de 2 KB/s durante 60 s) y la reintenta: el timeout de socket solo
+  detecta silencio total, no un servidor lento. Medido: `ckan-data.montevideo.gub.uy` rinde ~50 KB/s. Parte de #36.
 - docs/2026-12-17-im-medicion.md: lo medido en las fuentes de la Intendencia de Montevideo antes de escribir sus lectores (columnas, codificación, huecos, soporte de Range) y diez correcciones a los issues que las describían.
 
 - `red.bajar` retoma una bajada cortada desde el byte recibido (`Range` + `If-Range` con el ETag o

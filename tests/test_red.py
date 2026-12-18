@@ -437,3 +437,40 @@ class TestReanudar:
         with pytest.raises(red.ErrorDeRed):
             red.bajar("https://ejemplo.uy/x", tmp_path / "x.csv")
         assert list(tmp_path.iterdir()) == []
+
+
+class TestLentitud:
+    """Un servidor que gotea bytes no dispara el timeout de socket: la guarda mira el ritmo."""
+
+    class _Gotea(_Respuesta):
+        def __init__(self, reloj):
+            super().__init__(b"")
+            self.reloj = reloj
+
+        def read(self, n=None) -> bytes:
+            self.reloj[0] += 10.0  # cada trozo tarda 10 s y trae 10 bytes: 1 B/s
+            return b"x" * 10
+
+    def test_una_bajada_que_gotea_se_corta_y_no_deja_parcial(self, monkeypatch, tmp_path):
+        reloj = [0.0]
+        monkeypatch.setattr(red.time, "monotonic", lambda: reloj[0])
+        monkeypatch.setattr(red.time, "sleep", lambda s: None)
+        monkeypatch.setattr(red, "_abrir", lambda pedido, timeout: self._Gotea(reloj))
+        with pytest.raises(red.ErrorDeRed, match="demasiado lenta"):
+            red.bajar("https://ejemplo.uy/x", tmp_path / "x.csv")
+        assert list(tmp_path.iterdir()) == []
+
+    def test_una_bajada_lenta_pero_sostenida_termina(self, monkeypatch, tmp_path):
+        reloj = [0.0]
+        trozos = [b"a" * 100_000] * 5  # 100 KB cada 10 s: 10 KB/s, por encima del minimo
+
+        class _Lenta(_Respuesta):
+            def read(self, n=None) -> bytes:
+                if not trozos:
+                    return b""
+                reloj[0] += 10.0
+                return trozos.pop()
+
+        monkeypatch.setattr(red.time, "monotonic", lambda: reloj[0])
+        monkeypatch.setattr(red, "_abrir", lambda pedido, timeout: _Lenta(b""))
+        assert red.bajar("https://ejemplo.uy/x", tmp_path / "x.csv").stat().st_size == 500_000
