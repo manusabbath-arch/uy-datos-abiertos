@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+- `polen`: polen y esporas de hongos en el aire de Montevideo (Intendencia y Facultad de Ciencias), 2.016 filas de
+  2023-03-13 a 2026-12-10 en 4 CSV anuales. Medido el 18/12/2026: **los umbrales bajo/medio/alto sí están en el
+  metadato** (el issue decía que no) y los 4.154 niveles publicados comprobables coinciden con ellos; la columna
+  `otras` cambia de significado por fila (se lee por nombre de taxón), una celda vacía no es cero, cada fecha cubre
+  una ventana de 24 a 144 h con huecos de hasta 158 días, y el `nivel` de la fila no siempre es el máximo de sus
+  grupos. Repite el aviso de la Facultad en cada resultado. `python -m uydatos.polen`. Cierra #53.
 - `efluentes_im`: las 6.803 muestras de efluentes industriales de Montevideo (2013 a noviembre de 2026) de la
   Intendencia, de los 86 CSV de la fuente. Medido el 18/12/2026: **según el metadato oficial, un `<0,5` se completa
   con `0,5` y un metal «No detectable» con `0`**, así que un número no siempre es una medición exacta y un `0` en un
