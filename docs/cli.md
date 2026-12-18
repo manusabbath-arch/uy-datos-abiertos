@@ -50,4 +50,13 @@ python -m uydatos.sanciones bajar datos/sanciones.csv
 python -m uydatos.sanciones resumen datos/sanciones.csv
 ```
 
+Para el balance de Montevideo, `verificar` guarda cada copia oficial en un subdirectorio nuevo. `resumen` lee una copia sin red ni suma importes:
+
+```sh
+python -m uydatos.verificar presupuesto_montevideo --destino datos/presupuesto
+for copia in datos/presupuesto/presupuesto_montevideo-*/balancepresupuesto2025.zip; do
+    python -m uydatos presupuesto_montevideo resumen "$copia"
+done
+```
+
 [← Volver al README](../README.md)
