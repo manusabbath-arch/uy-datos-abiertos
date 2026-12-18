@@ -1,0 +1,32 @@
+fecha_muestra,desc_abreviada_punto,desc_lugar_muestreo,playa,coliformes,salinidad,temperatura,enterococos,cianobacterias,turbidez,ph,tipo
+2026-12-14 13:32,RAM,Ramírez,Ramirez,,3.7,29.7,720,Ausencia,18,,Representativo
+2026-12-14 13:01,PA,Cerro,Del Cerro,,4.1,26.3,840,Ausencia,12,,Representativo
+2026-12-14 12:46,PN,Nacional,Del Nacional (o Frigonal),,1.3,,470,Ausencia,21,,Representativo
+2026-12-14 12:29,SC,Santa Catalina,Santa Catalina,,2.5,,580,Ausencia,25,,Representativo
+2026-12-14 12:16,PY,Punta Yeguas,Punta Yeguas,,2.2,,170,Ausencia,23,,Representativo
+2026-12-14 12:03,PC,Los Cilindros,De Los Cilindros,,1.7,,38,Ausencia,50,,Representativo
+2026-12-14 11:50,Z,Zabala,Zabala,,2.1,,24,Ausencia,55,,Representativo
+2026-12-14 11:40,PB,Pajas Blancas,Pajas Blancas,,1.6,27,54,Ausencia,75,,Representativo
+2026-12-14 11:12,PE,Punta Espinillo,Punta Espinillo,,0.9,,40,Ausencia,120,,Representativo
+2026-12-14 10:42,BR,Brava,Brava,,8.5,,74,Ausencia,,,Representativo
+2026-12-14 10:33,H,Honda,Honda,,8.6,,20,Ausencia,9.5,,Representativo
+2026-12-14 10:11,CAR,Carrasco,Carrasco,,8.7,23.4,94,Ausencia,11.9,,Representativo
+2026-12-14 10:00,MTA,Mulata,De La Mulata,,8.8,,20,Ausencia,,,Representativo
+2026-12-14 09:56,VDE,Verde,Verde,,7.7,,30,Ausencia,,,Representativo
+2026-12-14 09:42,ING,Ingleses,De Los Ingleses,,6.7,,56,Presencia,7.1,,Representativo
+2026-12-14 08:40,POC-B,Pocitos en Av. Brasil,Pocitos,,10.9,,80,Ausencia,,,Representativo
+2026-12-12 00:00,BR,Brava,Brava,,,,80,,,,Representativo
+2026-12-12 00:00,BUC,Buceo,Buceo,,,,180,,,,Representativo
+2026-12-11 13:51,RAM,Ramírez,Ramirez,,,25.5,1800,,,,No Representativo
+2026-12-11 13:22,PA,Cerro,Del Cerro,,,24,90,,,,No Representativo
+2026-12-11 10:38,POC-B,Pocitos en Av. Brasil,Pocitos,,,,30,,,,No Representativo
+2026-11-26 13:20,RAM,Ramírez,Ramirez,,5,23,110,Ausencia,75,7.73,Representativo
+2026-11-26 12:52,PA,Cerro,Del Cerro,,3,23.3,200,Ausencia,34,7.79,Representativo
+2026-04-29 10:50,CAR,Carrasco,Carrasco,600,3.7,17.5,100,Presencia,450,7.47,Representativo
+2026-04-20 11:10,PN,Nacional,Del Nacional (o Frigonal),630,11.8,,86,Espuma,34,,Representativo
+2026-04-13 09:42,ING,Ingleses,De Los Ingleses,27000,10.8,,140000,Ausencia,25,,Representativo
+2026-03-26 11:36,RAM,Ramírez,Ramirez,220,10.7,22.8,50,Espuma,4.9,8.1,Representativo
+2024-05-27 11:27,SC,Santa Catalina,Santa Catalina,46000,0.2,,280000,Ausencia,140,,No Representativo
+2011-01-02 10:08,PB,Pajas Blancas,Pajas Blancas,120,27.5,22.4,,Ausencia,56.6,,Representativo
+2011-01-02 09:52,LC,La Colorada,La Colorada,30,26.5,,,Ausencia,,,Representativo
+2011-01-02 09:37,PE,Punta Espinillo,Punta Espinillo,130,25,,,Presencia,,,Representativo

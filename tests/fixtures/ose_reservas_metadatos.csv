@@ -1,0 +1,7 @@
+﻿nombre_de_atributo;descripcion;tipo_de_dato;informacion_adicional;recurso_relacionado
+fecha;Fecha correspondiente al dato diario informado.;Date;Fecha de referencia de los valores de nivel, volumen de reservas y consumo publicados.;Niveles y volúmenes diarios de reservas  - Sistema Metropolitano
+nivel_ps;Nivel registrado en la reserva de Paso Severino.;Numeric;Expresado en metros (m). El valor -1 indica que no hay dato disponible para la fecha informada.;Niveles y volúmenes diarios de reservas  - Sistema Metropolitano
+volumen_ps;Volumen registrado en la reserva de Paso Severino.;Numeric;Expresado en metros cúbicos (m3). El valor -1 indica que no hay dato disponible para la fecha informada.;Niveles y volúmenes diarios de reservas  - Sistema Metropolitano
+nivel_cg;Nivel registrado en la reserva de Canelón Grande.;Numeric;Expresado en metros (m). El valor -1 indica que no hay dato disponible para la fecha informada.;Niveles y volúmenes diarios de reservas  - Sistema Metropolitano
+volumen_cg;Volumen registrado en la reserva de Canelón Grande.;Numeric;Expresado en metros cúbicos (m3). El valor -1 indica que no hay dato disponible para la fecha informada.;Niveles y volúmenes diarios de reservas  - Sistema Metropolitano
+res_metropolitana;Volumen  del sistema sumando la reserva de Paso Severino y Canelón Grande;Numeric;Expresado en metros cúbicos (m3). El valor -1 indica que no hay dato disponible para la fecha informada.;Niveles y volúmenes diarios de reservas  - Sistema Metropolitano

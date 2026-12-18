@@ -15,14 +15,20 @@ from uydatos import (
     impo_valores,
     inac_hacienda,
     inale_leche,
+    ine_ech,
     ine_icc,
     ine_ims,
     ine_ipc,
     inia_grilla,
     inumet_avisos,
+    ose_consumo,
 )
 
 F = Path(__file__).parent / "fixtures"
+URL_OSE_CONSUMO = (
+    "https://datos.ose.com.uy/dataset/20cf176a-2a6e-40e7-a7fe-4c81cfb9364a/"
+    "resource/cd05c929-0d1c-4e49-9dd3-ef6ffbc6431b/download/consumos_m3_departamento.csv"
+)
 
 CASOS = [
     (
@@ -35,6 +41,7 @@ CASOS = [
     (lambda r: inumet_avisos.sello(r, filas=1), "inumet_avisos.json", "INUMET", inumet_avisos.URL, 1),
     (lambda r: impo_valores.sello(r), "impo_valores.html", "IMPO", impo_valores.URL, None),
     (lambda r: ine_ipc.sello(r, filas=59), "ine_ipc_2022-2026.xlsx", "INE, IPC", ine_ipc.URL, 59),
+    (lambda r: ine_ech.sello(r, filas=452), "ine_ech0013.xlsx", "INE, Tasa de desempleo", ine_ech.URL, 452),
     (lambda r: ine_ims.sello(r), "ine_ims_base_2008.xls", "Índice Medio de Salarios", ine_ims.URL, None),
     (lambda r: ine_icc.sello(r), "ine_icc_base_2023.xlsx", "Costo de la Construcción", ine_icc.URL, None),
     (lambda r: dgi_vencimientos.sello(r), "dgi_vencimientos.html", "DGI", dgi_vencimientos.URL, None),
@@ -49,6 +56,13 @@ CASOS = [
     (lambda r: inia_grilla.sello(r, "ibh", 2025), "inia_gras_ibh2025_recorte.csv", "IBH 2025", None, None),
     (lambda r: inale_leche.sello(r), "inale_remision_a_planta.xls", "INALE", None, None),
     (lambda r: inac_hacienda.sello(r), "inac_serie_mensual_hacienda.xlsx", "INAC", None, None),
+    (
+        lambda r: ose_consumo.sello("consumo", r, filas=41, url=URL_OSE_CONSUMO),
+        "ose_consumos_m3_departamento.csv",
+        "OSE",
+        URL_OSE_CONSUMO,
+        41,
+    ),
 ]
 
 

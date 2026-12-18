@@ -20,10 +20,9 @@ from __future__ import annotations
 
 import argparse
 import sys
-from typing import Optional, Sequence, TypedDict, Union
+from typing import Optional, Sequence
 
 from uydatos import (
-    ancap,
     ancap_ventas,
     catalogo,
     compras,
@@ -33,32 +32,16 @@ from uydatos import (
     inia_grilla,
     inumet,
     parlamento,
+    registro,
     sanciones,
+    senaclaft_pep,
     ursea,
 )
+from uydatos.registro import Fuente
 
-
-class Fuente(TypedDict):
-    """Lo que hay que saber para preguntar «¿se movió?», sin recordar una URL."""
-
-    lector: str
-    tipo: str  # "catalogo" | "url" | "offline" | "archivo"
-    datasets: tuple[str, ...]
-    # el nombre del ARCHIVO a buscar entre los recursos, si el lector lo usa: uno solo o uno por dataset
-    recurso: Optional[Union[str, dict[str, str]]]
-    medido: str  # AAAA-MM-DD, hora de Montevideo
-    trampa: str  # una línea, la de la tabla del README
-
-
-FUENTES: dict[str, Fuente] = {
-    "ancap": {
-        "lector": "ancap",
-        "tipo": "catalogo",
-        "datasets": (ancap.DATASET,),
-        "recurso": ancap.NOMBRE_CSV,
-        "medido": "2026-10-17",
-        "trampa": "Las columnas Unidad y Valor vienen invertidas, y el archivo apila publicaciones.",
-    },
+# Las filas de los lectores que todavía no se declaran en su módulo. Un lector nuevo no entra acá:
+# declara `REGISTRO` en su archivo (ver `uydatos.registro`) y se suma solo, al final de esta tabla.
+_CENTRALES: dict[str, Fuente] = {
     "ancap_ventas": {
         "lector": "ancap_ventas",
         "tipo": "catalogo",
@@ -153,14 +136,6 @@ FUENTES: dict[str, Fuente] = {
             "es martes y el feriado es el lunes 17. Dos feriados pueden caer el mismo día."
         ),
     },
-    "ibge": {
-        "lector": "ibge",
-        "tipo": "url",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-10-17",
-        "trampa": "La tabla trae varias variables; una variación leída como índice no da error.",
-    },
     "ideuy": {
         "lector": "ideuy",
         "tipo": "url",
@@ -237,6 +212,18 @@ FUENTES: dict[str, Fuente] = {
             "dato y se suma al año; una fila que falta no es un cero; solo operaciones de 10 o más hectáreas."
         ),
     },
+    "bps_observatorio": {
+        "lector": "bps_observatorio",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-13",
+        "trampa": (
+            "El menú trae días conmemorativos y nodos de prueba; de los 118 bloques de los paneles solo 16 "
+            "devuelven datos (el resto, lista vacía) y la página 2 del bloque 2 también viene vacía; las "
+            "respuestas son de Elasticsearch y el payload está en `_source`."
+        ),
+    },
     "bps_valores": {
         "lector": "bps_valores",
         "tipo": "url",
@@ -249,6 +236,18 @@ FUENTES: dict[str, Fuente] = {
             "difiere de la de IMPO en 8 meses."
         ),
     },
+    "dgi_tasas": {
+        "lector": "dgi_tasas",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-13",
+        "trampa": (
+            "La tabla HTML trae el año en curso completo (diciembre incluido por adelantado), el período sale "
+            "de la vigencia «01 al 31.01.2026» y el valor es un porcentaje mensual con coma; la historia solo "
+            "está en los .ods y no se lee."
+        ),
+    },
     "dgi_vencimientos": {
         "lector": "dgi_vencimientos",
         "tipo": "url",
@@ -259,6 +258,17 @@ FUENTES: dict[str, Fuente] = {
             "Las celdas dicen «22» y el mes está en la columna; el `data-title` de CEDE y NO CEDE está corrido una "
             "columna; el asterisco es una prórroga con su resolución y se reinicia en cada ordinal; la página no "
             "trae fecha de actualización."
+        ),
+    },
+    "impo_normas": {
+        "lector": "impo_normas",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-13",
+        "trampa": (
+            "Un número inexistente contesta 200 con HTML (no 404), el JSON no es UTF-8 sino ISO-8859-1, y la "
+            "búsqueda por texto ya no existe como JSON: /bases/search redirige a Google CSE y /bases es HTML."
         ),
     },
     "impo_valores": {
@@ -340,6 +350,28 @@ FUENTES: dict[str, Fuente] = {
             "mes que falta rompe los cocientes. Los espejos del catálogo llevan años congelados."
         ),
     },
+    "capas": {
+        "lector": "capas",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-13",
+        "trampa": (
+            "La capa «balnearios» son 1.110 planos de fraccionamiento de 206 balnearios, con nombres de propietarios "
+            "que no se piden. Los asentamientos son de 2014 y traen los departamentos mal codificados."
+        ),
+    },
+    "ine_ech": {
+        "lector": "ine_ech",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-13",
+        "trampa": (
+            "La hoja declara 16.384 columnas y leerla sin tope pide 1,8 GB; las tres frecuencias están apiladas "
+            "y el trimestre no se recalcula con los meses redondeados; las notas numeran 22 revisiones."
+        ),
+    },
     "limites": {
         "lector": "limites",
         "tipo": "url",
@@ -416,6 +448,72 @@ FUENTES: dict[str, Fuente] = {
         "medido": "2026-10-17",
         "trampa": "El arreglo SOAP encoded se llama item: buscar Estacion da lista vacía sin error.",
     },
+    "opp_fdi": {
+        "lector": "opp_fdi",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-14",
+        "trampa": (
+            "Un departamento o año sin datos devuelve una página válida con todo en 0; un mes que no terminó "
+            "viene en 0 y no vacío; el financiamiento OPP no es el costo de la obra."
+        ),
+    },
+    "arce_adjudicaciones": {
+        "lector": "arce_adjudicaciones",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-14",
+        "trampa": (
+            "El RSS corta en 1.000 publicaciones sin avisar (sin inciso son cuatro días); el monto puede ser una "
+            "tarifa (1,00 HORA) y no el contrato; un proveedor extranjero no trae RUT."
+        ),
+    },
+    "arce_llamados": {
+        "lector": "arce_llamados",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-13",
+        "trampa": (
+            "El plazo no es un campo del RSS: va escrito en `description` con entidades HTML; un organismo "
+            "inexistente contesta un RSS válido y vacío."
+        ),
+    },
+    "rupe": {
+        "lector": "rupe",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-13",
+        "trampa": (
+            "Un dataset por año y un recurso por mes: el vigente es el mes más alto por el nombre, no el último "
+            "subido. La identificación va en solo dígitos y con puntos el filtro devuelve cero filas."
+        ),
+    },
+    "senaclaft_pep": {
+        "lector": "senaclaft_pep",
+        "tipo": "catalogo",
+        "datasets": (senaclaft_pep.DATASET,),
+        "recurso": None,
+        "medido": "2026-12-13",
+        "trampa": (
+            "La cédula está en solo dígitos: buscada con puntos y guion devuelve cero filas, que se lee como "
+            "«no es PEP»."
+        ),
+    },
+    "parlamento_comisiones": {
+        "lector": "parlamento_comisiones",
+        "tipo": "url",
+        "datasets": (),
+        "recurso": None,
+        "medido": "2026-12-13",
+        "trampa": (
+            "A quién recibió una comisión no está en el export: está en el HTML, en texto libre. Una citación anulada "
+            "sigue en la lista, las especiales tienen fecha de cese futura y los exports usan el nodo del sitio."
+        ),
+    },
     "sanciones": {
         "lector": "sanciones",
         "tipo": "catalogo",
@@ -428,14 +526,6 @@ FUENTES: dict[str, Fuente] = {
             "2026-11, 1.738 de 1.835 RUT vienen en notación científica (Excel perdió dígitos) y los "
             "apercibimientos de 2025 traen el monto vacío."
         ),
-    },
-    "semanas": {
-        "lector": "semanas",
-        "tipo": "offline",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-10-17",
-        "trampa": "El 01/01/2027 es la 2026-W53.",
     },
     "ursea": {
         "lector": "ursea",
@@ -451,6 +541,10 @@ FUENTES: dict[str, Fuente] = {
         ),
     },
 }
+
+FUENTES: dict[str, Fuente] = registro.unir(
+    _CENTRALES, {nombre: d["fuente"] for nombre, d in registro.descubrir().items()}, "el manifiesto"
+)
 
 
 # Las fuentes que se republican solas: su fecha cambia todos los días y no dice nada. El aviso del

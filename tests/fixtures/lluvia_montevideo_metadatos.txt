@@ -1,0 +1,9 @@
+estacion_id: Identificador interno de la estación
+estacion_descripcion: descripción de la estación
+fecha_medida: fecha de la medida en formato ISO, con hora en la zona horaria America/Montevideo
+ubicacion_lon: Longitud de la ubicación de la estación
+ubicacion_lat: Latitud de la ubicación de la estación
+precipitacion_crudo: medida cruda de precipitación
+precipitacion: medida validada de precipitación
+estado_medida: DESCARTADA/VALIDADA
+observacion: observaciones

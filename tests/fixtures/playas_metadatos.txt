@@ -1,0 +1,26 @@
+fecha_muestra: fecha en que se tomó la muestra
+desc_abreviada_punto: descripción abreviada del punto de muestreo
+desc_lugar_muestreo: descripción del lugar de muestreo
+playa: nombre de la playa donde se realiza la muestra
+coliformes: coliformes fecales medidos en UFC/100 ml	
+salinidad: salinidad medida en PSU	
+temperatura: temperatura medida en grados centígrados
+enterococos: enterococos fecales medidos en UFC/100 ml
+cianobacterias: refiere a los niveles de detección visual de cianobacterias en las playas y puede tomar los siguientes valores: Ausencia- Ausencia de floraciones (estadío 0),Presencia- Floración incipiente (estadío 1), Espuma- Floración desarrollada (estadío 2)
+turbidez: turbidez en muestras de agua de playas, determinado mediante técnica nefelométrica, en unidades nefelométricas de turbidez (NTU).
+pH: potencial de hidrógeno, determinado por método potenciométrico con un electrodo de pH.
+tipo: toma valores de "Representativo" cuando no se registraron vertimientos ocasionados por precipitaciones dentro de las 24 horas anteriores al muestreo y "No Representativo" cuando ocurren precipitaciones y la muestra no es representativa.
+
+Nota acerca de enterococos fecales:
+
+Al igual que los coliformes fecales, los Enterococos fecales son también microorganismos indicadores de contaminación fecal y la OMS recomienda su uso en particular para aguas con influencia marina (OMS, 2021).
+
+El Servicio de Evaluación de la Calidad y Control Ambiental (SECCA) analiza Enterococos en playas usando un método para determinación de Enterococos en muestras de agua por filtración por membrana, basado en el Método 1600 de la Agencia de Protección Ambiental de Estados Unidos (EPA).
+
+Los datos reportados aún no cuentan con todas las las verificaciones que requiere una técnica microbiológica estandarizada, tal como están especificadas en el método referido, lo que es un requerimiento para utilizar los valores con fines de contralor. Teniendo en cuenta esta aclaración, los datos sí se pueden usar para visualizar tendencias y correlaciones con otros parámetros biológicos y fisicoquímicos.
+
+Nota acerca de cianobacterias:
+ 
+Cartilla de apoyo para el reconocimiento de estadíos de desarrollo y observación de cianobacterias del Ministerio de Ambiente:
+
+https://www.gub.uy/ministerio-ambiente/comunicacion/publicaciones/cartilla-apoyo-para-reconocimiento-estadios-desarrollo-observacion	 

@@ -1,5 +1,159 @@
 # Cambios
 
+## Sin publicar
+
+- `aliviaderos`: los tres sensores de nivel de Punta Carretas (`Marea`, `Este` y `Oeste`) de la vista de 24 h y de los
+  cinco años (2022 a 2026), sobre `niveles_im`. **No es un registro de descargas**: la fuente no dice cuándo hubo
+  una y ninguna función lo afirma. Medido el 18/12/2026: `Marea` dejó de reportar en 2026 (98,7 % de vacíos de julio
+  a diciembre; toda `null` en la vista de 24 h), 2024 tuvo un corte parcial en los tres sensores, 9 instantes
+  traen dos valores distintos (se anulan y se cuentan, no se elige uno) y 2026 trae 57.593 repetidos (56.715 son
+  lecturas vacías de `Marea`). La URL de la vista tiene un error de tipeo en el catálogo (`?format?csv`) y
+  devuelve JSON: se corrige. Cierra #78.
+- `niveles_im`: `repetidos_distintos="anular"` (un instante con dos valores distintos queda vacío y se cuenta, con
+  ejemplos), `reparar_url`, `sin_valores` (sensores sin una sola lectura con valor) y `cambio_reciente`, compartida
+  con `limnigrafos`.
+- `limnigrafos`: el nivel de agua de las dos estaciones de limnígrafos de la Intendencia (`Amezaga` y `Ejido y La
+  Paz`), de la vista de 24 h y de los cinco años (2022 a 2026), sobre el núcleo `niveles_im`. Medido el
+  18/12/2026: el «cero» de cada estación es un piso, y el de `Ejido y La Paz` cambió de 2,70 a 2,47 en 2025 (su
+  nivel no se compara entre esos períodos); hay años enteros con una línea plana (`Ejido y La Paz` en 2023 y 2024,
+  `Amezaga` en 2025) y huecos de hasta 48,9 días. `cambio_reciente()` compara cada estación **consigo misma** y no
+  dice «sube» ni «alerta». Cierra #72.
+- `niveles_im`: un instante repetido con un valor y un vacío se resuelve a favor del valor (tres casos reales en
+  2022); dos valores distintos siguen rechazándose. `resumen()` lista las estaciones `constantes`.
+- `tanques_im`: se corrige la inferencia de la zona horaria, que estaba escrita al revés: la hora **parece**
+  local, pero no está confirmada (en UTC la última lectura tendría 3,5 horas, no sería «del futuro»).
+- `tanques_im`: nivel de los siete tanques de saneamiento de Montevideo (Cufré, Diamantis, Goes, Liceo 26,
+  Matteotti, Quijote y Viera) de la Intendencia, de la vista de 24 h y de los semestres, leídos en streaming
+  (un semestre son 47 MB y 853.000 filas). Medido el 18/12/2026: **un `0` no es «tanque vacío»** (Viera marca 0 en
+  todas sus lecturas del semestre, Matteotti en todas menos 15, Diamantis en el 39 %) y la fuente no dice si es un
+  sensor sin señal; la unidad no está declarada (no hay metadato) y la hora es local por inferencia; hay dos niveles
+  negativos (-2,52 y -0,04), 4.169 vacíos y siete repetidos idénticos. `niveles_im` es el núcleo común, que
+  reutilizarán `limnigrafos` y `aliviaderos` (mismo esquema). Cierra #88.
+- `lluvia_montevideo`: la red de pluviómetros de la Intendencia (18 estaciones, 471.960 lecturas de 2026-09 a
+  2026-12-15 medidas, más la vista de 24 h). Medido el 18/12/2026: **el valor es un acumulado diario que se
+  reinicia a las 00:00, no una lectura por intervalo**; sumarlo da de 592 a 4.884 contra 27 a 34 mm de INUMET, y
+  el total de un día es su máximo (`totales_diarios()`). El metadato no declara la unidad ni esto; la lectura de
+  las 00:00:00 es el cierre del día anterior y hay reinicios de equipo a mitad de día que vuelven el total una cota
+  inferior. Los años 2019 a 2023 son `.rar` y no se leen. No es dato oficial: lo es INUMET. Cierra #77.
+- `residuos_playas_im`: kg de residuos retirados por mes en cada playa de Montevideo (1.162 filas de 2023-01 a
+  2026-11), de la Intendencia. Medido el 18/12/2026: hay tres (mes, playa) repetidos que **no se suman**, porque
+  en dos de ellos uno de los valores es idéntico al del mes anterior (parece una copia sin pisar) y en el tercero
+  una fila es un `0`; la regla es una inferencia y las filas descartadas se devuelven. `kg` es una estimación por
+  cantidad de bolsas. Solo 17 de las 25 playas coinciden por nombre con `playas_montevideo`: `clave_agua()` da
+  la equivalencia, con las dos dudosas aparte. Cierra #90.
+- `playas_montevideo`: los análisis del agua de las 21 playas de Montevideo (22 puntos, 27.722 muestras desde
+  2011-01-02) y las medias geométricas de enterococos y coliformes, de la Intendencia. Medido el 18/12/2026:
+  `Pocitos` tiene dos puntos; una celda vacía es no medido (la temperatura falta en el 66 %); `cianobacterias`
+  es texto (`Ausencia`/`Presencia`/`Espuma`); `Representativo` es una muestra sin lluvia en las 24 h previas;
+  en las medias de coliformes el nombre de la playa no es una clave confiable (`Buceo`/`Playa Buceo`, y una
+  fila de `PPB` que dice `La Colorada`) y 20 claves vienen repetidas. No dice «apta»: la fuente no publica la
+  habilitación y los enterococos, según su metadato, no sirven para contralor. Cierra #39.
+- `red.bajar` corta una bajada que gotea bytes (menos de 2 KB/s durante 60 s) y la reintenta: el timeout de socket solo
+  detecta silencio total, no un servidor lento. Medido: `ckan-data.montevideo.gub.uy` rinde ~50 KB/s. Parte de #36.
+- docs/2026-12-17-im-medicion.md: lo medido en las fuentes de la Intendencia de Montevideo antes de escribir sus lectores (columnas, codificación, huecos, soporte de Range) y diez correcciones a los issues que las describían.
+
+- `red.bajar` retoma una bajada cortada desde el byte recibido (`Range` + `If-Range` con el ETag o
+  Last-Modified de la primera respuesta) en vez de empezar de cero. Si el servidor ignora el `Range`, o el
+  archivo cambió entre intentos, rebaja entero; un 206 que no empieza donde quedó el parcial se descarta. Un
+  destino que es carpeta ya falla antes de bajar nada (#57). Medido: los CKAN de la Intendencia y de OSE ignoran Range, así que ahí se rebaja entero; es parte de #36, no lo cierra.
+- `registro`: un lector se declara en su propio módulo (`REGISTRO`, y `verificar_fuente` o
+  `SIN_VERIFICAR`) y entra solo al manifiesto, al informe semanal y a `python -m uydatos`. Medido el
+  17/12/2026: un lector nuevo tocaba cinco archivos centrales y dos lectores en paralelo chocaban en
+  los cinco. `fuentes.FUENTES`, `verificar.VERIFICAR`, `verificar.PENDIENTES` y `LECTORES` conservan
+  nombre y forma; las tablas centrales siguen valiendo para los lectores sin migrar. Migrados de
+  prueba: `ancap`, `ibge` y `semanas`. Ver `docs/plantilla-lector.md`, punto 8.
+- `opp_fdi` rechaza una alícuota «NaN» o «Infinity», que `float()` aceptaba.
+- `red`: los fallos de red salen como `red.ErrorDeRed`, con el estado HTTP en `.codigo` (`None` si no
+  hubo respuesta: DNS, corte, lectura truncada o respuesta vacía). Un 404 (la dirección cambió) y un
+  503 (la fuente no responde ahora) eran el mismo `OSError` y solo se distinguían leyendo el mensaje.
+  Hereda de `OSError` y los mensajes no cambian: un `except OSError` existente sigue valiendo.
+- `ose_consumo`: consumo de agua potable en m3 y conexiones de agua y saneamiento por departamento y
+  tarifa, de los tres datasets del CKAN propio de OSE (consumo de 2017-01 a 2026-11; conexiones de
+  2019-01 a 2026-11), con sus metadatos oficiales de unidad y significado de cada conteo. Medido el
+  17/12/2026: el consumo trae siete valores negativos y dos ceros; las conexiones agregan la tarifa
+  «Otros»; saneamiento no publica Montevideo; «fecha_foto» es el día de extracción, no el mes de
+  referencia. Ver `docs/2026-12-17-ose-consumo.md`.
+
+## 0.22.14 - 2026-12-14
+
+- `arce_adjudicaciones`: las adjudicaciones del año en curso, que el archivo anual de `compras` no trae
+  hasta que el año termina (no hay «Compras 2026»; en 2025 faltan cinco intendencias). Lee el RSS de
+  publicaciones de adjudicación por `inciso` y rango de fechas, la página de detalle de cada compra
+  (estado, monto total, participantes e ítems con adjudicatario, cantidad y unidad) y la lista de incisos.
+  Medido el 14/12/2026: el RSS corta en 1.000 sin avisar, una vigilancia figura por $ 361,45 que es
+  1,00 HORA, y un proveedor extranjero no trae RUT. Ver `docs/2026-12-14-arce-adjudicaciones.md`.
+- `opp_fdi`: la cartera de proyectos del Fondo de Desarrollo del Interior por departamento y año, del
+  tablero de ejecución de la OPP (código, nombre, categoría, estado, financiamiento, certificado, saldo y
+  certificaciones por mes). No hay dataset en el catálogo. Medido el 14/12/2026: 239 proyectos en 2026;
+  un departamento o año sin datos devuelve una página válida con todo en 0 y se rechaza; un mes que no
+  terminó cuando se bajó la copia viene en 0 y se devuelve `None`: cuenta la fecha de la copia en hora de
+  Montevideo, no la de quien lee, así que la misma copia se lee igual en enero. Se validan las cabeceras
+  completas: certificado y saldo cruzados se rechazan. Ver `docs/2026-12-14-opp-fdi.md`.
+
+## 0.22.13 - 2026-12-14
+
+- `ideuy.misma_calle` ya no acepta una calle por compartir una sola palabra ("JULIO DELGADO" por
+  "18 DE JULIO"): las palabras de una tienen que estar todas en la otra y, si la calle pedida tiene
+  fecha, el día coincide y la respuesta no trae palabras de más. Una respuesta más corta ("JULIO" por
+  "Julio Delgado") se sigue aceptando.
+- `geocodificar` avisa cuando, sin `localidad`, las respuestas v0 de la calidad elegida caen en varias
+  localidades. No es una comprobación completa: que no avise no garantiza que la dirección sea única, y
+  una esquina resuelta por v1 no se revisa (#61).
+
+## 0.22.12 - 2026-12-13
+
+- **`parlamento_comisiones`:** las comisiones de Senado y Diputados: citaciones por rango (con las anuladas
+  marcadas) y su orden del día, asuntos a estudio, correo y días de reunión, y las actas con sus asuntos
+  entrados y tratados. A quién recibió una comisión queda en texto libre del acta; el export JSON no lo trae.
+
+## 0.22.11 - 2026-12-13
+
+- **`arce_llamados`:** los llamados vigentes de compras del Estado con su plazo, desde el RSS de ARCE, de
+  todo el Estado o de un inciso. Un llamado sin plazo legible rechaza el archivo. ARCE responde 403 a un
+  `User-Agent` con la URL del proyecto, así que este lector manda el nombre y la versión; `red.bajar`
+  acepta `cabeceras`.
+- **`senaclaft_pep`:** si una cédula figura en la lista de Personas Expuestas Políticamente. Normaliza
+  puntos y guion antes de preguntar (con ellos el filtro del catálogo da cero filas) y rechaza si la lista
+  cambiara de formato. Solo contesta por una cédula dada.
+- **`rupe`:** si un RUT o una cédula figura en el registro de proveedores del Estado, y con qué estado, en
+  el último mes publicado.
+- **`catalogo` rechaza con su propio error una respuesta que no es JSON** (CKAN en mantenimiento contesta
+  200 con HTML). Salía como `JSONDecodeError` y cortaba `verificar` entero.
+
+## 0.22.10 - 2026-12-13
+
+- **`capas` y `limites` rechazan una geometría sin coordenadas con su propio error.** Salía como `ValueError: min() arg is an empty sequence`, que un consumidor que atrapa `DatosInvalidos` no veía.
+
+## 0.22.9 - 2026-12-13
+
+- **`dgi_tasas`:** lector de las tasas de interés mensuales de la DGI (mora Art. 94, facilidades Art.
+  33 y reducida) desde la tabla HTML de su página de datos. Medido el 13/12/2026: las tres series
+  traen enero a diciembre de 2026 (mora 1,00 → 0,80; facilidades 0,80 → 0,70; reducida 0,90 → 0,70),
+  con la vigencia como texto «01 al 31.01.2026» y coma decimal; el `?date=` de la página se ignora y
+  la historia solo está en los `.ods`, que este lector no lee y declara.
+- **`bps_observatorio`:** lector del Observatorio del BPS («BPS en Cifras»). La API JSON del tablero
+  (POST, sin clave) se midió el 13/12/2026: `menu` trae 91 nodos (16.000 bytes, sha256 `05d008f9…`),
+  `panel` 12 paneles con sus bloques y `instancia_de_indicador` el indicador en `_source`; de los 118
+  bloques de los paneles, 16 devuelven datos y el resto lista vacía, así que el lector devuelve `None`
+  en vez de inventar filas. Los valores de `datos` son heterogéneos (entero, texto, `None`) y no se
+  convierten; `pagina` no siempre pagina (la 2 del bloque 2 viene vacía) y el menú trae días
+  conmemorativos que no se filtran.
+- **`impo_normas`:** lector del API de datos abiertos de IMPO. Recupera una norma por tipo, año y
+  número (`/bases/{tipo}/{nro}-{anio}?json=true`) y devuelve su metadata y el texto de cada
+  artículo. Medido el 13/12/2026 con la ley 19.850/2019 (1.149 bytes, sha256 `d0808c14c938…`): el
+  JSON es `ISO-8859-1` y un número inexistente contesta `200` con HTML, así que el lector rechaza
+  por el cuerpo y no por el código. La búsqueda por texto ya no existe como JSON (`/bases/search`
+  redirige a Google CSE y `/bases` es HTML): buscar sigue en `parlamento`, y este lector lo
+  complementa con el texto oficial.
+
+## 0.22.7 - 2026-12-13
+
+- **`capas`: once capas geográficas oficiales en GeoJSON.** Cuencas hidrográficas de nivel 1 a 5, áreas protegidas, playas, planos de balnearios, cursos de agua navegables, lagunas públicas y asentamientos irregulares. Medido el 2026-12-13 (ver `docs/2026-12-13-capas-geograficas.md`). La capa de balnearios son planos de fraccionamiento y trae nombres de propietarios y agrimensores: no se piden al servidor. Los asentamientos son de 2014 y sus departamentos salen del código del INE, porque el texto viene mal codificado.
+
+## 0.22.6 - 2026-12-13
+
+- **`ine_ech`: la tasa de desempleo por área geográfica de la ECH (ECH0013).** Medido el 2026-12-13 sobre el XLSX del INE (3.550.161 bytes, sha256 `12778e5d…b81d4a`, una hoja, 452 filas): cinco áreas (total país, Montevideo, interior, localidades de 5.000 o más habitantes y localidades pequeñas o rurales), mensual de 2006-01 a 2026-10, trimestral y anual. El lector devuelve las tres frecuencias separadas, conserva la etiqueta original del trimestre y las 22 notas de revisión, y deja los períodos sin valor en `sin_dato` en vez de interpolarlos. La hoja declara 16.384 columnas: una lectura sin tope pide 1,8 GB y mata el proceso (medido), así que se leen 32 y se rechaza un dato fuera de las cinco áreas. Un año salteado, un mes repetido, un trimestre con otro año, una tasa fuera de 0–100 o una etiqueta desconocida rechazan el archivo con la fila y el valor.
+
 ## 0.22.5 - 2026-12-10
 
 - **`espacios_culturales`: bibliotecas, museos, teatros y parques de Montevideo, con `cerca_de()`.** Medido el 2026-12-10 sobre el CSV de la Intendencia (249 filas, 11 columnas, coordenadas en grados y todas dentro de Montevideo, recurso del 2026-12-08). El 73% son «espacios descentralizados» (183 de 249), así que `cerca_de` filtra por tipo y rechaza un tipo inexistente diciendo cuáles hay. Rechaza columnas distintas, filas de otro ancho, filas sin coordenadas y puntos fuera de Montevideo, siempre con el número de fila. No trae agenda ni horarios.

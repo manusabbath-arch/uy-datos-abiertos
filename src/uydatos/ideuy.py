@@ -14,7 +14,9 @@ Las trampas: la API "encuentra" algo casi siempre
    devuelta coincide con la pedida.
 3. **v0 también puede devolver OTRA calle.** Pedir una calle inexistente devolvió "CALLE N 2570"
    con el aviso 'APROXIMADO POR CALLE', idéntico al de una puerta ajustada. Se compara la calle
-   devuelta con la pedida (`misma_calle`) y, si no comparten ninguna palabra, es `calle_distinta`.
+   devuelta con la pedida (`misma_calle`) y, si las palabras de una no están todas en la otra o
+   la fecha no coincide, es `calle_distinta`. Sin `localidad` la misma dirección existe en varias
+   ciudades: se elige una y el aviso lo dice.
 4. **v1 `direcUnica` (texto libre) puede devolver otra ciudad sin avisar.** Por eso se usa solo
    para esquinas, y solo se acepta de ella una respuesta `ESQUINA`. Una esquina le gana al centro
    de una avenida larga, pero no a una puerta.
@@ -63,8 +65,8 @@ _CON_PUERTA = (PUERTA_EXACTA, PUERTA_APROXIMADA)
 # Palabras que no identifican una calle: tipos de vía, títulos y conectores.
 _GENERICAS = {
     "AVENIDA", "AVDA", "CALLE", "BULEVAR", "BLVR", "CAMINO", "PASAJE", "RAMBLA", "RUTA",
-    "DOCTOR", "GENERAL", "GRAL", "INGENIERO", "PRESIDENTE", "CORONEL", "CNEL", "MAESTRO", "SANTA", "SAN",
-    "DEL", "LAS", "LOS", "ESQ", "ESQUINA",
+    "DOCTOR", "GENERAL", "GRAL", "INGENIERO", "ING", "PROF", "PROFESOR", "PROFESORA", "ARQ", "ARQUITECTO",
+    "PRESIDENTE", "CORONEL", "CNEL", "MAESTRO", "SANTA", "SAN", "DEL", "LAS", "LOS", "ESQ", "ESQUINA",
 }  # fmt: skip
 
 
@@ -105,13 +107,32 @@ def _palabras(texto: str) -> set[str]:
     return {p for p in re.findall(r"[A-Z]+", sin_tildes) if len(p) >= 3 and p not in _GENERICAS}
 
 
+def _fechas(texto: str) -> set[str]:
+    """Los días de las calles con fecha: el '18' de '18 DE JULIO', que `_palabras` no ve."""
+    return {str(int(d)) for d in re.findall(r"\b(\d{1,2})\s+DE\s+[^\W\d]", texto.upper())}
+
+
 def misma_calle(pedida: str, devuelta: str) -> bool:
-    """¿La calle devuelta es la pedida? Compara las palabras significativas de la primera calle
-    pedida (antes de una esquina) contra las de la devuelta. Sin palabras para comparar ('Calle 5'),
-    no hay cómo verificar y no se descarta."""
+    """¿La calle devuelta es la pedida? Las palabras significativas de una tienen que estar todas en
+    la otra (la API completa o recorta nombres de persona) y la fecha, si la hay, tiene que coincidir:
+    compartir una sola palabra aceptaba 'JULIO DELGADO' por '18 DE JULIO'. Sin palabras para
+    comparar ('Calle 5'), no hay cómo verificar y no se descarta."""
     esquina = calles_de_esquina(pedida)
-    buscadas = _palabras(esquina[0] if esquina else pedida)
-    return not buscadas or bool(buscadas & _palabras(devuelta))
+    primera = esquina[0] if esquina else pedida
+    buscadas = _palabras(primera)
+    if not buscadas:
+        return True
+    # La respuesta puede ser una esquina en cualquier orden y traer la localidad detrás de una coma.
+    partes = calles_de_esquina(devuelta.split(",")[0]) or (devuelta.split(",")[0],)
+    return any(_coincide(primera, parte) for parte in partes)
+
+
+def _coincide(pedida: str, devuelta: str) -> bool:
+    buscadas, halladas = _palabras(pedida), _palabras(devuelta)
+    fechas = _fechas(pedida)
+    if fechas:  # una fecha ya es el nombre entero: una palabra de más es otra calle
+        return bool(fechas & _fechas(devuelta)) and bool(halladas) and halladas <= buscadas
+    return bool(halladas) and (buscadas <= halladas or halladas <= buscadas)
 
 
 def url_v0(direccion: str, localidad: str = "", departamento: str = "") -> str:
@@ -148,6 +169,11 @@ def _puerta(item: dict) -> Optional[int]:
 
 def _calle(item: dict) -> str:
     return ((item.get("direccion") or {}).get("calle") or {}).get("nombre_normalizado") or ""
+
+
+def _ciudad(item: dict) -> tuple[str, str]:
+    d = item.get("direccion") or {}
+    return tuple((d.get(k) or {}).get("nombre_normalizado") or "" for k in ("localidad", "departamento"))
 
 
 def clasificar_v0(item: dict, numero_pedido: Optional[int], direccion: str = "") -> str:
@@ -243,6 +269,14 @@ def interpretar(
                     )
                     return fila
     if item is not None and (coords := coordenadas_v0(item)):
+        aviso = " ".join(str(item.get("error") or "").split())
+        if not localidad:
+            ciudades = {
+                _ciudad(r) for r in respuesta_v0 if clasificar_v0(r, fila["puerta_pedida"], direccion) == calidad
+            }
+            if len(ciudades) > 1:
+                varias = f"la dirección aparece en {len(ciudades)} localidades y se eligió una: pasar `localidad`"
+                aviso = " | ".join(a for a in (aviso, varias) if a)
         d = item.get("direccion") or {}
         partes = [
             (d.get("calle") or {}).get("nombre_normalizado"),
@@ -256,7 +290,7 @@ def interpretar(
             puerta_devuelta=_puerta(item),
             direccion_devuelta=" ".join(p for p in partes if p),
             metodo="IDE.uy v0 BusquedaDireccion",
-            aviso_de_la_api=" ".join(str(item.get("error") or "").split()),
+            aviso_de_la_api=aviso,
         )
     return fila
 
