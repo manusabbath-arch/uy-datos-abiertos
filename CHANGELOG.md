@@ -2,6 +2,11 @@
 
 ## Sin publicar
 
+- Publicación: `publicar.yml` construye y publica en dos jobs (el permiso `id-token: write` queda solo
+  en el que publica, que no corre código del repo), en el entorno `pypi`, con atestaciones PEP 740 y
+  las acciones fijadas por SHA; Dependabot propone los SHA nuevos. La licencia pasa a expresión SPDX
+  (`license = "MIT"`, PEP 639). El sdist lleva una lista cerrada de archivos: medido el 18/12/2026,
+  empaquetaba todo lo que `.gitignore` no nombra, incluso carpetas sin trackear. Suma `SECURITY.md`.
 - `arroyos_montevideo`: el monitoreo de calidad de agua en los arroyos de Montevideo (Intendencia), 1.146 filas de
   2012-01-04 a 2026-07-29. Medido el 18/12/2026: **el CSV trae 32 de los 65 puntos de la ficha**, no declara
   unidades, `nombre_arroyo` es el curso principal de la cuenca (4 valores), el ISCA viene calculado pero falta en
@@ -13,6 +18,7 @@
   `otras` cambia de significado por fila (se lee por nombre de taxón), una celda vacía no es cero, cada fecha cubre
   una ventana de 24 a 144 h con huecos de hasta 158 días, y el `nivel` de la fila no siempre es el máximo de sus
   grupos. Repite el aviso de la Facultad en cada resultado. `python -m uydatos.polen`. Cierra #53.
+
 ## 0.22.15 — 2026-12-18
 
 - `presupuesto_montevideo`: lee y verifica el ZIP del balance 2025 de la Intendencia. Conserva
