@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+- `residuos_playas_im`: kg de residuos retirados por mes en cada playa de Montevideo (1.162 filas de 2023-01 a
+  2026-11), de la Intendencia. Medido el 18/12/2026: hay tres (mes, playa) repetidos que **no se suman**, porque
+  en dos de ellos uno de los valores es idéntico al del mes anterior (parece una copia sin pisar) y en el tercero
+  una fila es un `0`; la regla es una inferencia y las filas descartadas se devuelven. `kg` es una estimación por
+  cantidad de bolsas. Solo 17 de las 25 playas coinciden por nombre con `playas_montevideo`: `clave_agua()` da
+  la equivalencia, con las dos dudosas aparte. Cierra #90.
 - `playas_montevideo`: los análisis del agua de las 21 playas de Montevideo (22 puntos, 27.722 muestras desde
   2011-01-02) y las medias geométricas de enterococos y coliformes, de la Intendencia. Medido el 18/12/2026:
   `Pocitos` tiene dos puntos; una celda vacía es no medido (la temperatura falta en el 66 %); `cianobacterias`
