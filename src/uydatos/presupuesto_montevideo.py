@@ -99,6 +99,40 @@ def leer(ruta: Path) -> dict:
     }
 
 
+_CUENTAS_NACIONALES = frozenset({"11200008", "11200009", "11200017"})  # Rendición 2025, estado 3.4.1, B.
+_SHA256_CONCILIADO = "2b4690619073bae5295f77ddcdeb628c1031a9b555886c1b89605e9a699ff575"
+
+
+def ingresos_gobierno_nacional(ruta: Path) -> dict:
+    """Calcula el subtotal del ZIP provisto; solo marca como conciliada la copia cotejada (Rendición, p. 586)."""
+    balance = leer(ruta)
+    rubro = "ING_GOB"
+    origen = "Provenientes del Gobierno Nacional"
+    por_cuenta = {}
+    for fila in balance["ingresos"]:
+        cuenta = fila["cuenta"]
+        en_rubro = fila.get("capitulo_agrup") == rubro
+        en_origen = fila.get("financiamiento") == origen
+        if not (cuenta in _CUENTAS_NACIONALES or en_rubro or en_origen):
+            continue
+        if cuenta not in _CUENTAS_NACIONALES or not (en_rubro and en_origen) or cuenta in por_cuenta:
+            raise PresupuestoMontevideoInvalido(f"{rubro}: cuenta inesperada, duplicada o mal clasificada: {cuenta!r}")
+        por_cuenta[cuenta] = fila
+    if faltan := _CUENTAS_NACIONALES - por_cuenta.keys():
+        raise PresupuestoMontevideoInvalido(
+            f"{rubro}: faltan cuentas {sorted(faltan)}; no se devuelve un subtotal parcial"
+        )
+    return {
+        "ejercicio": balance["ejercicio"],
+        "moneda": balance["moneda"],
+        "rubro": rubro,
+        "cuentas": sorted(por_cuenta),
+        "conciliado_con_rendicion": balance["procedencia"]["sha256"] == _SHA256_CONCILIADO,
+        **{campo: sum((fila[campo] for fila in por_cuenta.values()), Decimal(0)) for campo in _IMPORTES["ingresos"]},
+        "procedencia": balance["procedencia"],
+    }
+
+
 def verificar_fuente(d: Path) -> dict:
     ruta = red.bajar(URL_ZIP, d / "balancepresupuesto2025.zip")
     balance = leer(ruta)

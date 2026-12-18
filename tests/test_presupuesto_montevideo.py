@@ -25,18 +25,22 @@ EGRESOS = (
 ).split()
 
 
-def armar_zip(ruta, *, monto="-1.25", ejercicio="2025", incluir_egresos=True, compresion=zipfile.ZIP_STORED):
-    def tabla(columnas, **valores):
+def armar_zip(
+    ruta, *, monto="-1.25", ejercicio="2025", incluir_egresos=True, compresion=zipfile.ZIP_STORED, ingresos=None
+):
+    def tabla(columnas, filas):
         salida = io.StringIO(newline="")
         escritor = csv.DictWriter(salida, fieldnames=columnas)
         escritor.writeheader()
-        escritor.writerow({"ejercicio": ejercicio, "monto_autorizado": "100.50", **valores})
+        escritor.writerows({"ejercicio": ejercicio, "monto_autorizado": "100.50", **fila} for fila in filas)
         return salida.getvalue()
 
+    if ingresos is None:
+        ingresos = [{"cuenta": "00123", "monto_recaudado": monto}]
     with zipfile.ZipFile(ruta, "w", compression=compresion) as archivo:
-        archivo.writestr("ingresos_2025.csv", tabla(INGRESOS, cuenta="00123", monto_recaudado=monto))
+        archivo.writestr("ingresos_2025.csv", tabla(INGRESOS, ingresos))
         if incluir_egresos:
-            archivo.writestr("egresos_2025v2.csv", tabla(EGRESOS, monto_incorporado="0"))
+            archivo.writestr("egresos_2025v2.csv", tabla(EGRESOS, [{"monto_incorporado": "0"}]))
     return ruta
 
 
@@ -151,6 +155,55 @@ def test_cli_muestra_filas_y_sello_sin_sumar_importes(tmp_path, capsys):
     assert "100.50" not in salida
 
 
+def _cuentas_nacionales():
+    return [
+        {
+            "cuenta": cuenta,
+            "capitulo_agrup": "ING_GOB",
+            "financiamiento": "Provenientes del Gobierno Nacional",
+            "monto_recaudado": monto,
+        }
+        for cuenta, monto in [("11200008", "10"), ("11200009", "20.25"), ("11200017", "-0.25")]
+    ]
+
+
+def test_ingresos_nacionales_excluyen_fondos_y_filas_sin_cuenta(tmp_path):
+    lector = import_module("uydatos.presupuesto_montevideo")
+    ingresos = [
+        *_cuentas_nacionales(),
+        {"cuenta": "11200049", "financiamiento": "Fondos Externos", "monto_recaudado": "100"},
+        {"cuenta": "", "financiamiento": "OTROS INGRESOS ", "monto_recaudado": "200"},
+    ]
+    ruta = armar_zip(tmp_path / "balance.zip", ingresos=ingresos)
+    ac = lector.ingresos_gobierno_nacional(ruta)
+    assert ac["ejercicio"] == 2025
+    assert ac["moneda"] == "UYU"
+    assert ac["cuentas"] == ["11200008", "11200009", "11200017"]
+    assert ac["monto_autorizado"] == Decimal("301.50")
+    assert ac["monto_recaudado"] == Decimal("30.00")
+    assert ac["conciliado_con_rendicion"] is False
+    assert ac["procedencia"]["sha256"] == procedencia.sha256(ruta)
+
+
+@pytest.mark.parametrize("cambio", ["falta", "duplicada", "fuera_del_rubro", "origen_distinto", "cuenta_extra"])
+def test_ingresos_nacionales_rechazan_un_subtotal_no_conciliable(tmp_path, cambio):
+    lector = import_module("uydatos.presupuesto_montevideo")
+    ingresos = _cuentas_nacionales()
+    if cambio == "falta":
+        ingresos.pop()
+    elif cambio == "duplicada":
+        ingresos.append(dict(ingresos[0]))
+    elif cambio == "fuera_del_rubro":
+        ingresos[0]["capitulo_agrup"] = "OTROS"
+    elif cambio == "origen_distinto":
+        ingresos[0]["financiamiento"] = "Fondos Externos"
+    else:
+        ingresos.append({**ingresos[0], "cuenta": "11299999"})
+    ruta = armar_zip(tmp_path / "balance.zip", ingresos=ingresos)
+    with pytest.raises(DatosInvalidos, match="ING_GOB"):
+        lector.ingresos_gobierno_nacional(ruta)
+
+
 @pytest.mark.red
 def test_balance_2025_publicado(tmp_path):
     from uydatos import red
@@ -160,3 +213,8 @@ def test_balance_2025_publicado(tmp_path):
     salida = lector.leer(ruta)
     assert salida["procedencia"]["sha256"] == "2b4690619073bae5295f77ddcdeb628c1031a9b555886c1b89605e9a699ff575"
     assert (len(salida["ingresos"]), len(salida["egresos"])) == (242, 20949)
+    # Rendición 2025, estado 3.4.1 B, página física 586 (Subtotal Origen Nacional).
+    nacional = lector.ingresos_gobierno_nacional(ruta)
+    assert nacional["conciliado_con_rendicion"] is True
+    assert nacional["monto_autorizado"] == Decimal("3230745810")
+    assert nacional["monto_recaudado"] == Decimal("3151084614")
