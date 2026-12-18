@@ -2,6 +2,15 @@
 
 ## Sin publicar
 
+## 0.22.15 — 2026-12-18
+
+- `presupuesto_montevideo`: lee y verifica el ZIP del balance 2025 de la Intendencia. Conserva
+  importes decimales con signo y separa ingresos de egresos. `ingresos_gobierno_nacional()` calcula
+  el subtotal de tres cuentas (3.151.084.614 UYU recaudados en la copia cotejada) y solo lo marca
+  como conciliado cuando el ZIP coincide por SHA-256 con la copia comparada con la Rendición.
+  No suma un total general ni equipara ejecución con pago.
+- `compras.descargar`: un directorio como destino se rechaza antes de consultar el catálogo.
+
 - **Tests generativos de RUT, BCU y OSE:** se incorporan las 37 propiedades de `exp/uydatafuzz`
   como tests activos, sin xfail. Hypothesis se instala solo con el extra `test`; el paquete base
   sigue sin dependencias. El CI y los comandos de contribución usan ese extra.
