@@ -39,7 +39,7 @@ archivo, pero acá se ordena siempre.
   ventanas de 2021. Se deduplican y se cuentan en `repetidas`; una repetida con otro valor se
   rechaza. Las de enterococos empiezan el 2026-02-18 y no repiten; las de coliformes van de
   2021-03-24 a 2026-05-11. La ventana típica es de 14 días.
-- **En las medias, el nombre de la playa no es una clave confiable; el punto sí.** En coliformes 19
+- **En las medias, el nombre de la playa no es una clave confiable; el punto sí.** En coliformes 20
   de los 22 puntos aparecen con dos etiquetas de playa, y una fila del punto `PPB` (Puerto del Buceo,
   ventana 2025-02-13 a 2025-03-10) dice `La Colorada` en el lugar y en la playa, mientras que en los
   27.722 análisis `PPB` es siempre `Puerto Del Buceo`. Esa fila queda en `dudosas`: se devuelve, no
