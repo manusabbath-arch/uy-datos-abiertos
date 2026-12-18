@@ -2,6 +2,13 @@
 
 ## Sin publicar
 
+- `tanques_im`: nivel de los siete tanques de saneamiento de Montevideo (Cufré, Diamantis, Goes, Liceo 26,
+  Matteotti, Quijote y Viera) de la Intendencia, de la vista de 24 h y de los semestres, leídos en streaming
+  (un semestre son 47 MB y 853.000 filas). Medido el 18/12/2026: **un `0` no es «tanque vacío»** (Viera marca 0 en
+  todas sus lecturas del semestre, Matteotti en todas menos 15, Diamantis en el 39 %) y la fuente no dice si es un
+  sensor sin señal; la unidad no está declarada (no hay metadato) y la hora es local por inferencia; hay dos niveles
+  negativos (-2,52 y -0,04), 4.169 vacíos y siete repetidos idénticos. `niveles_im` es el núcleo común, que
+  reutilizarán `limnigrafos` y `aliviaderos` (mismo esquema). Cierra #88.
 - `lluvia_montevideo`: la red de pluviómetros de la Intendencia (18 estaciones, 471.960 lecturas de 2026-09 a
   2026-12-15 medidas, más la vista de 24 h). Medido el 18/12/2026: **el valor es un acumulado diario que se
   reinicia a las 00:00, no una lectura por intervalo**; sumarlo da de 592 a 4.884 contra 27 a 34 mm de INUMET, y
