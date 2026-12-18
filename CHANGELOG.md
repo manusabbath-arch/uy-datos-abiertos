@@ -2,14 +2,16 @@
 
 ## Sin publicar
 
-- `procedencia`: el sello lleva `proveedor`, `licencia` y `modificaciones`, la nota de origen que pide
-  la Licencia de Datos Abiertos - Uruguay (versión 0.1). Son argumentos opcionales de `sello()` y
-  quedan en `None` si no se declaran; `como_linea` los nombra solo cuando están. Los declaran los seis
-  lectores del catálogo que sellan: `diea_tierra` (MGAP), `inia_grilla` (INIA), `mides` (que suma
-  `mides.sello()`), `ose_reservas`, `ose` y `ose_consumo` (OSE). Medido el 17/12/2026 con
-  `package_show`: `odc-uy` en catalogodatos.gub.uy y `dag-uy` en el CKAN propio de OSE; el sello repite
-  el identificador que da cada portal. Los otros diez lectores del catálogo no arman sello, y de los
-  trece que sellan fuera del catálogo (INE, IMPO, DGI, BPS, DINAGUA y otros) no se midió la licencia.
+- `limnigrafos`: el nivel de agua de las dos estaciones de limnígrafos de la Intendencia (`Amezaga` y `Ejido y La
+  Paz`), de la vista de 24 h y de los cinco años (2022 a 2026), sobre el núcleo `niveles_im`. Medido el
+  18/12/2026: el «cero» de cada estación es un piso, y el de `Ejido y La Paz` cambió de 2,70 a 2,47 en 2025 (su
+  nivel no se compara entre esos períodos); hay años enteros con una línea plana (`Ejido y La Paz` en 2023 y 2024,
+  `Amezaga` en 2025) y huecos de hasta 48,9 días. `cambio_reciente()` compara cada estación **consigo misma** y no
+  dice «sube» ni «alerta». Cierra #72.
+- `niveles_im`: un instante repetido con un valor y un vacío se resuelve a favor del valor (tres casos reales en
+  2022); dos valores distintos siguen rechazándose. `resumen()` lista las estaciones `constantes`.
+- `tanques_im`: se corrige la inferencia de la zona horaria, que estaba escrita al revés: la hora **parece**
+  local, pero no está confirmada (en UTC la última lectura tendría 3,5 horas, no sería «del futuro»).
 - `tanques_im`: nivel de los siete tanques de saneamiento de Montevideo (Cufré, Diamantis, Goes, Liceo 26,
   Matteotti, Quijote y Viera) de la Intendencia, de la vista de 24 h y de los semestres, leídos en streaming
   (un semestre son 47 MB y 853.000 filas). Medido el 18/12/2026: **un `0` no es «tanque vacío»** (Viera marca 0 en
@@ -61,6 +63,14 @@
   17/12/2026: el consumo trae siete valores negativos y dos ceros; las conexiones agregan la tarifa
   «Otros»; saneamiento no publica Montevideo; «fecha_foto» es el día de extracción, no el mes de
   referencia. Ver `docs/2026-12-17-ose-consumo.md`.
+- `procedencia`: el sello lleva `proveedor`, `licencia` y `modificaciones`, la nota de origen que pide
+  la Licencia de Datos Abiertos - Uruguay (versión 0.1). Son argumentos opcionales de `sello()` y
+  quedan en `None` si no se declaran; `como_linea` los nombra solo cuando están. Los declaran los seis
+  lectores del catálogo que sellan: `diea_tierra` (MGAP), `inia_grilla` (INIA), `mides` (que suma
+  `mides.sello()`), `ose_reservas`, `ose` y `ose_consumo` (OSE). Medido el 17/12/2026 con
+  `package_show`: `odc-uy` en catalogodatos.gub.uy y `dag-uy` en el CKAN propio de OSE; el sello repite
+  el identificador que da cada portal. Los otros diez lectores del catálogo no arman sello, y de los
+  trece que sellan fuera del catálogo (INE, IMPO, DGI, BPS, DINAGUA y otros) no se midió la licencia.
 
 ## 0.22.14 - 2026-12-14
 
