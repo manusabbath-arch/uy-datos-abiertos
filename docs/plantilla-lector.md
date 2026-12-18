@@ -57,6 +57,9 @@ La regla de fondo: **rechazar el archivo entero solo cuando el defecto cambia el
 
 - Toda funcion publica que devuelve un numero cierra con el sello de `uydatos.procedencia`: fuente,
   fecha de la copia, sha256 y filas.
+- Si baja de un CKAN, declara `origen()` (`catalogo.origen(DATASET, base=ACCIONES)`) y su `sello()`
+  acepta `origen=`: proveedor y licencia se leen de la fuente, no se escriben a mano. `sello()` no los
+  consulta solo.
 - El resumen declara los **extremos por columna**: es lo que deja ver el valor imposible sin romper
   la lectura.
 
