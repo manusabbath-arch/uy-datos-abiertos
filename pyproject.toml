@@ -33,7 +33,7 @@ build-backend = "hatchling.build"
 packages = ["src/uydatos"]
 
 [tool.hatch.build.targets.sdist]
-exclude = ["tests"]
+exclude = ["tests", ".claude"]
 # Cierre de la clase del 2026-11: mientras `tests/` viajaba en el sdist cualquier
 # fixture real se publicaba aunque el HEAD estuviera limpio (docs/: purga de datos de terceros).
 
