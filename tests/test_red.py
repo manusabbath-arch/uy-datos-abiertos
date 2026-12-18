@@ -226,6 +226,8 @@ class TestBajar:
                 return False
 
         monkeypatch.setattr(red, "_abrir", lambda pedido, timeout: _EnTrozos())
+        # El tamaño en disco no debe depender del tamaño del buffer de open() de cada Python.
+        monkeypatch.setattr(red, "open", lambda ruta, modo: open(ruta, modo, buffering=0), raising=False)
         assert red.bajar("https://ejemplo.uy/x", destino) == destino
         assert destino.read_bytes() == b"".join(bytes([i]) * red.CHUNK for i in range(1, cantidad + 1))
 
