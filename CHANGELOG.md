@@ -8,6 +8,18 @@
   `otras` cambia de significado por fila (se lee por nombre de taxón), una celda vacía no es cero, cada fecha cubre
   una ventana de 24 a 144 h con huecos de hasta 158 días, y el `nivel` de la fila no siempre es el máximo de sus
   grupos. Repite el aviso de la Facultad en cada resultado. `python -m uydatos.polen`. Cierra #53.
+## 0.22.15 — 2026-12-18
+
+- `presupuesto_montevideo`: lee y verifica el ZIP del balance 2025 de la Intendencia. Conserva
+  importes decimales con signo y separa ingresos de egresos. `ingresos_gobierno_nacional()` calcula
+  el subtotal de tres cuentas (3.151.084.614 UYU recaudados en la copia cotejada) y solo lo marca
+  como conciliado cuando el ZIP coincide por SHA-256 con la copia comparada con la Rendición.
+  No suma un total general ni equipara ejecución con pago.
+- `compras.descargar`: un directorio como destino se rechaza antes de consultar el catálogo.
+
+- **Tests generativos de RUT, BCU y OSE:** se incorporan las 37 propiedades de `exp/uydatafuzz`
+  como tests activos, sin xfail. Hypothesis se instala solo con el extra `test`; el paquete base
+  sigue sin dependencias. El CI y los comandos de contribución usan ese extra.
 - `efluentes_im`: las 6.803 muestras de efluentes industriales de Montevideo (2013 a noviembre de 2026) de la
   Intendencia, de los 86 CSV de la fuente. Medido el 18/12/2026: **según el metadato oficial, un `<0,5` se completa
   con `0,5` y un metal «No detectable» con `0`**, así que un número no siempre es una medición exacta y un `0` en un
