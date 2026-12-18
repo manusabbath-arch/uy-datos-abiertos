@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import http.client
-import tracemalloc
 import urllib.error
 
 import pytest
@@ -201,21 +200,24 @@ class TestBajar:
         destino = red.bajar("https://ejemplo.uy/x", tmp_path / "compras.csv")
         assert destino.read_bytes() == b"a;b\n1;2\n"
 
-    def test_una_bajada_grande_no_pasa_el_cuerpo_por_memoria(self, monkeypatch, tmp_path):
-        """Medido el 2026-11-16 con `pedir` y `bajar`: 27 MB de archivo dan 27 MB de
-        pico. `bajar` escribe en trozos: el pico queda en un trozo y el buffer, no
-        en el archivo entero. El contenido de la fake se preasigna antes de trazar
-        para que los trozos no cuenten en la medicion."""
-        trozos = [b"x" * red.CHUNK for _ in range(48)]  # 48 * 64 KiB = 3 MiB
-        cuerpo = b"".join(trozos)
+    def test_una_bajada_grande_escribe_cada_trozo_antes_de_leer_el_siguiente(self, monkeypatch, tmp_path):
+        """Comprueba streaming sin contar asignaciones ajenas al descargador en el proceso de pytest."""
+        destino = tmp_path / "grande.csv"
+        cantidad = 48
 
         class _EnTrozos:
-            def __init__(self, trozos):
-                self._trozos = list(trozos)
-                self.headers = {}  # no declara `Content-Length`
+            headers = {}  # no declara `Content-Length`
+            leidos = 0
 
             def read(self, n=None) -> bytes:
-                return self._trozos.pop(0) if self._trozos else b""
+                assert n == red.CHUNK, "la descarga debe pedir un trozo por vez"
+                if self.leidos:
+                    (parcial,) = tmp_path.glob(".grande.csv.*.parcial")
+                    assert parcial.stat().st_size == self.leidos * red.CHUNK
+                if self.leidos == cantidad:
+                    return b""
+                self.leidos += 1
+                return bytes([self.leidos]) * n
 
             def __enter__(self):
                 return self
@@ -223,16 +225,9 @@ class TestBajar:
             def __exit__(self, *a):
                 return False
 
-        monkeypatch.setattr(red, "_abrir", lambda pedido, timeout: _EnTrozos(trozos))
-        destino = tmp_path / "grande.csv"
-        tracemalloc.start()
-        try:
-            red.bajar("https://ejemplo.uy/x", destino)
-            pico = tracemalloc.get_traced_memory()[1]
-        finally:
-            tracemalloc.stop()
-        assert destino.read_bytes() == cuerpo
-        assert pico < 1024 * 1024  # menos de un tercio del cuerpo; la bajada entera en memoria daba >= 3 MiB
+        monkeypatch.setattr(red, "_abrir", lambda pedido, timeout: _EnTrozos())
+        assert red.bajar("https://ejemplo.uy/x", destino) == destino
+        assert destino.read_bytes() == b"".join(bytes([i]) * red.CHUNK for i in range(1, cantidad + 1))
 
     def test_dos_bajadas_a_la_vez_no_publican_un_archivo_mezclado(self, monkeypatch, tmp_path):
         """El parcial era `.<destino>.parcial`: dos bajadas al mismo destino compartían el temporal."""
