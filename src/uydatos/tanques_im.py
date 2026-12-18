@@ -30,8 +30,10 @@ metadato**: la ficha no declara unidad, ni zona horaria, ni qué significa un `0
   `resumen()` lista los tanques de solo ceros en `solo_ceros`.
 - **La unidad no está declarada.** El issue dice metros y el orden de magnitud (de 0 a 4,5) lo admite, pero
   la fuente no lo confirma: el campo se llama `nivel`, sin unidad, y `UNIDAD_SUPUESTA` lo dice.
-- **La hora es local de Montevideo**, y se infiere: el servidor respondió a las 12:15 GMT (09:15 local) y la
-  última lectura de la vista de 24 h era de las 08:42; en UTC sería del futuro.
+- **La hora parece local de Montevideo, pero no está confirmada.** El servidor respondió a las 12:15 GMT
+  (09:15 local) y la última lectura de la vista de 24 h era de las 08:42: leída como hora local tiene 33
+  minutos de antigüedad; leída como UTC, 3 horas y 33 minutos. Las dos son posibles; la primera es más
+  natural para siete tanques que reportan cada 120 s. La fuente no declara zona horaria y no se convierte.
 - **Hay valores negativos**: -2,52 (Goes, 2026-08-29 08:34) y -0,04 (Quijote, 2026-08-22 09:52). Con una mediana
   de 1,13 en Goes, el primero es un valor imposible para un nivel. No se corrigen ni se rechazan: el
   rango aceptado es de -10 a 100 y `negativos` los cuenta por tanque.
