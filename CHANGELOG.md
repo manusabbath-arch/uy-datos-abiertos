@@ -2,6 +2,14 @@
 
 ## Sin publicar
 
+- `efluentes_im`: las 6.803 muestras de efluentes industriales de Montevideo (2013 a noviembre de 2026) de la
+  Intendencia, de los 86 CSV de la fuente. Medido el 18/12/2026: **según el metadato oficial, un `<0,5` se completa
+  con `0,5` y un metal «No detectable» con `0`**, así que un número no siempre es una medición exacta y un `0` en un
+  metal no es concentración cero (en 1.572 a 2.236 filas según el metal). El esquema cambió 12 veces (30 a 35
+  columnas), hay archivos en cp1252 y en UTF-8, con texto roto grabado en la fuente y con un `º` doble-codificado;
+  los decimales vienen con coma y con punto, hay tres formatos de fecha y 70 celdas que no son números. Los
+  encabezados se reconocen por contenido, los valores imposibles (un pH de 26,1) se marcan sin romper la lectura y
+  **no se deduplican** las 27 claves repetidas del consolidado (son muestras distintas). Cierra #83.
 - `aliviaderos`: los tres sensores de nivel de Punta Carretas (`Marea`, `Este` y `Oeste`) de la vista de 24 h y de los
   cinco años (2022 a 2026), sobre `niveles_im`. **No es un registro de descargas**: la fuente no dice cuándo hubo
   una y ninguna función lo afirma. Medido el 18/12/2026: `Marea` dejó de reportar en 2026 (98,7 % de vacíos de julio
