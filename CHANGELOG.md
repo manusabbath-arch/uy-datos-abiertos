@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+- `lluvia_montevideo`: la red de pluviómetros de la Intendencia (18 estaciones, 471.960 lecturas de 2026-09 a
+  2026-12-15 medidas, más la vista de 24 h). Medido el 18/12/2026: **el valor es un acumulado diario que se
+  reinicia a las 00:00, no una lectura por intervalo**; sumarlo da de 592 a 4.884 contra 27 a 34 mm de INUMET, y
+  el total de un día es su máximo (`totales_diarios()`). El metadato no declara la unidad ni esto; la lectura de
+  las 00:00:00 es el cierre del día anterior y hay reinicios de equipo a mitad de día que vuelven el total una cota
+  inferior. Los años 2019 a 2023 son `.rar` y no se leen. No es dato oficial: lo es INUMET. Cierra #77.
 - `residuos_playas_im`: kg de residuos retirados por mes en cada playa de Montevideo (1.162 filas de 2023-01 a
   2026-11), de la Intendencia. Medido el 18/12/2026: hay tres (mes, playa) repetidos que **no se suman**, porque
   en dos de ellos uno de los valores es idéntico al del mes anterior (parece una copia sin pisar) y en el tercero
