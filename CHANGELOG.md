@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+- Publicación: `publicar.yml` construye y publica en dos jobs (el permiso `id-token: write` queda solo
+  en el que publica, que no corre código del repo), en el entorno `pypi`, con atestaciones PEP 740 y
+  las acciones fijadas por SHA; Dependabot propone los SHA nuevos. La licencia pasa a expresión SPDX
+  (`license = "MIT"`, PEP 639). El sdist lleva una lista cerrada de archivos: medido el 18/12/2026,
+  empaquetaba todo lo que `.gitignore` no nombra, incluso carpetas sin trackear. Suma `SECURITY.md`.
+
 ## 0.22.15 — 2026-12-18
 
 - `presupuesto_montevideo`: lee y verifica el ZIP del balance 2025 de la Intendencia. Conserva
