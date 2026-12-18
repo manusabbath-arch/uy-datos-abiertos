@@ -163,9 +163,14 @@ def cambio_reciente(filas: Any, horas: float = 3.0) -> dict[str, dict]:
     return _n.cambio_reciente(ESPECIFICACION, filas, horas)
 
 
-def sello(rol: str, ruta: Path, filas: Any = None, *, url: Optional[str] = None):
+def origen() -> dict:
+    """Quién publica el dataset y bajo qué licencia, para `sello(..., origen=origen())`. **Sale a la red.**"""
+    return _n.origen(ESPECIFICACION)
+
+
+def sello(rol: str, ruta: Path, filas: Any = None, *, url: Optional[str] = None, origen: Optional[dict] = None):
     """El sello de procedencia de una copia (`ultimas_24h` o `periodo`)."""
-    return _n.sello(ESPECIFICACION, rol, ruta, filas, url=url)
+    return _n.sello(ESPECIFICACION, rol, ruta, filas, url=url, origen=origen)
 
 
 REGISTRO: registro.Fuente = {

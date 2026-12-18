@@ -2,6 +2,17 @@
 
 ## Sin publicar
 
+- Nota de origen: el sello de `procedencia` suma `proveedor`, `licencia` y `licencia_url`, que es lo
+  que la Licencia de Datos Abiertos de Uruguay pide citar junto al conjunto. `catalogo.origen(dataset)`
+  los lee de `package_show`, por dataset y sin traducir (`notspecified` se devuelve tal cual; lo que
+  falta queda en `None`). Medido el 18/12/2026: los 30 datasets que usan los lectores declaran
+  `odc-uy`.
+- Trece lectores que bajan de un CKAN (`ose`, `ose_reservas`, `ose_consumo`, `espacios_culturales`,
+  `efluentes_im`, `lluvia_montevideo`, `playas_montevideo`, `residuos_playas_im`, `aliviaderos`,
+  `limnigrafos`, `tanques_im`, `diea_tierra`, `inia_grilla`) suman `origen()` y su `sello()` acepta
+  `origen=`. Sin él, el sello queda igual que antes y no sale a la red por la licencia. Medido el
+  18/12/2026: el CKAN de OSE declara `dag-uy`, no `odc-uy`, y
+  `intendencia-montevideo-espacios-culturales` no declara licencia.
 - `arroyos_montevideo`: el monitoreo de calidad de agua en los arroyos de Montevideo (Intendencia), 1.146 filas de
   2012-01-04 a 2026-07-29. Medido el 18/12/2026: **el CSV trae 32 de los 65 puntos de la ficha**, no declara
   unidades, `nombre_arroyo` es el curso principal de la cuenca (4 valores), el ISCA viene calculado pero falta en
@@ -13,6 +24,7 @@
   `otras` cambia de significado por fila (se lee por nombre de taxón), una celda vacía no es cero, cada fecha cubre
   una ventana de 24 a 144 h con huecos de hasta 158 días, y el `nivel` de la fila no siempre es el máximo de sus
   grupos. Repite el aviso de la Facultad en cada resultado. `python -m uydatos.polen`. Cierra #53.
+
 ## 0.22.15 — 2026-12-18
 
 - `presupuesto_montevideo`: lee y verifica el ZIP del balance 2025 de la Intendencia. Conserva

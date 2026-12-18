@@ -308,7 +308,14 @@ def resumen(serie: Any) -> dict:
     }
 
 
-def sello(rol: str, ruta: Path, filas: Any = None, *, url: Optional[str] = None) -> procedencia.Sello:
+def origen() -> dict:
+    """Quién publica el dataset y bajo qué licencia, para `sello(..., origen=origen())`. **Sale a la red.**"""
+    return catalogo.origen(DATASET, base=ACCIONES)
+
+
+def sello(
+    rol: str, ruta: Path, filas: Any = None, *, url: Optional[str] = None, origen: Optional[dict] = None
+) -> procedencia.Sello:
     """El sello de procedencia de una copia. Con `url` no sale a la red; sin `url` resuelve la vigente."""
     if rol not in ROLES:
         raise ResiduosInvalido(f"rol desconocido {rol!r}; hay {list(ROLES)}")
@@ -317,7 +324,11 @@ def sello(rol: str, ruta: Path, filas: Any = None, *, url: Optional[str] = None)
     if filas is not None and not isinstance(filas, int):
         filas = len(filas)
     return procedencia.sello(
-        f"Intendencia de Montevideo — residuos retirados por playa ({rol})", ruta=Path(ruta), url=url, filas=filas
+        f"Intendencia de Montevideo — residuos retirados por playa ({rol})",
+        ruta=Path(ruta),
+        url=url,
+        filas=filas,
+        **(origen or {}),
     )
 
 
