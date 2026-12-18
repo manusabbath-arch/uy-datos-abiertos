@@ -42,6 +42,7 @@ python -m uydatos.playas_montevideo bajar datos/playas && python -m uydatos.play
 python -m uydatos.residuos_playas_im bajar datos/residuos && python -m uydatos.residuos_playas_im resumen datos/residuos/datos.csv
 python -m uydatos.lluvia_montevideo bajar datos/lluvia && python -m uydatos.lluvia_montevideo ahora datos/lluvia/ultimas_24h.csv
 python -m uydatos.tanques_im bajar datos/tanques && python -m uydatos.tanques_im ultimo datos/tanques/ultimas_24h.csv
+python -m uydatos.limnigrafos bajar datos/limnigrafos && python -m uydatos.limnigrafos cambio datos/limnigrafos/ultimas_24h.csv 4
 python -m uydatos.arce_llamados bajar datos/llamados.xml && python -m uydatos.arce_llamados ver datos/llamados.xml
 python -m uydatos.sanciones bajar datos/sanciones.csv
 python -m uydatos.sanciones resumen datos/sanciones.csv
