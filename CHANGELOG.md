@@ -2,6 +2,16 @@
 
 ## Sin publicar
 
+- `limnigrafos`: el nivel de agua de las dos estaciones de limnígrafos de la Intendencia (`Amezaga` y `Ejido y La
+  Paz`), de la vista de 24 h y de los cinco años (2022 a 2026), sobre el núcleo `niveles_im`. Medido el
+  18/12/2026: el «cero» de cada estación es un piso, y el de `Ejido y La Paz` cambió de 2,70 a 2,47 en 2025 (su
+  nivel no se compara entre esos períodos); hay años enteros con una línea plana (`Ejido y La Paz` en 2023 y 2024,
+  `Amezaga` en 2025) y huecos de hasta 48,9 días. `cambio_reciente()` compara cada estación **consigo misma** y no
+  dice «sube» ni «alerta». Cierra #72.
+- `niveles_im`: un instante repetido con un valor y un vacío se resuelve a favor del valor (tres casos reales en
+  2022); dos valores distintos siguen rechazándose. `resumen()` lista las estaciones `constantes`.
+- `tanques_im`: se corrige la inferencia de la zona horaria, que estaba escrita al revés: la hora **parece**
+  local, pero no está confirmada (en UTC la última lectura tendría 3,5 horas, no sería «del futuro»).
 - `tanques_im`: nivel de los siete tanques de saneamiento de Montevideo (Cufré, Diamantis, Goes, Liceo 26,
   Matteotti, Quijote y Viera) de la Intendencia, de la vista de 24 h y de los semestres, leídos en streaming
   (un semestre son 47 MB y 853.000 filas). Medido el 18/12/2026: **un `0` no es «tanque vacío»** (Viera marca 0 en

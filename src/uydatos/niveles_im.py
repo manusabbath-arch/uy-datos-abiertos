@@ -13,7 +13,9 @@ Lo que este núcleo garantiza, para los tres:
 - **Orden exigido.** El archivo debe venir ordenado por instante, de más nuevo a más viejo o al revés, por
   estación. Es lo que permite detectar un repetido mirando solo la fila anterior; un archivo desordenado se
   rechaza en vez de leerse mal.
-- **Un repetido idéntico se descarta y se cuenta; uno con otro valor se rechaza.**
+- **Un repetido idéntico se descarta y se cuenta.** Si uno de los dos está vacío y el otro tiene valor, se
+  queda el valor (medido en 2022: tres casos, siempre con el vacío primero). **Dos valores distintos para el
+  mismo instante se rechazan.**
 - **Una estación nueva o una celda con algo que no es un número se rechazan**: cambian el dominio.
 - **Vacío es `None`, nunca 0.** `null` (texto) vale como vacío.
 """
@@ -163,6 +165,12 @@ def _numero(crudo: str, ruta: Path, n: int, columna: str, lo: float, hi: float) 
     return v
 
 
+def _emitir(fila: dict, cuentas: dict) -> dict:
+    cuentas["lecturas"] += 1
+    cuentas["sin_dato"] += fila["nivel"] is None
+    return fila
+
+
 def iterar(spec: Especificacion, ruta: Path, cuentas: Optional[dict] = None) -> Iterator[dict]:
     """Produce las filas del CSV de a una, validadas y sin repetidos. Memoria constante.
 
@@ -172,7 +180,7 @@ def iterar(spec: Especificacion, ruta: Path, cuentas: Optional[dict] = None) -> 
 
     Rechaza: columnas distintas, fila con otro ancho si trae fecha, fecha ilegible o imposible, estación
     desconocida, coordenadas fuera de Montevideo o que se mueven, nivel ilegible o fuera de rango, un
-    repetido con otro valor y un archivo desordenado.
+    repetido con dos valores distintos y un archivo desordenado.
     """
     ruta = Path(ruta)
     if not ruta.is_file():
@@ -180,7 +188,9 @@ def iterar(spec: Especificacion, ruta: Path, cuentas: Optional[dict] = None) -> 
     cuentas = cuentas if cuentas is not None else {}
     for k in ("repetidas", "sin_fecha", "sin_dato", "lecturas"):
         cuentas.setdefault(k, 0)
-    previa: dict[str, tuple[datetime, Optional[float]]] = {}
+    # La última fila de cada estación queda **pendiente** hasta ver la siguiente: así un repetido se resuelve
+    # (un vacío pierde contra un valor) antes de emitir nada. Memoria: una fila por estación.
+    pendiente: dict[str, dict] = {}
     sentido: dict[str, int] = {}
     coordenadas: dict[str, tuple[float, float]] = {}
     with ruta.open(encoding=CODIFICACION, newline="") as f:
@@ -219,23 +229,26 @@ def iterar(spec: Especificacion, ruta: Path, cuentas: Optional[dict] = None) -> 
             vistas = coordenadas.setdefault(nombre, (lon, lat))
             if abs(vistas[0] - lon) > TOLERANCIA_COORDENADAS or abs(vistas[1] - lat) > TOLERANCIA_COORDENADAS:
                 raise spec.error(f"{ruta.name} fila {n}: {nombre!r} cambió de posición ({vistas} y {(lon, lat)})")
-            anterior = previa.get(nombre)
+            fila = {"fecha": fecha, "estacion": nombre, "lon": lon, "lat": lat, "nivel": nivel}
+            anterior = pendiente.get(nombre)
             if anterior is not None:
-                if fecha == anterior[0]:
-                    if nivel != anterior[1]:
+                if fecha == anterior["fecha"]:
+                    if nivel is not None and anterior["nivel"] is not None and nivel != anterior["nivel"]:
                         raise spec.error(
                             f"{ruta.name} fila {n}: {nombre!r} a las {texto} repetido con otro valor "
-                            f"({anterior[1]} y {nivel})"
+                            f"({anterior['nivel']} y {nivel})"
                         )
                     cuentas["repetidas"] += 1
+                    if anterior["nivel"] is None and nivel is not None:
+                        pendiente[nombre] = fila  # el valor reemplaza al vacío
                     continue
-                paso = 1 if fecha > anterior[0] else -1
+                paso = 1 if fecha > anterior["fecha"] else -1
                 if sentido.setdefault(nombre, paso) != paso:
                     raise spec.error(f"{ruta.name} fila {n}: {nombre!r} no viene ordenado por fecha")
-            previa[nombre] = (fecha, nivel)
-            cuentas["lecturas"] += 1
-            cuentas["sin_dato"] += nivel is None
-            yield {"fecha": fecha, "estacion": nombre, "lon": lon, "lat": lat, "nivel": nivel}
+                yield _emitir(anterior, cuentas)
+            pendiente[nombre] = fila
+    for fila in pendiente.values():
+        yield _emitir(fila, cuentas)
 
 
 def leer(
@@ -309,6 +322,7 @@ class _Acumulador:
                 "con_valor": con_valor,
                 "fraccion_ceros": (s["ceros"] / con_valor) if con_valor else None,
                 "solo_ceros": bool(con_valor) and s["ceros"] == con_valor,
+                "constante": bool(con_valor) and s["min"] == s["max"],
             }
         return salida
 
@@ -342,6 +356,7 @@ def _armar(por: dict, filas: int, cuentas: dict) -> dict:
         "hasta": max(s["hasta"] for s in por.values()),
         "estaciones": por,
         "solo_ceros": sorted(k for k, s in por.items() if s["solo_ceros"]),
+        "constantes": sorted(k for k, s in por.items() if s["constante"]),
         "repetidas": cuentas.get("repetidas", 0),
         "sin_fecha": cuentas.get("sin_fecha", 0),
     }
