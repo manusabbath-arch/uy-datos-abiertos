@@ -59,6 +59,7 @@ Módulos:
 - `tanques_im` — nivel de los 7 tanques de saneamiento de Montevideo (Intendencia), en streaming.
 - `limnigrafos` — nivel del agua en las dos estaciones de limnígrafos de la Intendencia de Montevideo, desde 2022.
 - `aliviaderos` — tres sensores de nivel de los aliviaderos de Punta Carretas (no son descargas), desde 2022.
+- `efluentes_im` — muestras de efluentes industriales de Montevideo desde 2013 (Intendencia): 18 mediciones por muestra.
 - `ose_reservas` — reservas diarias de OSE del Sistema Metropolitano (Paso Severino y Canelón Grande) desde 2012.
 - `hojas`        — hojas de cálculo XLSX y XLS, con el motor elegido por la firma del archivo.
 - `sanciones`    — sanciones a empresas de Defensa del Consumidor, con su límite de datos personales.
