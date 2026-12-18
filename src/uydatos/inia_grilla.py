@@ -208,10 +208,20 @@ def descargar(variable: str, anio: int, destino: Path, url: Optional[str] = None
     return red.bajar(url or url_vigente(variable, anio), destino)
 
 
+# La nota de origen del sello. Medido el 2026-12-17 con `package_show` en catalogodatos.gub.uy.
+PROVEEDOR = "INIA"
+LICENCIA = "odc-uy"
+
+
 def sello(ruta: Path, variable: str, anio: int, *, filas: Optional[int] = None) -> procedencia.Sello:
     """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
     return procedencia.sello(
-        f"INIA-GRAS, balance hídrico {variable.upper()} {anio}", ruta=Path(ruta), url=None, filas=filas
+        f"INIA-GRAS, balance hídrico {variable.upper()} {anio}",
+        ruta=Path(ruta),
+        url=None,
+        filas=filas,
+        proveedor=PROVEEDOR,
+        licencia=LICENCIA,
     )
 
 

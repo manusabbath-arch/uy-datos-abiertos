@@ -63,6 +63,14 @@
   17/12/2026: el consumo trae siete valores negativos y dos ceros; las conexiones agregan la tarifa
   «Otros»; saneamiento no publica Montevideo; «fecha_foto» es el día de extracción, no el mes de
   referencia. Ver `docs/2026-12-17-ose-consumo.md`.
+- `procedencia`: el sello lleva `proveedor`, `licencia` y `modificaciones`, la nota de origen que pide
+  la Licencia de Datos Abiertos - Uruguay (versión 0.1). Son argumentos opcionales de `sello()` y
+  quedan en `None` si no se declaran; `como_linea` los nombra solo cuando están. Los declaran los seis
+  lectores del catálogo que sellan: `diea_tierra` (MGAP), `inia_grilla` (INIA), `mides` (que suma
+  `mides.sello()`), `ose_reservas`, `ose` y `ose_consumo` (OSE). Medido el 17/12/2026 con
+  `package_show`: `odc-uy` en catalogodatos.gub.uy y `dag-uy` en el CKAN propio de OSE; el sello repite
+  el identificador que da cada portal. Los otros diez lectores del catálogo no arman sello, y de los
+  trece que sellan fuera del catálogo (INE, IMPO, DGI, BPS, DINAGUA y otros) no se midió la licencia.
 
 ## 0.22.14 - 2026-12-14
 

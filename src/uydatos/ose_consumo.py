@@ -667,6 +667,12 @@ def resumen(filas: list[dict]) -> dict:
     )
 
 
+# La nota de origen del sello. Medido el 2026-12-17 con `package_show` en datos.ose.com.uy, que
+# identifica la licencia como `dag-uy` y no como `odc-uy`.
+PROVEEDOR = "OSE"
+LICENCIA = "dag-uy"
+
+
 def sello(clave: str, ruta: Path, filas: Optional[int] = None, *, url: Optional[str] = None):
     """El sello de procedencia de una copia: fuente, URL, fecha, sha256, bytes y filas.
 
@@ -690,6 +696,8 @@ def sello(clave: str, ruta: Path, filas: Optional[int] = None, *, url: Optional[
         ruta=Path(ruta),
         url=url,
         filas=filas,
+        proveedor=PROVEEDOR,
+        licencia=LICENCIA,
     )
 
 

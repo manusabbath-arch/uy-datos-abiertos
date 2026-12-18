@@ -370,6 +370,12 @@ def verificar_contra_datastore(area: str, localidad: str, filas: list[dict]) -> 
     return {"localidad": localidad, "filas": local, "total_datastore": remoto["total"]}
 
 
+# La nota de origen del sello. Medido el 2026-12-17 con `package_show` en datos.ose.com.uy, que
+# identifica la licencia como `dag-uy` y no como `odc-uy`.
+PROVEEDOR = "OSE"
+LICENCIA = "dag-uy"
+
+
 def sello(area: str, ruta: Path, filas: Optional[list[dict]] = None):
     """El sello de procedencia del archivo bajado: fuente, fecha, sha256, bytes y filas."""
     vigente = recursos_vigentes().get(area, {})
@@ -378,6 +384,8 @@ def sello(area: str, ruta: Path, filas: Optional[list[dict]] = None):
         ruta=Path(ruta),
         url=vigente.get("url"),
         filas=len(filas) if filas is not None else None,
+        proveedor=PROVEEDOR,
+        licencia=LICENCIA,
     )
 
 
