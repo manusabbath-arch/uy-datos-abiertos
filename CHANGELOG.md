@@ -10,6 +10,13 @@
   `package_show`: `odc-uy` en catalogodatos.gub.uy y `dag-uy` en el CKAN propio de OSE; el sello repite
   el identificador que da cada portal. Los otros diez lectores del catálogo no arman sello, y de los
   trece que sellan fuera del catálogo (INE, IMPO, DGI, BPS, DINAGUA y otros) no se midió la licencia.
+- `playas_montevideo`: los análisis del agua de las 21 playas de Montevideo (22 puntos, 27.722 muestras desde
+  2011-01-02) y las medias geométricas de enterococos y coliformes, de la Intendencia. Medido el 18/12/2026:
+  `Pocitos` tiene dos puntos; una celda vacía es no medido (la temperatura falta en el 66 %); `cianobacterias`
+  es texto (`Ausencia`/`Presencia`/`Espuma`); `Representativo` es una muestra sin lluvia en las 24 h previas;
+  en las medias de coliformes el nombre de la playa no es una clave confiable (`Buceo`/`Playa Buceo`, y una
+  fila de `PPB` que dice `La Colorada`) y 20 claves vienen repetidas. No dice «apta»: la fuente no publica la
+  habilitación y los enterococos, según su metadato, no sirven para contralor. Cierra #39.
 - `red.bajar` corta una bajada que gotea bytes (menos de 2 KB/s durante 60 s) y la reintenta: el timeout de socket solo
   detecta silencio total, no un servidor lento. Medido: `ckan-data.montevideo.gub.uy` rinde ~50 KB/s. Parte de #36.
 - docs/2026-12-17-im-medicion.md: lo medido en las fuentes de la Intendencia de Montevideo antes de escribir sus lectores (columnas, codificación, huecos, soporte de Range) y diez correcciones a los issues que las describían.
