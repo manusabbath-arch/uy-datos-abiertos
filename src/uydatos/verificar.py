@@ -28,8 +28,9 @@ from pathlib import Path
 from typing import Callable, Optional, Sequence
 
 from uydatos import (
-    ancap,
     ancap_ventas,
+    arce_adjudicaciones,
+    arce_llamados,
     bcu,
     bps_observatorio,
     bps_valores,
@@ -44,7 +45,6 @@ from uydatos import (
     elecciones,
     errores,
     fuentes,
-    ibge,
     impo_normas,
     impo_valores,
     ina,
@@ -59,25 +59,21 @@ from uydatos import (
     inia_grilla,
     inumet,
     limites,
+    opp_fdi,
     parlamento,
+    parlamento_comisiones,
+    red,
+    registro,
     revisiones,
+    rupe,
     sanciones,
+    senaclaft_pep,
     ursea,
 )
 
-
-def _forma(filas: list[dict]) -> dict:
-    """La forma de una lista de filas. Cero filas no es una fuente sana: es una fuente vacía."""
-    if not filas:
-        raise errores.DatosInvalidos("leyó cero filas: una fuente vacía no es una fuente sana")
-    return {"filas": len(filas), "columnas": list(filas[0])}
-
-
-def _serie(serie: dict) -> dict:
-    """Una serie `{fecha: valor}` tiene la misma forma que una lista, con dos columnas."""
-    if not serie:
-        raise errores.DatosInvalidos("la serie llegó vacía")
-    return {"filas": len(serie), "columnas": ["fecha", "valor"]}
+# Viven en `registro` para que un lector que se declara en su módulo las use sin importar este.
+_forma = registro.forma
+_serie = registro.serie
 
 
 def _sha(ruta: Path) -> tuple[int, str]:
@@ -103,12 +99,8 @@ def _sha(ruta: Path) -> tuple[int, str]:
 
 # Un adaptador por fuente, con la API que esa fuente tiene. No se inventa una interfaz común: lo que
 # se unifica es la SALIDA (filas, columnas, bytes, sha256), que es lo único que se compara entre
-# semanas. Un lector nuevo agrega su adaptador o su motivo en PENDIENTES, y el test lo exige.
-
-
-def _de_ancap(d: Path) -> dict:
-    ruta = ancap.descargar(d / "ancap.csv")
-    return {"ruta": ruta, **_forma(ancap.leer_publicaciones(ruta))}
+# semanas. Un lector nuevo declara su adaptador (`verificar_fuente`) o su motivo (`SIN_VERIFICAR`) en
+# su propio módulo, y `registro` lo suma a estas tablas; el test exige que no falte ninguno.
 
 
 def _de_ancap_ventas(d: Path) -> dict:
@@ -149,20 +141,17 @@ def _de_elecciones(d: Path) -> dict:
     return {"ruta": ruta, **_forma(elecciones.leer_totales(ruta))}
 
 
-def _de_ibge(d: Path) -> dict:
-    ruta = ibge.descargar(d / "ipca.csv")
-    return {"ruta": ruta, **_forma(ibge.leer(ruta))}
-
-
 def _de_ina(d: Path) -> dict:
     """Los 30 días que terminan 3 días atrás, de la altura de Concordia (serie 79).
 
     El dato del día entra en la tarde (medido el 2026-10-27: 12:43 a 18:01 UY), así que una
     ventana que lo incluya dependería de la hora del runner y sería un rojo del calendario, no
-    de la fuente. El caudal de Concordia (928) está atrasado 3,5 meses: no entra al adaptador."""
+    de la fuente. El caudal de Concordia (928) está atrasado 3,5 meses: no entra al adaptador.
+    El archivo se guarda: el sello tiene que ser de lo que se bajó, no del directorio vacío."""
     hoy = date.today()
-    filas = ina.observaciones(79, hoy - timedelta(days=33), hoy - timedelta(days=3))
-    return {"ruta": d, **_forma(filas)}
+    desde, hasta = hoy - timedelta(days=33), hoy - timedelta(days=3)
+    ruta = red.bajar(ina.url_observaciones(79, desde, hasta), d / "serie_79.csv")
+    return {"ruta": ruta, **_forma(ina.observaciones(79, desde, hasta, crudo=ruta))}
 
 
 def _de_indec(d: Path) -> dict:
@@ -209,6 +198,52 @@ def _de_parlamento(d: Path) -> dict:
 def _de_sanciones(d: Path) -> dict:
     ruta = sanciones.descargar(d / "sanciones.csv")
     return {"ruta": ruta, **_forma(sanciones.leer(ruta))}
+
+
+def _de_arce_adjudicaciones(d: Path) -> dict:
+    # Noventa días de un inciso chico (Maldonado): el RSS general corta en 1.000, que son cuatro días, y solo el
+    # mes en curso puede venir vacío el día 1 sin que la fuente falle.
+    hoy = date.today()
+    ruta = arce_adjudicaciones.descargar(d / "adjudicaciones.xml", 88, hoy - timedelta(days=90), hoy)
+    return {"ruta": ruta, **_forma(arce_adjudicaciones.leer(ruta))}
+
+
+def _de_opp_fdi(d: Path) -> dict:
+    # Maldonado, el año de hace dos meses: en enero, el año nuevo puede devolver la página vacía.
+    ruta = opp_fdi.descargar(d / "fdi.html", 29, (date.today() - timedelta(days=60)).year)
+    return {"ruta": ruta, **_forma(opp_fdi.leer(ruta)["proyectos"])}
+
+
+def _de_arce_llamados(d: Path) -> dict:
+    ruta = arce_llamados.descargar(d / "llamados.xml")
+    return {"ruta": ruta, **_forma(arce_llamados.leer(ruta))}
+
+
+def _resumen_sin_personas(ruta: Path, forma: dict) -> dict:
+    """Guarda solo filas y columnas: el sello no escribe datos de nadie en el disco."""
+    if not forma["filas"]:
+        raise errores.DatosInvalidos("leyó cero filas: una fuente vacía no es una fuente sana")
+    ruta.write_text(json.dumps(forma), encoding="utf-8")
+    return {"ruta": ruta, **forma}
+
+
+def _de_rupe(d: Path) -> dict:
+    return _resumen_sin_personas(d / "rupe.json", rupe.comprobar(rupe.recurso_vigente()["id"]))
+
+
+def _de_senaclaft_pep(d: Path) -> dict:
+    recurso = senaclaft_pep.recurso_vigente()["id"]
+    return _resumen_sin_personas(d / "pep.json", senaclaft_pep.comprobar(recurso))
+
+
+def _de_parlamento_comisiones(d: Path) -> dict:
+    """El recorrido entero sobre una comisión permanente (Diputados, Ganadería): catálogo, ficha y actas."""
+    codigo = 212
+    nodo = parlamento_comisiones.nodo("diputados", codigo)
+    ruta = d / "actuacion.html"
+    ruta.write_bytes(red.pedir(parlamento_comisiones.url_actuaciones(nodo)))
+    parlamento_comisiones.ficha(nodo)
+    return {"ruta": ruta, **_forma(parlamento_comisiones.leer_actuaciones(ruta.read_bytes())["actuaciones"])}
 
 
 def _de_ursea(d: Path) -> dict:
@@ -321,8 +356,7 @@ def _de_dinagua(d: Path) -> dict:
     return {"ruta": ruta, **_forma([{"nombre": e["nombre"], "proveedor": e["proveedor"]} for e in datos["nivel"]])}
 
 
-VERIFICAR: dict[str, Callable[[Path], dict]] = {
-    "ancap": _de_ancap,
+_ADAPTADORES: dict[str, Callable[[Path], dict]] = {
     "ancap_ventas": _de_ancap_ventas,
     "bcu": _de_bcu,
     "bps_observatorio": _de_bps_observatorio,
@@ -334,7 +368,6 @@ VERIFICAR: dict[str, Callable[[Path], dict]] = {
     "diea_tierra": _de_diea,
     "dinagua": _de_dinagua,
     "elecciones": _de_elecciones,
-    "ibge": _de_ibge,
     "impo_normas": _de_impo_normas,
     "impo_valores": _de_impo,
     "ina": _de_ina,
@@ -352,10 +385,16 @@ VERIFICAR: dict[str, Callable[[Path], dict]] = {
     "limites": _de_limites,
     "parlamento": _de_parlamento,
     "sanciones": _de_sanciones,
+    "arce_adjudicaciones": _de_arce_adjudicaciones,
+    "arce_llamados": _de_arce_llamados,
+    "opp_fdi": _de_opp_fdi,
+    "parlamento_comisiones": _de_parlamento_comisiones,
+    "rupe": _de_rupe,
+    "senaclaft_pep": _de_senaclaft_pep,
     "ursea": _de_ursea,
 }
 
-PENDIENTES: dict[str, str] = {
+_MOTIVOS: dict[str, str] = {
     "catalogo": "no es una fuente: se mide con `python -m uydatos.catalogo --faltantes`",
     "feriados": "no lee una fuente: calcula los feriados desde las leyes",
     "hojas": "necesita un archivo de planilla",
@@ -373,16 +412,24 @@ PENDIENTES: dict[str, str] = {
     ),
     "rut": "no lee una fuente: calcula el dígito verificador",
     "salto_grande": "necesita una estación y una variable",
-    "semanas": "no lee una fuente: cuenta semanas ISO",
 }
+
+_DECLARADOS = registro.descubrir()
+VERIFICAR: dict[str, Callable[[Path], dict]] = registro.unir(
+    _ADAPTADORES, {n: d["verificar"] for n, d in _DECLARADOS.items() if d["verificar"]}, "los adaptadores"
+)
+PENDIENTES: dict[str, str] = registro.unir(
+    _MOTIVOS, {n: d["pendiente"] for n, d in _DECLARADOS.items() if d["pendiente"]}, "los pendientes"
+)
 
 
 def verificar(lector: str, destino: Optional[Path] = None) -> dict:
     """Baja y lee una fuente; devuelve su forma y su sello. **Sale a la red.**
 
-    `destino` deja los archivos en disco (para mirarlos); si no se pasa, se usa un directorio
-    temporal que se borra. Nunca levanta: un rechazo del lector se informa con `ok: False` y el
-    motivo, porque el informe semanal tiene que decirlas todas aunque una esté rota.
+    `destino` deja los archivos en un subdirectorio nuevo por adquisición (para mirarlos);
+    si no se pasa, se usa un directorio temporal que se borra. Nunca levanta: un rechazo del
+    lector se informa con `ok: False` y el motivo, porque el informe semanal tiene que decirlas
+    todas aunque una esté rota.
     """
     if lector not in fuentes.FUENTES:
         raise KeyError(f"{lector}: no está en el manifiesto")
@@ -391,7 +438,9 @@ def verificar(lector: str, destino: Optional[Path] = None) -> dict:
         return {**base, "ok": False, "motivo": PENDIENTES[lector]}
     if destino is not None:
         destino.mkdir(parents=True, exist_ok=True)
-        return _en(lector, destino, base)
+        # Cada adquisición tiene su propio directorio, incluso al repetir un lector.
+        captura = Path(tempfile.mkdtemp(prefix=f"{lector}-", dir=destino))
+        return _en(lector, captura, base)
     with tempfile.TemporaryDirectory() as tmp:
         return _en(lector, Path(tmp), base)
 

@@ -45,7 +45,14 @@ def accion(nombre: str, *, base: str = ACCIONES, **parametros) -> dict:
     import urllib.parse
 
     url = f"{base}{nombre}?{urllib.parse.urlencode(parametros)}"
-    crudo = json.loads(red.pedir(url).decode("utf-8"))
+    cuerpo = red.pedir(url)
+    try:
+        crudo = json.loads(cuerpo.decode("utf-8"))
+    except ValueError:
+        # CKAN en mantenimiento contesta 200 con HTML. Sin la URL: puede llevar un filtro con datos.
+        raise CatalogoInvalido(f"{nombre}: el catalogo no respondio JSON") from None
+    if not isinstance(crudo, dict):
+        raise CatalogoInvalido(f"{nombre}: el catalogo no respondio un objeto JSON")
     if not crudo.get("success"):
         raise CatalogoInvalido(
             f"{nombre}: el catalogo respondio success={crudo.get('success')!r}: {crudo.get('error')}"

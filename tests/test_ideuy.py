@@ -49,6 +49,9 @@ AJUSTADA = _v0("ARTIGAS", 1207, error="PUNTO NO ENCONTRADO.\nAPROXIMADO POR CALL
 CENTROIDE = _v0(tipo=3, error="PUNTO NO ENCONTRADO.\nAPROXIMADO POR LOCALIDAD A: \nSALTO")
 CALLE_SOLA = _v0("URUGUAY", tipo=27)
 OTRA_CALLE = _v0("CALLE N", 2570, error="PUNTO NO ENCONTRADO.\nAPROXIMADO POR CALLE: ")
+# Issue #61: pedir 'Avenida 18 de Julio 1360' en Salto devolvió 'JULIO DELGADO 1360 SALTO'
+# como puerta_exacta y sin aviso, porque comparten la palabra JULIO.
+PARECIDA = _v0("JULIO DELGADO", 1360)
 
 V1_ESQUINA = {"type": "ESQUINA", "state": 1, "lat": -34.90, "lng": -56.18, "address": "AV 18 DE JULIO ESQ EJIDO"}
 V1_OTRA = {"type": "CALLE", "state": 1, "lat": -31.40, "lng": -57.98, "address": "OTRA CALLE, SALTO, SALTO"}
@@ -99,6 +102,29 @@ class TestMismaCalle:
 
     def test_esquina_compara_la_primera_calle(self):
         assert misma_calle("Artigas 691 esq. Solari", "ARTIGAS")
+
+    def test_una_palabra_compartida_no_es_la_misma_calle(self):
+        """Issue #61: 'JULIO DELGADO' no es '18 DE JULIO' aunque compartan 'JULIO'."""
+        assert not misma_calle("Avenida 18 de Julio 1360", "JULIO DELGADO")
+        assert not misma_calle("18 DE JULIO", "JULIO DELGADO")
+        assert not misma_calle("Avenida 18 de Julio 1360", "MERCADO 18 DE JULIO")
+
+    def test_el_cero_inicial_de_la_fecha_no_cambia_la_calle(self):
+        assert misma_calle("01 de Mayo 1200", "1 DE MAYO")
+        assert not misma_calle("01 de Mayo 1200", "10 DE MAYO")
+
+    def test_un_titulo_abreviado_no_cambia_la_calle(self):
+        assert misma_calle("Prof. Jose Pedro Varela 1500", "PROFESOR JOSE PEDRO VARELA")
+        assert misma_calle("Dr. Luis Morquio 100", "DOCTOR LUIS MORQUIO")
+
+    def test_bulevar_artigas_sigue_siendo_artigas(self):
+        """Los tipos de vía se quitan al comparar: 'Bulevar Artigas' es 'BULEVAR ARTIGAS'."""
+        assert misma_calle("Bulevar Artigas 300", "BULEVAR ARTIGAS")
+
+    def test_la_abreviatura_de_los_nombres_de_persona(self):
+        """'J. P. VARELA' es 'JOSE PEDRO VARELA': la respuesta puede traer el nombre completo."""
+        assert misma_calle("J. P. VARELA 1500", "JOSE PEDRO VARELA")
+        assert not misma_calle("J. P. VARELA 1500", "JUAN PABLO PEREZ")
 
     def test_sin_palabras_para_comparar_no_se_descarta(self):
         """'Calle 5 1200' no deja ninguna palabra útil: no hay cómo verificar, no se inventa un rechazo."""
@@ -271,3 +297,21 @@ class TestInversa:
 
         r = interpretar_inversa(-31.38, -57.96, [self._item("RUTA 3 KM 405", 0.0, 0.0, None, None, "RUTAyKM")])
         assert r == []
+
+
+class TestAvisoVariasCiudades:
+    def test_sin_localidad_avisa_si_la_direccion_existe_en_varias(self):
+        items = [_v0("18 DE JULIO", 1360, localidad="PAYSANDU"), _v0("18 DE JULIO", 1360, localidad="MONTEVIDEO")]
+        fila = interpretar("18 de Julio 1360", "", "", items)
+        assert "2 localidades" in fila["aviso_de_la_api"]
+
+    def test_con_localidad_no_avisa(self):
+        items = [_v0("18 DE JULIO", 1360, localidad="PAYSANDU"), _v0("18 DE JULIO", 1360, localidad="MONTEVIDEO")]
+        assert interpretar("18 de Julio 1360", "Paysandu", "", items)["aviso_de_la_api"] == ""
+
+    def test_una_sola_localidad_no_avisa(self):
+        assert interpretar("18 de Julio 1360", "", "", [_v0("18 DE JULIO", 1360)])["aviso_de_la_api"] == ""
+
+    def test_el_caso_de_salto_queda_sin_coordenada(self):
+        fila = interpretar("Avenida 18 de Julio 1360", "Salto", "", [PARECIDA])
+        assert (fila["calidad"], fila["lat"]) == ("calle_distinta", None)
