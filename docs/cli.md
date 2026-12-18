@@ -36,6 +36,15 @@ python -m uydatos.inumet bajar precipitacion datos/inumet_precip.csv
 python -m uydatos.inumet diaria datos/inumet_precip.csv precip_horario "Salto G3" suma
 python -m uydatos.ideuy "Avenida 18 de Julio 1360" --localidad Montevideo --departamento Montevideo
 python -m uydatos.ose recursos
+python -m uydatos.ose_consumo bajar datos/ose_consumo && python -m uydatos.ose_consumo resumen datos/ose_consumo/consumos_m3_departamento.csv
+python -m uydatos.ose_reservas bajar datos/ose_reservas && python -m uydatos.ose_reservas resumen datos/ose_reservas/datos.csv
+python -m uydatos.playas_montevideo bajar datos/playas && python -m uydatos.playas_montevideo ultimo datos/playas/datos.csv
+python -m uydatos.residuos_playas_im bajar datos/residuos && python -m uydatos.residuos_playas_im resumen datos/residuos/datos.csv
+python -m uydatos.lluvia_montevideo bajar datos/lluvia && python -m uydatos.lluvia_montevideo ahora datos/lluvia/ultimas_24h.csv
+python -m uydatos.tanques_im bajar datos/tanques && python -m uydatos.tanques_im ultimo datos/tanques/ultimas_24h.csv
+python -m uydatos.limnigrafos bajar datos/limnigrafos && python -m uydatos.limnigrafos cambio datos/limnigrafos/ultimas_24h.csv 4
+python -m uydatos.aliviaderos bajar datos/aliviaderos && python -m uydatos.aliviaderos resumen datos/aliviaderos/ultimas_24h.csv
+python -m uydatos.efluentes_im bajar datos/efluentes 2026-01 2026-11 && python -m uydatos.efluentes_im resumen datos/efluentes/efluentes_2026-11.csv
 python -m uydatos.arce_llamados bajar datos/llamados.xml && python -m uydatos.arce_llamados ver datos/llamados.xml
 python -m uydatos.sanciones bajar datos/sanciones.csv
 python -m uydatos.sanciones resumen datos/sanciones.csv

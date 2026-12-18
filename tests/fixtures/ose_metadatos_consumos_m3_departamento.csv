@@ -1,0 +1,5 @@
+nombre_de_atributo;descripcion;tipo_de_dato;recurso_relacionado
+FECHA_MES;Corresponde al primer día del mes según la fecha de emisión de la factura que muestra el consumo;Date;Consumo en m3
+DEPARTAMENTO;Departamento al que corresponde el consumo;String;Consumo en m3
+TARIFA;Tarifa asociada al consumo ;String;Consumo en m3
+CONSUMO;Consumo de agua potable expresado en metros cúbicos  (M3);Numeric;Consumo en m3

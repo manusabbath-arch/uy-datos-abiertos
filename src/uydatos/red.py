@@ -26,9 +26,27 @@ from uydatos import USER_AGENT
 
 TIMEOUT = 60
 TIMEOUT_DESCARGA = 180
+# Un servidor que gotea bytes no dispara el timeout de socket (cada `recv` recibe algo). Medido el 2026-12-17 en
+# `ckan-data.montevideo.gub.uy`: ~50 KB/s normal. Si en una ventana de 60 s el ritmo cae bajo 2 KB/s, se corta.
+VENTANA_LENTA = 60.0
+MINIMO_BYTES_S = 2048
 INTENTOS = 3
 ESPERA = 2.0
 CHUNK = 64 * 1024  # el pico de una bajada: un trozo mas el buffer, nunca el archivo entero
+
+
+class ErrorDeRed(OSError):
+    """No se pudo traer la respuesta. `codigo` es el estado HTTP, o `None` si no hubo respuesta.
+
+    Un 404 o un 410 dicen que la direccion cambio y que esperar no la arregla; un 5xx o un `None`
+    (DNS, corte, lectura truncada, respuesta vacia) dicen que la fuente no responde ahora. El texto
+    ya traia el codigo, pero quien consume no tiene por que leerlo de un mensaje. Hereda de
+    `OSError` a proposito: un `except OSError` escrito contra una version anterior sigue valiendo.
+    """
+
+    def __init__(self, mensaje: str, *, codigo: Optional[int] = None) -> None:
+        super().__init__(mensaje)
+        self.codigo = codigo
 
 
 def _abrir(pedido: urllib.request.Request, timeout: int):
@@ -75,13 +93,14 @@ def _con_reintentos(lo_que_intenta, url: str):
             return lo_que_intenta()
         except urllib.error.HTTPError as e:
             if 400 <= e.code < 500:
-                raise OSError(f"{url}: el servidor respondio {e.code} {e.reason}") from e
+                raise ErrorDeRed(f"{url}: el servidor respondio {e.code} {e.reason}", codigo=e.code) from e
             ultimo = e
         except OSError as e:
             ultimo = e
         except http.client.HTTPException as e:
             ultimo = e
-    raise OSError(f"{url}: {ultimo} (tras {INTENTOS} intentos)")
+    codigo = ultimo.code if isinstance(ultimo, urllib.error.HTTPError) else None
+    raise ErrorDeRed(f"{url}: {ultimo} (tras {INTENTOS} intentos)", codigo=codigo) from ultimo
 
 
 def pedir(
@@ -131,24 +150,58 @@ def bajar(
 
     Entera es, si la respuesta declara `Content-Length`, solo la que llega a esa cifra: con menos
     bytes se lanza una lectura truncada adentro del bucle de reintentos y el `destino` no se
-    publica. Sin `Content-Length` no hay promesa contra la que medir y el comportamiento no cambia.
+    publica. **Un reintento retoma, no reinicia**: el temporal se conserva y se pide `Range: bytes=N-` con
+    `If-Range` (el validador de la primera respuesta); un 200 en vez de 206 significa que el servidor no
+    puede retomar o que el archivo cambio, y entonces se rebaja entero.
+
+    Sin `Content-Length` no hay promesa contra la que medir y el comportamiento no cambia.
     """
     destino = Path(destino)
+    if destino.is_dir():
+        raise IsADirectoryError(f"{destino}: es una carpeta; `destino` tiene que ser la ruta del archivo")
     destino.parent.mkdir(parents=True, exist_ok=True)
     # El temporal lleva sufijo propio: con un nombre fijo (`.<archivo>.parcial`), dos bajadas del
     # mismo destino a la vez escriben el mismo archivo y una publica la copia mezclada de las dos.
     parcial = destino.parent / f".{destino.name}.{secrets.token_hex(4)}.parcial"
 
+    validador: list[str] = []  # el ETag o Last-Modified de la primera respuesta: con eso se pide `If-Range`
+
     def lo_baja() -> int:
-        total = 0
-        with _abrir(pedido(url, cabeceras=cabeceras), timeout=timeout) as r, open(parcial, "wb") as f:
+        ya = parcial.stat().st_size if parcial.exists() else 0
+        cab = dict(cabeceras or {})
+        if ya and validador:
+            cab["Range"] = f"bytes={ya}-"
+            cab["If-Range"] = validador[0]
+        else:
+            ya = 0
+        with _abrir(pedido(url, cabeceras=cab), timeout=timeout) as r:
+            if ya and getattr(r, "status", 200) == 206:
+                # Solo se acepta si el rango empieza justo donde quedo el parcial; cualquier otra cosa
+                # mezclaria trozos de lugares distintos y publicaria un archivo que parece bueno.
+                if not str(r.headers.get("Content-Range", "")).startswith(f"bytes {ya}-"):
+                    parcial.unlink(missing_ok=True)
+                    raise OSError(f"{url}: el servidor devolvio un rango distinto del pedido (bytes={ya}-)")
+                modo = "ab"
+            else:  # 200: bajada nueva, o el servidor ignoro el Range, o el archivo cambio (If-Range)
+                ya, modo = 0, "wb"
+                validador[:] = [v for v in (r.headers.get("ETag"), r.headers.get("Last-Modified")) if v][:1]
             try:
-                esperado = int(r.headers.get("Content-Length", ""))
+                esperado = int(r.headers.get("Content-Length", "")) + ya
             except ValueError:  # no lo declara (chunked) o no es un numero: no hay promesa que verificar
                 esperado = None
-            while trozo := r.read(CHUNK):
-                f.write(trozo)
-                total += len(trozo)
+            total = ya
+            marca, en_marca = time.monotonic(), total
+            with open(parcial, modo) as f:
+                while trozo := r.read(CHUNK):
+                    f.write(trozo)
+                    total += len(trozo)
+                    ahora = time.monotonic()
+                    if ahora - marca >= VENTANA_LENTA:
+                        if (total - en_marca) / (ahora - marca) < MINIMO_BYTES_S:
+                            raise OSError(
+                                f"bajada demasiado lenta: menos de {MINIMO_BYTES_S} B/s durante {VENTANA_LENTA:.0f} s"
+                            )
+                        marca, en_marca = ahora, total
         if esperado is not None and total != esperado:
             raise OSError(f"lectura truncada: Content-Length {esperado}, recibidos {total} bytes")
         return total
@@ -160,7 +213,7 @@ def bajar(
         raise
     if not total:
         parcial.unlink(missing_ok=True)
-        raise OSError(f"{url}: la respuesta vino vacia; no se escribio nada")
+        raise ErrorDeRed(f"{url}: la respuesta vino vacia; no se escribio nada")
     try:
         _publicar(parcial, destino)
     except OSError:
