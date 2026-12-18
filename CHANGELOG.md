@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+- Nota de origen: el sello de `procedencia` suma `proveedor`, `licencia` y `licencia_url`, que es lo
+  que la Licencia de Datos Abiertos de Uruguay pide citar junto al conjunto. `catalogo.origen(dataset)`
+  los lee de `package_show`, por dataset y sin traducir (`notspecified` se devuelve tal cual; lo que
+  falta queda en `None`). Medido el 18/12/2026: los 30 datasets que usan los lectores declaran
+  `odc-uy`. Los lectores todavía no pasan estos campos a su `sello()`: quedan en `None`.
+
 ## 0.22.15 — 2026-12-18
 
 - `presupuesto_montevideo`: lee y verifica el ZIP del balance 2025 de la Intendencia. Conserva
