@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+- `ine_ippn`: el Índice de Precios al Productor de Productos Nacionales del INE (Nivel General y 60 códigos CIIU
+  Rev. 4: tres secciones, 23 divisiones y 34 agrupaciones), base octubre 2024 = 100, con 26 meses de 2024-10 a
+  2026-11 medidos el 18/12/2026. Medido: **cuatro meses vienen como texto** (`Oct-24`, `Nov-24`, `Dic-24`, `set-26`)
+  y el resto como fecha de Excel; los códigos del encabezado traen relleno de espacios (`'A           '`); y la
+  división `26` y la agrupación `26x` traen `"(s)"` de secreto estadístico en las 26 filas, que se devuelve como
+  `None` y no como cero. Cierra #110.
 - `tanques_im`: nivel de los siete tanques de saneamiento de Montevideo (Cufré, Diamantis, Goes, Liceo 26,
   Matteotti, Quijote y Viera) de la Intendencia, de la vista de 24 h y de los semestres, leídos en streaming
   (un semestre son 47 MB y 853.000 filas). Medido el 18/12/2026: **un `0` no es «tanque vacío»** (Viera marca 0 en
