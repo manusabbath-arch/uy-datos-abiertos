@@ -1,0 +1,4 @@
+Fecha: Año-mes 
+Playa: Lugar donde se retiraron los residuos
+Sector: Este/Oeste
+kg_retirados: peso en kg retirados (estimado por cantidad de bolsas)
