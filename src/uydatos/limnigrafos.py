@@ -73,7 +73,6 @@ from __future__ import annotations
 
 import argparse
 import sys
-from datetime import timedelta
 from pathlib import Path
 from typing import Any, Iterator, Optional, Sequence
 
@@ -85,7 +84,6 @@ DATASET = "intendencia-montevideo-limnigrafo"
 ESTACIONES = frozenset({"Amezaga", "Ejido y La Paz"})
 UNIDAD_SUPUESTA = "m"
 UNIDAD_NOTA = "no declarada por la fuente: el orden de magnitud admite metros, sin confirmar"
-TOLERANCIA_REFERENCIA = timedelta(minutes=30)
 
 
 class LimnigrafosInvalido(NivelesInvalido):
@@ -162,26 +160,7 @@ def cambio_reciente(filas: Any, horas: float = 3.0) -> dict[str, dict]:
     no compara una estación con otra: cada una tiene su propio piso (ver «Las trampas»). Sin lectura de
     referencia (un hueco, o una vista que no llega tan atrás) devuelve `antes` y `cambio` en `None`.
     """
-    if horas <= 0:
-        raise LimnigrafosInvalido(f"`horas` debe ser positivo, llegó {horas!r}")
-    lista = filas["filas"] if isinstance(filas, dict) and "filas" in filas else list(filas)
-    por: dict[str, list[dict]] = {}
-    for x in sorted(lista, key=lambda x: x["fecha"]):
-        if x["nivel"] is not None:
-            por.setdefault(x["estacion"], []).append(x)
-    salida = {}
-    for nombre, lecturas in por.items():
-        ahora = lecturas[-1]
-        objetivo = ahora["fecha"] - timedelta(hours=horas)
-        candidatas = [x for x in lecturas if objetivo - TOLERANCIA_REFERENCIA <= x["fecha"] <= objetivo]
-        antes = candidatas[-1] if candidatas else None
-        salida[nombre] = {
-            "ahora": ahora,
-            "antes": antes,
-            "cambio": None if antes is None else ahora["nivel"] - antes["nivel"],
-            "horas_reales": None if antes is None else (ahora["fecha"] - antes["fecha"]).total_seconds() / 3600,
-        }
-    return salida
+    return _n.cambio_reciente(ESPECIFICACION, filas, horas)
 
 
 def sello(rol: str, ruta: Path, filas: Any = None, *, url: Optional[str] = None):

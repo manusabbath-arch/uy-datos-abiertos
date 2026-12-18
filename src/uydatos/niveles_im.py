@@ -15,7 +15,7 @@ Lo que este núcleo garantiza, para los tres:
   rechaza en vez de leerse mal.
 - **Un repetido idéntico se descarta y se cuenta.** Si uno de los dos está vacío y el otro tiene valor, se
   queda el valor (medido en 2022: tres casos, siempre con el vacío primero). **Dos valores distintos para el
-  mismo instante se rechazan.**
+  mismo instante se rechazan** (o, si el dataset lo declara, se anulan: ver `repetidos_distintos`).
 - **Una estación nueva o una celda con algo que no es un número se rechazan**: cambian el dominio.
 - **Vacío es `None`, nunca 0.** `null` (texto) vale como vacío.
 """
@@ -25,7 +25,7 @@ from __future__ import annotations
 import csv
 import re
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Iterator, Optional
 
@@ -38,6 +38,9 @@ COLUMNAS = ["fecha", "nombre", "longitud", "latitud", "nivel"]
 NULOS = ("", "null")
 RANGO_LON = (-56.5, -55.9)
 RANGO_LAT = (-35.1, -34.6)
+TOLERANCIA_REFERENCIA = timedelta(
+    minutes=30
+)  # para `cambio_reciente`: cuánto antes de lo pedido se acepta una referencia
 TOLERANCIA_COORDENADAS = 1e-4  # grados: la vista de 24 h trae 13 decimales y los archivos 6 a 9; coinciden a 1e-7
 
 _FECHA = re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$")
@@ -61,6 +64,13 @@ class Especificacion:
     estaciones: Optional[frozenset]  # las que existen; una distinta se rechaza. `None` no valida
     nivel: tuple  # (mínimo, máximo) aceptados; muy amplio: atrapa lo imposible, no lo raro
     error: type = NivelesInvalido
+    # `(roto, bueno)`: un error de tipeo del catálogo en la URL de la vista de 24 h. Se corrige y la original
+    # queda en `url_declarada`. Medido con aliviaderos: `?format?csv` responde 200 pero con JSON, no CSV.
+    reparar_url: Optional[tuple] = None
+    # Qué hacer con un instante que trae dos valores distintos: `rechazar` (el archivo entero, por defecto) o
+    # `anular` (el instante queda vacío, se cuenta en `conflictos` y se guardan ejemplos). Elegir uno de los dos
+    # sería inventar; se anula solo donde la fuente los trae de verdad (aliviaderos: 2022, 2023 y 2026).
+    repetidos_distintos: str = "rechazar"
 
 
 def _periodo(nombre: str, tipo: str) -> Optional[tuple[str, str]]:
@@ -96,6 +106,9 @@ def recursos_vigentes(spec: Especificacion) -> dict:
             "modificado": r.get("last_modified") or r.get("metadata_modified") or "",
         }
         if _VISTA.search(nombre):
+            if spec.reparar_url and spec.reparar_url[0] in ficha["url"]:
+                ficha["url_declarada"] = ficha["url"]
+                ficha["url"] = ficha["url"].replace(*spec.reparar_url)
             if vista is not None:
                 raise spec.error(f"{spec.dataset}: más de una vista de 24 h: {vista['nombre']!r} y {nombre!r}")
             vista = ficha
@@ -166,6 +179,7 @@ def _numero(crudo: str, ruta: Path, n: int, columna: str, lo: float, hi: float) 
 
 
 def _emitir(fila: dict, cuentas: dict) -> dict:
+    fila.pop("_anulada", None)
     cuentas["lecturas"] += 1
     cuentas["sin_dato"] += fila["nivel"] is None
     return fila
@@ -186,8 +200,9 @@ def iterar(spec: Especificacion, ruta: Path, cuentas: Optional[dict] = None) -> 
     if not ruta.is_file():
         raise spec.error(f"{ruta}: el archivo no está en el disco")
     cuentas = cuentas if cuentas is not None else {}
-    for k in ("repetidas", "sin_fecha", "sin_dato", "lecturas"):
+    for k in ("repetidas", "sin_fecha", "sin_dato", "lecturas", "conflictos"):
         cuentas.setdefault(k, 0)
+    cuentas.setdefault("ejemplos_de_conflicto", [])
     # La última fila de cada estación queda **pendiente** hasta ver la siguiente: así un repetido se resuelve
     # (un vacío pierde contra un valor) antes de emitir nada. Memoria: una fila por estación.
     pendiente: dict[str, dict] = {}
@@ -233,13 +248,20 @@ def iterar(spec: Especificacion, ruta: Path, cuentas: Optional[dict] = None) -> 
             anterior = pendiente.get(nombre)
             if anterior is not None:
                 if fecha == anterior["fecha"]:
-                    if nivel is not None and anterior["nivel"] is not None and nivel != anterior["nivel"]:
-                        raise spec.error(
-                            f"{ruta.name} fila {n}: {nombre!r} a las {texto} repetido con otro valor "
-                            f"({anterior['nivel']} y {nivel})"
-                        )
                     cuentas["repetidas"] += 1
-                    if anterior["nivel"] is None and nivel is not None:
+                    if anterior.get("_anulada"):
+                        continue  # ya estaba en conflicto: otra lectura del mismo instante no lo resuelve
+                    if nivel is not None and anterior["nivel"] is not None and nivel != anterior["nivel"]:
+                        if spec.repetidos_distintos != "anular":
+                            raise spec.error(
+                                f"{ruta.name} fila {n}: {nombre!r} a las {texto} repetido con otro valor "
+                                f"({anterior['nivel']} y {nivel})"
+                            )
+                        cuentas["conflictos"] += 1
+                        if len(cuentas["ejemplos_de_conflicto"]) < 20:
+                            cuentas["ejemplos_de_conflicto"].append((fecha, nombre, anterior["nivel"], nivel))
+                        pendiente[nombre] = {**anterior, "nivel": None, "_anulada": True}
+                    elif anterior["nivel"] is None and nivel is not None:
                         pendiente[nombre] = fila  # el valor reemplaza al vacío
                     continue
                 paso = 1 if fecha > anterior["fecha"] else -1
@@ -357,7 +379,10 @@ def _armar(por: dict, filas: int, cuentas: dict) -> dict:
         "estaciones": por,
         "solo_ceros": sorted(k for k, s in por.items() if s["solo_ceros"]),
         "constantes": sorted(k for k, s in por.items() if s["constante"]),
+        "sin_valores": sorted(k for k, s in por.items() if s["con_valor"] == 0),
         "repetidas": cuentas.get("repetidas", 0),
+        "conflictos": cuentas.get("conflictos", 0),
+        "ejemplos_de_conflicto": cuentas.get("ejemplos_de_conflicto", []),
         "sin_fecha": cuentas.get("sin_fecha", 0),
     }
 
@@ -370,6 +395,37 @@ def ultimo_por_estacion(filas: Any) -> dict[str, dict]:
         if x["nivel"] is not None:
             ultimos[x["estacion"]] = x
     return ultimos
+
+
+def cambio_reciente(spec: Especificacion, filas: Any, horas: float = 3.0) -> dict[str, dict]:
+    """Cuánto cambió el nivel de cada estación respecto de **su propia** lectura de `horas` antes.
+
+    Por estación con alguna lectura con valor: `ahora` (su última), `antes` (la última lectura con valor en
+    la media hora anterior a `ahora - horas`, o `None`), `cambio` (`ahora - antes`, o `None`) y `horas_reales`
+    (lo que separa de verdad las dos lecturas). No dice «sube», «baja» ni «alerta» y no compara una estación
+    con otra. Sin lectura de referencia (un hueco, o una vista que no llega tan atrás) `antes`, `cambio` y
+    `horas_reales` son `None`. Una estación sin ninguna lectura con valor no aparece.
+    """
+    if horas <= 0:
+        raise spec.error(f"`horas` debe ser positivo, llegó {horas!r}")
+    lista = filas["filas"] if isinstance(filas, dict) and "filas" in filas else list(filas)
+    por: dict[str, list[dict]] = {}
+    for x in sorted(lista, key=lambda x: x["fecha"]):
+        if x["nivel"] is not None:
+            por.setdefault(x["estacion"], []).append(x)
+    salida = {}
+    for nombre, lecturas in por.items():
+        ahora = lecturas[-1]
+        objetivo = ahora["fecha"] - timedelta(hours=horas)
+        candidatas = [x for x in lecturas if objetivo - TOLERANCIA_REFERENCIA <= x["fecha"] <= objetivo]
+        antes = candidatas[-1] if candidatas else None
+        salida[nombre] = {
+            "ahora": ahora,
+            "antes": antes,
+            "cambio": None if antes is None else ahora["nivel"] - antes["nivel"],
+            "horas_reales": None if antes is None else (ahora["fecha"] - antes["fecha"]).total_seconds() / 3600,
+        }
+    return salida
 
 
 def sello(
