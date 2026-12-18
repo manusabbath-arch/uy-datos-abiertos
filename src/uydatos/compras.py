@@ -466,11 +466,14 @@ def convertir(importes: dict[str, float], fecha: date, cotizar: Callable[[int, d
 
 def descargar(anio: int, destino: Path) -> Path:
     """Baja el archivo de un año (un ZIP de unos 30 MB). **Sale a la red.**"""
+    destino = Path(destino)
+    if destino.is_dir():
+        raise IsADirectoryError(f"{destino}: es una carpeta; `destino` tiene que ser la ruta del archivo")
     recursos = {r["nombre"].strip(): r["url"] for r in catalogo.recursos(DATASET)}
     nombre = f"Compras {anio}"
     if nombre not in recursos:
         raise ComprasInvalido(f"{DATASET}: no hay «{nombre}». Hay: {sorted(recursos)}")
-    p = red.bajar(recursos[nombre], Path(destino))
+    p = red.bajar(recursos[nombre], destino)
     if not zipfile.is_zipfile(p):
         with open(p, "rb") as f:
             primeros = f.read(32)
