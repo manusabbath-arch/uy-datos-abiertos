@@ -2,6 +2,16 @@
 
 ## Sin publicar
 
+- `aliviaderos`: los tres sensores de nivel de Punta Carretas (`Marea`, `Este` y `Oeste`) de la vista de 24 h y de los
+  cinco años (2022 a 2026), sobre `niveles_im`. **No es un registro de descargas**: la fuente no dice cuándo hubo
+  una y ninguna función lo afirma. Medido el 18/12/2026: `Marea` dejó de reportar en 2026 (98,7 % de vacíos de julio
+  a diciembre; toda `null` en la vista de 24 h), 2024 tuvo un corte parcial en los tres sensores, 9 instantes
+  traen dos valores distintos (se anulan y se cuentan, no se elige uno) y 2026 trae 57.593 repetidos (56.715 son
+  lecturas vacías de `Marea`). La URL de la vista tiene un error de tipeo en el catálogo (`?format?csv`) y
+  devuelve JSON: se corrige. Cierra #78.
+- `niveles_im`: `repetidos_distintos="anular"` (un instante con dos valores distintos queda vacío y se cuenta, con
+  ejemplos), `reparar_url`, `sin_valores` (sensores sin una sola lectura con valor) y `cambio_reciente`, compartida
+  con `limnigrafos`.
 - `limnigrafos`: el nivel de agua de las dos estaciones de limnígrafos de la Intendencia (`Amezaga` y `Ejido y La
   Paz`), de la vista de 24 h y de los cinco años (2022 a 2026), sobre el núcleo `niveles_im`. Medido el
   18/12/2026: el «cero» de cada estación es un piso, y el de `Ejido y La Paz` cambió de 2,70 a 2,47 en 2025 (su
