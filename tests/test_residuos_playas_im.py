@@ -108,7 +108,7 @@ class TestLeer:
             ("2026-11,PLAYA X,Este,5.5", "kg no entero"),
             ("2026-11,PLAYA X,Este,-5", "kg no entero"),
             ("2026-11,PLAYA X,Este,", "kg no entero"),
-            ("2026-11,PLAYA X,Este,99999999", "fuera de rango"),
+            (f"2026-11,PLAYA X,Este,{rp.KG_MAXIMO + 1}", "fuera de rango"),
             ("2026-11,PLAYA X,Este", "columnas, se esperaban 4"),
         ],
     )
