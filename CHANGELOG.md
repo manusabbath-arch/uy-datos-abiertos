@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+- `mtop_omnibus`: horarios de ómnibus interdepartamentales e internacionales de la DNT (MTOP), 8.300 filas y
+  58 empresas en el CSV de 1,3 MB. Medido el 19/12/2026: viene en cp1252 (`Bº. LAS FLORES`, `EL NORTEÑO`),
+  `Id.Turno` se repite en las paradas de un mismo servicio (1.203 valores distintos, hasta 18 filas por turno),
+  `Recorrido` y `Dias` son listas separadas por coma (`Fe` = feriados en 5.940 filas) y 53 filas tienen destinos
+  internacionales. Filtra por empresa, departamento de origen o destino, lugar intermedio y día o feriado sin
+  deduplicar. `python -m uydatos.mtop_omnibus`. Cierra #121.
 - `arroyos_montevideo`: el monitoreo de calidad de agua en los arroyos de Montevideo (Intendencia), 1.146 filas de
   2012-01-04 a 2026-07-29. Medido el 18/12/2026: **el CSV trae 32 de los 65 puntos de la ficha**, no declara
   unidades, `nombre_arroyo` es el curso principal de la cuenca (4 valores), el ISCA viene calculado pero falta en
