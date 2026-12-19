@@ -39,6 +39,7 @@ python -m uydatos.ose recursos
 python -m uydatos.ose_consumo bajar datos/ose_consumo && python -m uydatos.ose_consumo resumen datos/ose_consumo/consumos_m3_departamento.csv
 python -m uydatos.ose_reservas bajar datos/ose_reservas && python -m uydatos.ose_reservas resumen datos/ose_reservas/datos.csv
 python -m uydatos.playas_montevideo bajar datos/playas && python -m uydatos.playas_montevideo ultimo datos/playas/datos.csv
+python -m uydatos.mtop_omnibus bajar datos/mtop_omnibus && python -m uydatos.mtop_omnibus filas datos/mtop_omnibus/horarios_largadistancia_dnt.csv --empresa COPSA --dia Fe
 python -m uydatos.residuos_playas_im bajar datos/residuos && python -m uydatos.residuos_playas_im resumen datos/residuos/datos.csv
 python -m uydatos.lluvia_montevideo bajar datos/lluvia && python -m uydatos.lluvia_montevideo ahora datos/lluvia/ultimas_24h.csv
 python -m uydatos.tanques_im bajar datos/tanques && python -m uydatos.tanques_im ultimo datos/tanques/ultimas_24h.csv
