@@ -34,7 +34,6 @@ from uydatos import (
     bps_valores,
     capas,
     catalogo,
-    censo,
     compras,
     dgi_tasas,
     dgi_vencimientos,
@@ -48,10 +47,6 @@ from uydatos import (
     ina,
     inac_hacienda,
     inale_leche,
-    ine_ech,
-    ine_icc,
-    ine_ims,
-    ine_ipc,
     inia,
     inia_grilla,
     inumet,
@@ -96,12 +91,6 @@ def _sha(ruta: Path) -> tuple[int, str]:
 # se unifica es la SALIDA (filas, columnas, bytes, sha256), que es lo único que se compara entre
 # semanas. Un lector nuevo declara su adaptador (`verificar_fuente`) o su motivo (`SIN_VERIFICAR`) en
 # su propio módulo, y `registro` lo suma a estas tablas; el test exige que no falte ninguno.
-
-
-def _de_censo(d: Path) -> dict:
-    """El cuadro 13 (localidades): con la fila Total incluida en el contrato, es el más exigente."""
-    ruta = censo.descargar("localidades", d / "censo_localidades.xlsx")
-    return {"ruta": ruta, **_forma(censo.leer_localidades(ruta))}
 
 
 def _de_compras(d: Path) -> dict:
@@ -281,32 +270,6 @@ def _de_inia_grilla(d: Path) -> dict:
     return {"ruta": ruta, **_forma([{"lon": c["lon"], "lat": c["lat"]} for c in celdas])}
 
 
-def _de_ine_icc(d: Path) -> dict:
-    """Los meses de la serie larga del ICCV: más de seiscientos desde 1976; un mes que falta rechaza la lectura."""
-    ruta = ine_icc.descargar(d / "icc.xlsx")
-    return {"ruta": ruta, **_serie(ine_icc.leer(ruta)["series"]["iccv_pu"])}
-
-
-def _de_ine_ims(d: Path) -> dict:
-    """Los meses del IMS: más de setecientos desde 1968. Un mes que falta rechaza la lectura entera."""
-    ruta = ine_ims.descargar(d / "ims.xls")
-    return {"ruta": ruta, **_serie(ine_ims.leer(ruta)["indice"])}
-
-
-def _de_ine_ipc(d: Path) -> dict:
-    """Los meses del IPC: más de mil desde 1937. Un mes que falta rechaza la lectura entera."""
-    ruta = ine_ipc.descargar(d / "ipc.xlsx")
-    datos = ine_ipc.leer(ruta)
-    return {"ruta": ruta, **_serie(datos["indice"])}
-
-
-def _de_ine_ech(d: Path) -> dict:
-    """Las quince series de ECH0013 (cinco áreas por tres frecuencias); una serie vacía rechaza el archivo."""
-    ruta = ine_ech.descargar(d / "ech0013.xlsx")
-    datos = ine_ech.leer(ruta)
-    return {"ruta": ruta, **_forma(datos["series"])}
-
-
 def _de_dinagua(d: Path) -> dict:
     """Las estaciones de nivel: una respuesta sin ninguna no es una fuente sana, y se mide sobre lo fusionado.
 
@@ -320,7 +283,6 @@ def _de_dinagua(d: Path) -> dict:
 _ADAPTADORES: dict[str, Callable[[Path], dict]] = {
     "bps_observatorio": _de_bps_observatorio,
     "bps_valores": _de_bps,
-    "censo": _de_censo,
     "compras": _de_compras,
     "dgi_tasas": _de_dgi_tasas,
     "dgi_vencimientos": _de_dgi,
@@ -333,10 +295,6 @@ _ADAPTADORES: dict[str, Callable[[Path], dict]] = {
     "inac_hacienda": _de_inac_hacienda,
     "inale_leche": _de_inale_leche,
     "inia_grilla": _de_inia_grilla,
-    "ine_icc": _de_ine_icc,
-    "ine_ims": _de_ine_ims,
-    "ine_ipc": _de_ine_ipc,
-    "ine_ech": _de_ine_ech,
     "inia": _de_inia,
     "inumet": _de_inumet,
     "capas": _de_capas,

@@ -36,7 +36,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import hojas, procedencia, red
+from uydatos import hojas, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 URL = (
@@ -169,3 +169,22 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "ine_ims",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-12-09",
+    "trampa": (
+        "Es un .xls con fechas como seriales de Excel, base julio 2008 = 100 para toda la serie, los últimos "
+        "meses redondeados, y es nominal: no descuenta la inflación."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """Los meses del IMS: más de setecientos desde 1968. Un mes que falta rechaza la lectura entera."""
+    ruta = descargar(d / "ims.xls")
+    return {"ruta": ruta, **registro.serie(leer(ruta)["indice"])}

@@ -146,18 +146,6 @@ _CENTRALES: dict[str, Fuente] = {
             "versiones viejas a la primera consulta del día."
         ),
     },
-    "censo": {
-        "lector": "censo",
-        "tipo": "url",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-11-21",
-        "trampa": (
-            "Datos ponderados: la capa de localidades trae otra cifra para la misma localidad (Salto "
-            "112.527 acá, 114.043 en la capa), y las localidades de un departamento no suman su fila "
-            "del cuadro 12 por una o dos personas. El INE corrigió las cifras en mayo de 2026."
-        ),
-    },
     "diea_tierra": {
         "lector": "diea_tierra",
         "tipo": "catalogo",
@@ -277,39 +265,6 @@ _CENTRALES: dict[str, Fuente] = {
             "mediciones, y la fuente no declara umbrales de sequía."
         ),
     },
-    "ine_icc": {
-        "lector": "ine_icc",
-        "tipo": "url",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-12-09",
-        "trampa": (
-            "La serie desde 1976 es la de participación pública, no el índice general (nace en 2023); hay una "
-            "serie oficial y otra recalculada por el laudo; meses de 2017 corregidos; base junio 2023 = 100."
-        ),
-    },
-    "ine_ims": {
-        "lector": "ine_ims",
-        "tipo": "url",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-12-09",
-        "trampa": (
-            "Es un .xls con fechas como seriales de Excel, base julio 2008 = 100 para toda la serie, los últimos "
-            "meses redondeados, y es nominal: no descuenta la inflación."
-        ),
-    },
-    "ine_ipc": {
-        "lector": "ine_ipc",
-        "tipo": "url",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-12-09",
-        "trampa": (
-            "Base octubre 2022 = 100 para toda la serie (1937 vale 1,6e-7); la hoja no es una tabla limpia y un "
-            "mes que falta rompe los cocientes. Los espejos del catálogo llevan años congelados."
-        ),
-    },
     "capas": {
         "lector": "capas",
         "tipo": "url",
@@ -319,17 +274,6 @@ _CENTRALES: dict[str, Fuente] = {
         "trampa": (
             "La capa «balnearios» son 1.110 planos de fraccionamiento de 206 balnearios, con nombres de propietarios "
             "que no se piden. Los asentamientos son de 2014 y traen los departamentos mal codificados."
-        ),
-    },
-    "ine_ech": {
-        "lector": "ine_ech",
-        "tipo": "url",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-12-13",
-        "trampa": (
-            "La hoja declara 16.384 columnas y leerla sin tope pide 1,8 GB; las tres frecuencias están apiladas "
-            "y el trimestre no se recalcula con los meses redondeados; las notas numeran 22 revisiones."
         ),
     },
     "limites": {
