@@ -6,7 +6,7 @@ está `bloqueada`.
 
 | Tarea | Fase | Depende de | Estado | Fecha | Nota |
 |---|---|---|---|---|---|
-| T1 · test README ↔ manifiesto | F1 | — | pendiente | | |
+| T1 · test README ↔ manifiesto | F1 | — | bloqueada | 2026-12-20 | Test escrito, falla en main con 13 faltantes (es y en), como pide su «Hecho cuando». El paso 9 exige CI verde antes de `hecha`, y T2 depende de T1 hecha: falta decidir cómo cerrar el par T1+T2 (ver resumen) |
 | T2 · 13 filas del README (es/en) | F1 | T1 | pendiente | | |
 | T3 · inventario `__init__` y CLI | F1 | T1 | pendiente | | |
 | T4 · test línea de base ↔ manifiesto | F2 | — | pendiente | | |
