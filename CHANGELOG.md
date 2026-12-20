@@ -2,6 +2,11 @@
 
 ## Sin publicar
 
+- `miem_electricidad`: generación de electricidad por fuente del Balance Energético Nacional (MIEM, Dirección
+  Nacional de Energía), 61 años de 1965 a 2025 en GWh (fósil, biomasa, hidráulica, eólica, solar y total). Medido
+  el 20/12/2026: el CSV de 2.581 bytes está en **latin-1** (`AÑO`), las celdas vacías de biomasa (35), eólica (43)
+  y solar (49) son `None` y no cero, y XLSX, CSV y XML comparten el nombre del recurso. `python -m
+  uydatos.miem_electricidad`. Cierra #128.
 - `arroyos_montevideo`: el monitoreo de calidad de agua en los arroyos de Montevideo (Intendencia), 1.146 filas de
   2012-01-04 a 2026-07-29. Medido el 18/12/2026: **el CSV trae 32 de los 65 puntos de la ficha**, no declara
   unidades, `nombre_arroyo` es el curso principal de la cuenca (4 valores), el ISCA viene calculado pero falta en
