@@ -61,7 +61,10 @@ retorno, y es mecánico.
 ### T2. Completar las 13 filas del README (es + en) · **ROI: alto · riesgo: bajo**
 
 - **Qué:** una fila por lector faltante, con las columnas Módulo | Fuente | Qué trae | Trampa.
-  `Trampa` = `REGISTRO["trampa"]` del módulo, **textual**. Fuente y qué trae: primera línea del
+  `Trampa` = `fuentes.FUENTES["<lector>"]["trampa"]`, **textual** (sale del `REGISTRO` del módulo si
+  ya está migrado, o de la tabla central de `fuentes.py` si no: `arce_adjudicaciones` y `opp_fdi`
+  están en la tabla central). Se lee con
+  `python -c "from uydatos import fuentes; print(fuentes.FUENTES['<lector>']['trampa'])"`. Fuente y qué trae: primera línea del
   docstring del módulo. En inglés, traducción fiel de lo mismo, sin agregar datos.
 - Ubicar cada fila junto a los de su familia (los `*_im` y `*_montevideo` juntos, `ose_*` debajo
   de `ose`). Actualizar «46 lectores» al número que exige T1.
