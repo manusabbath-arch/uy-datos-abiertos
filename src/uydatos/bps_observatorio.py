@@ -46,7 +46,7 @@ import sys
 from pathlib import Path
 from typing import Any, Optional, Sequence
 
-from uydatos import red
+from uydatos import red, registro
 from uydatos.errores import DatosInvalidos
 
 URL = "https://observatorio.bps.gub.uy/DashboardNegocioWebRest/api/wsDashboardWeb"
@@ -252,3 +252,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "bps_observatorio",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-12-13",
+    "trampa": (
+        "El menú trae días conmemorativos y nodos de prueba; de los 118 bloques de los paneles solo 16 "
+        "devuelven datos (el resto, lista vacía) y la página 2 del bloque 2 también viene vacía; las "
+        "respuestas son de Elasticsearch y el payload está en `_source`."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """Los nodos del menú del tablero: 91 el 13/12/2026; cero no es una fuente sana."""
+    ruta = descargar(d / "menu.json", "menu")
+    return {"ruta": ruta, **registro.forma(menu(leer(ruta)))}

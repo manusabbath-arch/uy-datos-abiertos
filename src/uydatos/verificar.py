@@ -30,18 +30,12 @@ from typing import Callable, Optional, Sequence
 from uydatos import (
     arce_adjudicaciones,
     arce_llamados,
-    bps_observatorio,
-    bps_valores,
     capas,
     catalogo,
     compras,
-    dgi_tasas,
-    dgi_vencimientos,
     elecciones,
     errores,
     fuentes,
-    impo_normas,
-    impo_valores,
     limites,
     parlamento,
     parlamento_comisiones,
@@ -174,53 +168,9 @@ def _de_parlamento_comisiones(d: Path) -> dict:
     return {"ruta": ruta, **_forma(parlamento_comisiones.leer_actuaciones(ruta.read_bytes())["actuaciones"])}
 
 
-def _de_bps(d: Path) -> dict:
-    """La historia del salario mínimo (59 vigencias desde 1992); una tabla sin filas no es una fuente sana."""
-    ruta = bps_valores.descargar(21, d / "salario_minimo.html")
-    return {"ruta": ruta, **_forma(bps_valores.leer(ruta, 21)["filas"])}
-
-
-def _de_bps_observatorio(d: Path) -> dict:
-    """Los nodos del menú del tablero: 91 el 13/12/2026; cero no es una fuente sana."""
-    ruta = bps_observatorio.descargar(d / "menu.json", "menu")
-    return {"ruta": ruta, **_forma(bps_observatorio.menu(bps_observatorio.leer(ruta)))}
-
-
-def _de_dgi(d: Path) -> dict:
-    """Los ordinales del calendario: 28 en 2026; una página sin ninguno no es el calendario."""
-    ruta = dgi_vencimientos.descargar(d / "vencimientos.html")
-    datos = dgi_vencimientos.leer(ruta)
-    return {"ruta": ruta, **_forma([{"ordinal": s["ordinal"], "titulo": s["titulo"]} for s in datos["secciones"]])}
-
-
-def _de_dgi_tasas(d: Path) -> dict:
-    """Los meses de la tasa de mora del año en curso: 12 el 13/12/2026; cero no es una fuente sana."""
-    ruta = dgi_tasas.descargar(d / "mora.html", "mora")
-    return {"ruta": ruta, **_forma(dgi_tasas.leer(ruta, "mora"))}
-
-
-def _de_impo(d: Path) -> dict:
-    """Los meses con valor de la UR, la URA y el CRA: 600 y pico filas desde 1974; cero no es una fuente sana."""
-    ruta = impo_valores.descargar(d / "valores.html")
-    datos = impo_valores.leer(ruta)
-    return {"ruta": ruta, **_forma(datos["filas"])}
-
-
-def _de_impo_normas(d: Path) -> dict:
-    """La ley 19.850/2019 no cambia: la forma de su articulado sirve de referencia semana a semana."""
-    ruta = impo_normas.descargar(d / "ley-19850.json", "leyes", 2019, "19850")
-    return {"ruta": ruta, **_forma(impo_normas.leer(ruta)["articulos"])}
-
-
 _ADAPTADORES: dict[str, Callable[[Path], dict]] = {
-    "bps_observatorio": _de_bps_observatorio,
-    "bps_valores": _de_bps,
     "compras": _de_compras,
-    "dgi_tasas": _de_dgi_tasas,
-    "dgi_vencimientos": _de_dgi,
     "elecciones": _de_elecciones,
-    "impo_normas": _de_impo_normas,
-    "impo_valores": _de_impo,
     "capas": _de_capas,
     "limites": _de_limites,
     "parlamento": _de_parlamento,
