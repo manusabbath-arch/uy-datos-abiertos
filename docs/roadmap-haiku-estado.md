@@ -14,7 +14,7 @@ está `bloqueada`.
 | T6.1 · registro: offline | F3 | — | hecha | 2026-12-20 | 85d556e (rut y feriados; semanas ya estaba) |
 | T6.2 · registro: económicos | F3 | T6.1 | hecha | 2026-12-20 | 3b8c382 (bcu, ancap_ventas, ursea, indec; ancap e ibge ya estaban) |
 | T6.3 · registro: INE | F3 | T6.2 | hecha | 2026-12-20 | b067220 (suite y CLI iguales; sha contra datos reales pendiente: www5.ine.gub.uy bloqueado por el proxy) |
-| T6.4 · registro: agro | F3 | T6.3 | pendiente | | |
+| T6.4 · registro: agro | F3 | T6.3 | hecha | 2026-12-20 | cc2af37 (inia, inia_grilla y diea_tierra con sha igual; inac_hacienda e inale_leche sin verificar: proxy 403) |
 | T6.5 · registro: agua y clima | F3 | T6.4 | pendiente | | |
 | T6.6 · registro: Estado | F3 | T6.5 | pendiente | | |
 | T6.7 · registro: cívicos | F3 | T6.6 | pendiente | | |
