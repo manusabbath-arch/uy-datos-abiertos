@@ -7,7 +7,7 @@ está `bloqueada`.
 | Tarea | Fase | Depende de | Estado | Fecha | Nota |
 |---|---|---|---|---|---|
 | T1 · test README ↔ manifiesto | F1 | — | hecha | 2026-12-20 | 7a3569c (test; pasa tras f8230e6) |
-| T2 · 13 filas del README (es/en) | F1 | T1 | hecha | 2026-12-20 | f8230e6 (trampas de arce_adjudicaciones y opp_fdi, a revisar) |
+| T2 · 13 filas del README (es/en) | F1 | T1 | hecha | 2026-12-20 | f8230e6; trampas de arce_adjudicaciones y opp_fdi corregidas a fuentes.FUENTES en el commit siguiente, a revisar |
 | T3 · inventario `__init__` y CLI | F1 | T1 | pendiente | | |
 | T4 · test línea de base ↔ manifiesto | F2 | — | pendiente | | |
 | T5 · línea de base de los 14 | F2 | T4 | pendiente | | |
