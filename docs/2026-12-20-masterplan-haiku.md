@@ -10,7 +10,16 @@ memoria. Las tareas están en `docs/2026-12-20-roadmap-haiku.md`; el avance se a
    trabajo. Si hay conflicto que no sea en `docs/roadmap-haiku-estado.md`: parar (ver «Cuándo se
    para»).
 2. **Leer el estado.** Abrir `docs/roadmap-haiku-estado.md`. La próxima tarea es la **primera** de
-   la tabla en estado `pendiente` cuyas dependencias estén en `hecha`. Si ninguna cumple: parar.
+   la tabla en estado `pendiente` cuyas dependencias estén en `hecha` o `roja-esperada`. Si
+   ninguna cumple: parar.
+
+   **Tareas guarda (T1 y T4).** Su «Hecho cuando» pide que el test nuevo **falle** en `main`: el
+   CI de su commit sale rojo a propósito, y eso no es un intento fallido. Si el rojo es
+   exactamente el que la tarea describe (los faltantes listados, nada más), se marca
+   `roja-esperada` con el sha y la salida, y se sigue en la misma corrida con la tarea que la
+   pone en verde (T2 después de T1, T5 después de T4). Cuando esa tarea deja el CI verde, las
+   dos pasan a `hecha`. Una tarea `bloqueada` porque su CI salió rojo a propósito se trata como
+   `roja-esperada`.
 3. **Marcarla `en curso`** en el estado, con la fecha.
 4. **Leer** la sección de esa tarea en el roadmap, `CONTRIBUTING.md` y el archivo que la tarea
    nombra como patrón. No escribir código antes de haber leído el patrón.
