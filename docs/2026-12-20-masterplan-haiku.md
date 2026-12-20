@@ -55,6 +55,21 @@ memoria. Las tareas están en `docs/2026-12-20-roadmap-haiku.md`; el avance se a
 Al parar, dejar un único mensaje con: tareas hechas en esta corrida (con sha), bloqueadas (con
 motivo) y qué necesita la persona para destrabar.
 
+## Verificar es mostrar (agregado tras revisar la Fase 1)
+
+En la Fase 1, `docs/cli.md` decía «cada orden se verificó» y 5 de 20 órdenes no lo estaban: dos
+salían con error de `argparse` y tres usaban archivos que el módulo no produce. Desde ahora:
+
+1. **Toda afirmación de que algo se verificó lleva la salida.** Si un commit, un doc o el estado
+   dicen «verificado», «pasa», «parsea» o «coincide», el cuerpo del commit trae el comando que lo
+   comprueba y su salida (recortada a lo que importa). Sin salida pegada, no se escribe la
+   afirmación.
+2. **Los ejemplos de línea de comandos se copian, no se arman.** Un ejemplo `python -m
+   uydatos.<modulo> ...` sale textual del docstring del módulo. Si el docstring no trae uno, se
+   arma con los argumentos que declara su `argparse` y se comprueba que parsea, pegando la
+   prueba en el commit (regla 1). Las rutas y extensiones de archivo son las que produce el
+   `bajar` del módulo, no unas supuestas.
+
 ## Lo que nunca se hace
 
 - Escribir de memoria una cifra, fecha, URL, trampa o nombre de fuente.
