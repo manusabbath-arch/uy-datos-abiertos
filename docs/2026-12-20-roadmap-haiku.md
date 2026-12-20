@@ -123,6 +123,8 @@ retorno, y es mecánico.
   6. Estado: `bps_valores`, `bps_observatorio`, `dgi_*`, `impo_*`
   7. cívicos: `parlamento*`, `elecciones`, `compras`, `arce_llamados`, `rupe`, `senaclaft_pep`, `sanciones`
   8. territoriales y catálogo: `limites`, `capas`, `ideuy`, `observatorio`, `mides`, `catalogo`
+  9. restantes de la tabla central (agregado tras la Fase 3, con autorización de la persona): `hojas`,
+     `opp_fdi`, `arce_adjudicaciones`. Son los únicos que quedaban en `fuentes.FUENTES` sin lote.
 - **Hecho cuando:** pasa la suite y `python -m uydatos.fuentes estado --help` y
   `python -m uydatos.verificar --esquema docs/fuentes.json` dan la misma salida que en `main`
   (pegar el `diff` vacío en el PR).

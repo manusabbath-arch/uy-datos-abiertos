@@ -19,4 +19,5 @@ está `bloqueada`.
 | T6.6 · registro: Estado | F3 | T6.5 | hecha | 2026-12-20 | 016667a (suite y CLI iguales; dgi con código viejo = nuevo; bps e impo sin verificar: proxy 403) |
 | T6.7 · registro: cívicos | F3 | T6.6 | hecha | 2026-12-20 | 06188cb (suite y CLI iguales; 5 con sha igual, 2 cambian con la fuente y el nuevo = viejo; parlamento sin verificar: 405 del servidor) |
 | T6.8 · registro: territoriales y catálogo | F3 | T6.7 | hecha | 2026-12-20 | c3acf16 (suite y CLI iguales; motivos byte a byte; limites ok, nuevo = viejo salvo timeStamp; capas sin verificar: 403 del servidor) |
+| T6.9 · registro: restantes (hojas, opp_fdi, arce_adjudicaciones) | F3 | T6.8 | pendiente | | |
 | T7 · bajada reanudable (#36) | F4 | — | pendiente | | |
