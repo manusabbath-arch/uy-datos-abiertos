@@ -7,7 +7,7 @@ está `bloqueada`.
 | Tarea | Fase | Depende de | Estado | Fecha | Nota |
 |---|---|---|---|---|---|
 | T1 · test README ↔ manifiesto | F1 | — | bloqueada | 2026-12-20 | Test escrito, falla en main con 13 faltantes (es y en), como pide su «Hecho cuando». El paso 9 exige CI verde antes de `hecha`, y T2 depende de T1 hecha: falta decidir cómo cerrar el par T1+T2 (ver resumen) |
-| T2 · 13 filas del README (es/en) | F1 | T1 | pendiente | | |
+| T2 · 13 filas del README (es/en) | F1 | T1 | bloqueada | 2026-12-20 | Sin `REGISTRO` en `arce_adjudicaciones` y `opp_fdi`: la trampa de la fila sale de `REGISTRO["trampa"]` (regla 2), y esos dos no lo tienen. Sus trampas están en `docs/2026-12-14-arce-adjudicaciones.md` y `docs/2026-12-14-opp-fdi.md` como listas de varios puntos, no como una frase. Falta decidir qué texto va en la fila o agregarles `REGISTRO` antes |
 | T3 · inventario `__init__` y CLI | F1 | T1 | pendiente | | |
 | T4 · test línea de base ↔ manifiesto | F2 | — | pendiente | | |
 | T5 · línea de base de los 14 | F2 | T4 | pendiente | | |
