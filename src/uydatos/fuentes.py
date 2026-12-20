@@ -26,7 +26,6 @@ from uydatos import (
     catalogo,
     compras,
     elecciones,
-    inumet,
     parlamento,
     registro,
     sanciones,
@@ -55,28 +54,6 @@ _CENTRALES: dict[str, Fuente] = {
             "Un solo ítem es el 77% de lo adjudicado en pesos en 2024 (y otro el 53% en 2025), con "
             "cantidad × precio imposible. El total es cantidad × precio; hay llamados y anulaciones "
             "mezclados; el ZIP cambia de estructura entre años."
-        ),
-    },
-    "dinagua": {
-        "lector": "dinagua",
-        "tipo": "url",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-12-09",
-        "trampa": (
-            "Cada estación llega partida en trozos de un día que se repiten (3 de 803 lecturas con valor "
-            "distinto), el -999.0 es sin dato, y la altura no es comparable entre estaciones: el cero cambia."
-        ),
-    },
-    "inumet_avisos": {
-        "lector": "inumet_avisos",
-        "tipo": "url",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-12-09",
-        "trampa": (
-            "El texto viene escapado dos veces (`&nbsp;` hace de separador de párrafos), `active` es texto y "
-            "`due_date` no trae hora. Una lista vacía no prueba calma: es lo que el sitio publica."
         ),
     },
     "elecciones": {
@@ -109,30 +86,6 @@ _CENTRALES: dict[str, Fuente] = {
         "medido": "2026-10-17",
         "trampa": (
             "Ante lo que no encuentra devuelve el centro de la localidad, una puerta vecina u otra calle, sin error."
-        ),
-    },
-    "inumet": {
-        "lector": "inumet",
-        "tipo": "catalogo",
-        "datasets": tuple(v[0] for v in inumet.DATASETS.values()),
-        "recurso": None,
-        "medido": "2026-10-17",
-        "trampa": (
-            "La columna estacion_id trae el nombre y puede traer el texto de un error del servidor; "
-            "la hora es UTC, no local."
-        ),
-    },
-    "ina": {
-        "lector": "ina",
-        "tipo": "url",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-10-27",
-        "trampa": (
-            "El id es de serie, no de estación: la estación 283 «CONCORDIA (DNCPVN-61…)» es de Brasil, "
-            "el API responde 200 con cuerpo vacío a series y rangos sin datos, no declara la unidad, "
-            "el caudal de Concordia (928) trae 3,5 meses de atraso y la cadena de cache sirve "
-            "versiones viejas a la primera consulta del día."
         ),
     },
     "bps_observatorio": {
@@ -248,23 +201,6 @@ _CENTRALES: dict[str, Fuente] = {
             "las filas «Total» van mezcladas y los mapas por departamento muestran un solo año."
         ),
     },
-    "ose": {
-        "lector": "ose",
-        "tipo": "catalogo",
-        # El dataset `calidad-de-agua` vive en el CKAN **propio de OSE** (datos.ose.com.uy), no en
-        # catalogodatos.gub.uy: `deriva()` consulta el catálogo nacional y no lo encontraría. Queda
-        # sin datasets a propósito, como `mides`; lo vigila el test `red` de `test_ose.py`, que le
-        # pregunta a su CKAN por los dos nombres de archivo.
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-10-25",
-        "trampa": (
-            "El separador decimal se parte por localidad (35.062 de los 35.070 pH con punto son de "
-            "Montevideo), el 93,7% de los valores de color son límites de detección `<5`, cuatro "
-            "filas traen el signo al revés (`>0,2`), el pH llega a 251,0 en una escala de 0 a 14 y "
-            "una misma muestra aparece con más de un laboratorio."
-        ),
-    },
     "parlamento": {
         "lector": "parlamento",
         "tipo": "catalogo",
@@ -276,14 +212,6 @@ _CENTRALES: dict[str, Fuente] = {
             "citaciones no dice nada. No hay identificador de persona, así que los homónimos no se "
             "pueden separar. Todos los recursos se llaman csv."
         ),
-    },
-    "salto_grande": {
-        "lector": "salto_grande",
-        "tipo": "url",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-10-17",
-        "trampa": "El arreglo SOAP encoded se llama item: buscar Estacion da lista vacía sin error.",
     },
     "opp_fdi": {
         "lector": "opp_fdi",

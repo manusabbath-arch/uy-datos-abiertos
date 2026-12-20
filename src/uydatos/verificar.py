@@ -37,14 +37,11 @@ from uydatos import (
     compras,
     dgi_tasas,
     dgi_vencimientos,
-    dinagua,
     elecciones,
     errores,
     fuentes,
     impo_normas,
     impo_valores,
-    ina,
-    inumet,
     limites,
     parlamento,
     parlamento_comisiones,
@@ -105,24 +102,6 @@ def _de_compras(d: Path) -> dict:
 def _de_elecciones(d: Path) -> dict:
     ruta = elecciones.descargar("nacionales-2024", "totales", d / "totales.csv")
     return {"ruta": ruta, **_forma(elecciones.leer_totales(ruta))}
-
-
-def _de_ina(d: Path) -> dict:
-    """Los 30 días que terminan 3 días atrás, de la altura de Concordia (serie 79).
-
-    El dato del día entra en la tarde (medido el 2026-10-27: 12:43 a 18:01 UY), así que una
-    ventana que lo incluya dependería de la hora del runner y sería un rojo del calendario, no
-    de la fuente. El caudal de Concordia (928) está atrasado 3,5 meses: no entra al adaptador.
-    El archivo se guarda: el sello tiene que ser de lo que se bajó, no del directorio vacío."""
-    hoy = date.today()
-    desde, hasta = hoy - timedelta(days=33), hoy - timedelta(days=3)
-    ruta = red.bajar(ina.url_observaciones(79, desde, hasta), d / "serie_79.csv")
-    return {"ruta": ruta, **_forma(ina.observaciones(79, desde, hasta, crudo=ruta))}
-
-
-def _de_inumet(d: Path) -> dict:
-    ruta = inumet.descargar("temperatura", d / "inumet.csv")
-    return {"ruta": ruta, **_forma(inumet.leer_archivo(ruta, inumet.DATASETS["temperatura"][1]))}
 
 
 def _de_capas(d: Path) -> dict:
@@ -233,28 +212,15 @@ def _de_impo_normas(d: Path) -> dict:
     return {"ruta": ruta, **_forma(impo_normas.leer(ruta)["articulos"])}
 
 
-def _de_dinagua(d: Path) -> dict:
-    """Las estaciones de nivel: una respuesta sin ninguna no es una fuente sana, y se mide sobre lo fusionado.
-
-    Cuenta estaciones y no series: 662 series de nivel son 106 estaciones, y si el lector dejara de fusionar el
-    número se multiplicaría por seis sin que ningún campo cambiara de nombre."""
-    ruta = dinagua.descargar_datos(d / "datos.json")
-    datos = dinagua.leer_datos(ruta)
-    return {"ruta": ruta, **_forma([{"nombre": e["nombre"], "proveedor": e["proveedor"]} for e in datos["nivel"]])}
-
-
 _ADAPTADORES: dict[str, Callable[[Path], dict]] = {
     "bps_observatorio": _de_bps_observatorio,
     "bps_valores": _de_bps,
     "compras": _de_compras,
     "dgi_tasas": _de_dgi_tasas,
     "dgi_vencimientos": _de_dgi,
-    "dinagua": _de_dinagua,
     "elecciones": _de_elecciones,
     "impo_normas": _de_impo_normas,
     "impo_valores": _de_impo,
-    "ina": _de_ina,
-    "inumet": _de_inumet,
     "capas": _de_capas,
     "limites": _de_limites,
     "parlamento": _de_parlamento,
@@ -270,22 +236,12 @@ _MOTIVOS: dict[str, str] = {
     "catalogo": "no es una fuente: se mide con `python -m uydatos.catalogo --faltantes`",
     "hojas": "necesita un archivo de planilla",
     "ideuy": "necesita una dirección",
-    "inumet_avisos": (
-        "una lista vacía es legítima (sin avisos vigentes): `_forma` la rechazaría y el CI se pondría rojo por "
-        "buen tiempo, un rojo del clima y no de la fuente. La forma la fija `tests/test_inumet_avisos.py`"
-    ),
     "mides": "necesita un número de indicador",
     "observatorio": "necesita un slug de indicador",
     "opp_fdi": (
         "el tablero del FDI rechaza con 403 Forbidden los pedidos desde servidores fuera de Uruguay "
         "(medido el 15/12/2026; ver PR #75): no se puede verificar desde el CI, hace falta una conexión uruguaya"
     ),
-    "ose": (
-        "son 122 MB y el dataset se actualiza una vez al año: la señal de cambio sale gratis de "
-        "`ose.recursos_vigentes()` (tamaño y last_modified que declara CKAN) y de "
-        "`ose.hace_falta_bajar()`; la forma la fija el test `red` de `test_ose.py`"
-    ),
-    "salto_grande": "necesita una estación y una variable",
 }
 
 _DECLARADOS = registro.descubrir()

@@ -87,7 +87,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import catalogo, procedencia, red
+from uydatos import catalogo, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 ACCIONES = "https://datos.ose.com.uy/api/3/action/"
@@ -425,3 +425,29 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "ose",
+    "tipo": "catalogo",
+    # El dataset `calidad-de-agua` vive en el CKAN **propio de OSE** (datos.com.uy), no en
+    # catalogodatos.gub.uy: `deriva()` consulta el catálogo nacional y no lo encontraría. Queda
+    # sin datasets a propósito, como `mides`; lo vigila el test `red` de `test_ose.py`, que le
+    # pregunta a su CKAN por los dos nombres de archivo.
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-10-25",
+    "trampa": (
+        "El separador decimal se parte por localidad (35.062 de los 35.070 pH con punto son de "
+        "Montevideo), el 93,7% de los valores de color son límites de detección `<5`, cuatro "
+        "filas traen el signo al revés (`>0,2`), el pH llega a 251,0 en una escala de 0 a 14 y "
+        "una misma muestra aparece con más de un laboratorio."
+    ),
+}
+
+
+SIN_VERIFICAR = (
+    "son 122 MB y el dataset se actualiza una vez al año: la señal de cambio sale gratis de "
+    "`ose.recursos_vigentes()` (tamaño y last_modified que declara CKAN) y de "
+    "`ose.hace_falta_bajar()`; la forma la fija el test `red` de `test_ose.py`"
+)
