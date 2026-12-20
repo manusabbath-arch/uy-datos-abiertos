@@ -1,0 +1,22 @@
+# Estado del roadmap delegado
+
+Lo edita solo el agente, según `docs/2026-12-20-masterplan-haiku.md`. Estados: `pendiente`,
+`en curso`, `hecha`, `bloqueada`. En `Nota` va el sha del commit si está `hecha`, o el motivo si
+está `bloqueada`.
+
+| Tarea | Fase | Depende de | Estado | Fecha | Nota |
+|---|---|---|---|---|---|
+| T1 · test README ↔ manifiesto | F1 | — | pendiente | | |
+| T2 · 13 filas del README (es/en) | F1 | T1 | pendiente | | |
+| T3 · inventario `__init__` y CLI | F1 | T1 | pendiente | | |
+| T4 · test línea de base ↔ manifiesto | F2 | — | pendiente | | |
+| T5 · línea de base de los 14 | F2 | T4 | pendiente | | |
+| T6.1 · registro: offline | F3 | — | pendiente | | |
+| T6.2 · registro: económicos | F3 | T6.1 | pendiente | | |
+| T6.3 · registro: INE | F3 | T6.2 | pendiente | | |
+| T6.4 · registro: agro | F3 | T6.3 | pendiente | | |
+| T6.5 · registro: agua y clima | F3 | T6.4 | pendiente | | |
+| T6.6 · registro: Estado | F3 | T6.5 | pendiente | | |
+| T6.7 · registro: cívicos | F3 | T6.6 | pendiente | | |
+| T6.8 · registro: territoriales y catálogo | F3 | T6.7 | pendiente | | |
+| T7 · bajada reanudable (#36) | F4 | — | pendiente | | |
