@@ -31,14 +31,6 @@ from uydatos.registro import Fuente
 # Las filas de los lectores que todavía no se declaran en su módulo. Un lector nuevo no entra acá:
 # declara `REGISTRO` en su archivo (ver `uydatos.registro`) y se suma solo, al final de esta tabla.
 _CENTRALES: dict[str, Fuente] = {
-    "catalogo": {
-        "lector": "catalogo",
-        "tipo": "url",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-10-17",
-        "trampa": "Las URLs de descarga cambian cuando el organismo resube un archivo.",
-    },
     "hojas": {
         "lector": "hojas",
         "tipo": "archivo",
@@ -48,58 +40,6 @@ _CENTRALES: dict[str, Fuente] = {
         "trampa": (
             "El formato que declara el catálogo miente: 23 de 24 recursos «XLS» son XLSX. El motor "
             "sale de la firma del archivo, no del metadato."
-        ),
-    },
-    "ideuy": {
-        "lector": "ideuy",
-        "tipo": "url",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-10-17",
-        "trampa": (
-            "Ante lo que no encuentra devuelve el centro de la localidad, una puerta vecina u otra calle, sin error."
-        ),
-    },
-    "capas": {
-        "lector": "capas",
-        "tipo": "url",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-12-13",
-        "trampa": (
-            "La capa «balnearios» son 1.110 planos de fraccionamiento de 206 balnearios, con nombres de propietarios "
-            "que no se piden. Los asentamientos son de 2014 y traen los departamentos mal codificados."
-        ),
-    },
-    "limites": {
-        "lector": "limites",
-        "tipo": "url",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-10-17",
-        "trampa": (
-            "Hay 20 polígonos de departamentos: uno es el límite contestado con Brasil, con el "
-            "código de Artigas. Sin srsName=EPSG:4326 la capa llega en metros y ningún punto cae adentro."
-        ),
-    },
-    "mides": {
-        "lector": "mides",
-        "tipo": "catalogo",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-10-17",
-        "trampa": ("El CSV viene en cp1252, no en UTF-8: leerlo mal convierte la ñ en basura y no falla."),
-    },
-    "observatorio": {
-        "lector": "observatorio",
-        "tipo": "url",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-10-17",
-        "trampa": (
-            "La copia del catálogo quedó en 2019; la página viva llega a 2024. Dos formatos de "
-            "número (las páginas viejas usan punto decimal y se rechazan), `-` y `.` son «sin dato», "
-            "las filas «Total» van mezcladas y los mapas por departamento muestran un solo año."
         ),
     },
     "opp_fdi": {

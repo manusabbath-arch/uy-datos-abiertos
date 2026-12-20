@@ -14,28 +14,16 @@ from typing import Optional, Sequence
 
 from uydatos import (
     arce_adjudicaciones,
-    capas,
-    catalogo,
     hojas,
-    ideuy,
-    limites,
-    mides,
-    observatorio,
     opp_fdi,
     red,
     registro,
 )
 
 _CENTRALES = {
-    "capas": capas,
-    "catalogo": catalogo,
     "hojas": hojas,
-    "ideuy": ideuy,
     "arce_adjudicaciones": arce_adjudicaciones,
     "opp_fdi": opp_fdi,
-    "limites": limites,
-    "mides": mides,
-    "observatorio": observatorio,
     "red": red,
 }
 

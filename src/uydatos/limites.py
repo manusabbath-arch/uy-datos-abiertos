@@ -43,7 +43,7 @@ import sys
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import red
+from uydatos import red, registro
 from uydatos.errores import DatosInvalidos
 
 _WFS = "service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&srsName=EPSG:4326"
@@ -232,3 +232,21 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "limites",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-10-17",
+    "trampa": (
+        "Hay 20 polígonos de departamentos: uno es el límite contestado con Brasil, con el "
+        "código de Artigas. Sin srsName=EPSG:4326 la capa llega en metros y ningún punto cae adentro."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    ruta = descargar("departamentos", d / "deptos.json")
+    return {"ruta": ruta, **registro.forma(leer("departamentos", ruta))}

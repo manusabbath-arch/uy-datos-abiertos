@@ -29,10 +29,8 @@ from typing import Callable, Optional, Sequence
 
 from uydatos import (
     arce_adjudicaciones,
-    capas,
     errores,
     fuentes,
-    limites,
     registro,
     revisiones,
 )
@@ -69,17 +67,6 @@ def _sha(ruta: Path) -> tuple[int, str]:
 # su propio módulo, y `registro` lo suma a estas tablas; el test exige que no falte ninguno.
 
 
-def _de_capas(d: Path) -> dict:
-    """Una sola de las once, la más liviana: las demás las miden los tests `red` de `test_capas.py`."""
-    ruta = capas.descargar("playas", d / "playas.json")
-    return {"ruta": ruta, **_forma(capas.leer("playas", ruta))}
-
-
-def _de_limites(d: Path) -> dict:
-    ruta = limites.descargar("departamentos", d / "deptos.json")
-    return {"ruta": ruta, **_forma(limites.leer("departamentos", ruta))}
-
-
 def _de_arce_adjudicaciones(d: Path) -> dict:
     # Noventa días de un inciso chico (Maldonado): el RSS general corta en 1.000, que son cuatro días, y solo el
     # mes en curso puede venir vacío el día 1 sin que la fuente falle.
@@ -89,17 +76,11 @@ def _de_arce_adjudicaciones(d: Path) -> dict:
 
 
 _ADAPTADORES: dict[str, Callable[[Path], dict]] = {
-    "capas": _de_capas,
-    "limites": _de_limites,
     "arce_adjudicaciones": _de_arce_adjudicaciones,
 }
 
 _MOTIVOS: dict[str, str] = {
-    "catalogo": "no es una fuente: se mide con `python -m uydatos.catalogo --faltantes`",
     "hojas": "necesita un archivo de planilla",
-    "ideuy": "necesita una dirección",
-    "mides": "necesita un número de indicador",
-    "observatorio": "necesita un slug de indicador",
     "opp_fdi": (
         "el tablero del FDI rechaza con 403 Forbidden los pedidos desde servidores fuera de Uruguay "
         "(medido el 15/12/2026; ver PR #75): no se puede verificar desde el CI, hace falta una conexión uruguaya"
