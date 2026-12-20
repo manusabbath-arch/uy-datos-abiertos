@@ -142,6 +142,36 @@ retorno, y es mecánico.
   con motivo.
 - **Hecho cuando:** los tests nuevos pasan y ningún test existente cambia.
 
+### T8. Línea de base estable para las vistas «del día» · **ROI: alto · riesgo: bajo**
+
+- **Por qué:** medido el 20/12 (run 50652149722 y a mano desde la sesión de revisión):
+  `tanques_im` dio 2387 filas a las 12:17 de Montevideo y 2919 a las 13:45, y `fuentes-reales`
+  falló con `tanques_im | filas 2387 → 2919` (umbral de `revisiones.desde_json`: 20 %). El
+  adaptador baja `ultimas_24h`, que trae las lecturas **desde la medianoche**: las filas crecen a lo
+  largo del día. Los otros tres con el mismo adaptador (`lluvia_montevideo`, `limnigrafos`,
+  `aliviaderos`) también van a pasar el umbral según la hora del cron. Ninguno de los cuatro rompió:
+  es la medida la que no sirve.
+- **Qué:** en el `verificar_fuente` de los cuatro, seguir bajando `ultimas_24h` y leyéndola entera
+  con `leer` (así se sigue validando todo el archivo), pero pasarle a `registro.forma` **una fila por
+  estación**: la primera fila de cada valor distinto de la columna `estacion`, en el orden del
+  archivo, sin tocar sus claves. Las columnas tienen que quedar idénticas a las de hoy (ver la
+  base). Las filas pasan a ser «cuántas estaciones reportaron hoy», que no depende de la hora.
+- **Límite, que va escrito en el docstring del adaptador:** con `minimo=10` en
+  `revisiones.desde_json`, un cambio de menos de 11 estaciones no se informa como cambio de filas.
+  El adaptador sigue detectando bajada rota, archivo vacío, columnas nuevas o idas y filas que el
+  lector rechaza. No cambiar el umbral en esta tarea.
+- **Tests (offline, en el `tests/test_<lector>.py` de cada uno):** dos CSV de prueba con las mismas
+  estaciones y distinta cantidad de lecturas dan la misma `filas`, y esa `filas` es la cantidad de
+  estaciones. Escribir primero el test y verlo fallar (pegar la salida en el commit).
+- **Línea de base:** regenerar **solo** esas cuatro entradas con
+  `python -m uydatos.verificar tanques_im lluvia_montevideo limnigrafos aliviaderos --salida hoy.json --destino /tmp/fuentes`
+  y reemplazarlas en `docs/fuentes.json` con un script. No se escriben a mano. Comprobar con
+  `python -c` que ninguna otra entrada ni `fecha` cambió, y pegar la salida. Si
+  `ckan-data.montevideo.gub.uy` no responde, la tarea queda `bloqueada` (regla del masterplan).
+- **Hecho cuando:** pasan la suite y los tests nuevos; correr `verificar` de los cuatro dos veces,
+  separadas por al menos una hora, da las mismas `filas` (pegar las dos salidas con su hora); el
+  diff de `docs/fuentes.json` solo toca esas cuatro entradas.
+
 ## Fase 5 — Lectores nuevos: solo con medición previa (no delegar entero)
 
 Los issues `dato-nuevo` son el trabajo de más valor visible, pero el valor del paquete está en
@@ -171,4 +201,5 @@ Candidatos, de más a menos chicos: #110 (IPPN, ya tiene PR #112), #121 (MTOP, P
 | T6 | Migración al registro | 8 × S | Los lectores nuevos dejan de chocar entre sí |
 | T3 | Inventario `__init__`/CLI | S | Cierra la última fuente de desincronización |
 | T7 | Bajada reanudable | M | Cierra #36 |
+| T8 | Base estable de las vistas del día | S + red | `fuentes-reales` deja de fallar según la hora del cron |
 | F5 | Lectores nuevos medidos | M c/u | Cobertura nueva, sin perder el rigor |

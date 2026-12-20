@@ -21,3 +21,4 @@ está `bloqueada`.
 | T6.8 · registro: territoriales y catálogo | F3 | T6.7 | hecha | 2026-12-20 | c3acf16 (suite y CLI iguales; motivos byte a byte; limites ok, nuevo = viejo salvo timeStamp; capas sin verificar: 403 del servidor) |
 | T6.9 · registro: restantes (hojas, opp_fdi, arce_adjudicaciones) | F3 | T6.8 | hecha | 2026-12-20 | 7f31b2f (60 de 60 con REGISTRO; suite y CLI iguales; motivos byte a byte; arce ok, nuevo = viejo salvo pubDate) |
 | T7 · bajada reanudable (#36) | F4 | — | pendiente | | |
+| T8 · base estable de las vistas del día | F4 | — | pendiente | | |
