@@ -12,7 +12,7 @@ está `bloqueada`.
 | T4 · test línea de base ↔ manifiesto | F2 | — | hecha | 2026-12-20 | 197388d (test; pasa con e7701b4) |
 | T5 · línea de base de los 14 | F2 | T4 | hecha | 2026-12-20 | e7701b4; 13 de 14 en docs/fuentes.json, opp_fdi en PENDIENTES con el motivo del 403 (PR #75) y sin línea de base hasta correrlo desde una conexión uruguaya |
 | T6.1 · registro: offline | F3 | — | hecha | 2026-12-20 | 85d556e (rut y feriados; semanas ya estaba) |
-| T6.2 · registro: económicos | F3 | T6.1 | pendiente | | |
+| T6.2 · registro: económicos | F3 | T6.1 | hecha | 2026-12-20 | 3b8c382 (bcu, ancap_ventas, ursea, indec; ancap e ibge ya estaban) |
 | T6.3 · registro: INE | F3 | T6.2 | pendiente | | |
 | T6.4 · registro: agro | F3 | T6.3 | pendiente | | |
 | T6.5 · registro: agua y clima | F3 | T6.4 | pendiente | | |
