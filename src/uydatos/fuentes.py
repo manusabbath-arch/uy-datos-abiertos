@@ -125,17 +125,6 @@ _CENTRALES: dict[str, Fuente] = {
             "sale de la firma del archivo, no del metadato."
         ),
     },
-    "feriados": {
-        "lector": "feriados",
-        "tipo": "offline",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-11-27",
-        "trampa": (
-            "El 19/4, el 18/5 y el 12/10 se observan el lunes más cercano (Ley 16.805): el 18/05/2027 "
-            "es martes y el feriado es el lunes 17. Dos feriados pueden caer el mismo día."
-        ),
-    },
     "ideuy": {
         "lector": "ideuy",
         "tipo": "url",
@@ -431,14 +420,6 @@ _CENTRALES: dict[str, Fuente] = {
             "citaciones no dice nada. No hay identificador de persona, así que los homónimos no se "
             "pueden separar. Todos los recursos se llaman csv."
         ),
-    },
-    "rut": {
-        "lector": "rut",
-        "tipo": "offline",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-10-17",
-        "trampa": "Excel convierte el RUT en float y se come el cero inicial.",
     },
     "salto_grande": {
         "lector": "salto_grande",

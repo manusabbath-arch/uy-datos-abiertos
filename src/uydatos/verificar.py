@@ -388,7 +388,6 @@ _ADAPTADORES: dict[str, Callable[[Path], dict]] = {
 
 _MOTIVOS: dict[str, str] = {
     "catalogo": "no es una fuente: se mide con `python -m uydatos.catalogo --faltantes`",
-    "feriados": "no lee una fuente: calcula los feriados desde las leyes",
     "hojas": "necesita un archivo de planilla",
     "ideuy": "necesita una dirección",
     "inumet_avisos": (
@@ -406,7 +405,6 @@ _MOTIVOS: dict[str, str] = {
         "`ose.recursos_vigentes()` (tamaño y last_modified que declara CKAN) y de "
         "`ose.hace_falta_bajar()`; la forma la fija el test `red` de `test_ose.py`"
     ),
-    "rut": "no lee una fuente: calcula el dígito verificador",
     "salto_grande": "necesita una estación y una variable",
 }
 
