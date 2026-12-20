@@ -59,7 +59,6 @@ from uydatos import (
     inia_grilla,
     inumet,
     limites,
-    opp_fdi,
     parlamento,
     parlamento_comisiones,
     red,
@@ -206,12 +205,6 @@ def _de_arce_adjudicaciones(d: Path) -> dict:
     hoy = date.today()
     ruta = arce_adjudicaciones.descargar(d / "adjudicaciones.xml", 88, hoy - timedelta(days=90), hoy)
     return {"ruta": ruta, **_forma(arce_adjudicaciones.leer(ruta))}
-
-
-def _de_opp_fdi(d: Path) -> dict:
-    # Maldonado, el año de hace dos meses: en enero, el año nuevo puede devolver la página vacía.
-    ruta = opp_fdi.descargar(d / "fdi.html", 29, (date.today() - timedelta(days=60)).year)
-    return {"ruta": ruta, **_forma(opp_fdi.leer(ruta)["proyectos"])}
 
 
 def _de_arce_llamados(d: Path) -> dict:
@@ -387,7 +380,6 @@ _ADAPTADORES: dict[str, Callable[[Path], dict]] = {
     "sanciones": _de_sanciones,
     "arce_adjudicaciones": _de_arce_adjudicaciones,
     "arce_llamados": _de_arce_llamados,
-    "opp_fdi": _de_opp_fdi,
     "parlamento_comisiones": _de_parlamento_comisiones,
     "rupe": _de_rupe,
     "senaclaft_pep": _de_senaclaft_pep,
@@ -405,6 +397,10 @@ _MOTIVOS: dict[str, str] = {
     ),
     "mides": "necesita un número de indicador",
     "observatorio": "necesita un slug de indicador",
+    "opp_fdi": (
+        "el tablero del FDI rechaza con 403 Forbidden los pedidos desde servidores fuera de Uruguay "
+        "(medido el 15/12/2026; ver PR #75): no se puede verificar desde el CI, hace falta una conexión uruguaya"
+    ),
     "ose": (
         "son 122 MB y el dataset se actualiza una vez al año: la señal de cambio sale gratis de "
         "`ose.recursos_vigentes()` (tamaño y last_modified que declara CKAN) y de "

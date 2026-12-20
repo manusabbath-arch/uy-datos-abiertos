@@ -12,6 +12,9 @@ nada. Las noticias de la Comisión Sectorial de Descentralización traen los pro
 algunas sesiones sin montos; el Mirador Ciudadano del OTU (`otu.opp.gub.uy/mirador`) responde 403 a un
 cliente automático.
 
+Medido el 15/12/2026, fuera de Uruguay: el tablero y su raíz respondieron 403 Forbidden (el 14/12
+respondían 200). Por eso el lector está en `SIN_VERIFICAR`: no se verifica desde el CI (ver PR #75).
+
 Medido el 14/12/2026, hora de Montevideo
 ----------------------------------------
 - 19 departamentos (21 Artigas a 39 Treinta y Tres). Con `anio=2026` y `mes=12`: 239 proyectos, 153 en

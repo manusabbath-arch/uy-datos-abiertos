@@ -208,11 +208,11 @@ def test_destino_compartido_no_contamina_adquisiciones(monkeypatch, tmp_path):
     assert len([p for p in tmp_path.iterdir() if p.is_dir()]) == 3
 
 
-def test_las_muestras_de_arce_y_fdi_no_se_vacian_al_cambiar_de_mes(monkeypatch, tmp_path):
+def test_la_muestra_de_arce_no_se_vacia_al_cambiar_de_mes(monkeypatch, tmp_path):
     """Revisión del PR #69: pedir solo el mes en curso daba un RSS vacío el día 1, y `_forma` lo rechazaba."""
-    from datetime import date, timedelta
+    from datetime import timedelta
 
-    from uydatos import arce_adjudicaciones, opp_fdi
+    from uydatos import arce_adjudicaciones
 
     pedidos = {}
 
@@ -220,18 +220,18 @@ def test_las_muestras_de_arce_y_fdi_no_se_vacian_al_cambiar_de_mes(monkeypatch, 
         pedidos["adj"] = (desde, hasta)
         raise OSError("sin red")
 
-    def fdi(destino, departamento, anio, mes=12):
-        pedidos["fdi"] = anio
-        raise OSError("sin red")
-
     monkeypatch.setattr(arce_adjudicaciones, "descargar", adj)
-    monkeypatch.setattr(opp_fdi, "descargar", fdi)
-    for clave in ("arce_adjudicaciones", "opp_fdi"):
-        with pytest.raises(OSError):
-            verificar.VERIFICAR[clave](tmp_path)
+    with pytest.raises(OSError):
+        verificar.VERIFICAR["arce_adjudicaciones"](tmp_path)
     desde, hasta = pedidos["adj"]
     assert (hasta - desde) >= timedelta(days=60)
-    assert pedidos["fdi"] == (date.today() - timedelta(days=60)).year
+
+
+def test_opp_fdi_declara_el_motivo_del_403():
+    """Medido el 15/12/2026: el tablero del FDI rechaza con 403 los pedidos de fuera de Uruguay (PR #75)."""
+    assert "opp_fdi" not in verificar.VERIFICAR
+    assert "403" in verificar.PENDIENTES["opp_fdi"]
+    assert "PR #75" in verificar.PENDIENTES["opp_fdi"]
 
 
 def test_todo_lector_del_manifiesto_tiene_linea_de_base_o_motivo():
