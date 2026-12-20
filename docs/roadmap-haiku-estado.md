@@ -1,7 +1,7 @@
 # Estado del roadmap delegado
 
 Lo edita solo el agente, según `docs/2026-12-20-masterplan-haiku.md`. Estados: `pendiente`,
-`en curso`, `hecha`, `bloqueada`. En `Nota` va el sha del commit si está `hecha`, o el motivo si
+`en curso`, `roja-esperada` (solo T1 y T4, ver el masterplan), `hecha`, `bloqueada`. En `Nota` va el sha del commit si está `hecha`, o el motivo si
 está `bloqueada`.
 
 | Tarea | Fase | Depende de | Estado | Fecha | Nota |
