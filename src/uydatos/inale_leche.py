@@ -40,7 +40,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import hojas, procedencia, red
+from uydatos import hojas, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 PAGINA = "https://www.inale.org/estadisticas/remision-a-planta/"
@@ -184,3 +184,22 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "inale_leche",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-12-09",
+    "trampa": (
+        "La URL del .xls lleva el año y mes de subida y cambia cada mes; los sólidos son una cuenta (litros x "
+        "1,03 x (grasa + proteína)); una parte de la serie es estimada y no dice qué meses."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """Los meses de remisión de leche: casi trescientos desde 2002; la URL cambia y se resuelve en la página."""
+    ruta = descargar(d / "remision.xls")
+    return {"ruta": ruta, **registro.forma(leer(ruta))}

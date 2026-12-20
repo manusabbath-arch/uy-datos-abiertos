@@ -48,7 +48,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import hojas, procedencia, red
+from uydatos import hojas, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 DATASET_COMPRAVENTAS = "mgap-serie-precio-de-la-tierra-compraventas"
@@ -284,3 +284,25 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "diea_tierra",
+    "tipo": "catalogo",
+    "datasets": (DATASET_COMPRAVENTAS, DATASET_ARRENDAMIENTOS),
+    "recurso": {
+        DATASET_COMPRAVENTAS: NOMBRE_COMPRAVENTAS,
+        DATASET_ARRENDAMIENTOS: NOMBRE_ARRENDAMIENTOS,
+    },
+    "medido": "2026-12-09",
+    "trampa": (
+        "El CSV de compraventas no trae el departamento y parte los decimales (coma); el semestre 999 es sin "
+        "dato y se suma al año; una fila que falta no es un cero; solo operaciones de 10 o más hectáreas."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """Los arrendamientos por departamento y semestre: más de ochocientas filas; cero no es una fuente sana."""
+    ruta = descargar("arrendamientos", d / "arrendamientos.xlsx")
+    return {"ruta": ruta, **registro.forma(leer(ruta, "arrendamientos"))}

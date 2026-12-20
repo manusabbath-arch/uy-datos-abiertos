@@ -37,7 +37,6 @@ from uydatos import (
     compras,
     dgi_tasas,
     dgi_vencimientos,
-    diea_tierra,
     dinagua,
     elecciones,
     errores,
@@ -45,10 +44,6 @@ from uydatos import (
     impo_normas,
     impo_valores,
     ina,
-    inac_hacienda,
-    inale_leche,
-    inia,
-    inia_grilla,
     inumet,
     limites,
     parlamento,
@@ -123,12 +118,6 @@ def _de_ina(d: Path) -> dict:
     desde, hasta = hoy - timedelta(days=33), hoy - timedelta(days=3)
     ruta = red.bajar(ina.url_observaciones(79, desde, hasta), d / "serie_79.csv")
     return {"ruta": ruta, **_forma(ina.observaciones(79, desde, hasta, crudo=ruta))}
-
-
-def _de_inia(d: Path) -> dict:
-    """57 CSV, uno por año: el sello es del conjunto (ver `_sha`)."""
-    inia.descargar(d)
-    return {"ruta": d, **_forma(inia.leer_serie(d))}
 
 
 def _de_inumet(d: Path) -> dict:
@@ -218,12 +207,6 @@ def _de_bps_observatorio(d: Path) -> dict:
     return {"ruta": ruta, **_forma(bps_observatorio.menu(bps_observatorio.leer(ruta)))}
 
 
-def _de_diea(d: Path) -> dict:
-    """Los arrendamientos por departamento y semestre: más de ochocientas filas; cero no es una fuente sana."""
-    ruta = diea_tierra.descargar("arrendamientos", d / "arrendamientos.xlsx")
-    return {"ruta": ruta, **_forma(diea_tierra.leer(ruta, "arrendamientos"))}
-
-
 def _de_dgi(d: Path) -> dict:
     """Los ordinales del calendario: 28 en 2026; una página sin ninguno no es el calendario."""
     ruta = dgi_vencimientos.descargar(d / "vencimientos.html")
@@ -250,26 +233,6 @@ def _de_impo_normas(d: Path) -> dict:
     return {"ruta": ruta, **_forma(impo_normas.leer(ruta)["articulos"])}
 
 
-def _de_inac_hacienda(d: Path) -> dict:
-    """Los meses de la serie de hacienda: 337 desde 1998; un mes que falta rechaza la lectura."""
-    ruta = inac_hacienda.descargar(d / "hacienda.xlsx")
-    return {"ruta": ruta, **_forma([{"mes": m["mes"]} for m in inac_hacienda.leer(ruta)])}
-
-
-def _de_inale_leche(d: Path) -> dict:
-    """Los meses de remisión de leche: casi trescientos desde 2002; la URL cambia y se resuelve en la página."""
-    ruta = inale_leche.descargar(d / "remision.xls")
-    return {"ruta": ruta, **_forma(inale_leche.leer(ruta))}
-
-
-def _de_inia_grilla(d: Path) -> dict:
-    """Las celdas del IBH del último año cerrado: la grilla entera (179), no un archivo vacío."""
-    anio = 2025
-    ruta = inia_grilla.descargar("ibh", anio, d / f"ibh_{anio}.csv")
-    celdas = inia_grilla.leer(ruta, "ibh", anio)["celdas"]
-    return {"ruta": ruta, **_forma([{"lon": c["lon"], "lat": c["lat"]} for c in celdas])}
-
-
 def _de_dinagua(d: Path) -> dict:
     """Las estaciones de nivel: una respuesta sin ninguna no es una fuente sana, y se mide sobre lo fusionado.
 
@@ -286,16 +249,11 @@ _ADAPTADORES: dict[str, Callable[[Path], dict]] = {
     "compras": _de_compras,
     "dgi_tasas": _de_dgi_tasas,
     "dgi_vencimientos": _de_dgi,
-    "diea_tierra": _de_diea,
     "dinagua": _de_dinagua,
     "elecciones": _de_elecciones,
     "impo_normas": _de_impo_normas,
     "impo_valores": _de_impo,
     "ina": _de_ina,
-    "inac_hacienda": _de_inac_hacienda,
-    "inale_leche": _de_inale_leche,
-    "inia_grilla": _de_inia_grilla,
-    "inia": _de_inia,
     "inumet": _de_inumet,
     "capas": _de_capas,
     "limites": _de_limites,

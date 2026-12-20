@@ -25,10 +25,7 @@ from typing import Optional, Sequence
 from uydatos import (
     catalogo,
     compras,
-    diea_tierra,
     elecciones,
-    inia,
-    inia_grilla,
     inumet,
     parlamento,
     registro,
@@ -114,14 +111,6 @@ _CENTRALES: dict[str, Fuente] = {
             "Ante lo que no encuentra devuelve el centro de la localidad, una puerta vecina u otra calle, sin error."
         ),
     },
-    "inia": {
-        "lector": "inia",
-        "tipo": "catalogo",
-        "datasets": (inia.DATASET,),
-        "recurso": None,
-        "medido": "2026-10-17",
-        "trampa": "El día va de 9:00 a 9:00; un vacío es nulo, no cero.",
-    },
     "inumet": {
         "lector": "inumet",
         "tipo": "catalogo",
@@ -144,20 +133,6 @@ _CENTRALES: dict[str, Fuente] = {
             "el API responde 200 con cuerpo vacío a series y rangos sin datos, no declara la unidad, "
             "el caudal de Concordia (928) trae 3,5 meses de atraso y la cadena de cache sirve "
             "versiones viejas a la primera consulta del día."
-        ),
-    },
-    "diea_tierra": {
-        "lector": "diea_tierra",
-        "tipo": "catalogo",
-        "datasets": (diea_tierra.DATASET_COMPRAVENTAS, diea_tierra.DATASET_ARRENDAMIENTOS),
-        "recurso": {
-            diea_tierra.DATASET_COMPRAVENTAS: diea_tierra.NOMBRE_COMPRAVENTAS,
-            diea_tierra.DATASET_ARRENDAMIENTOS: diea_tierra.NOMBRE_ARRENDAMIENTOS,
-        },
-        "medido": "2026-12-09",
-        "trampa": (
-            "El CSV de compraventas no trae el departamento y parte los decimales (coma); el semestre 999 es sin "
-            "dato y se suma al año; una fila que falta no es un cero; solo operaciones de 10 o más hectáreas."
         ),
     },
     "bps_observatorio": {
@@ -229,40 +204,6 @@ _CENTRALES: dict[str, Fuente] = {
             "El HTML deja celdas sin cerrar (correrían las columnas), la página es iso-8859-1, hay 9 celdas con "
             "typos, los valores anteriores a 1993 están en N$ y el CRA no siempre es el cociente del IPC "
             "(sí desde 2023-02)."
-        ),
-    },
-    "inac_hacienda": {
-        "lector": "inac_hacienda",
-        "tipo": "url",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-12-09",
-        "trampa": (
-            "La columna Fecha no coincide con Año y Mes en 37 de 88 filas, el mes viene como «Set» y «set», la "
-            "cabecera es de dos filas, y «en pie» y «en 4ta balanza» no son comparables."
-        ),
-    },
-    "inale_leche": {
-        "lector": "inale_leche",
-        "tipo": "url",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-12-09",
-        "trampa": (
-            "La URL del .xls lleva el año y mes de subida y cambia cada mes; los sólidos son una cuenta (litros x "
-            "1,03 x (grasa + proteína)); una parte de la serie es estimada y no dice qué meses."
-        ),
-    },
-    "inia_grilla": {
-        "lector": "inia_grilla",
-        "tipo": "catalogo",
-        "datasets": tuple(inia_grilla.DATASETS.values()),
-        "recurso": {d: inia_grilla.nombre_de_archivo(v, 2025) for v, d in inia_grilla.DATASETS.items()},
-        "medido": "2026-12-09",
-        "trampa": (
-            "El recurso «ANR 2022» baja el archivo de PAD, el IBH de 2003 viene vacío, el formato (id, coordenadas) "
-            "cambia entre años y las columnas no están en orden; son salidas de un modelo para una pastura, no "
-            "mediciones, y la fuente no declara umbrales de sequía."
         ),
     },
     "capas": {

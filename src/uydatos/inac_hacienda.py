@@ -38,7 +38,7 @@ import sys
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import hojas, procedencia, red
+from uydatos import hojas, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 PAGINA = "https://www.inac.uy/innovaportal/v/5541/37/innova.bs/precios"
@@ -189,3 +189,22 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "inac_hacienda",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-12-09",
+    "trampa": (
+        "La columna Fecha no coincide con Año y Mes en 37 de 88 filas, el mes viene como «Set» y «set», la "
+        "cabecera es de dos filas, y «en pie» y «en 4ta balanza» no son comparables."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """Los meses de la serie de hacienda: 337 desde 1998; un mes que falta rechaza la lectura."""
+    ruta = descargar(d / "hacienda.xlsx")
+    return {"ruta": ruta, **registro.forma([{"mes": m["mes"]} for m in leer(ruta)])}
