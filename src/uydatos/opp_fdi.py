@@ -51,7 +51,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import __version__, red
+from uydatos import __version__, red, registro
 from uydatos.errores import DatosInvalidos
 
 URL = "https://www.opp.gub.uy/dashboard_fdi/ejecucion_2.php"
@@ -264,3 +264,22 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "opp_fdi",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-12-14",
+    "trampa": (
+        "Un departamento o año sin datos devuelve una página válida con todo en 0; un mes que no terminó "
+        "viene en 0 y no vacío; el financiamiento OPP no es el costo de la obra."
+    ),
+}
+
+
+SIN_VERIFICAR = (
+    "el tablero del FDI rechaza con 403 Forbidden los pedidos desde servidores fuera de Uruguay "
+    "(medido el 15/12/2026; ver PR #75): no se puede verificar desde el CI, hace falta una conexión uruguaya"
+)

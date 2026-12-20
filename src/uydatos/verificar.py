@@ -23,12 +23,11 @@ import argparse
 import hashlib
 import json
 import tempfile
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 from typing import Callable, Optional, Sequence
 
 from uydatos import (
-    arce_adjudicaciones,
     errores,
     fuentes,
     registro,
@@ -67,25 +66,9 @@ def _sha(ruta: Path) -> tuple[int, str]:
 # su propio módulo, y `registro` lo suma a estas tablas; el test exige que no falte ninguno.
 
 
-def _de_arce_adjudicaciones(d: Path) -> dict:
-    # Noventa días de un inciso chico (Maldonado): el RSS general corta en 1.000, que son cuatro días, y solo el
-    # mes en curso puede venir vacío el día 1 sin que la fuente falle.
-    hoy = date.today()
-    ruta = arce_adjudicaciones.descargar(d / "adjudicaciones.xml", 88, hoy - timedelta(days=90), hoy)
-    return {"ruta": ruta, **_forma(arce_adjudicaciones.leer(ruta))}
+_ADAPTADORES: dict[str, Callable[[Path], dict]] = {}
 
-
-_ADAPTADORES: dict[str, Callable[[Path], dict]] = {
-    "arce_adjudicaciones": _de_arce_adjudicaciones,
-}
-
-_MOTIVOS: dict[str, str] = {
-    "hojas": "necesita un archivo de planilla",
-    "opp_fdi": (
-        "el tablero del FDI rechaza con 403 Forbidden los pedidos desde servidores fuera de Uruguay "
-        "(medido el 15/12/2026; ver PR #75): no se puede verificar desde el CI, hace falta una conexión uruguaya"
-    ),
-}
+_MOTIVOS: dict[str, str] = {}
 
 _DECLARADOS = registro.descubrir()
 VERIFICAR: dict[str, Callable[[Path], dict]] = registro.unir(

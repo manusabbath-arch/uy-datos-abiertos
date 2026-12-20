@@ -13,17 +13,11 @@ import sys
 from typing import Optional, Sequence
 
 from uydatos import (
-    arce_adjudicaciones,
-    hojas,
-    opp_fdi,
     red,
     registro,
 )
 
 _CENTRALES = {
-    "hojas": hojas,
-    "arce_adjudicaciones": arce_adjudicaciones,
-    "opp_fdi": opp_fdi,
     "red": red,
 }
 

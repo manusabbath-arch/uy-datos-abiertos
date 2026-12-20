@@ -30,41 +30,7 @@ from uydatos.registro import Fuente
 
 # Las filas de los lectores que todavía no se declaran en su módulo. Un lector nuevo no entra acá:
 # declara `REGISTRO` en su archivo (ver `uydatos.registro`) y se suma solo, al final de esta tabla.
-_CENTRALES: dict[str, Fuente] = {
-    "hojas": {
-        "lector": "hojas",
-        "tipo": "archivo",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-10-17",
-        "trampa": (
-            "El formato que declara el catálogo miente: 23 de 24 recursos «XLS» son XLSX. El motor "
-            "sale de la firma del archivo, no del metadato."
-        ),
-    },
-    "opp_fdi": {
-        "lector": "opp_fdi",
-        "tipo": "url",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-12-14",
-        "trampa": (
-            "Un departamento o año sin datos devuelve una página válida con todo en 0; un mes que no terminó "
-            "viene en 0 y no vacío; el financiamiento OPP no es el costo de la obra."
-        ),
-    },
-    "arce_adjudicaciones": {
-        "lector": "arce_adjudicaciones",
-        "tipo": "url",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-12-14",
-        "trampa": (
-            "El RSS corta en 1.000 publicaciones sin avisar (sin inciso son cuatro días); el monto puede ser una "
-            "tarifa (1,00 HORA) y no el contrato; un proveedor extranjero no trae RUT."
-        ),
-    },
-}
+_CENTRALES: dict[str, Fuente] = {}
 
 FUENTES: dict[str, Fuente] = registro.unir(
     _CENTRALES, {nombre: d["fuente"] for nombre, d in registro.descubrir().items()}, "el manifiesto"
