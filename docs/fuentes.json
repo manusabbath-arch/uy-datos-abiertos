@@ -920,6 +920,15 @@
       "sha256": "8327be277f1465369f431221c3c146274ba86cadd9f19e2f36a8d4c652b00c09",
       "ok": true,
       "motivo": ""
+    },
+    {
+      "lector": "opp_fdi",
+      "filas": 0,
+      "columnas": [],
+      "bytes": 0,
+      "sha256": "",
+      "ok": false,
+      "motivo": "el tablero del FDI rechaza con 403 Forbidden los pedidos desde servidores fuera de Uruguay (medido el 15/12/2026; ver PR #75): no se puede verificar desde el CI, hace falta una conexión uruguaya"
     }
   ]
 }
