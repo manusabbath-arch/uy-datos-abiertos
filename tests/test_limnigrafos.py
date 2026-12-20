@@ -284,3 +284,38 @@ def test_contra_el_catalogo_y_la_vista_de_24h_reales(tmp_path):
     r = lm.leer(n.red.bajar(v["ultimas_24h"]["url"], tmp_path / "v.csv"))
     assert set(r["estaciones"]) == set(lm.ESTACIONES) and lm.ultimo_por_estacion(r)
     assert lm.cambio_reciente(r, horas=1)
+
+
+def test_verificar_filas_son_estaciones_y_no_lecturas(monkeypatch, tmp_path):
+    """La vista de 24 h crece a lo largo del día (desde la medianoche): el informe cuenta una fila
+    por estación, no una por lectura. Mismas estaciones, distinta cantidad de lecturas: misma `filas`."""
+    import shutil
+
+    from uydatos import limnigrafos as mod
+    from uydatos import red
+
+    fixture = Path(__file__).parent / "fixtures" / "limnigrafos_24h_recorte.csv"
+    monkeypatch.setattr(mod, "recursos_vigentes", lambda: {"ultimas_24h": {"url": "https://x/24h.csv"}})
+
+    def bajar(url, destino, **_):
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(fixture, destino)
+        return destino
+
+    monkeypatch.setattr(red, "bajar", bajar)
+    resultado = mod.verificar_fuente(tmp_path / "completo")
+    assert resultado["filas"] == 2, "una fila por estación, no por lectura"
+    assert len({x["estacion"] for x in mod.leer(fixture)["filas"]}) == 2
+    # menos lecturas: el archivo cortado a la mitad (sin sus estaciones completas) cuenta sus propias estaciones
+    corto = tmp_path / "corto.csv"
+    lineas = fixture.read_text(encoding="utf-8").splitlines(keepends=True)
+    corto.write_text("".join(lineas[: len(lineas) // 2]), encoding="utf-8")
+
+    def bajar_corto(url, destino, **_):
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(corto, destino)
+        return destino
+
+    monkeypatch.setattr(red, "bajar", bajar_corto)
+    menos = mod.verificar_fuente(tmp_path / "corto")
+    assert menos["filas"] == len({x["estacion"] for x in mod.leer(corto)["filas"]})

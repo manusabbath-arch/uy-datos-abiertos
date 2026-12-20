@@ -151,3 +151,16 @@ def sin_personas(ruta: Path, forma: dict) -> dict:
         raise DatosInvalidos("leyó cero filas: una fuente vacía no es una fuente sana")
     ruta.write_text(json.dumps(forma), encoding="utf-8")
     return {"ruta": ruta, **forma}
+
+
+def por_estacion(filas: list[dict]) -> list[dict]:
+    """La primera fila de cada estación, en el orden del archivo, sin tocar sus claves.
+
+    Lo usa el informe de las vistas «del día» (`ultimas_24h`): ese archivo crece a lo largo del día, así que
+    contar sus lecturas daría una cifra que depende de la hora del cron. Contar una fila por estación da una
+    cifra estable. La columna `estacion` es la que identifica al sensor o al tanque en esos lectores.
+    """
+    vistos: dict[str, dict] = {}
+    for fila in filas:
+        vistos.setdefault(fila["estacion"], fila)
+    return list(vistos.values())

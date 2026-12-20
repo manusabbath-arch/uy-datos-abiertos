@@ -630,7 +630,7 @@
     },
     {
       "lector": "aliviaderos",
-      "filas": 1372,
+      "filas": 3,
       "columnas": [
         "fecha",
         "estacion",
@@ -638,8 +638,8 @@
         "lat",
         "nivel"
       ],
-      "bytes": 120275,
-      "sha256": "346df426363a1d3da8229aca6b492afac2a071889fdad7ef43e176d8f6101152",
+      "bytes": 169593,
+      "sha256": "9b472adfa36c78b0956fe2a575e6d27e2f50a68f58621df5de67d01c465f65fc",
       "ok": true,
       "motivo": ""
     },
@@ -723,7 +723,7 @@
     },
     {
       "lector": "limnigrafos",
-      "filas": 271,
+      "filas": 2,
       "columnas": [
         "fecha",
         "estacion",
@@ -731,14 +731,14 @@
         "lat",
         "nivel"
       ],
-      "bytes": 20354,
-      "sha256": "9689879eedb0754b84537af01a848bc7229b33a4abf320618ec8cd9050a5aa8e",
+      "bytes": 26436,
+      "sha256": "6c4051e2e35ed192e8b431dc1c1bcaba2223c3c195c3f6cd98dc6b4f96497642",
       "ok": true,
       "motivo": ""
     },
     {
       "lector": "lluvia_montevideo",
-      "filas": 2355,
+      "filas": 16,
       "columnas": [
         "estacion_id",
         "estacion",
@@ -751,8 +751,8 @@
         "estado",
         "observacion"
       ],
-      "bytes": 309517,
-      "sha256": "ac133d64880b96651f0c735949f848b421aad6bb7d68125e3f0c77ca4b271163",
+      "bytes": 406577,
+      "sha256": "575a006e13aa1dcb6baf4740b761f888ad28737c5304ccd5d88fb1a485f61898",
       "ok": true,
       "motivo": ""
     },
@@ -891,7 +891,7 @@
     },
     {
       "lector": "tanques_im",
-      "filas": 2387,
+      "filas": 7,
       "columnas": [
         "fecha",
         "estacion",
@@ -899,8 +899,8 @@
         "lat",
         "nivel"
       ],
-      "bytes": 168015,
-      "sha256": "bc28e29d53a1640246d73b6ec38de699d34de1e7dade9e3b1949f17d2971c60e",
+      "bytes": 237521,
+      "sha256": "ee20229a0466e2dca72fb475434f2bcfb45c976f6bf7190cfc0ccc7373383db9",
       "ok": true,
       "motivo": ""
     },
