@@ -903,6 +903,23 @@
       "sha256": "bc28e29d53a1640246d73b6ec38de699d34de1e7dade9e3b1949f17d2971c60e",
       "ok": true,
       "motivo": ""
+    },
+    {
+      "lector": "arce_adjudicaciones",
+      "filas": 20,
+      "columnas": [
+        "id",
+        "procedimiento",
+        "organismo",
+        "unidad",
+        "objeto",
+        "publicado",
+        "url"
+      ],
+      "bytes": 18703,
+      "sha256": "8327be277f1465369f431221c3c146274ba86cadd9f19e2f36a8d4c652b00c09",
+      "ok": true,
+      "motivo": ""
     }
   ]
 }

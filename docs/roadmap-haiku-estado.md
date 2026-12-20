@@ -10,7 +10,7 @@ está `bloqueada`.
 | T2 · 13 filas del README (es/en) | F1 | T1 | hecha | 2026-12-20 | f8230e6; trampas de arce_adjudicaciones y opp_fdi corregidas a fuentes.FUENTES en el commit siguiente, a revisar |
 | T3 · inventario `__init__` y CLI | F1 | T1 | hecha | 2026-12-20 | 3d2990f (issue #127 abierto por espacios_culturales) |
 | T4 · test línea de base ↔ manifiesto | F2 | — | roja-esperada | 2026-12-20 | 197388d (falla con los 14 faltantes; pasa tras T5) |
-| T5 · línea de base de los 14 | F2 | T4 | bloqueada | 2026-12-20 | 12 de 14 agregadas a docs/fuentes.json. Bloqueada: necesita red a www.comprasestatales.gub.uy (arce_adjudicaciones) y www.opp.gub.uy (opp_fdi), 403 del proxy. T4 sigue roja hasta que esas dos estén |
+| T5 · línea de base de los 14 | F2 | T4 | bloqueada | 2026-12-20 | 13 de 14 en docs/fuentes.json. Bloqueada: opp_fdi, el servidor de OPP responde 403 Forbidden (no el proxy) desde que se habilitó el host, en dos reintentos. No se esquiva con otro user agent ni otra ruta |
 | T6.1 · registro: offline | F3 | — | pendiente | | |
 | T6.2 · registro: económicos | F3 | T6.1 | pendiente | | |
 | T6.3 · registro: INE | F3 | T6.2 | pendiente | | |
