@@ -9,8 +9,8 @@ está `bloqueada`.
 | T1 · test README ↔ manifiesto | F1 | — | hecha | 2026-12-20 | 7a3569c (test; pasa tras f8230e6) |
 | T2 · 13 filas del README (es/en) | F1 | T1 | hecha | 2026-12-20 | f8230e6; trampas de arce_adjudicaciones y opp_fdi corregidas a fuentes.FUENTES en el commit siguiente, a revisar |
 | T3 · inventario `__init__` y CLI | F1 | T1 | hecha | 2026-12-20 | 3d2990f (issue #127 abierto por espacios_culturales) |
-| T4 · test línea de base ↔ manifiesto | F2 | — | pendiente | | |
-| T5 · línea de base de los 14 | F2 | T4 | pendiente | | |
+| T4 · test línea de base ↔ manifiesto | F2 | — | roja-esperada | 2026-12-20 | 197388d (falla con los 14 faltantes; pasa tras T5) |
+| T5 · línea de base de los 14 | F2 | T4 | en curso | 2026-12-20 | |
 | T6.1 · registro: offline | F3 | — | pendiente | | |
 | T6.2 · registro: económicos | F3 | T6.1 | pendiente | | |
 | T6.3 · registro: INE | F3 | T6.2 | pendiente | | |
