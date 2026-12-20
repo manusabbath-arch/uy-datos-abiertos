@@ -232,3 +232,12 @@ def test_las_muestras_de_arce_y_fdi_no_se_vacian_al_cambiar_de_mes(monkeypatch, 
     desde, hasta = pedidos["adj"]
     assert (hasta - desde) >= timedelta(days=60)
     assert pedidos["fdi"] == (date.today() - timedelta(days=60)).year
+
+
+def test_todo_lector_del_manifiesto_tiene_linea_de_base_o_motivo():
+    """Un lector del manifiesto sin entrada en `docs/fuentes.json` ni motivo en `PENDIENTES` queda
+    fuera del monitoreo semanal sin que nadie lo note. Medido el 20/12: faltaban 14."""
+    base = json.loads((Path(__file__).resolve().parent.parent / "docs" / "fuentes.json").read_text(encoding="utf-8"))
+    con_base = {entrada["lector"] for entrada in base["fuentes"]}
+    faltan = sorted(set(fuentes.FUENTES) - con_base - set(verificar.PENDIENTES))
+    assert not faltan, f"lectores sin línea de base ni motivo en PENDIENTES: {faltan}"
