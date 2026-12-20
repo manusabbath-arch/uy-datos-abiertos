@@ -13,10 +13,8 @@ import sys
 from typing import Optional, Sequence
 
 from uydatos import (
-    ancap_ventas,
     arce_adjudicaciones,
     arce_llamados,
-    bcu,
     bps_observatorio,
     bps_valores,
     capas,
@@ -35,7 +33,6 @@ from uydatos import (
     ina,
     inac_hacienda,
     inale_leche,
-    indec,
     ine_ech,
     ine_icc,
     ine_ims,
@@ -57,12 +54,9 @@ from uydatos import (
     salto_grande,
     sanciones,
     senaclaft_pep,
-    ursea,
 )
 
 _CENTRALES = {
-    "ancap_ventas": ancap_ventas,
-    "bcu": bcu,
     "bps_observatorio": bps_observatorio,
     "capas": capas,
     "bps_valores": bps_valores,
@@ -87,7 +81,6 @@ _CENTRALES = {
     "inac_hacienda": inac_hacienda,
     "inale_leche": inale_leche,
     "inia_grilla": inia_grilla,
-    "indec": indec,
     "ina": ina,
     "inia": inia,
     "ine_ech": ine_ech,
@@ -101,7 +94,6 @@ _CENTRALES = {
     "observatorio": observatorio,
     "ose": ose,
     "parlamento": parlamento,
-    "ursea": ursea,
     "red": red,
     "salto_grande": salto_grande,
     "sanciones": sanciones,

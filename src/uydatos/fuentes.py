@@ -23,7 +23,6 @@ import sys
 from typing import Optional, Sequence
 
 from uydatos import (
-    ancap_ventas,
     catalogo,
     compras,
     diea_tierra,
@@ -35,32 +34,12 @@ from uydatos import (
     registro,
     sanciones,
     senaclaft_pep,
-    ursea,
 )
 from uydatos.registro import Fuente
 
 # Las filas de los lectores que todavía no se declaran en su módulo. Un lector nuevo no entra acá:
 # declara `REGISTRO` en su archivo (ver `uydatos.registro`) y se suma solo, al final de esta tabla.
 _CENTRALES: dict[str, Fuente] = {
-    "ancap_ventas": {
-        "lector": "ancap_ventas",
-        "tipo": "catalogo",
-        "datasets": (ancap_ventas.DATASET,),
-        "recurso": ancap_ventas.NOMBRE_CSV,
-        "medido": "2026-10-17",
-        "trampa": (
-            "La columna Unidad mezcla miles de m³ con toneladas, y el archivo es una ventana móvil "
-            "de cinco años con huecos en el medio, no sólo al final."
-        ),
-    },
-    "bcu": {
-        "lector": "bcu",
-        "tipo": "url",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-10-17",
-        "trampa": "Una respuesta de error se guarda igual y parece un mes sin cotización.",
-    },
     "catalogo": {
         "lector": "catalogo",
         "tipo": "url",
@@ -134,14 +113,6 @@ _CENTRALES: dict[str, Fuente] = {
         "trampa": (
             "Ante lo que no encuentra devuelve el centro de la localidad, una puerta vecina u otra calle, sin error."
         ),
-    },
-    "indec": {
-        "lector": "indec",
-        "tipo": "url",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-10-17",
-        "trampa": "La API sigue sirviendo las bases 2003 y 2008, discontinuadas.",
     },
     "inia": {
         "lector": "inia",
@@ -506,19 +477,6 @@ _CENTRALES: dict[str, Fuente] = {
             "El nombre del recurso no es el nombre del archivo y el `rut` viene con relleno. Desde "
             "2026-11, 1.738 de 1.835 RUT vienen en notación científica (Excel perdió dígitos) y los "
             "apercibimientos de 2025 traen el monto vacío."
-        ),
-    },
-    "ursea": {
-        "lector": "ursea",
-        "tipo": "catalogo",
-        "datasets": tuple(dataset for dataset, _ in ursea.ARCHIVOS.values()),
-        "recurso": None,
-        "medido": "2026-10-17",
-        "trampa": (
-            "Se compara sin impuestos contra sin impuestos; el PPI de una ventana rige el mes "
-            "siguiente; el archivo ex planta de ANCAP es un registro acumulado con tres formatos de "
-            "fecha y 93 pares contradictorios (todos de gases); una ventana del PPI termina antes de "
-            "empezar; el recurso «PPI al consumidor final» fue pisado con otro archivo."
         ),
     },
 }

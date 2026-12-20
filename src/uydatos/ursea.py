@@ -63,7 +63,7 @@ from datetime import date
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import red
+from uydatos import red, registro
 from uydatos.errores import DatosInvalidos
 
 # clave -> (dataset del catálogo, nombre del archivo CSV dentro del dataset). La URL se resuelve
@@ -367,3 +367,28 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "ursea",
+    "tipo": "catalogo",
+    "datasets": tuple(dataset for dataset, _ in ARCHIVOS.values()),
+    "recurso": None,
+    "medido": "2026-10-17",
+    "trampa": (
+        "Se compara sin impuestos contra sin impuestos; el PPI de una ventana rige el mes "
+        "siguiente; el archivo ex planta de ANCAP es un registro acumulado con tres formatos de "
+        "fecha y 93 pares contradictorios (todos de gases); una ventana del PPI termina antes de "
+        "empezar; el recurso «PPI al consumidor final» fue pisado con otro archivo."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """`leer_ppi` devuelve `{"filas", "descartadas"}`, no una lista: el adaptador indexa las filas.
+
+    Medido el 2026-10-19: pasarlo a `_forma` tal cual da `KeyError: 0` (el dict pasa el control de
+    vacío y `filas[0]` no existe), que `main` informa como si el lector no estuviera en el manifiesto.
+    """
+    rutas = descargar(d)
+    return {"ruta": d, **registro.forma(leer_ppi(rutas["ppi"])["filas"])}

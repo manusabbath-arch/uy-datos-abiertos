@@ -28,10 +28,8 @@ from pathlib import Path
 from typing import Callable, Optional, Sequence
 
 from uydatos import (
-    ancap_ventas,
     arce_adjudicaciones,
     arce_llamados,
-    bcu,
     bps_observatorio,
     bps_valores,
     capas,
@@ -50,7 +48,6 @@ from uydatos import (
     ina,
     inac_hacienda,
     inale_leche,
-    indec,
     ine_ech,
     ine_icc,
     ine_ims,
@@ -67,7 +64,6 @@ from uydatos import (
     rupe,
     sanciones,
     senaclaft_pep,
-    ursea,
 )
 
 # Viven en `registro` para que un lector que se declara en su módulo las use sin importar este.
@@ -100,19 +96,6 @@ def _sha(ruta: Path) -> tuple[int, str]:
 # se unifica es la SALIDA (filas, columnas, bytes, sha256), que es lo único que se compara entre
 # semanas. Un lector nuevo declara su adaptador (`verificar_fuente`) o su motivo (`SIN_VERIFICAR`) en
 # su propio módulo, y `registro` lo suma a estas tablas; el test exige que no falte ninguno.
-
-
-def _de_ancap_ventas(d: Path) -> dict:
-    ruta = ancap_ventas.descargar(d / "ventas.csv")
-    return {"ruta": ruta, **_forma(ancap_ventas.leer(ruta))}
-
-
-def _de_bcu(d: Path) -> dict:
-    """Un mes cerrado: el corriente puede no tener datos todavía y el rojo sería del calendario."""
-    ayer = date.today().replace(day=1) - timedelta(days=1)
-    mes = f"{ayer.year}-{ayer.month:02d}"
-    bcu.descargar(9800, mes, mes, d)  # 9800 = Unidad Indexada
-    return {"ruta": d, **_serie(bcu.leer_serie(d, 9800))}
 
 
 def _de_censo(d: Path) -> dict:
@@ -151,11 +134,6 @@ def _de_ina(d: Path) -> dict:
     desde, hasta = hoy - timedelta(days=33), hoy - timedelta(days=3)
     ruta = red.bajar(ina.url_observaciones(79, desde, hasta), d / "serie_79.csv")
     return {"ruta": ruta, **_forma(ina.observaciones(79, desde, hasta, crudo=ruta))}
-
-
-def _de_indec(d: Path) -> dict:
-    ruta = indec.descargar(d / "ipc.json")
-    return {"ruta": ruta, **_forma(indec.leer(ruta))}
 
 
 def _de_inia(d: Path) -> dict:
@@ -237,16 +215,6 @@ def _de_parlamento_comisiones(d: Path) -> dict:
     ruta.write_bytes(red.pedir(parlamento_comisiones.url_actuaciones(nodo)))
     parlamento_comisiones.ficha(nodo)
     return {"ruta": ruta, **_forma(parlamento_comisiones.leer_actuaciones(ruta.read_bytes())["actuaciones"])}
-
-
-def _de_ursea(d: Path) -> dict:
-    """`leer_ppi` devuelve `{"filas", "descartadas"}`, no una lista: el adaptador indexa las filas.
-
-    Medido el 2026-10-19: pasarlo a `_forma` tal cual da `KeyError: 0` (el dict pasa el control de
-    vacío y `filas[0]` no existe), que `main` informa como si el lector no estuviera en el manifiesto.
-    """
-    rutas = ursea.descargar(d)
-    return {"ruta": d, **_forma(ursea.leer_ppi(rutas["ppi"])["filas"])}
 
 
 def _de_bps(d: Path) -> dict:
@@ -350,8 +318,6 @@ def _de_dinagua(d: Path) -> dict:
 
 
 _ADAPTADORES: dict[str, Callable[[Path], dict]] = {
-    "ancap_ventas": _de_ancap_ventas,
-    "bcu": _de_bcu,
     "bps_observatorio": _de_bps_observatorio,
     "bps_valores": _de_bps,
     "censo": _de_censo,
@@ -364,7 +330,6 @@ _ADAPTADORES: dict[str, Callable[[Path], dict]] = {
     "impo_normas": _de_impo_normas,
     "impo_valores": _de_impo,
     "ina": _de_ina,
-    "indec": _de_indec,
     "inac_hacienda": _de_inac_hacienda,
     "inale_leche": _de_inale_leche,
     "inia_grilla": _de_inia_grilla,
@@ -383,7 +348,6 @@ _ADAPTADORES: dict[str, Callable[[Path], dict]] = {
     "parlamento_comisiones": _de_parlamento_comisiones,
     "rupe": _de_rupe,
     "senaclaft_pep": _de_senaclaft_pep,
-    "ursea": _de_ursea,
 }
 
 _MOTIVOS: dict[str, str] = {
