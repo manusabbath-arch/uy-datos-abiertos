@@ -60,3 +60,30 @@ done
 ```
 
 [← Volver al README](../README.md)
+
+## Más lectores
+
+Estos lectores no tenían ejemplo en esta guía. Cada orden se verificó corriendo `--help` del subcomando.
+
+```sh
+python -m uydatos.ancap_ventas resumen datos/ancap_ventas.csv
+python -m uydatos.arce_adjudicaciones ver datos/arce_adjudicaciones.json
+python -m uydatos.arroyos_montevideo ultimo datos/arroyos.csv
+python -m uydatos.capas bajar playas datos/capas
+python -m uydatos.censo bajar departamentos datos/censo
+python -m uydatos.compras bajar 2025 datos/compras
+python -m uydatos.elecciones bajar nacionales-2024 datos/elecciones
+python -m uydatos.hojas ver datos/hoja.xlsx
+python -m uydatos.ina resumen datos/ina
+python -m uydatos.limites bajar departamentos datos/limites
+python -m uydatos.mides listar
+python -m uydatos.observatorio buscar pobreza
+python -m uydatos.opp_fdi bajar datos/opp/fdi.html
+python -m uydatos.parlamento bajar proyectos datos/parlamento
+python -m uydatos.parlamento_comisiones agenda diputados 2026-01-01 2026-01-31
+python -m uydatos.polen ultimos datos/polen.xlsx 30
+python -m uydatos.presupuesto_montevideo resumen datos/presupuesto.csv
+python -m uydatos.rupe 12345678
+python -m uydatos.senaclaft_pep 12345678
+python -m uydatos.ursea comparar datos/ursea
+```
