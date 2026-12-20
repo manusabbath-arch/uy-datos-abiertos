@@ -39,9 +39,10 @@ import re
 import sys
 from datetime import date, datetime
 from html.parser import HTMLParser
+from pathlib import Path
 from typing import Any, Iterator, Optional, Sequence
 
-from uydatos import red
+from uydatos import red, registro
 from uydatos.errores import DatosInvalidos
 
 BASE = "https://parlamento.gub.uy"
@@ -485,3 +486,26 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "parlamento_comisiones",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-12-13",
+    "trampa": (
+        "A quién recibió una comisión no está en el export: está en el HTML, en texto libre. Una citación anulada "
+        "sigue en la lista, las especiales tienen fecha de cese futura y los exports usan el nodo del sitio."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """El recorrido entero sobre una comisión permanente (Diputados, Ganadería): catálogo, ficha y actas."""
+    codigo = 212
+    comision = nodo("diputados", codigo)
+    ruta = d / "actuacion.html"
+    ruta.write_bytes(red.pedir(url_actuaciones(comision)))
+    ficha(comision)
+    return {"ruta": ruta, **registro.forma(leer_actuaciones(ruta.read_bytes())["actuaciones"])}

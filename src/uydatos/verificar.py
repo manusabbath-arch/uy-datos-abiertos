@@ -29,22 +29,12 @@ from typing import Callable, Optional, Sequence
 
 from uydatos import (
     arce_adjudicaciones,
-    arce_llamados,
     capas,
-    catalogo,
-    compras,
-    elecciones,
     errores,
     fuentes,
     limites,
-    parlamento,
-    parlamento_comisiones,
-    red,
     registro,
     revisiones,
-    rupe,
-    sanciones,
-    senaclaft_pep,
 )
 
 # Viven en `registro` para que un lector que se declara en su módulo las use sin importar este.
@@ -79,25 +69,6 @@ def _sha(ruta: Path) -> tuple[int, str]:
 # su propio módulo, y `registro` lo suma a estas tablas; el test exige que no falte ninguno.
 
 
-def _de_compras(d: Path) -> dict:
-    """El año más nuevo que el catálogo declara, no el corriente.
-
-    Medido el 2026-10-19: el dataset llega a «Compras 2025» y `date.today().year` da
-    `ComprasInvalido: no hay «Compras 2026»`, un rojo del calendario y no de la fuente.
-    """
-    nombres = [r["nombre"].strip() for r in catalogo.recursos(compras.DATASET)]
-    anios = sorted(int(n.split()[-1]) for n in nombres if n.startswith("Compras ") and n.split()[-1].isdigit())
-    if not anios:
-        raise errores.DatosInvalidos(f"{compras.DATASET}: el catálogo no declara ningún «Compras AAAA»")
-    ruta = compras.descargar(anios[-1], d / "compras.zip")
-    return {"ruta": ruta, **_forma(compras.leer_adjudicaciones(ruta))}
-
-
-def _de_elecciones(d: Path) -> dict:
-    ruta = elecciones.descargar("nacionales-2024", "totales", d / "totales.csv")
-    return {"ruta": ruta, **_forma(elecciones.leer_totales(ruta))}
-
-
 def _de_capas(d: Path) -> dict:
     """Una sola de las once, la más liviana: las demás las miden los tests `red` de `test_capas.py`."""
     ruta = capas.descargar("playas", d / "playas.json")
@@ -109,25 +80,6 @@ def _de_limites(d: Path) -> dict:
     return {"ruta": ruta, **_forma(limites.leer("departamentos", ruta))}
 
 
-def _de_parlamento(d: Path) -> dict:
-    """`proyectos` va por legislatura, no en un solo archivo.
-
-    Medido el 2026-10-19: `descargar("proyectos", ...)` sin legislatura da
-    `ParlamentoInvalido: no hay legislatura None; hay [42, ..., 50]`. Se mide la última publicada.
-    `asistencias` pide además una cámara y va en PENDIENTES.
-    """
-    urls = parlamento.recursos_por_legislatura("proyectos")
-    if not urls:
-        raise errores.DatosInvalidos(f"{parlamento.DATASETS['proyectos']}: no declara ninguna legislatura")
-    ruta = parlamento.descargar("proyectos", d / "proyectos.csv", max(urls))
-    return {"ruta": ruta, **_forma(parlamento.leer_proyectos(ruta))}
-
-
-def _de_sanciones(d: Path) -> dict:
-    ruta = sanciones.descargar(d / "sanciones.csv")
-    return {"ruta": ruta, **_forma(sanciones.leer(ruta))}
-
-
 def _de_arce_adjudicaciones(d: Path) -> dict:
     # Noventa días de un inciso chico (Maldonado): el RSS general corta en 1.000, que son cuatro días, y solo el
     # mes en curso puede venir vacío el día 1 sin que la fuente falle.
@@ -136,50 +88,10 @@ def _de_arce_adjudicaciones(d: Path) -> dict:
     return {"ruta": ruta, **_forma(arce_adjudicaciones.leer(ruta))}
 
 
-def _de_arce_llamados(d: Path) -> dict:
-    ruta = arce_llamados.descargar(d / "llamados.xml")
-    return {"ruta": ruta, **_forma(arce_llamados.leer(ruta))}
-
-
-def _resumen_sin_personas(ruta: Path, forma: dict) -> dict:
-    """Guarda solo filas y columnas: el sello no escribe datos de nadie en el disco."""
-    if not forma["filas"]:
-        raise errores.DatosInvalidos("leyó cero filas: una fuente vacía no es una fuente sana")
-    ruta.write_text(json.dumps(forma), encoding="utf-8")
-    return {"ruta": ruta, **forma}
-
-
-def _de_rupe(d: Path) -> dict:
-    return _resumen_sin_personas(d / "rupe.json", rupe.comprobar(rupe.recurso_vigente()["id"]))
-
-
-def _de_senaclaft_pep(d: Path) -> dict:
-    recurso = senaclaft_pep.recurso_vigente()["id"]
-    return _resumen_sin_personas(d / "pep.json", senaclaft_pep.comprobar(recurso))
-
-
-def _de_parlamento_comisiones(d: Path) -> dict:
-    """El recorrido entero sobre una comisión permanente (Diputados, Ganadería): catálogo, ficha y actas."""
-    codigo = 212
-    nodo = parlamento_comisiones.nodo("diputados", codigo)
-    ruta = d / "actuacion.html"
-    ruta.write_bytes(red.pedir(parlamento_comisiones.url_actuaciones(nodo)))
-    parlamento_comisiones.ficha(nodo)
-    return {"ruta": ruta, **_forma(parlamento_comisiones.leer_actuaciones(ruta.read_bytes())["actuaciones"])}
-
-
 _ADAPTADORES: dict[str, Callable[[Path], dict]] = {
-    "compras": _de_compras,
-    "elecciones": _de_elecciones,
     "capas": _de_capas,
     "limites": _de_limites,
-    "parlamento": _de_parlamento,
-    "sanciones": _de_sanciones,
     "arce_adjudicaciones": _de_arce_adjudicaciones,
-    "arce_llamados": _de_arce_llamados,
-    "parlamento_comisiones": _de_parlamento_comisiones,
-    "rupe": _de_rupe,
-    "senaclaft_pep": _de_senaclaft_pep,
 }
 
 _MOTIVOS: dict[str, str] = {

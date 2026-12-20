@@ -24,12 +24,7 @@ from typing import Optional, Sequence
 
 from uydatos import (
     catalogo,
-    compras,
-    elecciones,
-    parlamento,
     registro,
-    sanciones,
-    senaclaft_pep,
 )
 from uydatos.registro import Fuente
 
@@ -43,29 +38,6 @@ _CENTRALES: dict[str, Fuente] = {
         "recurso": None,
         "medido": "2026-10-17",
         "trampa": "Las URLs de descarga cambian cuando el organismo resube un archivo.",
-    },
-    "compras": {
-        "lector": "compras",
-        "tipo": "catalogo",
-        "datasets": (compras.DATASET,),
-        "recurso": None,
-        "medido": "2026-10-17",
-        "trampa": (
-            "Un solo ítem es el 77% de lo adjudicado en pesos en 2024 (y otro el 53% en 2025), con "
-            "cantidad × precio imposible. El total es cantidad × precio; hay llamados y anulaciones "
-            "mezclados; el ZIP cambia de estructura entre años."
-        ),
-    },
-    "elecciones": {
-        "lector": "elecciones",
-        "tipo": "catalogo",
-        "datasets": tuple(e["dataset"] for e in elecciones.ELECCIONES.values()),
-        "recurso": None,
-        "medido": "2026-10-17",
-        "trampa": (
-            "Los observados no están en cada mesa: se escrutan en mesas especiales sin habilitados "
-            "ni localidad. Sumar todo da el definitivo; un mapa por localidad nunca cierra con el total."
-        ),
     },
     "hojas": {
         "lector": "hojas",
@@ -130,18 +102,6 @@ _CENTRALES: dict[str, Fuente] = {
             "las filas «Total» van mezcladas y los mapas por departamento muestran un solo año."
         ),
     },
-    "parlamento": {
-        "lector": "parlamento",
-        "tipo": "catalogo",
-        "datasets": tuple(parlamento.DATASETS.values()),
-        "recurso": None,
-        "medido": "2026-10-17",
-        "trampa": (
-            "Hay 3 a 4 veces más personas que bancas (los suplentes): un ranking sin un mínimo de "
-            "citaciones no dice nada. No hay identificador de persona, así que los homónimos no se "
-            "pueden separar. Todos los recursos se llaman csv."
-        ),
-    },
     "opp_fdi": {
         "lector": "opp_fdi",
         "tipo": "url",
@@ -162,63 +122,6 @@ _CENTRALES: dict[str, Fuente] = {
         "trampa": (
             "El RSS corta en 1.000 publicaciones sin avisar (sin inciso son cuatro días); el monto puede ser una "
             "tarifa (1,00 HORA) y no el contrato; un proveedor extranjero no trae RUT."
-        ),
-    },
-    "arce_llamados": {
-        "lector": "arce_llamados",
-        "tipo": "url",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-12-13",
-        "trampa": (
-            "El plazo no es un campo del RSS: va escrito en `description` con entidades HTML; un organismo "
-            "inexistente contesta un RSS válido y vacío."
-        ),
-    },
-    "rupe": {
-        "lector": "rupe",
-        "tipo": "url",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-12-13",
-        "trampa": (
-            "Un dataset por año y un recurso por mes: el vigente es el mes más alto por el nombre, no el último "
-            "subido. La identificación va en solo dígitos y con puntos el filtro devuelve cero filas."
-        ),
-    },
-    "senaclaft_pep": {
-        "lector": "senaclaft_pep",
-        "tipo": "catalogo",
-        "datasets": (senaclaft_pep.DATASET,),
-        "recurso": None,
-        "medido": "2026-12-13",
-        "trampa": (
-            "La cédula está en solo dígitos: buscada con puntos y guion devuelve cero filas, que se lee como "
-            "«no es PEP»."
-        ),
-    },
-    "parlamento_comisiones": {
-        "lector": "parlamento_comisiones",
-        "tipo": "url",
-        "datasets": (),
-        "recurso": None,
-        "medido": "2026-12-13",
-        "trampa": (
-            "A quién recibió una comisión no está en el export: está en el HTML, en texto libre. Una citación anulada "
-            "sigue en la lista, las especiales tienen fecha de cese futura y los exports usan el nodo del sitio."
-        ),
-    },
-    "sanciones": {
-        "lector": "sanciones",
-        "tipo": "catalogo",
-        "datasets": (sanciones.DATASET,),
-        # El lector elige el ÚNICO CSV del dataset: no hay nombre de archivo que vigilar.
-        "recurso": None,
-        "medido": "2026-11-27",
-        "trampa": (
-            "El nombre del recurso no es el nombre del archivo y el `rut` viene con relleno. Desde "
-            "2026-11, 1.738 de 1.835 RUT vienen en notación científica (Excel perdió dígitos) y los "
-            "apercibimientos de 2025 traen el monto vacío."
         ),
     },
 }

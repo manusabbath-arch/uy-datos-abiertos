@@ -79,7 +79,7 @@ from datetime import date
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import catalogo, red
+from uydatos import catalogo, red, registro
 from uydatos.errores import DatosInvalidos
 
 DATASETS = {
@@ -536,3 +536,31 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "parlamento",
+    "tipo": "catalogo",
+    "datasets": tuple(DATASETS.values()),
+    "recurso": None,
+    "medido": "2026-10-17",
+    "trampa": (
+        "Hay 3 a 4 veces más personas que bancas (los suplentes): un ranking sin un mínimo de "
+        "citaciones no dice nada. No hay identificador de persona, así que los homónimos no se "
+        "pueden separar. Todos los recursos se llaman csv."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """`proyectos` va por legislatura, no en un solo archivo.
+
+    Medido el 2026-10-19: `descargar("proyectos", ...)` sin legislatura da
+    `ParlamentoInvalido: no hay legislatura None; hay [42, ..., 50]`. Se mide la última publicada.
+    `asistencias` pide además una cámara y va en PENDIENTES.
+    """
+    urls = recursos_por_legislatura("proyectos")
+    if not urls:
+        raise DatosInvalidos(f"{DATASETS['proyectos']}: no declara ninguna legislatura")
+    ruta = descargar("proyectos", d / "proyectos.csv", max(urls))
+    return {"ruta": ruta, **registro.forma(leer_proyectos(ruta))}

@@ -14,45 +14,29 @@ from typing import Optional, Sequence
 
 from uydatos import (
     arce_adjudicaciones,
-    arce_llamados,
     capas,
     catalogo,
-    compras,
-    elecciones,
     hojas,
     ideuy,
     limites,
     mides,
     observatorio,
     opp_fdi,
-    parlamento,
-    parlamento_comisiones,
     red,
     registro,
-    rupe,
-    sanciones,
-    senaclaft_pep,
 )
 
 _CENTRALES = {
     "capas": capas,
     "catalogo": catalogo,
-    "compras": compras,
-    "elecciones": elecciones,
     "hojas": hojas,
     "ideuy": ideuy,
     "arce_adjudicaciones": arce_adjudicaciones,
-    "arce_llamados": arce_llamados,
     "opp_fdi": opp_fdi,
-    "parlamento_comisiones": parlamento_comisiones,
-    "rupe": rupe,
-    "senaclaft_pep": senaclaft_pep,
     "limites": limites,
     "mides": mides,
     "observatorio": observatorio,
-    "parlamento": parlamento,
     "red": red,
-    "sanciones": sanciones,
 }
 
 # Un lector que se declara en su módulo (ver `uydatos.registro`) entra solo, si trae `main`.

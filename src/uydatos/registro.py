@@ -22,6 +22,7 @@ que cambia es dónde vive.
 from __future__ import annotations
 
 import importlib
+import json
 import pkgutil
 from pathlib import Path
 from types import ModuleType
@@ -142,3 +143,11 @@ def unir(central: dict, declarado: dict, que: str) -> dict:
             "al migrar un lector se borra su entrada central"
         )
     return {**central, **declarado}
+
+
+def sin_personas(ruta: Path, forma: dict) -> dict:
+    """Guarda solo filas y columnas: el sello no escribe datos de nadie en el disco."""
+    if not forma["filas"]:
+        raise DatosInvalidos("leyó cero filas: una fuente vacía no es una fuente sana")
+    ruta.write_text(json.dumps(forma), encoding="utf-8")
+    return {"ruta": ruta, **forma}
