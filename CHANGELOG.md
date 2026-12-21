@@ -13,6 +13,10 @@
   `origen=`. Sin él, el sello queda igual que antes y no sale a la red por la licencia. Medido el
   18/12/2026: el CKAN de OSE declara `dag-uy`, no `odc-uy`, y
   `intendencia-montevideo-espacios-culturales` no declara licencia.
+- `verificar`: `opp_fdi` pasa a pendientes con motivo escrito. Medido el 15/12/2026: el tablero del FDI de la
+  OPP empezó a responder **403 Forbidden** a los pedidos desde fuera de Uruguay (el 14/12 respondía 200; ver
+  PR #75), así que no se puede verificar desde el CI. Queda fuera del control semanal hasta que la OPP vuelva
+  a responder; la línea de base se agrega corriendo el verificador desde una conexión uruguaya.
 - `arroyos_montevideo`: el monitoreo de calidad de agua en los arroyos de Montevideo (Intendencia), 1.146 filas de
   2012-01-04 a 2026-07-29. Medido el 18/12/2026: **el CSV trae 32 de los 65 puntos de la ficha**, no declara
   unidades, `nombre_arroyo` es el curso principal de la cuenca (4 valores), el ISCA viene calculado pero falta en

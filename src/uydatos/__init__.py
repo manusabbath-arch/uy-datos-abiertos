@@ -61,6 +61,11 @@ Módulos:
 - `aliviaderos` — tres sensores de nivel de los aliviaderos de Punta Carretas (no son descargas), desde 2022.
 - `efluentes_im` — muestras de efluentes industriales de Montevideo desde 2013 (Intendencia): 18 mediciones por muestra.
 - `ose_reservas` — reservas diarias de OSE del Sistema Metropolitano (Paso Severino y Canelón Grande) desde 2012.
+- `arroyos_montevideo` — calidad de agua en los arroyos de Montevideo (monitoreo de la Intendencia de Montevideo).
+- `censo`       — población del Censo 2023: los tabulados oficiales del INE, por departamento y por localidad.
+- `feriados`    — feriados nacionales de Uruguay y días hábiles, calculados sin red a partir de la ley.
+- `polen`       — polen y esporas de hongos en el aire de Montevideo (Intendencia y Facultad de Ciencias, Udelar).
+- `presupuesto_montevideo` — balance de ejecución de la Intendencia de Montevideo, formato del ejercicio 2025.
 - `hojas`        — hojas de cálculo XLSX y XLS, con el motor elegido por la firma del archivo.
 - `sanciones`    — sanciones a empresas de Defensa del Consumidor, con su límite de datos personales.
 - `registro`     — cada lector se declara en su módulo y las tablas se arman solas.

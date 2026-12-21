@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import red
+from uydatos import red, registro
 from uydatos.errores import DatosInvalidos
 
 API = "https://catalogodatos.gub.uy/api/3/action/package_show"
@@ -342,3 +342,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "catalogo",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-10-17",
+    "trampa": "Las URLs de descarga cambian cuando el organismo resube un archivo.",
+}
+
+
+SIN_VERIFICAR = "no es una fuente: se mide con `python -m uydatos.catalogo --faltantes`"

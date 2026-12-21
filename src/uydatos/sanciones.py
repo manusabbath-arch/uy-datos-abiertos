@@ -58,7 +58,7 @@ from datetime import date
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import catalogo, red
+from uydatos import catalogo, red, registro
 from uydatos.errores import DatosInvalidos
 
 DATASET = "defensa-del-consumidor-sanciones-a-empresas"
@@ -203,3 +203,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "sanciones",
+    "tipo": "catalogo",
+    "datasets": (DATASET,),
+    # El lector elige el ÚNICO CSV del dataset: no hay nombre de archivo que vigilar.
+    "recurso": None,
+    "medido": "2026-11-27",
+    "trampa": (
+        "El nombre del recurso no es el nombre del archivo y el `rut` viene con relleno. Desde "
+        "2026-11, 1.738 de 1.835 RUT vienen en notación científica (Excel perdió dígitos) y los "
+        "apercibimientos de 2025 traen el monto vacío."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    ruta = descargar(d / "csv")
+    return {"ruta": ruta, **registro.forma(leer(ruta))}

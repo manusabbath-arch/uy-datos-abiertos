@@ -46,7 +46,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import catalogo, red
+from uydatos import catalogo, red, registro
 from uydatos.errores import DatosInvalidos
 
 ELECCIONES: dict[str, dict] = {
@@ -412,3 +412,21 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "elecciones",
+    "tipo": "catalogo",
+    "datasets": tuple(e["dataset"] for e in ELECCIONES.values()),
+    "recurso": None,
+    "medido": "2026-10-17",
+    "trampa": (
+        "Los observados no están en cada mesa: se escrutan en mesas especiales sin habilitados "
+        "ni localidad. Sumar todo da el definitivo; un mapa por localidad nunca cierra con el total."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    ruta = descargar("nacionales-2024", "totales", d / "totales.csv")
+    return {"ruta": ruta, **registro.forma(leer_totales(ruta))}

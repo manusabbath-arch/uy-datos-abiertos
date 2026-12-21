@@ -45,7 +45,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import hojas, procedencia, red
+from uydatos import hojas, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 URL = (
@@ -218,3 +218,22 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "ine_icc",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-12-09",
+    "trampa": (
+        "La serie desde 1976 es la de participación pública, no el índice general (nace en 2023); hay una "
+        "serie oficial y otra recalculada por el laudo; meses de 2017 corregidos; base junio 2023 = 100."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """Los meses de la serie larga del ICCV: más de seiscientos desde 1976; un mes que falta rechaza la lectura."""
+    ruta = descargar(d / "icc.xlsx")
+    return {"ruta": ruta, **registro.serie(leer(ruta)["series"]["iccv_pu"])}

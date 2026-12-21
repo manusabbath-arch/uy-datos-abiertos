@@ -49,7 +49,7 @@ import zlib
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import procedencia, red
+from uydatos import procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 URL = "https://www.bps.gub.uy/bps/uy.gub.bps.valores.ProcesoValores"
@@ -220,3 +220,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "bps_valores",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-12-09",
+    "trampa": (
+        "Un año sin datos devuelve la tabla actual sin error (el salario mínimo de 1991 sería el de 2026), el "
+        "servidor responde gzip sin que se lo pidan, antes de 1993 los valores están en N$ y la UR del BPS "
+        "difiere de la de IMPO en 8 meses."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """La historia del salario mínimo (59 vigencias desde 1992); una tabla sin filas no es una fuente sana."""
+    ruta = descargar(21, d / "salario_minimo.html")
+    return {"ruta": ruta, **registro.forma(leer(ruta, 21)["filas"])}

@@ -483,7 +483,7 @@ def verificar_fuente(d: Path) -> dict:
     """El adaptador del informe semanal (`uydatos.verificar`): baja la vista de 24 h (la liviana) y la valida."""
     v = recursos_vigentes()
     ruta = red.bajar(v["ultimas_24h"]["url"], Path(d) / "ultimas_24h.csv")
-    return {"ruta": ruta, **registro.forma(leer(ruta)["filas"])}
+    return {"ruta": ruta, **registro.forma(registro.por_estacion(leer(ruta)["filas"]))}
 
 
 def _linea(x: dict) -> str:
