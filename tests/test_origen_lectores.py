@@ -64,6 +64,9 @@ CASOS = [
     ("parlamento", ("RUTA", "leyes"), True, ("leyes",), parlamento.DATASETS["leyes"], catalogo.ACCIONES),
     ("ursea", ("RUTA", "ex_planta"), True, ("ex_planta",), ursea.ARCHIVOS["ex_planta"][0], catalogo.ACCIONES),
     ("mides", ("RUTA",), True, ("10745",), "mides-indicador-10745", catalogo.ACCIONES),
+    # T2c: dos lectores de la Intendencia que entraron desde main después de T2.
+    ("polen", ("RUTA",), True, (), None, catalogo.ACCIONES),
+    ("arroyos_montevideo", ("RUTA",), True, (), None, catalogo.ACCIONES),
 ]
 IDS = [c[0] for c in CASOS]
 

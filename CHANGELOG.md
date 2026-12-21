@@ -18,6 +18,13 @@
   `origen()`. Los que leen varios datasets piden la clave (`ursea.origen("ex_planta")` lee el dataset
   de ANCAP) y rechazan una clave desconocida antes de salir a la red. `senaclaft_pep` y `rupe`
   consultan el datastore sin bajar copia: suman solo `origen()`.
+- `polen` y `arroyos_montevideo` suman `origen()` y su `sello()` acepta `origen=`.
+- Fuentes fuera del catálogo: `limites`, `indec` y `presupuesto_montevideo` suman `origen()` y `sello()`.
+  Medido el 21/12/2026: el WFS de IDEuy declara la Licencia de Datos Abiertos, el CKAN de la Intendencia
+  declara `dag-uy` y la API de series de Argentina declara Creative Commons Attribution 4.0 para el IPC.
+  Las demás fuentes no declaran licencia y su sello queda en `None`. BCU, IMPO y BPS publican términos
+  restrictivos, y los de BPS prohíben la extracción automática. Detalle en
+  `docs/2026-12-21-licencias-medicion.md`.
 - `verificar`: `opp_fdi` pasa a pendientes con motivo escrito. Medido el 15/12/2026: el tablero del FDI de la
   OPP empezó a responder **403 Forbidden** a los pedidos desde fuera de Uruguay (el 14/12 respondía 200; ver
   PR #75), así que no se puede verificar desde el CI. Queda fuera del control semanal hasta que la OPP vuelva
