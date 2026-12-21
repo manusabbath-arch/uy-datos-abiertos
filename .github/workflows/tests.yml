@@ -25,8 +25,8 @@ jobs:
           - os: windows-latest
             python: "3.13"
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.2.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Lint
         run: uvx ruff check src tests demos && uvx ruff format --check src tests demos
       - name: Tests sin red
@@ -36,8 +36,8 @@ jobs:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.2.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Tests contra las fuentes reales
         run: uv run --python 3.13 --with openpyxl --with xlrd --with-editable ".[test]" pytest -q -m red
       - name: Qué fuente se movió
@@ -49,6 +49,14 @@ jobs:
         if: always()
         continue-on-error: true
         run: uv run --python 3.13 --with-editable . python -m uydatos.fuentes estado >> "$GITHUB_STEP_SUMMARY"
+      - name: Qué licencia cambió
+        # La nota de origen lee proveedor y licencia del catálogo en el momento: si un dataset cambia
+        # de licencia, la cita cambia sola, pero alguien tiene que enterarse. Aviso, no test: sale 0.
+        if: always()
+        continue-on-error: true
+        run: |
+          uv run --python 3.13 --with-editable . python -m uydatos.fuentes licencias \
+            --baseline docs/licencias.json >> "$GITHUB_STEP_SUMMARY"
       - name: El contrato de forma, contra la línea de base
         # continue-on-error: un informe semanal que rompe el trabajo por una fuente caída deja de ser
         # un informe. El resumen dice cuál; la corrida de tests ya dijo si el paquete está roto.
@@ -64,7 +72,7 @@ jobs:
             --baseline docs/fuentes.json --falla-si-cambio | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Guardar el informe
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: contrato-de-fuentes-${{ github.run_id }}
           path: informes/*.json

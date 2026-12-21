@@ -14,12 +14,16 @@ que hay que mirar, no que el dato cambió.
 Uso:
     python -m uydatos.fuentes            # el manifiesto, sin red
     python -m uydatos.fuentes estado     # el catálogo, lector por lector
+    python -m uydatos.fuentes licencias --baseline docs/licencias.json   # ¿cambió proveedor o licencia?
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import sys
+from datetime import date
+from pathlib import Path
 from typing import Optional, Sequence
 
 from uydatos import (
@@ -98,11 +102,75 @@ def deriva(lector: str) -> dict:
     return {"lector": lector, "movido": movido, "motivo": "", "detalle": detalle}
 
 
+_CAMPOS = ("proveedor", "licencia", "licencia_url")
+
+
+def licencias() -> list[dict]:
+    """Proveedor y licencia que el catálogo declara hoy para cada dataset del manifiesto. **Sale a la red.**
+
+    Un dataset que no responde queda con `error` y no corta el resto: es un aviso semanal, no un test.
+    """
+    filas = []
+    for lector, dataset in sorted({(n, d) for n, f in FUENTES.items() for d in f["datasets"]}):
+        try:
+            o = catalogo.origen(dataset)
+        except (catalogo.CatalogoInvalido, OSError) as e:
+            filas.append({"lector": lector, "dataset": dataset, "error": f"{type(e).__name__}: {e}"})
+            continue
+        filas.append({"lector": lector, "dataset": dataset, **{c: o.get(c) for c in _CAMPOS}})
+    return filas
+
+
+def cambios_de_licencia(antes: list[dict], ahora: list[dict]) -> list[dict]:
+    """Qué cambió entre dos lecturas de `licencias()`. Un dataset que hoy no respondió no es un cambio."""
+    viejo = {(r["lector"], r["dataset"]): r for r in antes}
+    nuevo = {(r["lector"], r["dataset"]): r for r in ahora}
+    cambios = []
+    for clave in sorted(viejo.keys() | nuevo.keys()):
+        lector, dataset = clave
+        a, b = viejo.get(clave), nuevo.get(clave)
+        if a is None:
+            cambios.append({"lector": lector, "dataset": dataset, "campo": "dataset", "antes": None, "ahora": "nuevo"})
+        elif b is None:
+            cambios.append({"lector": lector, "dataset": dataset, "campo": "dataset", "antes": "medido", "ahora": None})
+        elif "error" not in a and "error" not in b:
+            for c in _CAMPOS:
+                if a.get(c) != b.get(c):
+                    cambios.append(
+                        {"lector": lector, "dataset": dataset, "campo": c, "antes": a.get(c), "ahora": b.get(c)}
+                    )
+    return cambios
+
+
+def _informe_de_licencias(baseline: Optional[Path], salida: Optional[Path]) -> int:
+    hoy = licencias()
+    for r in hoy:
+        if "error" in r:
+            print(f"{r['lector']:<14} ERROR {r['dataset']}: {r['error']}")
+    if salida:
+        salida.parent.mkdir(parents=True, exist_ok=True)
+        cuerpo = {"fecha": date.today().isoformat(), "licencias": hoy}
+        salida.write_text(json.dumps(cuerpo, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    if baseline:
+        base = json.loads(baseline.read_text(encoding="utf-8"))
+        cambios = cambios_de_licencia(base["licencias"], hoy)
+        for c in cambios:
+            print(f"{c['lector']}  {c['dataset']}  {c['campo']}: {c['antes']} → {c['ahora']}")
+        print(f"{len(cambios)} cambio(s) contra la medición del {base['fecha']}" if cambios else "sin cambios")
+    return 0
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    """`python -m uydatos.fuentes` lista el manifiesto; `... estado` pregunta al catálogo."""
+    """`python -m uydatos.fuentes` lista el manifiesto; `estado` y `licencias` preguntan al catálogo."""
     ap = argparse.ArgumentParser(prog="python -m uydatos.fuentes", description=__doc__.splitlines()[0])
-    ap.add_argument("accion", nargs="?", default="lista", choices=["lista", "estado"])
+    ap.add_argument("accion", nargs="?", default="lista", choices=["lista", "estado", "licencias"])
+    ap.add_argument("--baseline", type=Path, help="licencias: compara contra este informe y escribe qué cambió")
+    ap.add_argument("--salida", type=Path, help="licencias: deja la lectura de hoy en este archivo")
     args = ap.parse_args(argv)
+    if args.accion != "licencias" and (args.baseline or args.salida):
+        ap.error("--baseline y --salida son de `licencias`")
+    if args.accion == "licencias":
+        return _informe_de_licencias(args.baseline, args.salida)
     if args.accion == "lista":
         for nombre in sorted(FUENTES):
             f = FUENTES[nombre]

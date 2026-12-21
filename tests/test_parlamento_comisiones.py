@@ -236,3 +236,48 @@ def test_un_destinado_ilegible_no_se_convierte_en_vacio_ni_en_otra_fecha(destina
     fila = {"Código asunto": 1, "Tipo": "NOTA", "Título": "T", "Carpeta": "1/2026", "Destinado": destinado}
     with pytest.raises(pc.ComisionInvalida, match="fecha"):
         pc.leer_asuntos(json.dumps([fila]).encode())
+
+
+# --- Nota de origen: comisiones y citaciones están en el catálogo con `odc-uy` ----------------------
+
+
+@pytest.mark.parametrize(
+    "que, camara, dataset",
+    [
+        ("comisiones", "senado", "parlamento-del-uruguay-comisiones-de-la-camara-de-senadores"),
+        ("comisiones", "diputados", "parlamento-del-uruguay-comisiones-de-la-camara-de-representantes"),
+        ("citaciones", "senado", "parlamento-del-uruguay-actividades-del-senado"),
+        ("citaciones", "diputados", "parlamento-del-uruguay-actividades-de-la-camara-de-representantes"),
+    ],
+)
+def test_origen_pregunta_al_catalogo_por_el_dataset_de_cada_camara(que, camara, dataset, monkeypatch):
+    from uydatos import catalogo
+
+    pedidos = []
+
+    def origen(d, *, base=catalogo.ACCIONES):
+        pedidos.append((d, base))
+        return {"proveedor": "Parlamento del Uruguay", "licencia": "odc-uy", "licencia_url": None}
+
+    monkeypatch.setattr(catalogo, "origen", origen)
+    assert pc.origen(que, camara)["licencia"] == "odc-uy"
+    assert pedidos == [(dataset, catalogo.ACCIONES)]
+
+
+@pytest.mark.parametrize("que", ["ficha", "citacion", "asuntos", "actuaciones"])
+def test_lo_que_se_lee_del_sitio_no_tiene_origen_en_el_catalogo(que, monkeypatch):
+    """La ficha, la citación, los asuntos y las actas no están en el catálogo: rige el aviso del sitio,
+    que reserva todos los derechos. Se rechaza en vez de prestarles la licencia de otro dataset."""
+    from uydatos import catalogo
+
+    monkeypatch.setattr(catalogo, "origen", lambda *a, **k: pytest.fail("no debía salir a la red"))
+    with pytest.raises(pc.ComisionInvalida, match="no está en el catálogo"):
+        pc.origen(que, "senado")
+
+
+def test_origen_rechaza_una_camara_desconocida_antes_de_salir_a_la_red(monkeypatch):
+    from uydatos import catalogo
+
+    monkeypatch.setattr(catalogo, "origen", lambda *a, **k: pytest.fail("no debía salir a la red"))
+    with pytest.raises(pc.ComisionInvalida):
+        pc.origen("comisiones", "asamblea")

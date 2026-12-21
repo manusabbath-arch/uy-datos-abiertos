@@ -110,6 +110,12 @@ if __name__ == "__main__":
     sys.exit(main())
 
 
+def origen() -> dict:
+    """Quién publica la lista y bajo qué licencia. No hay sello de archivo: se consulta, no se baja.
+    **Sale a la red.**"""
+    return catalogo.origen(DATASET)
+
+
 REGISTRO: registro.Fuente = {
     "lector": "senaclaft_pep",
     "tipo": "catalogo",
