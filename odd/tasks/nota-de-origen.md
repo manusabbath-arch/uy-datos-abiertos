@@ -18,7 +18,7 @@ Rama: `feat/nota-de-origen`. Entrega: un PR por tarea. Tests: `uv run --with ope
 - [x] T2b (S3) inline — diez lectores de catálogo suman `sello()` y `origen()`; `senaclaft_pep` y `rupe` (datastore, sin copia) solo `origen()`. RED: 37 fallando; GREEN: 2160 pasan, 3 saltados. Commit `1e6f1d9`, rama `feat/nota-de-origen-t2b`, apilada sobre PR #117.
 - [x] T2c (S3) inline — `polen` y `arroyos_montevideo` (entraron desde main después de T2) suman `origen()` y `sello(..., origen=)`. RED: 4 fallando; GREEN: 85 pasan en `test_origen_lectores.py`. Commit `6dcb858`.
 - [x] T3 (S4) inline, con tres investigaciones delegadas — 29 lectores `url`, unos 20 publicadores medidos. `limites`, `indec` y `presupuesto_montevideo` suman `origen()` y `sello()`. RED: 16 fallando; GREEN: 2182 pasan, 3 saltados. Commit `13c1a21`, rama `feat/nota-de-origen-t3`.
-- [x] T4 (S5) inline — `procedencia.transformado()` y el campo `transformacion`; `presupuesto_montevideo.ingresos_gobierno_nacional` lo usa. RED: 8 fallando; GREEN: 42 pasan en los tests tocados. Rama `feat/nota-de-origen-t4`.
+- [x] T4 (S5) inline — `procedencia.transformado()` y el campo `transformacion`; `presupuesto_montevideo.ingresos_gobierno_nacional` lo usa. RED: 8 fallando; GREEN: 2190 pasan, 3 saltados. Commit `62ad581`, rama `feat/nota-de-origen-t4`.
 
 ## Log
 
