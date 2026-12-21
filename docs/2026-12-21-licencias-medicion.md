@@ -17,6 +17,13 @@ el catálogo**, no a estas lecturas directas.
 Cada uno tiene `origen()` y su `sello()` acepta `origen=`. `dag-uy` no figura en el `license_list` de ese
 CKAN. INDEC aparece en esa API como `source` y no como `publisher`.
 
+## Vigilancia semanal
+
+`docs/licencias.json` es la lectura del 2026-12-21: 39 datasets del manifiesto, todos con `odc-uy`.
+Cada lunes, `python -m uydatos.fuentes licencias --baseline docs/licencias.json` compara contra ella y
+escribe en el resumen del trabajo qué proveedor, licencia o URL cambió. Para tomar una lectura nueva
+como base: `python -m uydatos.fuentes licencias --salida docs/licencias.json`.
+
 ## Lo que no declara licencia
 
 Quedan en `None`. Para cada fuente se indica qué declara, si declara algo.
