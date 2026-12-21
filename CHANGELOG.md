@@ -2,6 +2,16 @@
 
 ## Sin publicar
 
+- `python -m uydatos.fuentes licencias` lee del catálogo el proveedor y la licencia de los 39 datasets
+  del manifiesto y, con `--baseline docs/licencias.json`, dice qué cambió. El trabajo de los lunes lo
+  suma a su resumen. Medido el 21/12/2026: los 39 declaran `odc-uy`.
+- `bps_valores` y `bps_observatorio` salen del control semanal (`SIN_VERIFICAR`). Leído el 21/12/2026: los
+  términos de BPS (https://bps.gub.uy/uso_internet) prohíben cualquier mecanismo automático de consulta o
+  extracción de datos, y el control de los lunes es eso. Los lectores siguen andando, y su `descargar()` lo
+  advierte. Vuelven al control si BPS lo autoriza.
+
+## 0.22.16 — 2026-12-21
+
 - Publicación: `publicar.yml` construye y publica en dos jobs (el permiso `id-token: write` queda solo
   en el que publica, que no corre código del repo), en el entorno `pypi`, con atestaciones PEP 740 y
   las acciones fijadas por SHA; Dependabot propone los SHA nuevos. La licencia pasa a expresión SPDX

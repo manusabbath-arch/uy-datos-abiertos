@@ -135,3 +135,92 @@ def test_deriva_rechaza_si_el_archivo_de_un_dataset_es_el_de_otro(monkeypatch):
     )
     with pytest.raises(catalogo.CatalogoInvalido, match="compraventas-por-semestre"):
         fuentes.deriva("diea_tierra")
+
+
+# --- `python -m uydatos.fuentes licencias`: si el catálogo cambió proveedor o licencia --------------
+
+ODC = {"proveedor": "ANCAP", "licencia": "odc-uy", "licencia_url": "https://ejemplo.invalid/l.pdf"}
+
+
+def _catalogo_fijo(monkeypatch, por_dataset=None):
+    pedidos = []
+
+    def origen(dataset, **_):
+        pedidos.append(dataset)
+        return dict((por_dataset or {}).get(dataset, ODC))
+
+    monkeypatch.setattr(fuentes.catalogo, "origen", origen)
+    return pedidos
+
+
+def test_licencias_lee_cada_dataset_declarado_del_catalogo(monkeypatch):
+    pedidos = _catalogo_fijo(monkeypatch)
+    hoy = fuentes.licencias()
+    declarados = sorted({(n, d) for n, f in fuentes.FUENTES.items() for d in f["datasets"]})
+    assert sorted(pedidos) == sorted(d for _, d in declarados)
+    assert [(r["lector"], r["dataset"]) for r in hoy] == declarados
+    assert hoy[0] == {"lector": declarados[0][0], "dataset": declarados[0][1], **ODC}
+
+
+def test_licencias_compara_contra_la_linea_de_base():
+    base = [{"lector": "ancap", "dataset": "a", **ODC}, {"lector": "ursea", "dataset": "b", **ODC}]
+    hoy = [
+        {"lector": "ancap", "dataset": "a", **ODC},
+        {"lector": "ursea", "dataset": "b", **ODC, "licencia": "cc-by"},
+        {"lector": "inia", "dataset": "c", **ODC},
+    ]
+    cambios = fuentes.cambios_de_licencia(base, hoy)
+    assert cambios == [
+        {"lector": "inia", "dataset": "c", "campo": "dataset", "antes": None, "ahora": "nuevo"},
+        {"lector": "ursea", "dataset": "b", "campo": "licencia", "antes": "odc-uy", "ahora": "cc-by"},
+    ]
+
+
+def test_licencias_avisa_un_dataset_que_ya_no_se_lee():
+    base = [{"lector": "ancap", "dataset": "a", **ODC}]
+    assert fuentes.cambios_de_licencia(base, []) == [
+        {"lector": "ancap", "dataset": "a", "campo": "dataset", "antes": "medido", "ahora": None}
+    ]
+
+
+def test_el_comando_licencias_marca_el_cambio_y_sale_cero(monkeypatch, tmp_path, capsys):
+    """Es un aviso, como `estado`: sale 0 aunque algo cambie, para no romper el informe de los lunes."""
+    import json
+
+    _catalogo_fijo(monkeypatch, {"ancap-precio-combustible-pe": {**ODC, "licencia": "cc-by"}})
+    base = tmp_path / "licencias.json"
+    base.write_text(json.dumps({"fecha": "2026-12-21", "licencias": fuentes.licencias()}), encoding="utf-8")
+    monkeypatch.setattr(
+        fuentes.catalogo,
+        "origen",
+        lambda d, **_: {**ODC, "licencia": "otra"} if d == "ancap-precio-combustible-pe" else dict(ODC),
+    )
+    assert fuentes.main(["licencias", "--baseline", str(base)]) == 0
+    salida = capsys.readouterr().out
+    assert "ancap  ancap-precio-combustible-pe  licencia: cc-by → otra" in salida
+    assert "1 cambio" in salida
+
+
+def test_el_comando_licencias_escribe_la_linea_de_base(monkeypatch, tmp_path, capsys):
+    import json
+
+    _catalogo_fijo(monkeypatch)
+    salida = tmp_path / "hoy.json"
+    assert fuentes.main(["licencias", "--salida", str(salida)]) == 0
+    cuerpo = json.loads(salida.read_text(encoding="utf-8"))
+    assert cuerpo["licencias"] == fuentes.licencias() and len(cuerpo["fecha"]) == 10
+    assert "sin cambios" not in capsys.readouterr().out
+
+
+def test_licencias_no_corta_por_un_dataset_que_no_responde(monkeypatch, capsys):
+    def origen(dataset, **_):
+        if dataset == "ancap-precio-combustible-pe":
+            raise OSError("sin conexión")
+        return dict(ODC)
+
+    monkeypatch.setattr(fuentes.catalogo, "origen", origen)
+    hoy = fuentes.licencias()
+    caido = [r for r in hoy if r["dataset"] == "ancap-precio-combustible-pe"]
+    assert caido == [{"lector": "ancap", "dataset": "ancap-precio-combustible-pe", "error": "OSError: sin conexión"}]
+    base = [{"lector": r["lector"], "dataset": r["dataset"], **ODC} for r in hoy]
+    assert fuentes.cambios_de_licencia(base, hoy) == []
