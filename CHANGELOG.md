@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- `python -m uydatos origen <lector> [argumentos]` imprime la nota de origen de un lector (proveedor,
+  licencia y su URL), leída de la fuente en el momento. Sin argumentos lista los lectores que la leen (30 hoy);
+  si la fuente no declara licencia, lo dice. Hasta ahora ninguna orden mostraba la licencia.
 - Nota de origen: el sello de `procedencia` suma `proveedor`, `licencia` y `licencia_url`, que es lo
   que la Licencia de Datos Abiertos de Uruguay pide citar junto al conjunto. `catalogo.origen(dataset)`
   los lee de `package_show`, por dataset y sin traducir (`notspecified` se devuelve tal cual; lo que

@@ -59,6 +59,23 @@ for copia in datos/presupuesto/presupuesto_montevideo-*/balancepresupuesto2025.z
 done
 ```
 
+## Citar la fuente: `origen`
+
+La Licencia de Datos Abiertos de Uruguay pide citar al proveedor y la licencia junto al dato. `origen` los
+lee de la fuente, en el momento, para los lectores que saben hacerlo:
+
+```sh
+python -m uydatos origen                      # la lista, con los argumentos de cada uno
+python -m uydatos origen ursea ex_planta      # ANCAP · licencia odc-uy · https://...
+python -m uydatos origen limites localidades  # MIDES · la fuente no declara licencia
+python -m uydatos origen catalogo inia-precipitacion-temps-extremas-sg
+```
+
+«La fuente no declara licencia» es eso: no se supone ninguna. Los lectores que no están en la lista no leen
+su licencia de la fuente; lo medido para cada uno está en
+[2026-12-21-licencias-medicion.md](2026-12-21-licencias-medicion.md). Sale con 2 si el lector no existe, no
+lee su licencia o los argumentos no sirven, y con 1 si la fuente no respondió.
+
 [← Volver al README](../README.md)
 
 ## Más lectores
