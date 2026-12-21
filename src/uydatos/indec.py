@@ -29,7 +29,7 @@ import sys
 from pathlib import Path
 from typing import Any, Optional, Sequence, Union
 
-from uydatos import red, registro
+from uydatos import procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 ID_NACIONAL_VIVA = "148.3_INIVELNAL_DICI_M_26"
@@ -116,6 +116,51 @@ def leer(ruta: Path, id_serie: str = ID_NACIONAL_VIVA, solo_meta: bool = False) 
     if not serie:
         raise IpcInvalido(f"{ruta}: ninguna fila con valor")
     return serie
+
+
+def parsear_origen(crudo: dict, id_serie: str = ID_NACIONAL_VIVA) -> dict:
+    """De una respuesta con `metadata=full`, quién publica el dataset de la serie y bajo qué licencia.
+
+    El proveedor es el `publisher` del dataset (medido el 2026-12-21: la Subsecretaría de Programación
+    Macroeconómica; INDEC figura como `source`). La licencia se copia tal cual; la API no da su URL.
+    """
+    meta = crudo.get("meta") if isinstance(crudo, dict) else None
+    if not isinstance(meta, list) or len(meta) < 2 or not isinstance(meta[1], dict):
+        raise IpcInvalido("la respuesta no trae los metadatos de la serie")
+    detalle = meta[1]
+    serie = (detalle.get("field") or {}).get("id")
+    if serie != id_serie:
+        raise IpcInvalido(f"los metadatos son de la serie {serie!r}, se pidió {id_serie}")
+    dataset = detalle.get("dataset") or {}
+    publicador = dataset.get("publisher") or {}
+    licencia = dataset.get("license")
+    nombre = publicador.get("name") if isinstance(publicador, dict) else None
+    return {
+        "proveedor": nombre.strip() or None if isinstance(nombre, str) else None,
+        "licencia": licencia.strip() or None if isinstance(licencia, str) else None,
+        "licencia_url": None,
+    }
+
+
+def origen(id_serie: str = ID_NACIONAL_VIVA) -> dict:
+    """Quién publica la serie y bajo qué licencia, para `sello(..., origen=...)`. **Sale a la red.**"""
+    _validar_id(id_serie)
+    crudo = red.pedir(f"{URL}?ids={id_serie}&format=json&limit=1&metadata=full")
+    return parsear_origen(json.loads(crudo.decode("utf-8")), id_serie)
+
+
+def sello(
+    ruta: Path, id_serie: str = ID_NACIONAL_VIVA, *, filas: Optional[int] = None, origen: Optional[dict] = None
+) -> procedencia.Sello:
+    """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
+    _validar_id(id_serie)
+    return procedencia.sello(
+        f"INDEC vía apis.datos.gob.ar, serie {id_serie}",
+        ruta=Path(ruta),
+        url=_url(id_serie),
+        filas=filas,
+        **(origen or {}),
+    )
 
 
 def factor(serie: list[dict], periodo: str, base: str) -> Optional[float]:

@@ -84,3 +84,44 @@ class TestNotaDeOrigen:
         """Un sello armado antes de estos campos (o por otro programa) no los trae."""
         viejo = {"fuente": "BCU", "url": None, "bajado": None, "sha256": None, "bytes": None, "filas": 3}
         assert procedencia.como_linea(viejo) == "BCU · 3 filas"
+
+
+class TestTransformado:
+    """T4 de la nota de origen: la Licencia de Datos Abiertos pide mencionar los cambios. Una cifra
+    calculada lleva el sello de su copia más una `transformacion` que dice qué se hizo."""
+
+    def _sello(self, tmp_path):
+        ruta = tmp_path / "x.csv"
+        ruta.write_bytes(b"a;b\n1;2\n")
+        return procedencia.sello("Fuente X", ruta=ruta, filas=1, licencia="odc-uy")
+
+    def test_el_sello_de_una_copia_no_declara_transformacion(self, tmp_path):
+        assert self._sello(tmp_path)["transformacion"] is None
+        assert procedencia.sello("Fuente X")["transformacion"] is None
+
+    def test_marca_la_transformacion_sin_tocar_el_resto_ni_el_original(self, tmp_path):
+        s = self._sello(tmp_path)
+        t = procedencia.transformado(s, "suma de tres cuentas")
+        assert t["transformacion"] == "suma de tres cuentas"
+        assert {k: v for k, v in t.items() if k != "transformacion"} == {
+            k: v for k, v in s.items() if k != "transformacion"
+        }
+        assert s["transformacion"] is None
+
+    def test_dos_transformaciones_se_encadenan_en_orden(self, tmp_path):
+        t = procedencia.transformado(procedencia.transformado(self._sello(tmp_path), "promedio mensual"), "base 2016")
+        assert t["transformacion"] == "promedio mensual; base 2016"
+
+    @pytest.mark.parametrize("como", ["", "   ", None])
+    def test_una_transformacion_vacia_se_rechaza(self, tmp_path, como):
+        with pytest.raises(ValueError):
+            procedencia.transformado(self._sello(tmp_path), como)
+
+    def test_la_linea_dice_que_la_cifra_fue_transformada(self, tmp_path):
+        linea = procedencia.como_linea(procedencia.transformado(self._sello(tmp_path), "suma de tres cuentas"))
+        assert "transformado: suma de tres cuentas" in linea
+        assert "transformado" not in procedencia.como_linea(self._sello(tmp_path))
+
+    def test_un_sello_viejo_sin_el_campo_sigue_saliendo_en_una_linea(self):
+        viejo = {"fuente": "F", "url": None, "bajado": None, "sha256": None, "bytes": None, "filas": None}
+        assert procedencia.como_linea(viejo) == "F"
