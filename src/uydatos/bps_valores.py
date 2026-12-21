@@ -171,7 +171,12 @@ def leer(ruta: Path, indicador: int, anio: int = 0) -> dict:
 
 
 def descargar(indicador: int, destino: Path, anio: int = 0) -> Path:
-    """Baja el fragmento del indicador a `destino` (tal como llega, gzip incluido). **Sale a la red.**"""
+    """Baja el fragmento del indicador a `destino` (tal como llega, gzip incluido). **Sale a la red.**
+
+    **Términos de BPS** (https://bps.gub.uy/uso_internet): prohíben cualquier mecanismo automático de
+    consulta o extracción de datos. Usarla en un script o en un proceso programado choca con eso; por la
+    misma razón el lector no está en el control semanal (`SIN_VERIFICAR`).
+    """
     if indicador not in INDICADORES:
         raise BpsInvalido(f"indicador {indicador}: se esperaba uno de {sorted(INDICADORES)}")
     cuerpo = red.pedir(
@@ -236,7 +241,8 @@ REGISTRO: registro.Fuente = {
 }
 
 
-def verificar_fuente(d: Path) -> dict:
-    """La historia del salario mínimo (59 vigencias desde 1992); una tabla sin filas no es una fuente sana."""
-    ruta = descargar(21, d / "salario_minimo.html")
-    return {"ruta": ruta, **registro.forma(leer(ruta, 21)["filas"])}
+SIN_VERIFICAR = (
+    "los términos de BPS (https://bps.gub.uy/uso_internet, leídos el 21/12/2026) prohíben cualquier mecanismo "
+    "automático de consulta o extracción de datos, y el control de los lunes es eso: no se corre hasta tener "
+    "autorización de BPS"
+)

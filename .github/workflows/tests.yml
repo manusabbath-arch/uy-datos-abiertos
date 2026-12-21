@@ -49,6 +49,14 @@ jobs:
         if: always()
         continue-on-error: true
         run: uv run --python 3.13 --with-editable . python -m uydatos.fuentes estado >> "$GITHUB_STEP_SUMMARY"
+      - name: Qué licencia cambió
+        # La nota de origen lee proveedor y licencia del catálogo en el momento: si un dataset cambia
+        # de licencia, la cita cambia sola, pero alguien tiene que enterarse. Aviso, no test: sale 0.
+        if: always()
+        continue-on-error: true
+        run: |
+          uv run --python 3.13 --with-editable . python -m uydatos.fuentes licencias \
+            --baseline docs/licencias.json >> "$GITHUB_STEP_SUMMARY"
       - name: El contrato de forma, contra la línea de base
         # continue-on-error: un informe semanal que rompe el trabajo por una fuente caída deja de ser
         # un informe. El resumen dice cuál; la corrida de tests ya dijo si el paquete está roto.
