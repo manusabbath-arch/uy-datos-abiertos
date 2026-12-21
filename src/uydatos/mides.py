@@ -246,6 +246,18 @@ if __name__ == "__main__":
     sys.exit(main())
 
 
+def origen(entrada: str) -> dict:
+    """Quién publica el indicador y bajo qué licencia, para `sello(..., origen=...)`. **Sale a la red.**"""
+    return catalogo.origen(numero_de_indicador(entrada))
+
+
+def sello(
+    ruta: Path, *, url: Optional[str] = None, filas: Optional[int] = None, origen: Optional[dict] = None
+) -> procedencia.Sello:
+    """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
+    return procedencia.sello(f"MIDES {Path(ruta).stem}", ruta=Path(ruta), url=url, filas=filas, **(origen or {}))
+
+
 REGISTRO: registro.Fuente = {
     "lector": "mides",
     "tipo": "catalogo",

@@ -13,6 +13,11 @@
   `origen=`. Sin él, el sello queda igual que antes y no sale a la red por la licencia. Medido el
   18/12/2026: el CKAN de OSE declara `dag-uy`, no `odc-uy`, y
   `intendencia-montevideo-espacios-culturales` no declara licencia.
+- Diez lectores del catálogo nacional que no tenían sello propio (`ancap`, `ancap_ventas`, `compras`,
+  `elecciones`, `inia`, `inumet`, `parlamento`, `sanciones`, `ursea`, `mides`) suman `sello()` y
+  `origen()`. Los que leen varios datasets piden la clave (`ursea.origen("ex_planta")` lee el dataset
+  de ANCAP) y rechazan una clave desconocida antes de salir a la red. `senaclaft_pep` y `rupe`
+  consultan el datastore sin bajar copia: suman solo `origen()`.
 - `verificar`: `opp_fdi` pasa a pendientes con motivo escrito. Medido el 15/12/2026: el tablero del FDI de la
   OPP empezó a responder **403 Forbidden** a los pedidos desde fuera de Uruguay (el 14/12 respondía 200; ver
   PR #75), así que no se puede verificar desde el CI. Queda fuera del control semanal hasta que la OPP vuelva
