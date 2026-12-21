@@ -242,10 +242,25 @@ def descargar(tipo: str, destino: Path, url: Optional[str] = None) -> Path:
     return red.bajar(url or url_vigente(tipo), destino)
 
 
-def sello(ruta: Path, tipo: str, *, url: Optional[str] = None, filas: Optional[int] = None) -> procedencia.Sello:
+def origen(tipo: str) -> dict:
+    """Quién publica el dataset de `tipo` y bajo qué licencia, para `sello(..., origen=...)`. **Sale a la red.**"""
+    from uydatos import catalogo
+
+    if tipo not in _ORIGEN:
+        raise TierraInvalido(f"tipo desconocido {tipo!r}; hay {sorted(_ORIGEN)}")
+    return catalogo.origen(_ORIGEN[tipo][0])
+
+
+def sello(
+    ruta: Path, tipo: str, *, url: Optional[str] = None, filas: Optional[int] = None, origen: Optional[dict] = None
+) -> procedencia.Sello:
     """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
     return procedencia.sello(
-        f"MGAP-DIEA, precio de la tierra: {tipo}", ruta=Path(ruta), url=url or _ORIGEN[tipo][2], filas=filas
+        f"MGAP-DIEA, precio de la tierra: {tipo}",
+        ruta=Path(ruta),
+        url=url or _ORIGEN[tipo][2],
+        filas=filas,
+        **(origen or {}),
     )
 
 

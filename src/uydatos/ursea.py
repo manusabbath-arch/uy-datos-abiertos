@@ -63,7 +63,7 @@ from datetime import date
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import red, registro
+from uydatos import catalogo, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 # clave -> (dataset del catálogo, nombre del archivo CSV dentro del dataset). La URL se resuelve
@@ -367,6 +367,32 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+_FUENTES = {
+    "ppi": "URSEA, paridad de importación",
+    "componentes": "URSEA, componentes del PPI",
+    "ex_planta": "ANCAP, precio ex planta",
+}
+
+
+def _dataset(clave: str) -> str:
+    if clave not in ARCHIVOS:
+        raise UrseaInvalido(f"clave desconocida {clave!r}; hay {sorted(ARCHIVOS)}")
+    return ARCHIVOS[clave][0]
+
+
+def origen(clave: str) -> dict:
+    """Quién publica el dataset de `clave` y bajo qué licencia, para `sello(..., origen=...)`. **Sale a la red.**"""
+    return catalogo.origen(_dataset(clave))
+
+
+def sello(
+    ruta: Path, clave: str, *, url: Optional[str] = None, filas: Optional[int] = None, origen: Optional[dict] = None
+) -> procedencia.Sello:
+    """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
+    _dataset(clave)
+    return procedencia.sello(_FUENTES[clave], ruta=Path(ruta), url=url, filas=filas, **(origen or {}))
 
 
 REGISTRO: registro.Fuente = {

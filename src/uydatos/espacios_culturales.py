@@ -167,7 +167,12 @@ def descargar(destino: Path) -> Path:
     return red.bajar(recurso_vigente()["url"], Path(destino))
 
 
-def sello(ruta: Path, filas: Optional[list[dict]] = None):
+def origen() -> dict:
+    """Quién publica el dataset y bajo qué licencia, para `sello(..., origen=origen())`. **Sale a la red.**"""
+    return catalogo.origen(DATASET)
+
+
+def sello(ruta: Path, filas: Optional[list[dict]] = None, *, origen: Optional[dict] = None):
     """El sello de procedencia: fuente, fecha de la copia, sha256, bytes, filas y la URL vigente."""
     vigente = recurso_vigente()
     return procedencia.sello(
@@ -175,6 +180,7 @@ def sello(ruta: Path, filas: Optional[list[dict]] = None):
         ruta=Path(ruta),
         url=vigente["url"],
         filas=len(filas) if filas is not None else None,
+        **(origen or {}),
     )
 
 

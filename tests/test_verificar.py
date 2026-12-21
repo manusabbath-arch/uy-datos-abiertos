@@ -241,3 +241,12 @@ def test_todo_lector_del_manifiesto_tiene_linea_de_base_o_motivo():
     con_base = {entrada["lector"] for entrada in base["fuentes"]}
     faltan = sorted(set(fuentes.FUENTES) - con_base - set(verificar.PENDIENTES))
     assert not faltan, f"lectores sin línea de base ni motivo en PENDIENTES: {faltan}"
+
+
+@pytest.mark.parametrize("lector", ["bps_valores", "bps_observatorio"])
+def test_bps_queda_fuera_del_control_automatico_por_sus_terminos(lector):
+    """Leído el 2026-12-21 en bps.gub.uy/uso_internet: BPS prohíbe cualquier mecanismo automático de
+    consulta o extracción de datos. El control de los lunes es exactamente eso, así que no lo corre."""
+    assert lector not in verificar.VERIFICAR
+    assert "uso_internet" in verificar.PENDIENTES[lector]
+    assert "automático" in verificar.PENDIENTES[lector]

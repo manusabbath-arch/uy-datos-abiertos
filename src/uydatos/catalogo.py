@@ -263,6 +263,44 @@ def parsear_package_show(crudo: dict) -> list[dict]:
     ]
 
 
+def _texto(donde: dict, campo: str) -> Optional[str]:
+    valor = donde.get(campo)
+    if valor is None:
+        return None
+    if not isinstance(valor, str):
+        raise CatalogoInvalido(f"`{campo}` llegó como {type(valor).__name__}, no como texto")
+    return valor.strip() or None
+
+
+def parsear_origen(crudo: dict) -> dict:
+    """De una respuesta de `package_show`, quién publica el dataset y bajo qué licencia:
+    `proveedor`, `licencia` (el `license_id` de CKAN) y `licencia_url`.
+
+    Devuelve lo que el catálogo declara, sin traducir: `notspecified` y `other` son licencias que el
+    portal admite, y lo que falta queda en `None`. Rechaza `success` falso y un campo que no es texto.
+    """
+    if not crudo.get("success"):
+        raise CatalogoInvalido(f"el catálogo respondió success={crudo.get('success')!r}: {crudo.get('error')}")
+    resultado = crudo.get("result") or {}
+    organizacion = resultado.get("organization") or {}
+    if not isinstance(organizacion, dict):
+        raise CatalogoInvalido(f"`organization` llegó como {type(organizacion).__name__}, no como objeto")
+    return {
+        "proveedor": _texto(organizacion, "title") or _texto(organizacion, "name"),
+        "licencia": _texto(resultado, "license_id"),
+        "licencia_url": _texto(resultado, "license_url"),
+    }
+
+
+def origen(dataset: str, *, base: str = ACCIONES) -> dict:
+    """La nota de origen de un dataset, lista para `procedencia.sello(..., **origen)`. **Sale a la red.**
+
+    La licencia se lee por dataset y no por lector: `ursea` usa un dataset que publica ANCAP.
+    """
+    url = f"{base}package_show?{red.codificar({'id': dataset})}"
+    return parsear_origen(json.loads(red.pedir(url).decode("utf-8")))
+
+
 def recursos(dataset: str, *, base: str = ACCIONES) -> list[dict]:
     """Los recursos vigentes de un dataset. **Sale a la red.**
 
