@@ -40,10 +40,11 @@ import argparse
 import json
 import math
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import red, registro
+from uydatos import procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 _WFS = "service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&srsName=EPSG:4326"
@@ -196,6 +197,58 @@ def mas_cercana(areas: list[dict], lat: float, lon: float) -> tuple[dict, float]
                 if d < mejor_km:
                     mejor, mejor_km = a, d
     return mejor, mejor_km
+
+
+_OWS = "{http://www.opengis.net/ows/1.1}"
+
+
+def _capa(capa: str) -> dict:
+    if capa not in CAPAS:
+        raise LimitesInvalido(f"capa {capa!r}: {', '.join(CAPAS)}")
+    return CAPAS[capa]
+
+
+def _texto_xml(raiz: ET.Element, ruta: str) -> Optional[str]:
+    nodo = raiz.find(ruta)
+    if nodo is None or nodo.text is None:
+        return None
+    return nodo.text.strip() or None
+
+
+def parsear_capacidades(crudo: bytes) -> dict:
+    """De un `GetCapabilities` de WFS 2.0, quién publica el servicio y bajo qué licencia.
+
+    `AccessConstraints` se copia tal cual. `NONE` es «no declara restricciones», no una licencia, y
+    queda en `None`. Si trae `texto: https://...`, la URL va a `licencia_url`. Medido el 2026-12-21:
+    IDEuy declara la Licencia de Datos Abiertos; MIDES, MTOP y Ambiente dicen `NONE`.
+    """
+    try:
+        raiz = ET.fromstring(crudo)
+    except ET.ParseError as e:
+        raise LimitesInvalido(f"capacidades del WFS ilegibles: {e}") from None
+    licencia = _texto_xml(raiz, f".//{_OWS}AccessConstraints")
+    licencia_url = None
+    if licencia is not None and licencia.upper() == "NONE":
+        licencia = None
+    if licencia is not None and ": http" in licencia:
+        licencia, licencia_url = (parte.strip() for parte in licencia.split(": ", 1))
+    return {
+        "proveedor": _texto_xml(raiz, f".//{_OWS}ProviderName"),
+        "licencia": licencia,
+        "licencia_url": licencia_url,
+    }
+
+
+def origen(capa: str) -> dict:
+    """Quién publica el servicio de `capa` y bajo qué licencia, para `sello(..., origen=...)`. **Sale a la red.**"""
+    base = _capa(capa)["url"].split("?")[0]
+    return parsear_capacidades(red.pedir(f"{base}?service=WFS&request=GetCapabilities&version=2.0.0"))
+
+
+def sello(capa: str, ruta: Path, *, filas: Optional[int] = None, origen: Optional[dict] = None) -> procedencia.Sello:
+    """El sello de procedencia de una copia de `capa`: fuente, URL, fecha de la copia, sha256 y filas."""
+    c = _capa(capa)
+    return procedencia.sello(c["fuente"], ruta=Path(ruta), url=c["url"], filas=filas, **(origen or {}))
 
 
 def descargar(capa: str, destino: Path) -> Path:
