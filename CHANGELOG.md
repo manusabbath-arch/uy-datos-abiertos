@@ -25,6 +25,10 @@
   Las demás fuentes no declaran licencia y su sello queda en `None`. BCU, IMPO y BPS publican términos
   restrictivos, y los de BPS prohíben la extracción automática. Detalle en
   `docs/2026-12-21-licencias-medicion.md`.
+- Marca de transformación: el sello suma `transformacion` (`None` en el sello de una copia) y
+  `procedencia.transformado(sello, como)` devuelve un sello nuevo que dice qué se calculó, encadenando
+  si ya había otra. `como_linea` lo muestra como `transformado: ...`. La licencia pide mencionar los
+  cambios. `presupuesto_montevideo.ingresos_gobierno_nacional` es la primera cifra que lo usa.
 - `verificar`: `opp_fdi` pasa a pendientes con motivo escrito. Medido el 15/12/2026: el tablero del FDI de la
   OPP empezó a responder **403 Forbidden** a los pedidos desde fuera de Uruguay (el 14/12 respondía 200; ver
   PR #75), así que no se puede verificar desde el CI. Queda fuera del control semanal hasta que la OPP vuelva

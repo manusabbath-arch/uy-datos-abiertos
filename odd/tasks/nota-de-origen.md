@@ -9,7 +9,7 @@ Rama: `feat/nota-de-origen`. Entrega: un PR por tarea. Tests: `uv run --with ope
 - S2. La licencia se lee de la fuente, por dataset y no por lector (`ursea` usa un dataset que publica ANCAP). `notspecified` se devuelve tal cual.
 - S3. Los lectores que bajan del catálogo nacional pasan esos campos a su `sello()`.
 - S4. Las fuentes que no pasan por el catálogo no heredan `odc-uy`. Las que declaran licencia de forma legible (WFS de IDEuy, CKAN de la IM, API de series de Argentina) se leen en vivo con `origen()`; las demás quedan en `None`. Los CKAN propios de OSE declaran licencia y se leen igual que el catálogo (L5). Medición en `docs/2026-12-21-licencias-medicion.md` (L9).
-- S5. Marca de transformación en el sello cuando la cifra fue calculada. Sin diseñar; fuera de T1 y T2.
+- S5. Marca de transformación en el sello cuando la cifra fue calculada. Diseño (L10): campo `transformacion` en el sello, `None` en el de una copia; `procedencia.transformado(sello, como)` devuelve un sello nuevo con la descripción, encadenada con `; `; una descripción vacía se rechaza; `como_linea` lo muestra.
 
 ## Tasks
 
@@ -18,7 +18,7 @@ Rama: `feat/nota-de-origen`. Entrega: un PR por tarea. Tests: `uv run --with ope
 - [x] T2b (S3) inline — diez lectores de catálogo suman `sello()` y `origen()`; `senaclaft_pep` y `rupe` (datastore, sin copia) solo `origen()`. RED: 37 fallando; GREEN: 2160 pasan, 3 saltados. Commit `1e6f1d9`, rama `feat/nota-de-origen-t2b`, apilada sobre PR #117.
 - [x] T2c (S3) inline — `polen` y `arroyos_montevideo` (entraron desde main después de T2) suman `origen()` y `sello(..., origen=)`. RED: 4 fallando; GREEN: 85 pasan en `test_origen_lectores.py`. Commit `6dcb858`.
 - [x] T3 (S4) inline, con tres investigaciones delegadas — 29 lectores `url`, unos 20 publicadores medidos. `limites`, `indec` y `presupuesto_montevideo` suman `origen()` y `sello()`. RED: 16 fallando; GREEN: 2182 pasan, 3 saltados. Commit `13c1a21`, rama `feat/nota-de-origen-t3`.
-- [ ] T4 (S5) — diseñar la marca de transformación.
+- [x] T4 (S5) inline — `procedencia.transformado()` y el campo `transformacion`; `presupuesto_montevideo.ingresos_gobierno_nacional` lo usa. RED: 8 fallando; GREEN: 2190 pasan, 3 saltados. Commit `62ad581`, rama `feat/nota-de-origen-t4`.
 
 ## Log
 
@@ -31,3 +31,4 @@ Rama: `feat/nota-de-origen`. Entrega: un PR por tarea. Tests: `uv run --with ope
 - L7 (2026-12-21, usuario): «Sí, rama apilada». Decisión: los lectores que solo consultan el datastore no bajan archivo, así que no reciben sello de archivo; citan su origen con `origen()`. Los sellos nuevos no llevan `url` por defecto: la URL se resuelve al bajar y quien llama la pasa.
 - L8 (2026-12-21, usuario): «Seguí con T3». Encontrado al listar: `polen` y `arroyos_montevideo` leen el catálogo y no tenían `origen()`; se cierran como T2c en la misma rama.
 - L9 (2026-12-21): medido. Solo tres fuentes fuera del catálogo declaran licencia de forma legible: IDEuy (`AccessConstraints` con la Licencia de Datos Abiertos y su PDF), CKAN de la IM (`dag-uy`, sin URL) y la API de series de Argentina (`Creative Commons Attribution 4.0`, solo con `metadata=full`). Las plantillas de términos de `gub.uy` dicen «de carácter público» y no nombran licencia: quedan en `None`. BCU, IMPO y BPS publican términos restrictivos; BPS prohíbe la extracción automática, y `bps_valores` y `bps_observatorio` la hacen. Parlamento (403) e IBGE (Cloudflare) no se pudieron leer.
+- L10 (2026-12-21, usuario): «podes avanzar con t4?». Relevado: la licencia exige mencionar los cambios. Hoy solo `presupuesto_montevideo.ingresos_gobierno_nacional` devuelve una cifra calculada junto a un sello (`hojas` y `mides` sellan copias). Las demás funciones que calculan (`serie_mensual`, `normales`, `factor`) devuelven listas sin sello; quien cite esas cifras marca la transformación con `transformado()`. Decisión: un helper que copia el sello y no un parámetro de `sello()`, porque la transformación se aplica después de leer la copia.
