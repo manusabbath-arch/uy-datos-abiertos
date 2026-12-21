@@ -50,6 +50,7 @@ No son licencias y no van al campo `licencia`, pero hay que tenerlos presentes:
 - **IMPO** (https://www.impo.com.uy/politica-de-privacidad-y-seguridad/): «Todos los derechos reservados».
   Prohíbe la copia, la reproducción y la cesión a terceros.
 - **BPS** (https://bps.gub.uy/uso_internet): prohíbe cualquier mecanismo automático de consulta o extracción
-  de datos. `bps_valores` y `bps_observatorio` leen de ahí, y el CI los consulta solo todos los lunes. Leído en
+  de datos. `bps_valores` y `bps_observatorio` leen de ahí. Desde el 2026-12-21 están fuera del control de los
+  lunes (`SIN_VERIFICAR`) y su `descargar()` advierte la restricción. Leído en
   el navegador el 2026-12-21. Los datasets de BPS en el catálogo (`odc-uy`) son de jubilaciones y pensiones y
   no se actualizan desde 2019.

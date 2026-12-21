@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+- `bps_valores` y `bps_observatorio` salen del control semanal (`SIN_VERIFICAR`). Leído el 21/12/2026: los
+  términos de BPS (https://bps.gub.uy/uso_internet) prohíben cualquier mecanismo automático de consulta o
+  extracción de datos, y el control de los lunes es eso. Los lectores siguen andando, y su `descargar()` lo
+  advierte. Vuelven al control si BPS lo autoriza.
 - `python -m uydatos origen <lector> [argumentos]` imprime la nota de origen de un lector (proveedor,
   licencia y su URL), leída de la fuente en el momento. Sin argumentos lista los lectores que la leen (30 hoy);
   si la fuente no declara licencia, lo dice. Hasta ahora ninguna orden mostraba la licencia.
