@@ -25,8 +25,8 @@ jobs:
           - os: windows-latest
             python: "3.13"
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.2.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
       - name: Lint
         run: uvx ruff check src tests demos && uvx ruff format --check src tests demos
       - name: Tests sin red
@@ -36,8 +36,8 @@ jobs:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.2.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
       - name: Tests contra las fuentes reales
         run: uv run --python 3.13 --with openpyxl --with xlrd --with-editable ".[test]" pytest -q -m red
       - name: Qué fuente se movió
@@ -72,7 +72,7 @@ jobs:
             --baseline docs/fuentes.json --falla-si-cambio | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Guardar el informe
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: contrato-de-fuentes-${{ github.run_id }}
           path: informes/*.json

@@ -9,6 +9,14 @@
   términos de BPS (https://bps.gub.uy/uso_internet) prohíben cualquier mecanismo automático de consulta o
   extracción de datos, y el control de los lunes es eso. Los lectores siguen andando, y su `descargar()` lo
   advierte. Vuelven al control si BPS lo autoriza.
+
+## 0.22.16 — 2026-12-21
+
+- Publicación: `publicar.yml` construye y publica en dos jobs (el permiso `id-token: write` queda solo
+  en el que publica, que no corre código del repo), en el entorno `pypi`, con atestaciones PEP 740 y
+  las acciones fijadas por SHA; Dependabot propone los SHA nuevos. La licencia pasa a expresión SPDX
+  (`license = "MIT"`, PEP 639). El sdist lleva una lista cerrada de archivos: medido el 18/12/2026,
+  empaquetaba todo lo que `.gitignore` no nombra, incluso carpetas sin trackear. Suma `SECURITY.md`.
 - `python -m uydatos origen <lector> [argumentos]` imprime la nota de origen de un lector (proveedor,
   licencia y su URL), leída de la fuente en el momento. Sin argumentos lista los lectores que la leen (30 hoy);
   si la fuente no declara licencia, lo dice. Hasta ahora ninguna orden mostraba la licencia.
