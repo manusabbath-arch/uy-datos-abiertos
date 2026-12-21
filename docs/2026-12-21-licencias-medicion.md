@@ -27,8 +27,19 @@ Quedan en `None`. Para cada fuente se indica qué declara, si declara algo.
 - **INUMET:** su página de políticas solo habla de las marcas.
 - **INAC, INALE, OBH de DINAGUA, API de direcciones de IDEuy, INA (Argentina):** no se encontró ningún texto de términos.
 - **Salto Grande:** solo tiene «© 2013 Comisión Técnica Mixta de Salto Grande».
-- **IBGE:** la página de términos está detrás de Cloudflare y no se pudo leer. Hay que verificarla a mano.
-- **Parlamento:** respondió 403 a la lectura automática. No se pudo verificar.
+- **IBGE:** la URL de términos que dio la primera búsqueda devuelve 404, y la página de datos abiertos
+  (`ibge.gov.br/acesso-informacao/dados-abertos.html`, leída en el navegador) no nombra ninguna licencia.
+
+## Parlamento: dos regímenes
+
+Leído en el navegador el 2026-12-21 (la lectura automática devolvía 403).
+
+- **Los endpoints de datos abiertos** (comisiones y actividad, en JSON y CSV) están en el catálogo con
+  `odc-uy`, un dataset por cámara. `parlamento_comisiones.origen("comisiones" | "citaciones", camara)`
+  lee esa licencia.
+- **El resto del sitio** (https://parlamento.gub.uy/condiciones) reserva todos los derechos. Permite el uso
+  personal, informativo y no comercial, y prohíbe copiar, redistribuir y crear obras derivadas. Esto alcanza
+  a la ficha de la comisión, la citación, los asuntos y las actas, que el lector toma del HTML.
 
 ## Términos que restringen el uso
 
@@ -39,4 +50,6 @@ No son licencias y no van al campo `licencia`, pero hay que tenerlos presentes:
 - **IMPO** (https://www.impo.com.uy/politica-de-privacidad-y-seguridad/): «Todos los derechos reservados».
   Prohíbe la copia, la reproducción y la cesión a terceros.
 - **BPS** (https://bps.gub.uy/uso_internet): prohíbe cualquier mecanismo automático de consulta o extracción
-  de datos. `bps_valores` y `bps_observatorio` leen de ahí.
+  de datos. `bps_valores` y `bps_observatorio` leen de ahí, y el CI los consulta solo todos los lunes. Leído en
+  el navegador el 2026-12-21. Los datasets de BPS en el catálogo (`odc-uy`) son de jubilaciones y pensiones y
+  no se actualizan desde 2019.

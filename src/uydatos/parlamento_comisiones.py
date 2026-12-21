@@ -42,7 +42,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Iterator, Optional, Sequence
 
-from uydatos import red, registro
+from uydatos import catalogo, red, registro
 from uydatos.errores import DatosInvalidos
 
 BASE = "https://parlamento.gub.uy"
@@ -161,6 +161,30 @@ def _camara(camara: str) -> tuple[str, str]:
     if camara not in CAMARAS:
         raise ComisionInvalida(f"cámara {camara!r}: se espera senado o diputados")
     return CAMARAS[camara]
+
+
+# Lo que el catálogo nacional publica con `odc-uy`: los mismos endpoints de datos abiertos, un dataset
+# por cámara (medido el 2026-12-21). La ficha, la citación, los asuntos y las actas se leen del sitio y
+# no tienen dataset: rige el aviso de parlamento.gub.uy/condiciones, que reserva todos los derechos.
+_DATASETS = {
+    "comisiones": {
+        "senado": "parlamento-del-uruguay-comisiones-de-la-camara-de-senadores",
+        "diputados": "parlamento-del-uruguay-comisiones-de-la-camara-de-representantes",
+    },
+    "citaciones": {
+        "senado": "parlamento-del-uruguay-actividades-del-senado",
+        "diputados": "parlamento-del-uruguay-actividades-de-la-camara-de-representantes",
+    },
+}
+
+
+def origen(que: str, camara: str) -> dict:
+    """Quién publica `comisiones` o `citaciones` de una cámara y bajo qué licencia, leído del catálogo.
+    **Sale a la red.** Lo demás no está en el catálogo y se rechaza: no se le presta otra licencia."""
+    if que not in _DATASETS:
+        raise ComisionInvalida(f"{que!r} no está en el catálogo: se lee del sitio, bajo el aviso de {BASE}/condiciones")
+    _camara(camara)
+    return catalogo.origen(_DATASETS[que][camara])
 
 
 def url_comisiones(camara: str) -> str:
