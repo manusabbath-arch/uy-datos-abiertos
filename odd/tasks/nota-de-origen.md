@@ -15,7 +15,7 @@ Rama: `feat/nota-de-origen`. Entrega: un PR por tarea. Tests: `uv run --with ope
 
 - [x] T1 (S1, S2) inline — `procedencia.sello` y `catalogo.origen`. RED: 10 tests fallando; GREEN: 1942 pasan. Test `red` contra el catálogo real pasa. Commit `7bd817e`, PR #117.
 - [x] T2 (S3) inline — trece lectores con `sello()` y CKAN suman `origen()` y `sello(..., origen=)`. RED: 28 fallando; GREEN: 1984 pasan. Commit `911e638`, PR #117.
-- [x] T2b (S3) inline — diez lectores de catálogo suman `sello()` y `origen()`; `senaclaft_pep` y `rupe` (datastore, sin copia) solo `origen()`. RED: 37 fallando; GREEN: 2160 pasan, 3 saltados. Rama `feat/nota-de-origen-t2b`, apilada sobre PR #117.
+- [x] T2b (S3) inline — diez lectores de catálogo suman `sello()` y `origen()`; `senaclaft_pep` y `rupe` (datastore, sin copia) solo `origen()`. RED: 37 fallando; GREEN: 2160 pasan, 3 saltados. Commit `1e6f1d9`, rama `feat/nota-de-origen-t2b`, apilada sobre PR #117.
 - [ ] T3 (S4) — medir términos de uso de las fuentes fuera del catálogo.
 - [ ] T4 (S5) — diseñar la marca de transformación.
 
