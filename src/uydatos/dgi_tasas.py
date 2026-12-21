@@ -46,7 +46,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import red
+from uydatos import red, registro
 from uydatos.errores import DatosInvalidos
 
 URL = "https://www.gub.uy/direccion-general-impositiva/datos-y-estadisticas/datos"
@@ -177,3 +177,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "dgi_tasas",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-12-13",
+    "trampa": (
+        "La tabla HTML trae el año en curso completo (diciembre incluido por adelantado), el período sale "
+        "de la vigencia «01 al 31.01.2026» y el valor es un porcentaje mensual con coma; la historia solo "
+        "está en los .ods y no se lee."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """Los meses de la tasa de mora del año en curso: 12 el 13/12/2026; cero no es una fuente sana."""
+    ruta = descargar(d / "mora.html", "mora")
+    return {"ruta": ruta, **registro.forma(leer(ruta, "mora"))}

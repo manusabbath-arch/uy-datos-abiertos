@@ -44,7 +44,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import hojas, procedencia, red
+from uydatos import hojas, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 URL = (
@@ -368,3 +368,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "ine_ech",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-12-13",
+    "trampa": (
+        "La hoja declara 16.384 columnas y leerla sin tope pide 1,8 GB; las tres frecuencias están apiladas "
+        "y el trimestre no se recalcula con los meses redondeados; las notas numeran 22 revisiones."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """Las quince series de ECH0013 (cinco áreas por tres frecuencias); una serie vacía rechaza el archivo."""
+    ruta = descargar(d / "ech0013.xlsx")
+    datos = leer(ruta)
+    return {"ruta": ruta, **registro.forma(datos["series"])}

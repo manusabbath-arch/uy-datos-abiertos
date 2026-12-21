@@ -64,7 +64,7 @@ from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from typing import Any, Optional, Sequence
 
-from uydatos import procedencia, red
+from uydatos import procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 from uydatos.salto_grande import distancia_km
 
@@ -547,3 +547,29 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "dinagua",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-12-09",
+    "trampa": (
+        "Cada estación llega partida en trozos de un día que se repiten (3 de 803 lecturas con valor "
+        "distinto), el -999.0 es sin dato, y la altura no es comparable entre estaciones: el cero cambia."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """Las estaciones de nivel: una respuesta sin ninguna no es una fuente sana, y se mide sobre lo fusionado.
+
+    Cuenta estaciones y no series: 662 series de nivel son 106 estaciones, y si el lector dejara de fusionar el
+    número se multiplicaría por seis sin que ningún campo cambiara de nombre."""
+    ruta = descargar_datos(d / "datos.json")
+    datos = leer_datos(ruta)
+    return {
+        "ruta": ruta,
+        **registro.forma([{"nombre": e["nombre"], "proveedor": e["proveedor"]} for e in datos["nivel"]]),
+    }

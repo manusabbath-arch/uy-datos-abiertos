@@ -51,6 +51,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Optional, Sequence
 
+from uydatos import registro
 from uydatos.errores import DatosInvalidos
 
 # Nombre corto -> (dataset del catálogo, columnas de valor medidas en el encabezado, si es horaria)
@@ -417,3 +418,21 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "inumet",
+    "tipo": "catalogo",
+    "datasets": tuple(v[0] for v in DATASETS.values()),
+    "recurso": None,
+    "medido": "2026-10-17",
+    "trampa": (
+        "La columna estacion_id trae el nombre y puede traer el texto de un error del servidor; "
+        "la hora es UTC, no local."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    ruta = descargar("temperatura", d / "csv")
+    return {"ruta": ruta, **registro.forma(leer_archivo(ruta, DATASETS["temperatura"][1]))}

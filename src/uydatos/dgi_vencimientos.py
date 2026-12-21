@@ -45,7 +45,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Optional, Sequence
 
-from uydatos import procedencia, red
+from uydatos import procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 URL = (
@@ -331,3 +331,27 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "dgi_vencimientos",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-12-09",
+    "trampa": (
+        "Las celdas dicen «22» y el mes está en la columna; el `data-title` de CEDE y NO CEDE está corrido una "
+        "columna; el asterisco es una prórroga con su resolución y se reinicia en cada ordinal; la página no "
+        "trae fecha de actualización."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """Los ordinales del calendario: 28 en 2026; una página sin ninguno no es el calendario."""
+    ruta = descargar(d / "vencimientos.html")
+    datos = leer(ruta)
+    return {
+        "ruta": ruta,
+        **registro.forma([{"ordinal": s["ordinal"], "titulo": s["titulo"]} for s in datos["secciones"]]),
+    }

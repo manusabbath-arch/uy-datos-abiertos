@@ -36,6 +36,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Optional, Sequence
 
+from uydatos import registro
 from uydatos.errores import DatosInvalidos
 
 DATASET = "inia-precipitacion-temps-extremas-sg"
@@ -276,3 +277,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "inia",
+    "tipo": "catalogo",
+    "datasets": (DATASET,),
+    "recurso": None,
+    "medido": "2026-10-17",
+    "trampa": "El día va de 9:00 a 9:00; un vacío es nulo, no cero.",
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """57 CSV, uno por año: el sello es del conjunto (ver `_sha`)."""
+    descargar(d)
+    return {"ruta": d, **registro.forma(leer_serie(d))}

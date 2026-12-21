@@ -44,7 +44,7 @@ import sys
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import procedencia, red
+from uydatos import procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 DATASETS = {
@@ -247,3 +247,25 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "inia_grilla",
+    "tipo": "catalogo",
+    "datasets": tuple(DATASETS.values()),
+    "recurso": {d: nombre_de_archivo(v, 2025) for v, d in DATASETS.items()},
+    "medido": "2026-12-09",
+    "trampa": (
+        "El recurso «ANR 2022» baja el archivo de PAD, el IBH de 2003 viene vacío, el formato (id, coordenadas) "
+        "cambia entre años y las columnas no están en orden; son salidas de un modelo para una pastura, no "
+        "mediciones, y la fuente no declara umbrales de sequía."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """Las celdas del IBH del último año cerrado: la grilla entera (179), no un archivo vacío."""
+    anio = 2025
+    ruta = descargar("ibh", anio, d / f"ibh_{anio}.csv")
+    celdas = leer(ruta, "ibh", anio)["celdas"]
+    return {"ruta": ruta, **registro.forma([{"lon": c["lon"], "lat": c["lat"]} for c in celdas])}
