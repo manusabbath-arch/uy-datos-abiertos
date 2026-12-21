@@ -7,6 +7,17 @@
   las acciones fijadas por SHA; Dependabot propone los SHA nuevos. La licencia pasa a expresión SPDX
   (`license = "MIT"`, PEP 639). El sdist lleva una lista cerrada de archivos: medido el 18/12/2026,
   empaquetaba todo lo que `.gitignore` no nombra, incluso carpetas sin trackear. Suma `SECURITY.md`.
+- Nota de origen: el sello de `procedencia` suma `proveedor`, `licencia` y `licencia_url`, que es lo
+  que la Licencia de Datos Abiertos de Uruguay pide citar junto al conjunto. `catalogo.origen(dataset)`
+  los lee de `package_show`, por dataset y sin traducir (`notspecified` se devuelve tal cual; lo que
+  falta queda en `None`). Medido el 18/12/2026: los 30 datasets que usan los lectores declaran
+  `odc-uy`.
+- Trece lectores que bajan de un CKAN (`ose`, `ose_reservas`, `ose_consumo`, `espacios_culturales`,
+  `efluentes_im`, `lluvia_montevideo`, `playas_montevideo`, `residuos_playas_im`, `aliviaderos`,
+  `limnigrafos`, `tanques_im`, `diea_tierra`, `inia_grilla`) suman `origen()` y su `sello()` acepta
+  `origen=`. Sin él, el sello queda igual que antes y no sale a la red por la licencia. Medido el
+  18/12/2026: el CKAN de OSE declara `dag-uy`, no `odc-uy`, y
+  `intendencia-montevideo-espacios-culturales` no declara licencia.
 - `verificar`: `opp_fdi` pasa a pendientes con motivo escrito. Medido el 15/12/2026: el tablero del FDI de la
   OPP empezó a responder **403 Forbidden** a los pedidos desde fuera de Uruguay (el 14/12 respondía 200; ver
   PR #75), así que no se puede verificar desde el CI. Queda fuera del control semanal hasta que la OPP vuelva

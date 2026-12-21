@@ -378,7 +378,14 @@ def resumen(serie: Any) -> dict:
     }
 
 
-def sello(area: str, ruta: Path, filas: Any = None, *, url: Optional[str] = None) -> procedencia.Sello:
+def origen() -> dict:
+    """Quién publica el dataset y bajo qué licencia, para `sello(..., origen=origen())`. **Sale a la red.**"""
+    return catalogo.origen(DATASET, base=ACCIONES)
+
+
+def sello(
+    area: str, ruta: Path, filas: Any = None, *, url: Optional[str] = None, origen: Optional[dict] = None
+) -> procedencia.Sello:
     """El sello de procedencia de una copia: fuente, URL, fecha, sha256, bytes y filas.
 
     `area` es `datos` o `metadatos`. Con `url` no sale a la red; sin `url` resuelve la vigente por el
@@ -395,6 +402,7 @@ def sello(area: str, ruta: Path, filas: Any = None, *, url: Optional[str] = None
         ruta=Path(ruta),
         url=url,
         filas=filas,
+        **(origen or {}),
     )
 
 

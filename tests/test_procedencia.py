@@ -46,3 +46,41 @@ class TestSello:
         ruta.write_bytes(b"1")
         linea = procedencia.como_linea(procedencia.sello("BCU", ruta=ruta, filas=332070))
         assert "BCU" in linea and "332.070 filas" in linea and "sha256:" in linea
+
+
+class TestNotaDeOrigen:
+    """La Licencia de Datos Abiertos de Uruguay pide citar al proveedor, la licencia y el conjunto."""
+
+    def test_el_sello_lleva_proveedor_y_licencia(self, tmp_path):
+        ruta = tmp_path / "x.csv"
+        ruta.write_bytes(b"1")
+        s = procedencia.sello(
+            "ANCAP, ventas de combustibles",
+            ruta=ruta,
+            proveedor="ANCAP",
+            licencia="odc-uy",
+            licencia_url="https://www.gub.uy/licencia.pdf",
+        )
+        assert s["proveedor"] == "ANCAP"
+        assert s["licencia"] == "odc-uy"
+        assert s["licencia_url"] == "https://www.gub.uy/licencia.pdf"
+
+    def test_sin_medir_quedan_en_none_con_y_sin_archivo(self, tmp_path):
+        """Una licencia que nadie leyó de la fuente no se supone: queda sin dato."""
+        ruta = tmp_path / "x.csv"
+        ruta.write_bytes(b"1")
+        for s in (procedencia.sello("BCU", ruta=ruta), procedencia.sello("BCU")):
+            assert s["proveedor"] is None and s["licencia"] is None and s["licencia_url"] is None
+
+    def test_la_linea_nombra_proveedor_y_licencia(self):
+        s = procedencia.sello("ventas de combustibles", proveedor="ANCAP", licencia="odc-uy")
+        linea = procedencia.como_linea(s)
+        assert "ANCAP" in linea and "licencia odc-uy" in linea
+
+    def test_la_linea_no_inventa_licencia(self):
+        assert "licencia" not in procedencia.como_linea(procedencia.sello("BCU"))
+
+    def test_la_linea_de_un_sello_viejo_sigue_saliendo(self):
+        """Un sello armado antes de estos campos (o por otro programa) no los trae."""
+        viejo = {"fuente": "BCU", "url": None, "bajado": None, "sha256": None, "bytes": None, "filas": 3}
+        assert procedencia.como_linea(viejo) == "BCU · 3 filas"

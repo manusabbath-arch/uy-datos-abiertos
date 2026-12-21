@@ -428,8 +428,19 @@ def cambio_reciente(spec: Especificacion, filas: Any, horas: float = 3.0) -> dic
     return salida
 
 
+def origen(spec: Especificacion) -> dict:
+    """Quién publica el dataset y bajo qué licencia, para `sello(..., origen=origen())`. **Sale a la red.**"""
+    return catalogo.origen(spec.dataset, base=ACCIONES)
+
+
 def sello(
-    spec: Especificacion, rol: str, ruta: Path, filas: Any = None, *, url: Optional[str] = None
+    spec: Especificacion,
+    rol: str,
+    ruta: Path,
+    filas: Any = None,
+    *,
+    url: Optional[str] = None,
+    origen: Optional[dict] = None,
 ) -> procedencia.Sello:
     """El sello de procedencia de una copia (`ultimas_24h` o `periodo`)."""
     if rol not in ("ultimas_24h", "periodo"):
@@ -439,4 +450,4 @@ def sello(
         url = v["ultimas_24h"]["url"] if rol == "ultimas_24h" else v["periodos"][-1]["url"]
     if filas is not None and not isinstance(filas, int):
         filas = len(filas)
-    return procedencia.sello(f"{spec.titulo} ({rol})", ruta=Path(ruta), url=url, filas=filas)
+    return procedencia.sello(f"{spec.titulo} ({rol})", ruta=Path(ruta), url=url, filas=filas, **(origen or {}))
