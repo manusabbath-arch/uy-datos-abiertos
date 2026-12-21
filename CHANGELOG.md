@@ -2,6 +2,8 @@
 
 ## Sin publicar
 
+## 0.22.16 — 2026-12-21
+
 - Publicación: `publicar.yml` construye y publica en dos jobs (el permiso `id-token: write` queda solo
   en el que publica, que no corre código del repo), en el entorno `pypi`, con atestaciones PEP 740 y
   las acciones fijadas por SHA; Dependabot propone los SHA nuevos. La licencia pasa a expresión SPDX
