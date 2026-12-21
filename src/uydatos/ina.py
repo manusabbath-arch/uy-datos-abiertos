@@ -68,7 +68,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import procedencia, red
+from uydatos import procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 BASE = "https://alerta.ina.gob.ar/a5/obs/puntual"
@@ -440,3 +440,31 @@ def _completar_metadata(m: dict) -> str:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "ina",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-10-27",
+    "trampa": (
+        "El id es de serie, no de estación: la estación 283 «CONCORDIA (DNCPVN-61…)» es de Brasil, "
+        "el API responde 200 con cuerpo vacío a series y rangos sin datos, no declara la unidad, "
+        "el caudal de Concordia (928) trae 3,5 meses de atraso y la cadena de cache sirve "
+        "versiones viejas a la primera consulta del día."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """Los 30 días que terminan 3 días atrás, de la altura de Concordia (serie 79).
+
+    El dato del día entra en la tarde (medido el 2026-10-27: 12:43 a 18:01 UY), así que una
+    ventana que lo incluya dependería de la hora del runner y sería un rojo del calendario, no
+    de la fuente. El caudal de Concordia (928) está atrasado 3,5 meses: no entra al adaptador.
+    El archivo se guarda: el sello tiene que ser de lo que se bajó, no del directorio vacío."""
+    hoy = date.today()
+    desde, hasta = hoy - timedelta(days=33), hoy - timedelta(days=3)
+    ruta = red.bajar(url_observaciones(79, desde, hasta), d / "serie_79.csv")
+    return {"ruta": ruta, **registro.forma(observaciones(79, desde, hasta, crudo=ruta))}

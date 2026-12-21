@@ -46,7 +46,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import red
+from uydatos import red, registro
 from uydatos.errores import DatosInvalidos
 
 URL = "https://cotizaciones.bcu.gub.uy/wscotizaciones/servlet/awsbcucotizaciones"
@@ -253,3 +253,21 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "bcu",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-10-17",
+    "trampa": "Una respuesta de error se guarda igual y parece un mes sin cotización.",
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """Un mes cerrado: el corriente puede no tener datos todavía y el rojo sería del calendario."""
+    ayer = date.today().replace(day=1) - timedelta(days=1)
+    mes = f"{ayer.year}-{ayer.month:02d}"
+    descargar(9800, mes, mes, d)  # 9800 = Unidad Indexada
+    return {"ruta": d, **registro.serie(leer_serie(d, 9800))}

@@ -12,7 +12,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**46 readers** · [Modules](#modules) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**60 readers** · [Modules](#modules) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 [Español](README.md) · **English**
 
@@ -77,6 +77,19 @@ traps of its source, documents them and raises an exception with the reason.
 | `uydatos.observatorio` | MIDES, Social Observatory on gub.uy | The 1,264 live social indicators (poverty, employment, education, housing...), with their sheet: unit, source and calculation | **The catalogue's copy stayed in 2019**; the live page reaches 2024. Two number formats (older pages use a decimal dot and are rejected), `-` and `.` mean "no data", "Total" rows are mixed in and department maps show a single year. |
 | `uydatos.mides` | MIDES, open data catalogue | The 1,869 indicators of the organisation, all with the same shape: free dimension and `year, value` at the end | The CSV comes in **cp1252**, not UTF-8: reading it wrong turns `ñ` into garbage and does not fail. |
 | `uydatos.hojas` | The file you give it (optional: `openpyxl` and `xlrd`) | The rows of an XLSX or XLS spreadsheet, with values already typed | The `formato` the catalogue declares lies: **23 of 24** "XLS" resources are XLSX. The engine comes from the file signature, not from the metadata. |
+| `uydatos.aliviaderos` | Montevideo city council | Level sensors at the Punta Carretas storm overflows, Montevideo | They are not overflows but three level sensors; the tide stopped reporting in 2026, some instants have two different values, and the 24 h view URL is misspelled in the catalogue (it returns JSON). |
+| `uydatos.arce_adjudicaciones` | ARCE, RSS feed and detail page | Government procurement awards for the current year | The RSS cuts off at 1,000 publications without warning (without filtering by office it's four days); the amount can be a rate (1.00 HOUR) rather than the contract; a foreign supplier has no RUT. |
+| `uydatos.arroyos_montevideo` | Montevideo city council, monitoring | Water quality in Montevideo's streams | The source does not declare units, carries 32 of the 65 points of the sheet, `nombre_arroyo` is the name of the basin's watercourse, ISCA is missing in 380 of 1,146 rows, and its last datum is from July 2026. |
+| `uydatos.efluentes_im` | Montevideo city council, SECCA | Monitoring of industrial effluents in Montevideo | A number is sometimes the detection limit and a 0 in a metal means «not detectable» (the metadata says so), the schema changed 12 times, and there are files in cp1252, in UTF-8 and with broken text at the source. |
+| `uydatos.limnigrafos` | Montevideo city council | Water level at two stations, measured by limnigraphs | Each station's zero is a floor (the one at Ejido y La Paz changed in 2025), there are whole years with a flat line and gaps of weeks; the unit is not declared. |
+| `uydatos.lluvia_montevideo` | Montevideo city council, Montevideo Meteorological Network | Rain gauge network of the Montevideo city council | The value is a daily accumulation that resets at 00:00 (do not add it up), the unit is not declared, and the years 2019 to 2023 are .rar. |
+| `uydatos.opp_fdi` | OPP, FDI execution dashboard | Project portfolio of the Interior Development Fund (FDI) by department | A department or year with no data returns a valid page with everything at 0; a month not yet finished comes as 0 rather than empty; OPP funding is not the cost of the work. |
+| `uydatos.ose_consumo` | OSE | Water and sewerage consumption and connections by department and tariff | Seven negative consumptions and two zeros; connections come with a fifth tariff «Otros»; sanitation does not publish Montevideo; month × department × tariff combinations are missing, and «fecha_foto» is the extraction day, not the month. |
+| `uydatos.ose_reservas` | OSE | Daily water reserves of the Metropolitan System (Paso Severino and Canelón Grande) | `-1` is no data (neither zero nor a number), Canelón Grande and the metropolitan total do not exist before 2022, and the data file name changed between 15 and 17/12. |
+| `uydatos.playas_montevideo` | Montevideo city council, SECCA | Water monitoring at Montevideo's beaches | Pocitos has two points, an empty cell is not measured, cyanobacteria is text, and enterococci are not useful for control: the source does not publish each beach's authorisation. |
+| `uydatos.polen` | Montevideo city council and Facultad de Ciencias, Udelar | Pollen and fungal spores in Montevideo's air | An empty cell is not zero, each date covers a 24 to 144 h window with gaps of months, the `otras` column changes meaning, and the row's level is not always the maximum of its groups. |
+| `uydatos.residuos_playas_im` | Montevideo city council | Waste removed from Montevideo's beaches, in kg per month | Three repeated (month, beach) pairs that must not be added (one copies the previous month), kg estimated from bags, and 8 of 25 names that do not match the water monitoring. |
+| `uydatos.tanques_im` | Montevideo city council | Level of the tanks in Montevideo's sanitation network | A 0 is not an empty tank (Viera records 0 in all its readings), the unit is not declared, and the semester weighs 47 MB: it is read in streaming. |
 
 ## Install
 

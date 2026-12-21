@@ -55,7 +55,7 @@ import unicodedata
 from pathlib import Path
 from typing import Any, Callable, Optional, Sequence
 
-from uydatos import limites, red
+from uydatos import limites, red, registro
 from uydatos.errores import DatosInvalidos
 
 _WFS = "service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&srsName=EPSG:4326"
@@ -353,3 +353,22 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "capas",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-12-13",
+    "trampa": (
+        "La capa «balnearios» son 1.110 planos de fraccionamiento de 206 balnearios, con nombres de propietarios "
+        "que no se piden. Los asentamientos son de 2014 y traen los departamentos mal codificados."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """Una sola de las once, la más liviana: las demás las miden los tests `red` de `test_capas.py`."""
+    ruta = descargar("playas", d / "playas.json")
+    return {"ruta": ruta, **registro.forma(leer("playas", ruta))}

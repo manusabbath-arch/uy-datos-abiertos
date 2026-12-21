@@ -29,7 +29,7 @@ import sys
 from pathlib import Path
 from typing import Any, Optional, Sequence, Union
 
-from uydatos import red
+from uydatos import red, registro
 from uydatos.errores import DatosInvalidos
 
 ID_NACIONAL_VIVA = "148.3_INIVELNAL_DICI_M_26"
@@ -150,3 +150,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "indec",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-10-17",
+    "trampa": "La API sigue sirviendo las bases 2003 y 2008, discontinuadas.",
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    ruta = descargar(d / "ipc.json")
+    return {"ruta": ruta, **registro.forma(leer(ruta))}

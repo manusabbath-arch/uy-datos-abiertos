@@ -52,12 +52,12 @@ import html
 import re
 import sys
 import xml.etree.ElementTree as ET
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Optional, Sequence
 from urllib.parse import quote
 
-from uydatos import __version__, red
+from uydatos import __version__, red, registro
 from uydatos.errores import DatosInvalidos
 
 BASE = "https://www.comprasestatales.gub.uy/consultas"
@@ -365,3 +365,24 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "arce_adjudicaciones",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-12-14",
+    "trampa": (
+        "El RSS corta en 1.000 publicaciones sin avisar (sin inciso son cuatro días); el monto puede ser una "
+        "tarifa (1,00 HORA) y no el contrato; un proveedor extranjero no trae RUT."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    # Noventa días de un inciso chico (Maldonado): el RSS general corta en 1.000, que son cuatro días, y solo el
+    # mes en curso puede venir vacío el día 1 sin que la fuente falle.
+    hoy = date.today()
+    ruta = descargar(d / "adjudicaciones.xml", 88, hoy - timedelta(days=90), hoy)
+    return {"ruta": ruta, **registro.forma(leer(ruta))}
