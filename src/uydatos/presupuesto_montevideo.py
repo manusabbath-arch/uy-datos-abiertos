@@ -146,7 +146,12 @@ def ingresos_gobierno_nacional(ruta: Path) -> dict:
         "cuentas": sorted(por_cuenta),
         "conciliado_con_rendicion": balance["procedencia"]["sha256"] == _SHA256_CONCILIADO,
         **{campo: sum((fila[campo] for fila in por_cuenta.values()), Decimal(0)) for campo in _IMPORTES["ingresos"]},
-        "procedencia": balance["procedencia"],
+        "procedencia": procedencia.transformado(
+            balance["procedencia"],
+            "suma de los ingresos de las cuentas "
+            + ", ".join(sorted(_CUENTAS_NACIONALES)[:-1])
+            + f" y {sorted(_CUENTAS_NACIONALES)[-1]} ({rubro}, {origen})",
+        ),
     }
 
 

@@ -19,7 +19,11 @@ class Sello(TypedDict):
     `proveedor`, `licencia` y `licencia_url` son la nota de origen que pide la Licencia de Datos
     Abiertos de Uruguay (nombre del proveedor, referencia a la licencia, referencia al conjunto; el
     conjunto ya va en `fuente` y `url`). Valen lo que la fuente declara: `None` es «nadie lo leyó de
-    la fuente», no «es libre». `catalogo.origen()` los lee de un dataset del catálogo."""
+    la fuente», no «es libre». `catalogo.origen()` los lee de un dataset del catálogo.
+
+    `transformacion` es la mención de cambios que pide la misma licencia: qué se calculó sobre la
+    copia (una suma, un promedio, un cambio de base). El sello de una copia lo trae en `None`; una
+    cifra calculada lo marca con `transformado()`."""
 
     fuente: str
     proveedor: Optional[str]
@@ -30,6 +34,7 @@ class Sello(TypedDict):
     sha256: Optional[str]
     bytes: Optional[int]
     filas: Optional[int]
+    transformacion: Optional[str]
 
 
 def sha256(ruta: Path) -> str:
@@ -72,6 +77,7 @@ def sello(
             "sha256": sha256(p),
             "bytes": p.stat().st_size,
             "filas": filas,
+            "transformacion": None,
         }
     return {
         "fuente": fuente,
@@ -81,7 +87,19 @@ def sello(
         "sha256": None,
         "bytes": None,
         "filas": filas,
+        "transformacion": None,
     }
+
+
+def transformado(s: Sello, como: str) -> Sello:
+    """Un sello nuevo para una cifra calculada sobre la copia de `s`: dice qué se hizo con ella.
+
+    `s` no se toca. Si ya traía una transformación, la nueva se agrega después (`a; b`). Una
+    descripción vacía se rechaza: un sello que dice «transformado» sin decir cómo no cita nada."""
+    if not isinstance(como, str) or not como.strip():
+        raise ValueError("la transformación necesita una descripción")
+    previa = s.get("transformacion")
+    return {**s, "transformacion": f"{previa}; {como.strip()}" if previa else como.strip()}
 
 
 def como_linea(s: Sello) -> str:
@@ -98,6 +116,8 @@ def como_linea(s: Sello) -> str:
         partes.append(f"sha256:{s['sha256'][:12]}")
     if s["bytes"] is not None:
         partes.append(f"{s['bytes']:,} bytes".replace(",", "."))
+    if s.get("transformacion"):
+        partes.append(f"transformado: {s['transformacion']}")
     if s.get("licencia"):
         partes.append(f"licencia {s['licencia']}")
     if s["url"]:
