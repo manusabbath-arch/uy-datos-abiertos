@@ -29,6 +29,10 @@
   `procedencia.transformado(sello, como)` devuelve un sello nuevo que dice qué se calculó, encadenando
   si ya había otra. `como_linea` lo muestra como `transformado: ...`. La licencia pide mencionar los
   cambios. `presupuesto_montevideo.ingresos_gobierno_nacional` es la primera cifra que lo usa.
+- `parlamento_comisiones.origen(que, camara)` lee la licencia del catálogo para `comisiones` y `citaciones`:
+  el catálogo publica esos mismos endpoints con `odc-uy`, un dataset por cámara. La ficha, la citación, los
+  asuntos y las actas se leen del sitio, cuyo aviso reserva todos los derechos, y `origen()` los rechaza
+  en vez de prestarles otra licencia.
 - `verificar`: `opp_fdi` pasa a pendientes con motivo escrito. Medido el 15/12/2026: el tablero del FDI de la
   OPP empezó a responder **403 Forbidden** a los pedidos desde fuera de Uruguay (el 14/12 respondía 200; ver
   PR #75), así que no se puede verificar desde el CI. Queda fuera del control semanal hasta que la OPP vuelva
