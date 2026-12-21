@@ -370,7 +370,12 @@ def verificar_contra_datastore(area: str, localidad: str, filas: list[dict]) -> 
     return {"localidad": localidad, "filas": local, "total_datastore": remoto["total"]}
 
 
-def sello(area: str, ruta: Path, filas: Optional[list[dict]] = None):
+def origen() -> dict:
+    """Quién publica el dataset y bajo qué licencia, para `sello(..., origen=origen())`. **Sale a la red.**"""
+    return catalogo.origen(DATASET, base=ACCIONES)
+
+
+def sello(area: str, ruta: Path, filas: Optional[list[dict]] = None, *, origen: Optional[dict] = None):
     """El sello de procedencia del archivo bajado: fuente, fecha, sha256, bytes y filas."""
     vigente = recursos_vigentes().get(area, {})
     return procedencia.sello(
@@ -378,6 +383,7 @@ def sello(area: str, ruta: Path, filas: Optional[list[dict]] = None):
         ruta=Path(ruta),
         url=vigente.get("url"),
         filas=len(filas) if filas is not None else None,
+        **(origen or {}),
     )
 
 
