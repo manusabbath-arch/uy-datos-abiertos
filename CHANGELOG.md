@@ -2,6 +2,11 @@
 
 ## Sin publicar
 
+- `funcionariado_im`: datos del funcionariado activo de la Intendencia de Montevideo por año (CKAN), en dos
+  tablas: demográficos (sexo y franja etaria) y vínculos (dependencia, escalafón y régimen). Medido el
+  21/12/2026: demográficos 2026 tiene 198 filas (6.726 bytes) y vínculos 3.817 filas (301.581 bytes), ambos de
+  2026-01 a 2026-11; los totales mensuales de las dos tablas no coinciden (2026-01: 7.977 contra 7.998), el año
+  y la tabla se descubren por el nombre del recurso y `cod_dependencia` se devuelve como texto. Cierra #135.
 - `verificar`: `opp_fdi` pasa a pendientes con motivo escrito. Medido el 15/12/2026: el tablero del FDI de la
   OPP empezó a responder **403 Forbidden** a los pedidos desde fuera de Uruguay (el 14/12 respondía 200; ver
   PR #75), así que no se puede verificar desde el CI. Queda fuera del control semanal hasta que la OPP vuelva
