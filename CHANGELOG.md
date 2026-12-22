@@ -14,6 +14,12 @@
   21/12/2026: demográficos 2026 tiene 198 filas (6.726 bytes) y vínculos 3.817 filas (301.581 bytes), ambos de
   2026-01 a 2026-11; los totales mensuales de las dos tablas no coinciden (2026-01: 7.977 contra 7.998), el año
   y la tabla se descubren por el nombre del recurso y `cod_dependencia` se devuelve como texto. Cierra #135.
+- `ine_ippn`: el Índice de Precios al Productor de Productos Nacionales del INE (Nivel General y 60 códigos CIIU
+  Rev. 4: tres secciones, 23 divisiones y 34 agrupaciones), base octubre 2024 = 100, con 26 meses de 2024-10 a
+  2026-11 medidos el 18/12/2026. Medido: **cuatro meses vienen como texto** (`Oct-24`, `Nov-24`, `Dic-24`, `set-26`)
+  y el resto como fecha de Excel; los códigos del encabezado traen relleno de espacios (`'A           '`); y la
+  división `26` y la agrupación `26x` traen `"(s)"` de secreto estadístico en las 26 filas, que se devuelve como
+  `None` y no como cero. Cierra #110.
 - `mtop_omnibus`: horarios de ómnibus interdepartamentales e internacionales de la DNT (MTOP), 8.300 filas y
   58 empresas en el CSV de 1,3 MB. Medido el 19/12/2026: viene en cp1252 (`Bº. LAS FLORES`, `EL NORTEÑO`),
   `Id.Turno` se repite en las paradas de un mismo servicio (1.203 valores distintos, hasta 18 filas por turno),

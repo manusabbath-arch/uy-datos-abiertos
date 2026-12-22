@@ -26,6 +26,7 @@ python -m uydatos.inia_grilla bajar ibh 2025 datos/ibh_2025.csv && python -m uyd
 python -m uydatos.ine_icc bajar datos/icc.xlsx && python -m uydatos.ine_icc ver datos/icc.xlsx iccv_pu 2025-10 2026-10
 python -m uydatos.ine_ims bajar datos/ims.xls && python -m uydatos.ine_ims ver datos/ims.xls 2025-10 2026-10
 python -m uydatos.ine_ipc bajar datos/ipc.xlsx && python -m uydatos.ine_ipc ver datos/ipc.xlsx 2025-10 2026-10
+python -m uydatos.ine_ippn bajar datos/ippn.xlsx && python -m uydatos.ine_ippn ver datos/ippn.xlsx 01 2025-10 2026-10
 python -m uydatos.ine_ech bajar datos/ech0013.xlsx && python -m uydatos.ine_ech ver datos/ech0013.xlsx
 python -m uydatos.salto_grande bajar datos/estaciones.xml
 python -m uydatos.salto_grande cerca datos/estaciones.xml -31.383 -57.960

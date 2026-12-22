@@ -409,6 +409,19 @@
       "motivo": ""
     },
     {
+      "lector": "ine_ippn",
+      "filas": 1586,
+      "columnas": [
+        "periodo",
+        "codigo",
+        "indice"
+      ],
+      "bytes": 29344,
+      "sha256": "23ca6024d4d9f3cbcf58a8317ae909a810e5b93ca74ff5f9e01f480f5be83299",
+      "ok": true,
+      "motivo": ""
+    },
+    {
       "lector": "inia",
       "filas": 20607,
       "columnas": [
@@ -481,6 +494,36 @@
       "sha256": "",
       "ok": false,
       "motivo": "necesita un número de indicador"
+    },
+    {
+      "lector": "mtop_omnibus",
+      "filas": 8353,
+      "columnas": [
+        "empresa",
+        "origen",
+        "depto_origen",
+        "destino",
+        "depto_destino",
+        "h_salida",
+        "h_llegada",
+        "recorrido",
+        "dias",
+        "lugar",
+        "depto_lugar",
+        "hora",
+        "f_inicio",
+        "f_fin",
+        "id_turno",
+        "cod_empresa",
+        "cod_linea",
+        "cod_origen",
+        "cod_destino",
+        "cod_lugar"
+      ],
+      "bytes": 1350713,
+      "sha256": "cfb85ed99aca0a72ef91d6cae9110ab6265fb93ebe5cfdd167f02af0faaf0ea2",
+      "ok": true,
+      "motivo": ""
     },
     {
       "lector": "observatorio",
