@@ -48,7 +48,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import hojas, procedencia, red
+from uydatos import hojas, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 DATASET_COMPRAVENTAS = "mgap-serie-precio-de-la-tierra-compraventas"
@@ -242,10 +242,25 @@ def descargar(tipo: str, destino: Path, url: Optional[str] = None) -> Path:
     return red.bajar(url or url_vigente(tipo), destino)
 
 
-def sello(ruta: Path, tipo: str, *, url: Optional[str] = None, filas: Optional[int] = None) -> procedencia.Sello:
+def origen(tipo: str) -> dict:
+    """Quién publica el dataset de `tipo` y bajo qué licencia, para `sello(..., origen=...)`. **Sale a la red.**"""
+    from uydatos import catalogo
+
+    if tipo not in _ORIGEN:
+        raise TierraInvalido(f"tipo desconocido {tipo!r}; hay {sorted(_ORIGEN)}")
+    return catalogo.origen(_ORIGEN[tipo][0])
+
+
+def sello(
+    ruta: Path, tipo: str, *, url: Optional[str] = None, filas: Optional[int] = None, origen: Optional[dict] = None
+) -> procedencia.Sello:
     """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
     return procedencia.sello(
-        f"MGAP-DIEA, precio de la tierra: {tipo}", ruta=Path(ruta), url=url or _ORIGEN[tipo][2], filas=filas
+        f"MGAP-DIEA, precio de la tierra: {tipo}",
+        ruta=Path(ruta),
+        url=url or _ORIGEN[tipo][2],
+        filas=filas,
+        **(origen or {}),
     )
 
 
@@ -284,3 +299,25 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "diea_tierra",
+    "tipo": "catalogo",
+    "datasets": (DATASET_COMPRAVENTAS, DATASET_ARRENDAMIENTOS),
+    "recurso": {
+        DATASET_COMPRAVENTAS: NOMBRE_COMPRAVENTAS,
+        DATASET_ARRENDAMIENTOS: NOMBRE_ARRENDAMIENTOS,
+    },
+    "medido": "2026-12-09",
+    "trampa": (
+        "El CSV de compraventas no trae el departamento y parte los decimales (coma); el semestre 999 es sin "
+        "dato y se suma al año; una fila que falta no es un cero; solo operaciones de 10 o más hectáreas."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """Los arrendamientos por departamento y semestre: más de ochocientas filas; cero no es una fuente sana."""
+    ruta = descargar("arrendamientos", d / "arrendamientos.xlsx")
+    return {"ruta": ruta, **registro.forma(leer(ruta, "arrendamientos"))}

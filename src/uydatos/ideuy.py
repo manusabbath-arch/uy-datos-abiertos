@@ -44,7 +44,7 @@ import sys
 import unicodedata
 from typing import Optional, Sequence
 
-from uydatos import red
+from uydatos import red, registro
 
 URL_V0 = "https://direcciones.ide.uy/api/v0/geocode/BusquedaDireccion"
 URL_V1 = "https://direcciones.ide.uy/api/v1/geocode/direcUnica"
@@ -378,3 +378,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "ideuy",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-10-17",
+    "trampa": (
+        "Ante lo que no encuentra devuelve el centro de la localidad, una puerta vecina u otra calle, sin error."
+    ),
+}
+
+
+SIN_VERIFICAR = "necesita una dirección"

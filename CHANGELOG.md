@@ -2,12 +2,117 @@
 
 ## Sin publicar
 
+- `python -m uydatos.fuentes licencias` lee del catálogo el proveedor y la licencia de los 39 datasets
+  del manifiesto y, con `--baseline docs/licencias.json`, dice qué cambió. El trabajo de los lunes lo
+  suma a su resumen. Medido el 21/12/2026: los 39 declaran `odc-uy`.
+- `bps_valores` y `bps_observatorio` salen del control semanal (`SIN_VERIFICAR`). Leído el 21/12/2026: los
+  términos de BPS (https://bps.gub.uy/uso_internet) prohíben cualquier mecanismo automático de consulta o
+  extracción de datos, y el control de los lunes es eso. Los lectores siguen andando, y su `descargar()` lo
+  advierte. Vuelven al control si BPS lo autoriza.
 - `ine_ippn`: el Índice de Precios al Productor de Productos Nacionales del INE (Nivel General y 60 códigos CIIU
   Rev. 4: tres secciones, 23 divisiones y 34 agrupaciones), base octubre 2024 = 100, con 26 meses de 2024-10 a
   2026-11 medidos el 18/12/2026. Medido: **cuatro meses vienen como texto** (`Oct-24`, `Nov-24`, `Dic-24`, `set-26`)
   y el resto como fecha de Excel; los códigos del encabezado traen relleno de espacios (`'A           '`); y la
   división `26` y la agrupación `26x` traen `"(s)"` de secreto estadístico en las 26 filas, que se devuelve como
   `None` y no como cero. Cierra #110.
+
+## 0.22.16 — 2026-12-21
+
+- Publicación: `publicar.yml` construye y publica en dos jobs (el permiso `id-token: write` queda solo
+  en el que publica, que no corre código del repo), en el entorno `pypi`, con atestaciones PEP 740 y
+  las acciones fijadas por SHA; Dependabot propone los SHA nuevos. La licencia pasa a expresión SPDX
+  (`license = "MIT"`, PEP 639). El sdist lleva una lista cerrada de archivos: medido el 18/12/2026,
+  empaquetaba todo lo que `.gitignore` no nombra, incluso carpetas sin trackear. Suma `SECURITY.md`.
+- `python -m uydatos origen <lector> [argumentos]` imprime la nota de origen de un lector (proveedor,
+  licencia y su URL), leída de la fuente en el momento. Sin argumentos lista los lectores que la leen (30 hoy);
+  si la fuente no declara licencia, lo dice. Hasta ahora ninguna orden mostraba la licencia.
+- Nota de origen: el sello de `procedencia` suma `proveedor`, `licencia` y `licencia_url`, que es lo
+  que la Licencia de Datos Abiertos de Uruguay pide citar junto al conjunto. `catalogo.origen(dataset)`
+  los lee de `package_show`, por dataset y sin traducir (`notspecified` se devuelve tal cual; lo que
+  falta queda en `None`). Medido el 18/12/2026: los 30 datasets que usan los lectores declaran
+  `odc-uy`.
+- Trece lectores que bajan de un CKAN (`ose`, `ose_reservas`, `ose_consumo`, `espacios_culturales`,
+  `efluentes_im`, `lluvia_montevideo`, `playas_montevideo`, `residuos_playas_im`, `aliviaderos`,
+  `limnigrafos`, `tanques_im`, `diea_tierra`, `inia_grilla`) suman `origen()` y su `sello()` acepta
+  `origen=`. Sin él, el sello queda igual que antes y no sale a la red por la licencia. Medido el
+  18/12/2026: el CKAN de OSE declara `dag-uy`, no `odc-uy`, y
+  `intendencia-montevideo-espacios-culturales` no declara licencia.
+- Diez lectores del catálogo nacional que no tenían sello propio (`ancap`, `ancap_ventas`, `compras`,
+  `elecciones`, `inia`, `inumet`, `parlamento`, `sanciones`, `ursea`, `mides`) suman `sello()` y
+  `origen()`. Los que leen varios datasets piden la clave (`ursea.origen("ex_planta")` lee el dataset
+  de ANCAP) y rechazan una clave desconocida antes de salir a la red. `senaclaft_pep` y `rupe`
+  consultan el datastore sin bajar copia: suman solo `origen()`.
+- `polen` y `arroyos_montevideo` suman `origen()` y su `sello()` acepta `origen=`.
+- Fuentes fuera del catálogo: `limites`, `indec` y `presupuesto_montevideo` suman `origen()` y `sello()`.
+  Medido el 21/12/2026: el WFS de IDEuy declara la Licencia de Datos Abiertos, el CKAN de la Intendencia
+  declara `dag-uy` y la API de series de Argentina declara Creative Commons Attribution 4.0 para el IPC.
+  Las demás fuentes no declaran licencia y su sello queda en `None`. BCU, IMPO y BPS publican términos
+  restrictivos, y los de BPS prohíben la extracción automática. Detalle en
+  `docs/2026-12-21-licencias-medicion.md`.
+- Marca de transformación: el sello suma `transformacion` (`None` en el sello de una copia) y
+  `procedencia.transformado(sello, como)` devuelve un sello nuevo que dice qué se calculó, encadenando
+  si ya había otra. `como_linea` lo muestra como `transformado: ...`. La licencia pide mencionar los
+  cambios. `presupuesto_montevideo.ingresos_gobierno_nacional` es la primera cifra que lo usa.
+- `parlamento_comisiones.origen(que, camara)` lee la licencia del catálogo para `comisiones` y `citaciones`:
+  el catálogo publica esos mismos endpoints con `odc-uy`, un dataset por cámara. La ficha, la citación, los
+  asuntos y las actas se leen del sitio, cuyo aviso reserva todos los derechos, y `origen()` los rechaza
+  en vez de prestarles otra licencia.
+- `verificar`: `opp_fdi` pasa a pendientes con motivo escrito. Medido el 15/12/2026: el tablero del FDI de la
+  OPP empezó a responder **403 Forbidden** a los pedidos desde fuera de Uruguay (el 14/12 respondía 200; ver
+  PR #75), así que no se puede verificar desde el CI. Queda fuera del control semanal hasta que la OPP vuelva
+  a responder; la línea de base se agrega corriendo el verificador desde una conexión uruguaya.
+- `arroyos_montevideo`: el monitoreo de calidad de agua en los arroyos de Montevideo (Intendencia), 1.146 filas de
+  2012-01-04 a 2026-07-29. Medido el 18/12/2026: **el CSV trae 32 de los 65 puntos de la ficha**, no declara
+  unidades, `nombre_arroyo` es el curso principal de la cuenca (4 valores), el ISCA viene calculado pero falta en
+  380 filas (el lector no lo calcula) y valores como `sst` = 25 se repiten sin marca (903 de 1.092). Último dato de
+  hace casi cinco meses. `python -m uydatos.arroyos_montevideo`. Cierra #73.
+- `polen`: polen y esporas de hongos en el aire de Montevideo (Intendencia y Facultad de Ciencias), 2.016 filas de
+  2023-03-13 a 2026-12-10 en 4 CSV anuales. Medido el 18/12/2026: **los umbrales bajo/medio/alto sí están en el
+  metadato** (el issue decía que no) y los 4.154 niveles publicados comprobables coinciden con ellos; la columna
+  `otras` cambia de significado por fila (se lee por nombre de taxón), una celda vacía no es cero, cada fecha cubre
+  una ventana de 24 a 144 h con huecos de hasta 158 días, y el `nivel` de la fila no siempre es el máximo de sus
+  grupos. Repite el aviso de la Facultad en cada resultado. `python -m uydatos.polen`. Cierra #53.
+
+## 0.22.15 — 2026-12-18
+
+- `presupuesto_montevideo`: lee y verifica el ZIP del balance 2025 de la Intendencia. Conserva
+  importes decimales con signo y separa ingresos de egresos. `ingresos_gobierno_nacional()` calcula
+  el subtotal de tres cuentas (3.151.084.614 UYU recaudados en la copia cotejada) y solo lo marca
+  como conciliado cuando el ZIP coincide por SHA-256 con la copia comparada con la Rendición.
+  No suma un total general ni equipara ejecución con pago.
+- `compras.descargar`: un directorio como destino se rechaza antes de consultar el catálogo.
+
+- **Tests generativos de RUT, BCU y OSE:** se incorporan las 37 propiedades de `exp/uydatafuzz`
+  como tests activos, sin xfail. Hypothesis se instala solo con el extra `test`; el paquete base
+  sigue sin dependencias. El CI y los comandos de contribución usan ese extra.
+- `efluentes_im`: las 6.803 muestras de efluentes industriales de Montevideo (2013 a noviembre de 2026) de la
+  Intendencia, de los 86 CSV de la fuente. Medido el 18/12/2026: **según el metadato oficial, un `<0,5` se completa
+  con `0,5` y un metal «No detectable» con `0`**, así que un número no siempre es una medición exacta y un `0` en un
+  metal no es concentración cero (en 1.572 a 2.236 filas según el metal). El esquema cambió 12 veces (30 a 35
+  columnas), hay archivos en cp1252 y en UTF-8, con texto roto grabado en la fuente y con un `º` doble-codificado;
+  los decimales vienen con coma y con punto, hay tres formatos de fecha y 70 celdas que no son números. Los
+  encabezados se reconocen por contenido, los valores imposibles (un pH de 26,1) se marcan sin romper la lectura y
+  **no se deduplican** las 27 claves repetidas del consolidado (son muestras distintas). Cierra #83.
+- `aliviaderos`: los tres sensores de nivel de Punta Carretas (`Marea`, `Este` y `Oeste`) de la vista de 24 h y de los
+  cinco años (2022 a 2026), sobre `niveles_im`. **No es un registro de descargas**: la fuente no dice cuándo hubo
+  una y ninguna función lo afirma. Medido el 18/12/2026: `Marea` dejó de reportar en 2026 (98,7 % de vacíos de julio
+  a diciembre; toda `null` en la vista de 24 h), 2024 tuvo un corte parcial en los tres sensores, 9 instantes
+  traen dos valores distintos (se anulan y se cuentan, no se elige uno) y 2026 trae 57.593 repetidos (56.715 son
+  lecturas vacías de `Marea`). La URL de la vista tiene un error de tipeo en el catálogo (`?format?csv`) y
+  devuelve JSON: se corrige. Cierra #78.
+- `niveles_im`: `repetidos_distintos="anular"` (un instante con dos valores distintos queda vacío y se cuenta, con
+  ejemplos), `reparar_url`, `sin_valores` (sensores sin una sola lectura con valor) y `cambio_reciente`, compartida
+  con `limnigrafos`.
+- `limnigrafos`: el nivel de agua de las dos estaciones de limnígrafos de la Intendencia (`Amezaga` y `Ejido y La
+  Paz`), de la vista de 24 h y de los cinco años (2022 a 2026), sobre el núcleo `niveles_im`. Medido el
+  18/12/2026: el «cero» de cada estación es un piso, y el de `Ejido y La Paz` cambió de 2,70 a 2,47 en 2025 (su
+  nivel no se compara entre esos períodos); hay años enteros con una línea plana (`Ejido y La Paz` en 2023 y 2024,
+  `Amezaga` en 2025) y huecos de hasta 48,9 días. `cambio_reciente()` compara cada estación **consigo misma** y no
+  dice «sube» ni «alerta». Cierra #72.
+- `niveles_im`: un instante repetido con un valor y un vacío se resuelve a favor del valor (tres casos reales en
+  2022); dos valores distintos siguen rechazándose. `resumen()` lista las estaciones `constantes`.
+- `tanques_im`: se corrige la inferencia de la zona horaria, que estaba escrita al revés: la hora **parece**
+  local, pero no está confirmada (en UTC la última lectura tendría 3,5 horas, no sería «del futuro»).
 - `tanques_im`: nivel de los siete tanques de saneamiento de Montevideo (Cufré, Diamantis, Goes, Liceo 26,
   Matteotti, Quijote y Viera) de la Intendencia, de la vista de 24 h y de los semestres, leídos en streaming
   (un semestre son 47 MB y 853.000 filas). Medido el 18/12/2026: **un `0` no es «tanque vacío»** (Viera marca 0 en

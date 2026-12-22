@@ -30,8 +30,10 @@ metadato**: la ficha no declara unidad, ni zona horaria, ni qué significa un `0
   `resumen()` lista los tanques de solo ceros en `solo_ceros`.
 - **La unidad no está declarada.** El issue dice metros y el orden de magnitud (de 0 a 4,5) lo admite, pero
   la fuente no lo confirma: el campo se llama `nivel`, sin unidad, y `UNIDAD_SUPUESTA` lo dice.
-- **La hora es local de Montevideo**, y se infiere: el servidor respondió a las 12:15 GMT (09:15 local) y la
-  última lectura de la vista de 24 h era de las 08:42; en UTC sería del futuro.
+- **La hora parece local de Montevideo, pero no está confirmada.** El servidor respondió a las 12:15 GMT
+  (09:15 local) y la última lectura de la vista de 24 h era de las 08:42: leída como hora local tiene 33
+  minutos de antigüedad; leída como UTC, 3 horas y 33 minutos. Las dos son posibles; la primera es más
+  natural para siete tanques que reportan cada 120 s. La fuente no declara zona horaria y no se convierte.
 - **Hay valores negativos**: -2,52 (Goes, 2026-08-29 08:34) y -0,04 (Quijote, 2026-08-22 09:52). Con una mediana
   de 1,13 en Goes, el primero es un valor imposible para un nivel. No se corrigen ni se rechazan: el
   rango aceptado es de -10 a 100 y `negativos` los cuenta por tanque.
@@ -149,9 +151,14 @@ def ultimo_por_tanque(filas: Any) -> dict[str, dict]:
     return _n.ultimo_por_estacion(filas)
 
 
-def sello(rol: str, ruta: Path, filas: Any = None, *, url: Optional[str] = None):
+def origen() -> dict:
+    """Quién publica el dataset y bajo qué licencia, para `sello(..., origen=origen())`. **Sale a la red.**"""
+    return _n.origen(ESPECIFICACION)
+
+
+def sello(rol: str, ruta: Path, filas: Any = None, *, url: Optional[str] = None, origen: Optional[dict] = None):
     """El sello de procedencia de una copia (`ultimas_24h` o `periodo`)."""
-    return _n.sello(ESPECIFICACION, rol, ruta, filas, url=url)
+    return _n.sello(ESPECIFICACION, rol, ruta, filas, url=url, origen=origen)
 
 
 REGISTRO: registro.Fuente = {
@@ -170,7 +177,7 @@ REGISTRO: registro.Fuente = {
 def verificar_fuente(d: Path) -> dict:
     """El adaptador del informe semanal (`uydatos.verificar`): baja la vista de 24 h (la liviana) y la valida."""
     ruta = _n.red.bajar(recursos_vigentes()["ultimas_24h"]["url"], Path(d) / "ultimas_24h.csv")
-    return {"ruta": ruta, **registro.forma(leer(ruta)["filas"])}
+    return {"ruta": ruta, **registro.forma(registro.por_estacion(leer(ruta)["filas"]))}
 
 
 def _linea(x: dict) -> str:

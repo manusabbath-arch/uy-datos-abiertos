@@ -46,7 +46,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import catalogo, red
+from uydatos import catalogo, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 ELECCIONES: dict[str, dict] = {
@@ -412,3 +412,40 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def _dataset(clave: str) -> str:
+    if clave not in ELECCIONES:
+        raise EleccionesInvalido(f"elección desconocida {clave!r}; hay {sorted(ELECCIONES)}")
+    return ELECCIONES[clave]["dataset"]
+
+
+def origen(clave: str) -> dict:
+    """Quién publica el dataset de `clave` y bajo qué licencia, para `sello(..., origen=...)`. **Sale a la red.**"""
+    return catalogo.origen(_dataset(clave))
+
+
+def sello(
+    ruta: Path, clave: str, *, url: Optional[str] = None, filas: Optional[int] = None, origen: Optional[dict] = None
+) -> procedencia.Sello:
+    """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
+    _dataset(clave)
+    return procedencia.sello(f"Corte Electoral, {clave}", ruta=Path(ruta), url=url, filas=filas, **(origen or {}))
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "elecciones",
+    "tipo": "catalogo",
+    "datasets": tuple(e["dataset"] for e in ELECCIONES.values()),
+    "recurso": None,
+    "medido": "2026-10-17",
+    "trampa": (
+        "Los observados no están en cada mesa: se escrutan en mesas especiales sin habilitados "
+        "ni localidad. Sumar todo da el definitivo; un mapa por localidad nunca cierra con el total."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    ruta = descargar("nacionales-2024", "totales", d / "totales.csv")
+    return {"ruta": ruta, **registro.forma(leer_totales(ruta))}

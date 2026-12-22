@@ -441,7 +441,14 @@ def resumen(serie: Any) -> dict:
     }
 
 
-def sello(rol: str, ruta: Path, filas: Any = None, *, url: Optional[str] = None) -> procedencia.Sello:
+def origen() -> dict:
+    """Quién publica el dataset y bajo qué licencia, para `sello(..., origen=origen())`. **Sale a la red.**"""
+    return catalogo.origen(DATASET, base=ACCIONES)
+
+
+def sello(
+    rol: str, ruta: Path, filas: Any = None, *, url: Optional[str] = None, origen: Optional[dict] = None
+) -> procedencia.Sello:
     """El sello de procedencia de una copia (`ultimas_24h`, `cuatrimestre` o `metadatos`)."""
     if rol not in ("ultimas_24h", "cuatrimestre", "metadatos"):
         raise LluviaInvalido(f"rol desconocido {rol!r}; hay ultimas_24h, cuatrimestre y metadatos")
@@ -451,7 +458,11 @@ def sello(rol: str, ruta: Path, filas: Any = None, *, url: Optional[str] = None)
     if filas is not None and not isinstance(filas, int):
         filas = len(filas)
     return procedencia.sello(
-        f"Intendencia de Montevideo — información pluviométrica ({rol})", ruta=Path(ruta), url=url, filas=filas
+        f"Intendencia de Montevideo — información pluviométrica ({rol})",
+        ruta=Path(ruta),
+        url=url,
+        filas=filas,
+        **(origen or {}),
     )
 
 
@@ -472,7 +483,7 @@ def verificar_fuente(d: Path) -> dict:
     """El adaptador del informe semanal (`uydatos.verificar`): baja la vista de 24 h (la liviana) y la valida."""
     v = recursos_vigentes()
     ruta = red.bajar(v["ultimas_24h"]["url"], Path(d) / "ultimas_24h.csv")
-    return {"ruta": ruta, **registro.forma(leer(ruta)["filas"])}
+    return {"ruta": ruta, **registro.forma(registro.por_estacion(leer(ruta)["filas"]))}
 
 
 def _linea(x: dict) -> str:

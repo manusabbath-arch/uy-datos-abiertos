@@ -55,7 +55,7 @@ import sys
 from pathlib import Path
 from typing import Any, Optional, Sequence
 
-from uydatos import red
+from uydatos import red, registro
 from uydatos.errores import DatosInvalidos
 
 URL = "https://www.impo.com.uy/bases"
@@ -194,3 +194,22 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "impo_normas",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-12-13",
+    "trampa": (
+        "Un número inexistente contesta 200 con HTML (no 404), el JSON no es UTF-8 sino ISO-8859-1, y la "
+        "búsqueda por texto ya no existe como JSON: /bases/search redirige a Google CSE y /bases es HTML."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """La ley 19.850/2019 no cambia: la forma de su articulado sirve de referencia semana a semana."""
+    ruta = descargar(d / "ley-19850.json", "leyes", 2019, "19850")
+    return {"ruta": ruta, **registro.forma(leer(ruta)["articulos"])}

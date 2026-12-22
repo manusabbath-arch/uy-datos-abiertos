@@ -32,6 +32,8 @@ import math
 import re
 from typing import Optional
 
+from uydatos import registro
+
 PESOS_RUT = (4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)
 PESOS_CI = (2, 9, 8, 7, 6, 3, 4)
 
@@ -136,3 +138,15 @@ def es_rut_valido(valor: object) -> bool:
 
 def es_ci_valida(valor: object) -> bool:
     return validar_ci(valor)[0] == "valido"
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "rut",
+    "tipo": "offline",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-10-17",
+    "trampa": "Excel convierte el RUT en float y se come el cero inicial.",
+}
+
+SIN_VERIFICAR = "no lee una fuente: calcula el dígito verificador"

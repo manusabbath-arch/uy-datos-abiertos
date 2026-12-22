@@ -23,6 +23,15 @@ from uydatos.compras import (
 )
 
 
+def test_descargar_carpeta_rechaza_antes_del_catalogo(monkeypatch, tmp_path):
+    def no_consultar(*args, **kwargs):
+        pytest.fail("consultó el catálogo con un destino inválido")
+
+    monkeypatch.setattr(compras.catalogo, "recursos", no_consultar)
+    with pytest.raises(IsADirectoryError, match="es una carpeta"):
+        compras.descargar(2025, tmp_path)
+
+
 def _item(descripcion, cantidad, precio, moneda="UYU", catalogo="10233"):
     item = {
         "id": 1,

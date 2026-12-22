@@ -36,6 +36,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Optional, Sequence
 
+from uydatos import catalogo, procedencia, registro
 from uydatos.errores import DatosInvalidos
 
 DATASET = "inia-precipitacion-temps-extremas-sg"
@@ -276,3 +277,31 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def origen() -> dict:
+    """Quién publica el dataset y bajo qué licencia, para `sello(..., origen=origen())`. **Sale a la red.**"""
+    return catalogo.origen(DATASET)
+
+
+def sello(
+    ruta: Path, *, url: Optional[str] = None, filas: Optional[int] = None, origen: Optional[dict] = None
+) -> procedencia.Sello:
+    """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
+    return procedencia.sello("INIA Salto Grande, clima diario", ruta=Path(ruta), url=url, filas=filas, **(origen or {}))
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "inia",
+    "tipo": "catalogo",
+    "datasets": (DATASET,),
+    "recurso": None,
+    "medido": "2026-10-17",
+    "trampa": "El día va de 9:00 a 9:00; un vacío es nulo, no cero.",
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """57 CSV, uno por año: el sello es del conjunto (ver `_sha`)."""
+    descargar(d)
+    return {"ruta": d, **registro.forma(leer_serie(d))}

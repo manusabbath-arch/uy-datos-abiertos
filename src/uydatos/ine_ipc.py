@@ -35,7 +35,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import hojas, procedencia, red
+from uydatos import hojas, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 URL = (
@@ -154,3 +154,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "ine_ipc",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-12-09",
+    "trampa": (
+        "Base octubre 2022 = 100 para toda la serie (1937 vale 1,6e-7); la hoja no es una tabla limpia y un "
+        "mes que falta rompe los cocientes. Los espejos del catálogo llevan años congelados."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """Los meses del IPC: más de mil desde 1937. Un mes que falta rechaza la lectura entera."""
+    ruta = descargar(d / "ipc.xlsx")
+    datos = leer(ruta)
+    return {"ruta": ruta, **registro.serie(datos["indice"])}
