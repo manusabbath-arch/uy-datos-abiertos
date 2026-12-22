@@ -17,6 +17,7 @@ su fecha no se cita.
 | `2026-10-19-informe-de-fuentes.md` | qué compara el informe semanal, qué no mide, y cómo se actualiza la línea de base |
 | `2026-12-09-onboarding.md` | de cero al primer número en un entorno limpio: 52,3 s y cinco tropiezos, con lo que no se midió |
 | `2026-12-13-capas-geograficas.md` | las once capas WFS de `capas`, sus trampas, y las capas candidatas que están caídas |
+| `2026-12-21-funcionariado-im.md` | el funcionariado activo de la Intendencia: dos tablas anuales que no suman lo mismo, recursos por nombre y año |
 
 ## El corpus de fallos
 

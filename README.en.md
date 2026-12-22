@@ -12,7 +12,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**60 readers** · [Modules](#modules) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**61 readers** · [Modules](#modules) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 [Español](README.md) · **English**
 
@@ -89,6 +89,8 @@ traps of its source, documents them and raises an exception with the reason.
 | `uydatos.playas_montevideo` | Montevideo city council, SECCA | Water monitoring at Montevideo's beaches | Pocitos has two points, an empty cell is not measured, cyanobacteria is text, and enterococci are not useful for control: the source does not publish each beach's authorisation. |
 | `uydatos.polen` | Montevideo city council and Facultad de Ciencias, Udelar | Pollen and fungal spores in Montevideo's air | An empty cell is not zero, each date covers a 24 to 144 h window with gaps of months, the `otras` column changes meaning, and the row's level is not always the maximum of its groups. |
 | `uydatos.residuos_playas_im` | Montevideo city council | Waste removed from Montevideo's beaches, in kg per month | Three repeated (month, beach) pairs that must not be added (one copies the previous month), kg estimated from bags, and 8 of 25 names that do not match the water monitoring. |
+| `uydatos.funcionariado_im` | Montevideo city council (CKAN) | Active staff by year: demographics by sex and age bracket, and employment links by department, grade and contract type | Monthly totals differ between the two tables (2026-01: 7,977 vs 7,998); year and table come from the resource name, and a missing combination is not a zero. [Source measurements](docs/2026-12-21-funcionariado-im.md) |
+| `uydatos.ine_ippn` | INE, Producer Price Index spreadsheet (`www5.ine.gub.uy`) | Producer prices of domestic products month by month since 2024-10, overall and 60 ISIC codes, base October 2024 = 100 | Some months come as text (`set-26`) and statistical secrecy is `(s)`, which is not a zero |
 | `uydatos.tanques_im` | Montevideo city council | Level of the tanks in Montevideo's sanitation network | A 0 is not an empty tank (Viera records 0 in all its readings), the unit is not declared, and the semester weighs 47 MB: it is read in streaming. |
 
 ## Install
