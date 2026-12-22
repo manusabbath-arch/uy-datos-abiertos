@@ -12,7 +12,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
-**61 lectores** · [Módulos](#módulos) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**62 lectores** · [Módulos](#módulos) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 **Español** · [English](https://github.com/manusabbath-arch/uy-datos-abiertos/blob/main/README.en.md)
 
