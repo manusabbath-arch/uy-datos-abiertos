@@ -1,10 +1,16 @@
-"""Clima diario de INIA Salto Grande: lluvia y temperaturas máxima y mínima, desde 1970.
+"""Clima diario de INIA: lluvia y temperaturas máxima y mínima en cinco estaciones.
 
-Dataset `inia-precipitacion-temps-extremas-sg` del catálogo de datos abiertos (Unidad GRAS de
-INIA, actualización quincenal): un CSV por año, `ppt_tmax_tmin_sg_AAAA.csv`, con las columnas
-`fecha, temperaturaMaxima, temperaturaMinima, pluviometro` (°C, °C, mm). Una sola estación, en
-−31,2728 / −57,8908, y **el día de INIA va de 9:00 a 9:00**: la lluvia del día D cayó en buena
-parte la noche anterior.
+Datasets `inia-precipitacion-temps-extremas-{sg,lb,le,tb,tyt}` del catálogo de datos abiertos
+(Unidad GRAS de INIA, actualización quincenal): un CSV por año, `ppt_tmax_tmin_<codigo>_AAAA.csv`,
+con las columnas `fecha, temperaturaMaxima, temperaturaMinima, pluviometro` (°C, °C, mm).
+
+- `sg` — Salto Grande (litoral norte), desde 1970, en −31,2728 / −57,8908.
+- `lb` — Las Brujas (Canelones, sur), desde 1972.
+- `le` — La Estanzuela (Colonia, litoral oeste), desde 1965.
+- `tb` — Tacuarembó (norte-centro), desde 1978.
+- `tyt` — Treinta y Tres (este), desde 1971.
+
+**El día de INIA va de 9:00 a 9:00**: la lluvia del día D cayó en buena parte la noche anterior.
 
 El lector **rechaza en vez de arreglar**: columnas distintas, fecha ilegible o fuera del año del
 archivo, fecha duplicada, hueco en la serie, archivo sin filas, número ilegible o valor fuera de
@@ -39,23 +45,79 @@ from typing import Optional, Sequence
 from uydatos import catalogo, procedencia, registro
 from uydatos.errores import DatosInvalidos
 
-DATASET = "inia-precipitacion-temps-extremas-sg"
+ESTACIONES: dict[str, dict] = {
+    "sg": {
+        "codigo": "sg",
+        "nombre": "Salto Grande",
+        "dataset": "inia-precipitacion-temps-extremas-sg",
+        "coordenadas": (-31.2728, -57.8908),
+        "patron": re.compile(r"^ppt_tmax_tmin_sg_(\d{4})\.csv$"),
+        "periodo_normal": (1971, 2025),
+    },
+    "lb": {
+        "codigo": "lb",
+        "nombre": "Las Brujas",
+        "dataset": "inia-precipitacion-temps-extremas-lb",
+        "coordenadas": None,
+        "patron": re.compile(r"^ppt_tmax_tmin_lb_(\d{4})\.csv$"),
+        "periodo_normal": (1973, 2025),
+    },
+    "le": {
+        "codigo": "le",
+        "nombre": "La Estanzuela",
+        "dataset": "inia-precipitacion-temps-extremas-le",
+        "coordenadas": None,
+        "patron": re.compile(r"^ppt_tmax_tmin_le_(\d{4})\.csv$"),
+        "periodo_normal": (1966, 2025),
+    },
+    "tb": {
+        "codigo": "tb",
+        "nombre": "Tacuarembó",
+        "dataset": "inia-precipitacion-temps-extremas-tb",
+        "coordenadas": None,
+        "patron": re.compile(r"^ppt_tmax_tmin_tb_(\d{4})\.csv$"),
+        "periodo_normal": (1979, 2025),
+    },
+    "tyt": {
+        "codigo": "tyt",
+        "nombre": "Treinta y Tres",
+        "dataset": "inia-precipitacion-temps-extremas-tyt",
+        "coordenadas": None,
+        "patron": re.compile(r"^ppt_tmax_tmin_tyt_(\d{4})\.csv$"),
+        "periodo_normal": (1972, 2025),
+    },
+}
+
+DATASET = ESTACIONES["sg"]["dataset"]
 
 COLUMNAS = ["fecha", "temperaturaMaxima", "temperaturaMinima", "pluviometro"]
 NUMERICAS = COLUMNAS[1:]
 
-PERIODO_NORMAL = (1971, 2025)
+PERIODO_NORMAL = ESTACIONES["sg"]["periodo_normal"]
 VENTANA_DIAS = 7
 
 # Rangos físicos amplios: atrapan un dato imposible, no un dato raro.
 RANGO_TEMPERATURA = (-30.0, 50.0)
 LLUVIA_MAXIMA = 500.0
 
-_NOMBRE = re.compile(r"^ppt_tmax_tmin_sg_(\d{4})\.csv$")
+_NOMBRE = ESTACIONES["sg"]["patron"]
 
 
 class ClimaInvalido(DatosInvalidos):
     """La serie no cumple el contrato de la fuente."""
+
+
+def _estacion(estacion: str) -> dict:
+    datos = ESTACIONES.get(estacion)
+    if datos is None:
+        raise ClimaInvalido(f"estación desconocida {estacion!r}; hay {', '.join(sorted(ESTACIONES))}")
+    return datos
+
+
+def periodo_normal(estacion: str = "sg") -> tuple[int, int]:
+    """Años completos que usa la normal de `estacion`. El primer año de cada serie empieza a mitad
+    de año, así que queda afuera; 2026 también, porque todavía está en curso."""
+    return _estacion(estacion)["periodo_normal"]
 
 
 def _numero(valor: str, archivo: str, fila: int, columna: str) -> Optional[float]:
@@ -112,14 +174,18 @@ def leer_archivo(ruta: Path, anio: int) -> list[dict]:
     return filas
 
 
-def leer_serie(directorio: Path) -> list[dict]:
-    """Serie diaria completa de los `ppt_tmax_tmin_sg_AAAA.csv` del directorio. Rechaza
+def leer_serie(directorio: Path, estacion: str = "sg") -> list[dict]:
+    """Serie diaria completa de los `ppt_tmax_tmin_<estacion>_AAAA.csv` del directorio. Rechaza
     duplicados y huecos."""
+    datos = _estacion(estacion)
+    codigo, patron = datos["codigo"], datos["patron"]
     archivos = sorted(
-        (int(m.group(1)), p) for p in Path(directorio).glob("ppt_tmax_tmin_sg_*.csv") if (m := _NOMBRE.match(p.name))
+        (int(m.group(1)), p)
+        for p in Path(directorio).glob(f"ppt_tmax_tmin_{codigo}_*.csv")
+        if (m := patron.match(p.name))
     )
     if not archivos:
-        raise ClimaInvalido(f"ningún archivo ppt_tmax_tmin_sg_AAAA.csv en {directorio}")
+        raise ClimaInvalido(f"ningún archivo ppt_tmax_tmin_{codigo}_AAAA.csv en {directorio}")
     serie: list[dict] = []
     for anio, ruta in archivos:
         serie.extend(leer_archivo(ruta, anio))
@@ -151,11 +217,22 @@ def _indice(d: date) -> int:
     return date(2000, d.month, d.day).timetuple().tm_yday - 1
 
 
+def _periodo(desde: Optional[int], hasta: Optional[int], estacion: str) -> tuple[int, int]:
+    p = periodo_normal(estacion)
+    return (p[0] if desde is None else desde, p[1] if hasta is None else hasta)
+
+
 def normales(
-    serie: list[dict], desde: int = PERIODO_NORMAL[0], hasta: int = PERIODO_NORMAL[1]
+    serie: list[dict],
+    desde: Optional[int] = None,
+    hasta: Optional[int] = None,
+    *,
+    estacion: str = "sg",
 ) -> dict[tuple[int, int], dict]:
     """Normal por (mes, día): media de tmax, tmin y lluvia en los años `desde`..`hasta`, sobre
-    una ventana circular de ±VENTANA_DIAS. `n` es cuántas muestras de tmax usó."""
+    una ventana circular de ±VENTANA_DIAS. `n` es cuántas muestras de tmax usó. Sin `desde` ni
+    `hasta`, usa el período normal de `estacion`."""
+    desde, hasta = _periodo(desde, hasta, estacion)
     campos = {"tmax": "temperaturaMaxima", "tmin": "temperaturaMinima", "lluvia": "pluviometro"}
     suma = {k: [0.0] * 366 for k in campos}
     cuenta = {k: [0] * 366 for k in campos}
@@ -185,10 +262,16 @@ def normales(
     return salida
 
 
-def clima_diario(serie: list[dict], desde: int = PERIODO_NORMAL[0], hasta: int = PERIODO_NORMAL[1]) -> list[dict]:
+def clima_diario(
+    serie: list[dict],
+    desde: Optional[int] = None,
+    hasta: Optional[int] = None,
+    *,
+    estacion: str = "sg",
+) -> list[dict]:
     """Una fila por día: lo observado, la normal y la anomalía de temperatura (observado menos
     normal). Un nulo no inventa anomalía."""
-    norm = normales(serie, desde, hasta)
+    norm = normales(serie, desde, hasta, estacion=estacion)
     filas = []
     for f in serie:
         n = norm[(f["fecha"].month, f["fecha"].day)]
@@ -205,10 +288,17 @@ def clima_diario(serie: list[dict], desde: int = PERIODO_NORMAL[0], hasta: int =
     return filas
 
 
-def tendencia_anual(serie: list[dict], desde: int = PERIODO_NORMAL[0], hasta: int = PERIODO_NORMAL[1]) -> dict:
+def tendencia_anual(
+    serie: list[dict],
+    desde: Optional[int] = None,
+    hasta: Optional[int] = None,
+    *,
+    estacion: str = "sg",
+) -> dict:
     """Tendencia lineal de la media anual de tmax y tmin, en °C por década, con su error
     estándar. Solo años **completos** (todos los días, sin nulo en la columna): un año parcial
     sesgaría la media por estacionalidad."""
+    desde, hasta = _periodo(desde, hasta, estacion)
     campos = {"tmax": "temperaturaMaxima", "tmin": "temperaturaMinima"}
     salida = {}
     for k, col in campos.items():
@@ -238,20 +328,22 @@ def dias_de_atraso(serie: list[dict], hoy: Optional[date] = None) -> int:
     return ((hoy or date.today()) - serie[-1]["fecha"]).days
 
 
-def descargar(directorio: Path) -> list[Path]:
-    """Baja los CSV anuales vigentes del catálogo a `directorio`. **Sale a la red.**
+def descargar(directorio: Path, estacion: str = "sg") -> list[Path]:
+    """Baja los CSV anuales vigentes de `estacion` del catálogo a `directorio`. **Sale a la red.**
 
     Pisa los archivos existentes: el año en curso crece cada quincena.
     """
     from uydatos.catalogo import bajar_recurso, recursos
 
+    datos = _estacion(estacion)
+    codigo, patron = datos["codigo"], datos["patron"]
     escritos = []
-    for r in recursos(DATASET):
+    for r in recursos(datos["dataset"]):
         nombre = Path(r["url"].split("?")[0]).name
-        if _NOMBRE.match(nombre):
+        if patron.match(nombre):
             escritos.append(bajar_recurso(r["url"], Path(directorio) / nombre))
     if not escritos:
-        raise ClimaInvalido(f"el dataset {DATASET} no trajo ningún ppt_tmax_tmin_sg_AAAA.csv")
+        raise ClimaInvalido(f"el dataset {datos['dataset']} no trajo ningún ppt_tmax_tmin_{codigo}_AAAA.csv")
     return escritos
 
 
@@ -259,15 +351,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m uydatos.inia", description=__doc__.splitlines()[0])
     ap.add_argument("orden", choices=["bajar", "resumen"])
     ap.add_argument("directorio", type=Path)
+    ap.add_argument(
+        "--estacion", choices=sorted(ESTACIONES), default="sg", help="código de la estación (por defecto sg)"
+    )
     args = ap.parse_args(argv)
     if args.orden == "bajar":
-        print(f"{len(descargar(args.directorio))} archivos bajados")
+        print(f"{len(descargar(args.directorio, args.estacion))} archivos bajados")
         return 0
-    serie = leer_serie(args.directorio)
+    serie = leer_serie(args.directorio, args.estacion)
     c = cobertura(serie)
     print(f"Filas: {c['filas']} de {c['esperado']} días, {c['primera']} a {c['ultima']}")
     print(f"Nulos por columna: {c['nulos']}")
-    for var, t in tendencia_anual(serie).items():
+    for var, t in tendencia_anual(serie, estacion=args.estacion).items():
         print(
             f"Tendencia de {var} ({t['anios']} años completos): "
             f"{t['por_decada']:+.2f} °C por década (error estándar {t['error_estandar']:.2f})"
@@ -279,22 +374,31 @@ if __name__ == "__main__":
     sys.exit(main())
 
 
-def origen() -> dict:
-    """Quién publica el dataset y bajo qué licencia, para `sello(..., origen=origen())`. **Sale a la red.**"""
-    return catalogo.origen(DATASET)
+def origen(estacion: str = "sg") -> dict:
+    """Quién publica el dataset de `estacion` y bajo qué licencia, para `sello(..., origen=...)`.
+    **Sale a la red.**"""
+    return catalogo.origen(_estacion(estacion)["dataset"])
 
 
 def sello(
-    ruta: Path, *, url: Optional[str] = None, filas: Optional[int] = None, origen: Optional[dict] = None
+    ruta: Path,
+    estacion: str = "sg",
+    *,
+    url: Optional[str] = None,
+    filas: Optional[int] = None,
+    origen: Optional[dict] = None,
 ) -> procedencia.Sello:
     """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
-    return procedencia.sello("INIA Salto Grande, clima diario", ruta=Path(ruta), url=url, filas=filas, **(origen or {}))
+    datos = _estacion(estacion)
+    return procedencia.sello(
+        f"INIA {datos['nombre']}, clima diario", ruta=Path(ruta), url=url, filas=filas, **(origen or {})
+    )
 
 
 REGISTRO: registro.Fuente = {
     "lector": "inia",
     "tipo": "catalogo",
-    "datasets": (DATASET,),
+    "datasets": tuple(e["dataset"] for e in ESTACIONES.values()),
     "recurso": None,
     "medido": "2026-10-17",
     "trampa": "El día va de 9:00 a 9:00; un vacío es nulo, no cero.",
@@ -302,6 +406,6 @@ REGISTRO: registro.Fuente = {
 
 
 def verificar_fuente(d: Path) -> dict:
-    """57 CSV, uno por año: el sello es del conjunto (ver `_sha`)."""
+    """57 CSV de Salto Grande, uno por año: el sello es del conjunto (ver `_sha`)."""
     descargar(d)
     return {"ruta": d, **registro.forma(leer_serie(d))}
