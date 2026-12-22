@@ -44,7 +44,7 @@ import sys
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import procedencia, red
+from uydatos import procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 DATASETS = {
@@ -208,10 +208,25 @@ def descargar(variable: str, anio: int, destino: Path, url: Optional[str] = None
     return red.bajar(url or url_vigente(variable, anio), destino)
 
 
-def sello(ruta: Path, variable: str, anio: int, *, filas: Optional[int] = None) -> procedencia.Sello:
+def origen(variable: str) -> dict:
+    """Quién publica el dataset de `variable` y bajo qué licencia, para `sello(..., origen=...)`. **Sale a la red.**"""
+    from uydatos import catalogo
+
+    if variable not in DATASETS:
+        raise GrillaInvalida(f"variable desconocida {variable!r}; hay {sorted(DATASETS)}")
+    return catalogo.origen(DATASETS[variable])
+
+
+def sello(
+    ruta: Path, variable: str, anio: int, *, filas: Optional[int] = None, origen: Optional[dict] = None
+) -> procedencia.Sello:
     """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
     return procedencia.sello(
-        f"INIA-GRAS, balance hídrico {variable.upper()} {anio}", ruta=Path(ruta), url=None, filas=filas
+        f"INIA-GRAS, balance hídrico {variable.upper()} {anio}",
+        ruta=Path(ruta),
+        url=None,
+        filas=filas,
+        **(origen or {}),
     )
 
 
@@ -247,3 +262,25 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "inia_grilla",
+    "tipo": "catalogo",
+    "datasets": tuple(DATASETS.values()),
+    "recurso": {d: nombre_de_archivo(v, 2025) for v, d in DATASETS.items()},
+    "medido": "2026-12-09",
+    "trampa": (
+        "El recurso «ANR 2022» baja el archivo de PAD, el IBH de 2003 viene vacío, el formato (id, coordenadas) "
+        "cambia entre años y las columnas no están en orden; son salidas de un modelo para una pastura, no "
+        "mediciones, y la fuente no declara umbrales de sequía."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """Las celdas del IBH del último año cerrado: la grilla entera (179), no un archivo vacío."""
+    anio = 2025
+    ruta = descargar("ibh", anio, d / f"ibh_{anio}.csv")
+    celdas = leer(ruta, "ibh", anio)["celdas"]
+    return {"ruta": ruta, **registro.forma([{"lon": c["lon"], "lat": c["lat"]} for c in celdas])}

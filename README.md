@@ -12,7 +12,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
-**46 lectores** · [Módulos](#módulos) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**61 lectores** · [Módulos](#módulos) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 **Español** · [English](https://github.com/manusabbath-arch/uy-datos-abiertos/blob/main/README.en.md)
 
@@ -84,6 +84,21 @@ lector conoce las trampas de su fuente, las documenta y levanta una excepción c
 | `uydatos.observatorio` | MIDES, Observatorio Social en gub.uy | Los 1.264 indicadores sociales vivos (pobreza, empleo, educación, vivienda...), con su ficha: unidad, fuente y forma de cálculo | **La copia del catálogo quedó en 2019**; la página viva llega a 2024. Dos formatos de número (las páginas viejas usan punto decimal y se rechazan), `-` y `.` son «sin dato», las filas «Total» van mezcladas y los mapas por departamento muestran un solo año. |
 | `uydatos.mides` | MIDES, catálogo de datos abiertos | Los 1.869 indicadores de la organización, todos con la misma forma: dimensión libre y `año, valor` al final | El CSV viene en **cp1252**, no en UTF-8: leerlo mal convierte la `ñ` en basura y no falla. |
 | `uydatos.hojas` | El archivo que le des (opcional: `openpyxl` y `xlrd`) | Las filas de una hoja de cálculo XLSX o XLS, con los valores ya tipados | El `formato` que declara el catálogo miente: **23 de 24** recursos «XLS» son XLSX. El motor sale de la firma del archivo, no del metadato. |
+| `uydatos.aliviaderos` | Intendencia de Montevideo | Sensores de nivel de los aliviaderos de Punta Carretas, Montevideo | No son descargas sino tres sensores de nivel; la marea dejó de reportar en 2026, hay instantes con dos valores distintos y la URL de la vista de 24 h está mal escrita en el catálogo (devuelve JSON). |
+| `uydatos.arce_adjudicaciones` | ARCE, RSS y página de detalle | Adjudicaciones de compras del Estado del año en curso | El RSS corta en 1.000 publicaciones sin avisar (sin inciso son cuatro días); el monto puede ser una tarifa (1,00 HORA) y no el contrato; un proveedor extranjero no trae RUT. |
+| `uydatos.arroyos_montevideo` | Intendencia de Montevideo, monitoreo | Calidad de agua en los arroyos de Montevideo | La fuente no declara unidades, trae 32 de los 65 puntos de la ficha, `nombre_arroyo` es el curso de la cuenca, el ISCA falta en 380 de 1.146 filas y su último dato es de julio de 2026. |
+| `uydatos.efluentes_im` | Intendencia de Montevideo, SECCA | Monitoreo de efluentes industriales de Montevideo | Un número es a veces el límite de detección y un 0 en un metal es «no detectable» (lo dice el metadato), el esquema cambió 12 veces y hay archivos en cp1252, en UTF-8 y con texto roto en la fuente. |
+| `uydatos.limnigrafos` | Intendencia de Montevideo | Nivel de agua de dos estaciones, medido por limnígrafos | El cero de cada estación es un piso (el de Ejido y La Paz cambió en 2025), hay años enteros con una línea plana y huecos de semanas; la unidad no está declarada. |
+| `uydatos.lluvia_montevideo` | Intendencia de Montevideo, Red Meteorológica de Montevideo | Red de pluviómetros de la Intendencia de Montevideo | El valor es un acumulado diario que se reinicia a las 00:00 (no se suma), la unidad no está declarada y los años 2019 a 2023 son .rar. |
+| `uydatos.opp_fdi` | OPP, tablero de ejecución del FDI | Cartera de proyectos del Fondo de Desarrollo del Interior (FDI) por departamento | Un departamento o año sin datos devuelve una página válida con todo en 0; un mes que no terminó viene en 0 y no vacío; el financiamiento OPP no es el costo de la obra. |
+| `uydatos.ose_consumo` | OSE | Consumo de agua y conexiones de agua y saneamiento por departamento y tarifa | Siete consumos negativos y dos ceros; las conexiones traen una quinta tarifa «Otros»; saneamiento no publica Montevideo; faltan combinaciones mes × departamento × tarifa y «fecha_foto» es el día de extracción, no el mes. |
+| `uydatos.ose_reservas` | OSE | Reservas de agua diarias del Sistema Metropolitano (Paso Severino y Canelón Grande) | `-1` es sin dato (no cero ni número), Canelón Grande y el total metropolitano no existen antes de 2022 y el nombre del archivo de datos cambió entre el 15 y el 17/12. |
+| `uydatos.playas_montevideo` | Intendencia de Montevideo, SECCA | Monitoreo del agua de las playas de Montevideo | Pocitos tiene dos puntos, una celda vacía es no medido, cianobacterias es texto y los enterococos no sirven para contralor: la fuente no publica la habilitación de cada playa. |
+| `uydatos.polen` | Intendencia de Montevideo y Facultad de Ciencias, Udelar | Polen y esporas de hongos en el aire de Montevideo | Una celda vacía no es cero, cada fecha cubre una ventana de 24 a 144 h con huecos de meses, la columna `otras` cambia de significado y el nivel de la fila no siempre es el máximo de sus grupos. |
+| `uydatos.residuos_playas_im` | Intendencia de Montevideo | Residuos retirados de las playas de Montevideo, en kg por mes | Tres (mes, playa) repetidos que no se suman (uno copia el mes anterior), kg estimado por bolsas y 8 de 25 nombres que no coinciden con el monitoreo de agua. |
+| `uydatos.funcionariado_im` | Intendencia de Montevideo (CKAN) | Funcionariado activo por año: demografía por sexo y franja etaria, y vínculos por dependencia, escalafón y régimen | Los totales mensuales de las dos tablas no coinciden (2026-01: 7.977 contra 7.998); el año y la tabla salen del nombre del recurso y una combinación ausente no es un cero. [Medición](docs/2026-12-21-funcionariado-im.md) |
+| `uydatos.mtop_omnibus` | MTOP, Dirección Nacional de Transporte (catálogo) | Horarios de ómnibus interdepartamentales e internacionales, parada por parada, con su vigencia | El CSV viene en cp1252, `Id.Turno` no identifica una fila y `Fe` en `Dias` es feriado |
+| `uydatos.tanques_im` | Intendencia de Montevideo | Nivel de los tanques de la red de saneamiento de Montevideo | Un 0 no es tanque vacío (Viera marca 0 en todas sus lecturas), la unidad no está declarada y el semestre pesa 47 MB: se lee en streaming. |
 
 ## Instalación
 

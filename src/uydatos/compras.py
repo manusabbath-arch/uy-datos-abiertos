@@ -68,7 +68,7 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Callable, Iterable, Iterator, Optional, Sequence
 
-from uydatos import catalogo, red
+from uydatos import catalogo, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 DATASET = "arce-datos-historicos-de-compras"
@@ -505,3 +505,43 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def origen() -> dict:
+    """Quién publica el dataset y bajo qué licencia, para `sello(..., origen=origen())`. **Sale a la red.**"""
+    return catalogo.origen(DATASET)
+
+
+def sello(
+    ruta: Path, *, url: Optional[str] = None, filas: Optional[int] = None, origen: Optional[dict] = None
+) -> procedencia.Sello:
+    """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
+    return procedencia.sello("ARCE, compras estatales", ruta=Path(ruta), url=url, filas=filas, **(origen or {}))
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "compras",
+    "tipo": "catalogo",
+    "datasets": (DATASET,),
+    "recurso": None,
+    "medido": "2026-10-17",
+    "trampa": (
+        "Un solo ítem es el 77% de lo adjudicado en pesos en 2024 (y otro el 53% en 2025), con "
+        "cantidad × precio imposible. El total es cantidad × precio; hay llamados y anulaciones "
+        "mezclados; el ZIP cambia de estructura entre años."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """El año más nuevo que el catálogo declara, no el corriente.
+
+    Medido el 2026-10-19: el dataset llega a «Compras 2025» y `date.today().year` da
+    `ComprasInvalido: no hay «Compras 2026»`, un rojo del calendario y no de la fuente.
+    """
+    nombres = [r["nombre"].strip() for r in catalogo.recursos(DATASET)]
+    anios = sorted(int(n.split()[-1]) for n in nombres if n.startswith("Compras ") and n.split()[-1].isdigit())
+    if not anios:
+        raise DatosInvalidos(f"{DATASET}: el catálogo no declara ningún «Compras AAAA»")
+    ruta = descargar(anios[-1], d / "zip")
+    return {"ruta": ruta, **registro.forma(leer_adjudicaciones(ruta))}

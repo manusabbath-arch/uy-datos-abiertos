@@ -45,7 +45,7 @@ import sys
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import catalogo, procedencia, red
+from uydatos import catalogo, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 PREFIJO = "mides-indicador-"
@@ -244,3 +244,28 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def origen(entrada: str) -> dict:
+    """Quién publica el indicador y bajo qué licencia, para `sello(..., origen=...)`. **Sale a la red.**"""
+    return catalogo.origen(numero_de_indicador(entrada))
+
+
+def sello(
+    ruta: Path, *, url: Optional[str] = None, filas: Optional[int] = None, origen: Optional[dict] = None
+) -> procedencia.Sello:
+    """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
+    return procedencia.sello(f"MIDES {Path(ruta).stem}", ruta=Path(ruta), url=url, filas=filas, **(origen or {}))
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "mides",
+    "tipo": "catalogo",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-10-17",
+    "trampa": ("El CSV viene en cp1252, no en UTF-8: leerlo mal convierte la ñ en basura y no falla."),
+}
+
+
+SIN_VERIFICAR = "necesita un número de indicador"

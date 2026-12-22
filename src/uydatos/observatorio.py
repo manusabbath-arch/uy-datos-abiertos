@@ -64,7 +64,7 @@ import sys
 import unicodedata
 from typing import Optional, Sequence
 
-from uydatos import red
+from uydatos import red, registro
 from uydatos.errores import DatosInvalidos
 
 BASE = "https://www.gub.uy/ministerio-desarrollo-social"
@@ -328,3 +328,20 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "observatorio",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-10-17",
+    "trampa": (
+        "La copia del catálogo quedó en 2019; la página viva llega a 2024. Dos formatos de "
+        "número (las páginas viejas usan punto decimal y se rechazan), `-` y `.` son «sin dato», "
+        "las filas «Total» van mezcladas y los mapas por departamento muestran un solo año."
+    ),
+}
+
+
+SIN_VERIFICAR = "necesita un slug de indicador"

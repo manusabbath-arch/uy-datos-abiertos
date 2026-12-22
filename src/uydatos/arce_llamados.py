@@ -36,7 +36,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import __version__, red
+from uydatos import __version__, red, registro
 from uydatos.errores import DatosInvalidos
 
 URL = "https://www.comprasestatales.gub.uy/consultas/rss"
@@ -138,3 +138,21 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "arce_llamados",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-12-13",
+    "trampa": (
+        "El plazo no es un campo del RSS: va escrito en `description` con entidades HTML; un organismo "
+        "inexistente contesta un RSS válido y vacío."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    ruta = descargar(d / "llamados.xml")
+    return {"ruta": ruta, **registro.forma(leer(ruta))}

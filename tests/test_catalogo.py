@@ -225,3 +225,67 @@ def test_los_dos_endpoints_del_catalogo_real():
         f"\npackage_list {len(en_lista)} · package_search {len(en_busqueda)}"
         f" · faltan {len(set(en_lista) - set(en_busqueda))}"
     )
+
+
+class TestOrigen:
+    """Lo que `package_show` declara de quién publica y bajo qué licencia. Medido el 2026-12-18:
+    los 30 datasets que usan los lectores declaran `odc-uy` y una organización con título."""
+
+    def _crudo(self, **result):
+        return {"success": True, "result": result}
+
+    def test_lee_proveedor_y_licencia(self):
+        crudo = self._crudo(
+            license_id="odc-uy",
+            license_title="Licencia de DAG de Uruguay",
+            license_url="https://www.gub.uy/licencia.pdf",
+            organization={"name": "ancap", "title": "ANCAP"},
+        )
+        assert catalogo.parsear_origen(crudo) == {
+            "proveedor": "ANCAP",
+            "licencia": "odc-uy",
+            "licencia_url": "https://www.gub.uy/licencia.pdf",
+        }
+
+    def test_lo_que_el_catalogo_no_declara_queda_en_none(self):
+        assert catalogo.parsear_origen(self._crudo(license_id="", organization=None)) == {
+            "proveedor": None,
+            "licencia": None,
+            "licencia_url": None,
+        }
+
+    def test_no_especificada_se_devuelve_tal_cual(self):
+        """`notspecified` es lo que la fuente dice: no se traduce a `odc-uy` ni a None."""
+        assert catalogo.parsear_origen(self._crudo(license_id="notspecified"))["licencia"] == "notspecified"
+
+    def test_sin_titulo_el_proveedor_es_el_nombre_de_la_organizacion(self):
+        assert catalogo.parsear_origen(self._crudo(organization={"name": "ancap"}))["proveedor"] == "ancap"
+
+    def test_success_falso_se_rechaza(self):
+        with pytest.raises(CatalogoInvalido, match="success"):
+            catalogo.parsear_origen({"success": False, "error": {"message": "Not found"}})
+
+    def test_un_campo_que_no_es_texto_se_rechaza(self):
+        with pytest.raises(CatalogoInvalido, match="license_id"):
+            catalogo.parsear_origen(self._crudo(license_id=["odc-uy"]))
+
+    def test_origen_pide_package_show_del_dataset(self, monkeypatch):
+        pedidas = []
+
+        def pedir(url, **_):
+            pedidas.append(url)
+            return b'{"success": true, "result": {"license_id": "odc-uy", "organization": {"title": "INIA"}}}'
+
+        monkeypatch.setattr(catalogo.red, "pedir", pedir)
+        leido = catalogo.origen("inia-ibh-por-grilla")
+        assert leido == {"proveedor": "INIA", "licencia": "odc-uy", "licencia_url": None}
+        assert pedidas == [f"{catalogo.ACCIONES}package_show?id=inia-ibh-por-grilla"]
+
+
+@pytest.mark.red
+def test_el_catalogo_real_declara_proveedor_y_licencia():
+    """Medido el 2026-12-18: `odc-uy` y «ANCAP». Si cambia, la nota de origen de ese sello cambia."""
+    leido = catalogo.origen("ancap-cantidad-ventas-combustibles")
+    assert leido["proveedor"] == "ANCAP"
+    assert leido["licencia"] == "odc-uy"
+    assert leido["licencia_url"].startswith("https://")

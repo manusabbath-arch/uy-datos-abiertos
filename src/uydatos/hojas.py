@@ -36,7 +36,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Optional, Sequence
 
-from uydatos import procedencia
+from uydatos import procedencia, registro
 from uydatos.errores import DatosInvalidos
 
 # Los primeros bytes deciden el motor. El `formato` que declara el catálogo miente 23 de 24 veces y
@@ -188,3 +188,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "hojas",
+    "tipo": "archivo",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-10-17",
+    "trampa": (
+        "El formato que declara el catálogo miente: 23 de 24 recursos «XLS» son XLSX. El motor "
+        "sale de la firma del archivo, no del metadato."
+    ),
+}
+
+
+SIN_VERIFICAR = "necesita un archivo de planilla"

@@ -46,7 +46,7 @@ import sys
 from pathlib import Path
 from typing import Any, Optional, Sequence
 
-from uydatos import red
+from uydatos import red, registro
 from uydatos.errores import DatosInvalidos
 
 URL = "https://observatorio.bps.gub.uy/DashboardNegocioWebRest/api/wsDashboardWeb"
@@ -82,6 +82,10 @@ def pedido(endpoint: str = "menu", *, bloque: Optional[int] = None, pagina: int 
 
 def descargar(destino: Path, endpoint: str = "menu", *, bloque: Optional[int] = None, pagina: int = 1) -> Path:
     """POST a la API y guarda la respuesta cruda. **Única función que sale a la red.**
+
+    **Términos de BPS** (https://bps.gub.uy/uso_internet): prohíben cualquier mecanismo automático de
+    consulta o extracción de datos. Usarla en un script o en un proceso programado choca con eso; por la
+    misma razón el lector no está en el control semanal (`SIN_VERIFICAR`).
 
     `endpoint` es uno de `menu`, `panel` e `instancia_de_indicador`; el último exige `bloque` y
     acepta `pagina`. El cuerpo de `instancia_de_indicador` manda `filtro: null`, como el tablero.
@@ -252,3 +256,24 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "bps_observatorio",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-12-13",
+    "trampa": (
+        "El menú trae días conmemorativos y nodos de prueba; de los 118 bloques de los paneles solo 16 "
+        "devuelven datos (el resto, lista vacía) y la página 2 del bloque 2 también viene vacía; las "
+        "respuestas son de Elasticsearch y el payload está en `_source`."
+    ),
+}
+
+
+SIN_VERIFICAR = (
+    "los términos de BPS (https://bps.gub.uy/uso_internet, leídos el 21/12/2026) prohíben cualquier mecanismo "
+    "automático de consulta o extracción de datos, y el control de los lunes es eso: no se corre hasta tener "
+    "autorización de BPS"
+)

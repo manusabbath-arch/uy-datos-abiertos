@@ -41,6 +41,7 @@ python -m uydatos.ose_reservas bajar datos/ose_reservas && python -m uydatos.ose
 python -m uydatos.playas_montevideo bajar datos/playas && python -m uydatos.playas_montevideo ultimo datos/playas/datos.csv
 python -m uydatos.mtop_omnibus bajar datos/mtop_omnibus && python -m uydatos.mtop_omnibus filas datos/mtop_omnibus/horarios_largadistancia_dnt.csv --empresa COPSA --dia Fe
 python -m uydatos.residuos_playas_im bajar datos/residuos && python -m uydatos.residuos_playas_im resumen datos/residuos/datos.csv
+python -m uydatos.funcionariado_im bajar datos/funcionariado 2026 && python -m uydatos.funcionariado_im resumen datos/funcionariado/demograficos_2026.csv demograficos
 python -m uydatos.lluvia_montevideo bajar datos/lluvia && python -m uydatos.lluvia_montevideo ahora datos/lluvia/ultimas_24h.csv
 python -m uydatos.tanques_im bajar datos/tanques && python -m uydatos.tanques_im ultimo datos/tanques/ultimas_24h.csv
 python -m uydatos.limnigrafos bajar datos/limnigrafos && python -m uydatos.limnigrafos cambio datos/limnigrafos/ultimas_24h.csv 4
@@ -60,4 +61,48 @@ for copia in datos/presupuesto/presupuesto_montevideo-*/balancepresupuesto2025.z
 done
 ```
 
+## Citar la fuente: `origen`
+
+La Licencia de Datos Abiertos de Uruguay pide citar al proveedor y la licencia junto al dato. `origen` los
+lee de la fuente, en el momento, para los lectores que saben hacerlo:
+
+```sh
+python -m uydatos origen                      # la lista, con los argumentos de cada uno
+python -m uydatos origen ursea ex_planta      # ANCAP · licencia odc-uy · https://...
+python -m uydatos origen limites localidades  # MIDES · la fuente no declara licencia
+python -m uydatos origen catalogo inia-precipitacion-temps-extremas-sg
+```
+
+«La fuente no declara licencia» es eso: no se supone ninguna. Los lectores que no están en la lista no leen
+su licencia de la fuente; lo medido para cada uno está en
+[2026-12-21-licencias-medicion.md](2026-12-21-licencias-medicion.md). Sale con 2 si el lector no existe, no
+lee su licencia o los argumentos no sirven, y con 1 si la fuente no respondió.
+
 [← Volver al README](../README.md)
+
+## Más lectores
+
+Estos lectores no tenían ejemplo en esta guía. Cada orden se verificó contra el `argparse` de su módulo y, donde el módulo trae ejemplos en su docstring, se copió de ahí.
+
+```sh
+python -m uydatos.ancap_ventas resumen datos/ancap_ventas.csv
+python -m uydatos.arce_adjudicaciones ver datos/arce_adjudicaciones.json
+python -m uydatos.arroyos_montevideo ultimo datos/arroyos/arroyos_montevideo.csv
+python -m uydatos.capas bajar playas datos/capas
+python -m uydatos.censo bajar departamentos datos/censo
+python -m uydatos.compras bajar 2025 datos/compras
+python -m uydatos.elecciones bajar balotaje-2024 totales datos/balotaje.csv
+python -m uydatos.hojas ver datos/hoja.xlsx
+python -m uydatos.ina resumen datos/ina
+python -m uydatos.limites bajar departamentos datos/limites
+python -m uydatos.mides listar
+python -m uydatos.observatorio buscar pobreza
+python -m uydatos.opp_fdi bajar datos/opp/fdi.html
+python -m uydatos.parlamento bajar proyectos datos/parlamento
+python -m uydatos.parlamento_comisiones agenda diputados 2026-01-01 2026-01-31
+python -m uydatos.polen ultimos datos/polen/polen_2026.csv 7
+python -m uydatos.presupuesto_montevideo resumen datos/presupuesto/balancepresupuesto2025.zip
+python -m uydatos.rupe 12345678
+python -m uydatos.senaclaft_pep 12345678
+python -m uydatos.ursea comparar datos/ "Gasoil 50-S"
+```

@@ -20,7 +20,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import procedencia, red, registro
+from uydatos import catalogo, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 FUENTE = "Intendencia de Montevideo — Balance de ejecución presupuestal"
@@ -81,6 +81,23 @@ def _tabla(archivo: zipfile.ZipFile, tipo: str) -> list[dict]:
     return salida
 
 
+ACCIONES = "https://ckan.montevideo.gub.uy/api/3/action/"
+DATASET = "balance-de-ejecucion-presupuestal"
+
+
+def origen() -> dict:
+    """Quién publica el dataset y bajo qué licencia, para `sello(..., origen=origen())`. **Sale a la red.**
+
+    Medido el 2026-12-21: el CKAN de la Intendencia declara `dag-uy`, sin URL de la licencia.
+    """
+    return catalogo.origen(DATASET, base=ACCIONES)
+
+
+def sello(ruta: Path, *, filas: Optional[int] = None, origen: Optional[dict] = None) -> procedencia.Sello:
+    """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
+    return procedencia.sello(FUENTE, ruta=Path(ruta), url=FICHA, filas=filas, **(origen or {}))
+
+
 def leer(ruta: Path) -> dict:
     """Lee sin red. Conserva las columnas originales y separa ingresos de egresos."""
     ruta = Path(ruta)
@@ -95,7 +112,7 @@ def leer(ruta: Path) -> dict:
         "moneda": "UYU",
         "ingresos": ingresos,
         "egresos": egresos,
-        "procedencia": procedencia.sello(FUENTE, ruta=ruta, url=FICHA, filas=len(ingresos) + len(egresos)),
+        "procedencia": sello(ruta, filas=len(ingresos) + len(egresos)),
     }
 
 
@@ -129,7 +146,12 @@ def ingresos_gobierno_nacional(ruta: Path) -> dict:
         "cuentas": sorted(por_cuenta),
         "conciliado_con_rendicion": balance["procedencia"]["sha256"] == _SHA256_CONCILIADO,
         **{campo: sum((fila[campo] for fila in por_cuenta.values()), Decimal(0)) for campo in _IMPORTES["ingresos"]},
-        "procedencia": balance["procedencia"],
+        "procedencia": procedencia.transformado(
+            balance["procedencia"],
+            "suma de los ingresos de las cuentas "
+            + ", ".join(sorted(_CUENTAS_NACIONALES)[:-1])
+            + f" y {sorted(_CUENTAS_NACIONALES)[-1]} ({rubro}, {origen})",
+        ),
     }
 
 

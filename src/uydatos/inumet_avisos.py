@@ -36,7 +36,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Optional, Sequence
 
-from uydatos import procedencia, red
+from uydatos import procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 URL = "https://www.inumet.gub.uy/tiempo/avisos"
@@ -154,3 +154,22 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "inumet_avisos",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-12-09",
+    "trampa": (
+        "El texto viene escapado dos veces (`&nbsp;` hace de separador de párrafos), `active` es texto y "
+        "`due_date` no trae hora. Una lista vacía no prueba calma: es lo que el sitio publica."
+    ),
+}
+
+
+SIN_VERIFICAR = (
+    "una lista vacía es legítima (sin avisos vigentes): `_forma` la rechazaría y el CI se pondría rojo por "
+    "buen tiempo, un rojo del clima y no de la fuente. La forma la fija `tests/test_inumet_avisos.py`"
+)

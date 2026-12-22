@@ -39,7 +39,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import red
+from uydatos import catalogo, procedencia, red, registro
 from uydatos.ancap import numero_europeo
 from uydatos.errores import DatosInvalidos
 
@@ -273,3 +273,33 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def origen() -> dict:
+    """Quién publica el dataset y bajo qué licencia, para `sello(..., origen=origen())`. **Sale a la red.**"""
+    return catalogo.origen(DATASET)
+
+
+def sello(
+    ruta: Path, *, url: Optional[str] = None, filas: Optional[int] = None, origen: Optional[dict] = None
+) -> procedencia.Sello:
+    """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
+    return procedencia.sello("ANCAP, ventas de combustibles", ruta=Path(ruta), url=url, filas=filas, **(origen or {}))
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "ancap_ventas",
+    "tipo": "catalogo",
+    "datasets": (DATASET,),
+    "recurso": NOMBRE_CSV,
+    "medido": "2026-10-17",
+    "trampa": (
+        "La columna Unidad mezcla miles de m³ con toneladas, y el archivo es una ventana móvil "
+        "de cinco años con huecos en el medio, no sólo al final."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    ruta = descargar(d / "ventas.csv")
+    return {"ruta": ruta, **registro.forma(leer(ruta))}

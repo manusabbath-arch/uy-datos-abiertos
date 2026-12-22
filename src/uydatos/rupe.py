@@ -29,9 +29,10 @@ import argparse
 import re
 import sys
 from datetime import date
+from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import catalogo, rut
+from uydatos import catalogo, registro, rut
 from uydatos.errores import DatosInvalidos
 
 DATASET = "arce-registro-unico-de-proveedores-del-estado-rupe-{anio}"
@@ -137,3 +138,26 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def origen(anio: int) -> dict:
+    """Quién publica el registro de `anio` y bajo qué licencia. No hay sello de archivo: se consulta, no se baja.
+    **Sale a la red.**"""
+    return catalogo.origen(DATASET.format(anio=anio))
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "rupe",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-12-13",
+    "trampa": (
+        "Un dataset por año y un recurso por mes: el vigente es el mes más alto por el nombre, no el último "
+        "subido. La identificación va en solo dígitos y con puntos el filtro devuelve cero filas."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    return registro.sin_personas(d / "json", comprobar(recurso_vigente()["id"]))

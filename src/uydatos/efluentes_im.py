@@ -543,12 +543,19 @@ def resumen(filas: Any) -> dict:
     }
 
 
-def sello(ruta: Path, filas: Any = None, *, url: Optional[str] = None) -> procedencia.Sello:
+def origen() -> dict:
+    """Quién publica el dataset y bajo qué licencia, para `sello(..., origen=origen())`. **Sale a la red.**"""
+    return catalogo.origen(DATASET, base=ACCIONES)
+
+
+def sello(
+    ruta: Path, filas: Any = None, *, url: Optional[str] = None, origen: Optional[dict] = None
+) -> procedencia.Sello:
     """El sello de procedencia de una copia: fuente, URL, fecha, sha256, bytes y filas. Con `url` no sale a la red."""
     if filas is not None and not isinstance(filas, int):
         filas = len(filas["filas"] if isinstance(filas, dict) else filas)
     fuente = "Intendencia de Montevideo — monitoreo de efluentes industriales"
-    return procedencia.sello(fuente, ruta=Path(ruta), url=url, filas=filas)
+    return procedencia.sello(fuente, ruta=Path(ruta), url=url, filas=filas, **(origen or {}))
 
 
 REGISTRO: registro.Fuente = {
