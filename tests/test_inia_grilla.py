@@ -28,6 +28,7 @@ def test_el_archivo_completo_trae_179_celdas_y_12_meses_con_cuatro_valores_cada_
     assert (d["variable"], d["anio"], len(d["celdas"]), len(d["meses"])) == ("ibh", 2025, 179, 12)
     assert d["meses"][0] == "2025-01" and d["meses"][-1] == "2025-12"
     assert set(d["celdas"][0]["valores"]["2025-01"]) == {"d1", "d2", "d3", "mes"}
+    assert d["meses_parciales"] == {}
     assert d["unidad"].startswith("%")
 
 
@@ -75,6 +76,39 @@ def test_la_misma_celda_se_reconoce_entre_formatos_por_sus_coordenadas_redondead
 def test_el_anio_en_curso_viene_parcial_hasta_noviembre():
     d = leer(_p("inia_gras_ibh2026_recorte.csv"), "ibh", 2026, celdas_esperadas=12)
     assert (d["meses"][0], d["meses"][-1], len(d["meses"])) == ("2026-01", "2026-11", 11)
+    assert d["meses_parciales"] == {}
+
+
+def _con_diciembre_parcial(tmp_path: Path) -> Path:
+    def agregar(t):
+        lineas = t.rstrip("\n").split("\n")
+        filas = [lineas[0] + ",2026_121"]
+        for linea in lineas[1:]:
+            filas.append(linea + "," + linea.split(",")[3])
+        return "\n".join(filas) + "\n"
+
+    return _con(tmp_path, "inia_gras_ibh2026_recorte.csv", agregar)
+
+
+def test_el_ultimo_mes_con_una_sola_decada_se_devuelve_como_parcial(tmp_path):
+    """2026 publicado el 21/12/2026 trae `2026_121` sola: los meses cerrados se leen y diciembre se declara."""
+    d = leer(_con_diciembre_parcial(tmp_path), "ibh", 2026, celdas_esperadas=12)
+    assert (d["meses"][0], d["meses"][-1], len(d["meses"])) == ("2026-01", "2026-11", 11)
+    assert d["meses_parciales"] == {"2026-12": ["d1"]}
+    assert "2026-12" not in d["meses"]
+    assert all("2026-12" not in c["valores"] for c in d["celdas"])
+    assert all(set(c["valores"]["2026-11"]) == {"d1", "d2", "d3", "mes"} for c in d["celdas"])
+
+
+def test_un_hueco_en_el_medio_sigue_siendo_invalido(tmp_path):
+    def sin_mayo(t):
+        lineas = t.split("\n")
+        cab = lineas[0].split(",")
+        i = cab.index("2025_050")
+        return "\n".join(",".join(c for k, c in enumerate(f.split(",")) if k != i) for f in lineas)
+
+    with pytest.raises(GrillaInvalida, match="2025-05 trae"):
+        leer(_con(tmp_path, "inia_gras_ibh2025_recorte.csv", sin_mayo), "ibh", 2025, celdas_esperadas=12)
 
 
 def test_el_anr_va_en_milimetros_y_puede_pasar_de_cien():
@@ -218,6 +252,21 @@ def test_la_linea_de_comandos_muestra_la_celda_mas_cercana(capsys):
     assert main(["ver", "ibh", str(_p("inia_gras_ibh2025_completo.csv")), "2025", "-34.9", "-56.2"]) == 0
     assert "2025-01" in capsys.readouterr().out
     assert main(["ver", "ibh", str(_p("inia_gras_ibh2003.csv")), "2003", "-34.9", "-56.2"]) == 1
+
+
+def test_la_linea_de_comandos_muestra_los_meses_cerrados_y_avisa_del_parcial(capsys, tmp_path):
+    def cambio(t):
+        t = t.replace("2025_", "2026_")
+        lineas = t.rstrip("\n").split("\n")
+        cab = lineas[0].split(",")
+        quitar = {i for i, c in enumerate(cab) if c in ("2026_122", "2026_123", "2026_120")}
+        return "\n".join(",".join(c for k, c in enumerate(f.split(",")) if k not in quitar) for f in lineas) + "\n"
+
+    p = _con(tmp_path, "inia_gras_ibh2025_completo.csv", cambio)
+    assert main(["ver", "ibh", str(p), "2026", "-34.9", "-56.2"]) == 0
+    salida = capsys.readouterr()
+    assert "2026-11" in salida.out and "2026-12" not in salida.out
+    assert "2026-12" in salida.err and "parcial" in salida.err
 
 
 @pytest.mark.parametrize(
