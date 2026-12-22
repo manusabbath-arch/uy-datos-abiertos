@@ -25,8 +25,11 @@ Las trampas, y por qué el lector las corta
 4. **Las columnas son `AAAA_MMD` y no están en orden cronológico**: por cada mes vienen `1`, `2`, `3` y
    `0` (décadas y promedio del mes: `2026_011`, `2026_012`, `2026_013`, `2026_010`). La década 3 va del 21 al
    fin de mes, así que tiene 8 a 11 días; el promedio del mes (`0`) pondera por días (enero de 2025, celda 0:
-   47,023 contra 47,026 de la media simple). Se exige que cada mes traiga las cuatro columnas.
-5. **El año en curso viene parcial**: 2026 trae enero a noviembre (44 columnas) en lugar de 12 meses.
+   47,023 contra 47,026 de la media simple). Se exige que cada mes traiga las cuatro columnas, salvo el último
+   mes del archivo: si viene con menos décadas (el mes en curso a medio publicar), se devuelve como parcial
+   en `meses_parciales` y no se completa ni interpola. Un mes incompleto que no es el último se rechaza.
+5. **El año en curso viene parcial**: 2026 trae enero a noviembre (44 columnas) en lugar de 12 meses, y el mes
+   en curso puede aparecer con una sola década (`2026_121`).
 6. **Los valores se validan por variable**: IBH y PAD entre 0 y 100 (con tolerancia de 0,01), ANR no negativo.
    Un `NaN`, un texto o un valor fuera de rango rechaza el archivo.
 
@@ -77,9 +80,11 @@ def _celda(lon: float, lat: float) -> tuple[float, float]:
 
 
 def leer(ruta: Path, variable: str, anio: int, celdas_esperadas: int = CELDAS) -> dict:
-    """`{"variable", "anio", "unidad", "meses", "celdas": [{"lon", "lat", "id", "valores"}]}`.
+    """`{"variable", "anio", "unidad", "meses", "meses_parciales", "celdas": [{"lon", "lat", "id", "valores"}]}`.
 
     `valores` es `{"AAAA-MM": {"d1": x, "d2": x, "d3": x, "mes": x}}`. `id` es `None` antes de 2021.
+    `meses_parciales` es `{"AAAA-MM": [columnas]}` con el último mes si vino incompleto; no está en `meses`
+    ni en `valores` y no se completa.
     """
     if variable not in DATASETS:
         raise GrillaInvalida(f"variable {variable!r}: se esperaba ibh, anr o pad")
@@ -114,9 +119,16 @@ def leer(ruta: Path, variable: str, anio: int, celdas_esperadas: int = CELDAS) -
         columnas[mes][clave] = posicion[c]
     if not columnas:
         raise GrillaInvalida(f"{ruta.name}: no trae ninguna columna de valores")
-    for mes, cols in sorted(columnas.items()):
-        if set(cols) != {"d1", "d2", "d3", "mes"}:
+    meses_parciales: dict[str, list[str]] = {}
+    ultimo = max(columnas)
+    for mes in sorted(columnas):
+        cols = columnas[mes]
+        if set(cols) == {"d1", "d2", "d3", "mes"}:
+            continue
+        if mes != ultimo:
             raise GrillaInvalida(f"{ruta.name}: {mes} trae {sorted(cols)} y se esperaban d1, d2, d3 y mes")
+        meses_parciales[mes] = sorted(cols)
+        del columnas[mes]
     tope = MAXIMO[variable]
     celdas: list[dict] = []
     vistas: set[tuple[float, float]] = set()
@@ -161,6 +173,7 @@ def leer(ruta: Path, variable: str, anio: int, celdas_esperadas: int = CELDAS) -
         "anio": anio,
         "unidad": UNIDADES[variable],
         "meses": sorted(columnas),
+        "meses_parciales": meses_parciales,
         "celdas": celdas,
     }
 
@@ -257,6 +270,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     print(f"# {titulo}: celda ({celda['lat']:.3f}, {celda['lon']:.3f}) a {km:.0f} km")
     for mes in datos["meses"]:
         print(mes, {k: round(x, 1) for k, x in celda["valores"][mes].items()})
+    for mes, columnas in datos["meses_parciales"].items():
+        print(f"aviso: {mes} es parcial, trae {', '.join(columnas)}", file=sys.stderr)
     return 0
 
 
