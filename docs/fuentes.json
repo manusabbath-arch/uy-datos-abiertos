@@ -409,6 +409,19 @@
       "motivo": ""
     },
     {
+      "lector": "ine_ippn",
+      "filas": 1586,
+      "columnas": [
+        "periodo",
+        "codigo",
+        "indice"
+      ],
+      "bytes": 29344,
+      "sha256": "23ca6024d4d9f3cbcf58a8317ae909a810e5b93ca74ff5f9e01f480f5be83299",
+      "ok": true,
+      "motivo": ""
+    },
+    {
       "lector": "inia",
       "filas": 20607,
       "columnas": [
