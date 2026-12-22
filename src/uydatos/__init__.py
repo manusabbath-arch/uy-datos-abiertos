@@ -55,6 +55,7 @@ Módulos:
 - `ose`          — calidad del agua potable de OSE, de su propio CKAN: 36 trimestres de 2017 a 2025.
 - `ose_consumo`  — consumo de agua en m3 y conexiones de agua y saneamiento de OSE por departamento y tarifa.
 - `playas_montevideo` — agua de las playas de Montevideo desde 2011: enterococos, coliformes y cianobacterias.
+- `mtop_omnibus` — horarios de ómnibus interdepartamentales e internacionales de la DNT (MTOP), con filtros.
 - `residuos_playas_im` — kg de residuos retirados por mes en cada playa de Montevideo, desde 2023.
 - `funcionariado_im` — funcionariado activo de la Intendencia de Montevideo: demografía y vínculos laborales por año.
 - `lluvia_montevideo` — pluviómetros de la Intendencia de Montevideo: acumulado diario por estación (no oficial).

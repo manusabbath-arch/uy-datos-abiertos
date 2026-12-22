@@ -20,6 +20,12 @@
   y el resto como fecha de Excel; los códigos del encabezado traen relleno de espacios (`'A           '`); y la
   división `26` y la agrupación `26x` traen `"(s)"` de secreto estadístico en las 26 filas, que se devuelve como
   `None` y no como cero. Cierra #110.
+- `mtop_omnibus`: horarios de ómnibus interdepartamentales e internacionales de la DNT (MTOP), 8.300 filas y
+  58 empresas en el CSV de 1,3 MB. Medido el 19/12/2026: viene en cp1252 (`Bº. LAS FLORES`, `EL NORTEÑO`),
+  `Id.Turno` se repite en las paradas de un mismo servicio (1.203 valores distintos, hasta 18 filas por turno),
+  `Recorrido` y `Dias` son listas separadas por coma (`Fe` = feriados en 5.940 filas) y 53 filas tienen destinos
+  internacionales. Filtra por empresa, departamento de origen o destino, lugar intermedio y día o feriado sin
+  deduplicar. `python -m uydatos.mtop_omnibus`. Cierra #121.
 
 ## 0.22.16 — 2026-12-21
 
