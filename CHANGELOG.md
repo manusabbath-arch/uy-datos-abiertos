@@ -2,11 +2,60 @@
 
 ## Sin publicar
 
+- `python -m uydatos.fuentes licencias` lee del catálogo el proveedor y la licencia de los 39 datasets
+  del manifiesto y, con `--baseline docs/licencias.json`, dice qué cambió. El trabajo de los lunes lo
+  suma a su resumen. Medido el 21/12/2026: los 39 declaran `odc-uy`.
+- `bps_valores` y `bps_observatorio` salen del control semanal (`SIN_VERIFICAR`). Leído el 21/12/2026: los
+  términos de BPS (https://bps.gub.uy/uso_internet) prohíben cualquier mecanismo automático de consulta o
+  extracción de datos, y el control de los lunes es eso. Los lectores siguen andando, y su `descargar()` lo
+  advierte. Vuelven al control si BPS lo autoriza.
 - `funcionariado_im`: datos del funcionariado activo de la Intendencia de Montevideo por año (CKAN), en dos
   tablas: demográficos (sexo y franja etaria) y vínculos (dependencia, escalafón y régimen). Medido el
   21/12/2026: demográficos 2026 tiene 198 filas (6.726 bytes) y vínculos 3.817 filas (301.581 bytes), ambos de
   2026-01 a 2026-11; los totales mensuales de las dos tablas no coinciden (2026-01: 7.977 contra 7.998), el año
   y la tabla se descubren por el nombre del recurso y `cod_dependencia` se devuelve como texto. Cierra #135.
+
+## 0.22.16 — 2026-12-21
+
+- Publicación: `publicar.yml` construye y publica en dos jobs (el permiso `id-token: write` queda solo
+  en el que publica, que no corre código del repo), en el entorno `pypi`, con atestaciones PEP 740 y
+  las acciones fijadas por SHA; Dependabot propone los SHA nuevos. La licencia pasa a expresión SPDX
+  (`license = "MIT"`, PEP 639). El sdist lleva una lista cerrada de archivos: medido el 18/12/2026,
+  empaquetaba todo lo que `.gitignore` no nombra, incluso carpetas sin trackear. Suma `SECURITY.md`.
+- `python -m uydatos origen <lector> [argumentos]` imprime la nota de origen de un lector (proveedor,
+  licencia y su URL), leída de la fuente en el momento. Sin argumentos lista los lectores que la leen (30 hoy);
+  si la fuente no declara licencia, lo dice. Hasta ahora ninguna orden mostraba la licencia.
+- Nota de origen: el sello de `procedencia` suma `proveedor`, `licencia` y `licencia_url`, que es lo
+  que la Licencia de Datos Abiertos de Uruguay pide citar junto al conjunto. `catalogo.origen(dataset)`
+  los lee de `package_show`, por dataset y sin traducir (`notspecified` se devuelve tal cual; lo que
+  falta queda en `None`). Medido el 18/12/2026: los 30 datasets que usan los lectores declaran
+  `odc-uy`.
+- Trece lectores que bajan de un CKAN (`ose`, `ose_reservas`, `ose_consumo`, `espacios_culturales`,
+  `efluentes_im`, `lluvia_montevideo`, `playas_montevideo`, `residuos_playas_im`, `aliviaderos`,
+  `limnigrafos`, `tanques_im`, `diea_tierra`, `inia_grilla`) suman `origen()` y su `sello()` acepta
+  `origen=`. Sin él, el sello queda igual que antes y no sale a la red por la licencia. Medido el
+  18/12/2026: el CKAN de OSE declara `dag-uy`, no `odc-uy`, y
+  `intendencia-montevideo-espacios-culturales` no declara licencia.
+- Diez lectores del catálogo nacional que no tenían sello propio (`ancap`, `ancap_ventas`, `compras`,
+  `elecciones`, `inia`, `inumet`, `parlamento`, `sanciones`, `ursea`, `mides`) suman `sello()` y
+  `origen()`. Los que leen varios datasets piden la clave (`ursea.origen("ex_planta")` lee el dataset
+  de ANCAP) y rechazan una clave desconocida antes de salir a la red. `senaclaft_pep` y `rupe`
+  consultan el datastore sin bajar copia: suman solo `origen()`.
+- `polen` y `arroyos_montevideo` suman `origen()` y su `sello()` acepta `origen=`.
+- Fuentes fuera del catálogo: `limites`, `indec` y `presupuesto_montevideo` suman `origen()` y `sello()`.
+  Medido el 21/12/2026: el WFS de IDEuy declara la Licencia de Datos Abiertos, el CKAN de la Intendencia
+  declara `dag-uy` y la API de series de Argentina declara Creative Commons Attribution 4.0 para el IPC.
+  Las demás fuentes no declaran licencia y su sello queda en `None`. BCU, IMPO y BPS publican términos
+  restrictivos, y los de BPS prohíben la extracción automática. Detalle en
+  `docs/2026-12-21-licencias-medicion.md`.
+- Marca de transformación: el sello suma `transformacion` (`None` en el sello de una copia) y
+  `procedencia.transformado(sello, como)` devuelve un sello nuevo que dice qué se calculó, encadenando
+  si ya había otra. `como_linea` lo muestra como `transformado: ...`. La licencia pide mencionar los
+  cambios. `presupuesto_montevideo.ingresos_gobierno_nacional` es la primera cifra que lo usa.
+- `parlamento_comisiones.origen(que, camara)` lee la licencia del catálogo para `comisiones` y `citaciones`:
+  el catálogo publica esos mismos endpoints con `odc-uy`, un dataset por cámara. La ficha, la citación, los
+  asuntos y las actas se leen del sitio, cuyo aviso reserva todos los derechos, y `origen()` los rechaza
+  en vez de prestarles otra licencia.
 - `verificar`: `opp_fdi` pasa a pendientes con motivo escrito. Medido el 15/12/2026: el tablero del FDI de la
   OPP empezó a responder **403 Forbidden** a los pedidos desde fuera de Uruguay (el 14/12 respondía 200; ver
   PR #75), así que no se puede verificar desde el CI. Queda fuera del control semanal hasta que la OPP vuelva
@@ -22,6 +71,7 @@
   `otras` cambia de significado por fila (se lee por nombre de taxón), una celda vacía no es cero, cada fecha cubre
   una ventana de 24 a 144 h con huecos de hasta 158 días, y el `nivel` de la fila no siempre es el máximo de sus
   grupos. Repite el aviso de la Facultad en cada resultado. `python -m uydatos.polen`. Cierra #53.
+
 ## 0.22.15 — 2026-12-18
 
 - `presupuesto_montevideo`: lee y verifica el ZIP del balance 2025 de la Intendencia. Conserva

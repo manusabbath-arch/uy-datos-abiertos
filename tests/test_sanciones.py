@@ -104,6 +104,13 @@ def test_una_fecha_ilegible_se_rechaza(tmp_path):
         sanciones.leer(p)
 
 
+def test_un_archivo_no_decodificable_se_rechaza(tmp_path):
+    p = tmp_path / "binario.csv"
+    p.write_bytes(bytes(range(256)) * 10)
+    with pytest.raises(SancionesInvalido, match="cp1252"):
+        sanciones.leer(p)
+
+
 ENCABEZADO_2025 = ENCABEZADO.replace("motivo_sancion", "tipo_infraccion")
 
 

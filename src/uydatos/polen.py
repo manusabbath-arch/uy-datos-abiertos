@@ -547,12 +547,23 @@ def descargar(destino: Path, desde: Any, hasta: Any) -> dict[str, Path]:
     return salida
 
 
-def sello(ruta: Path, filas: Any = None, *, url: Optional[str] = None) -> procedencia.Sello:
+def origen() -> dict:
+    """Quién publica el dataset y bajo qué licencia, para `sello(..., origen=origen())`. **Sale a la red.**"""
+    return catalogo.origen(DATASET)
+
+
+def sello(
+    ruta: Path, filas: Any = None, *, url: Optional[str] = None, origen: Optional[dict] = None
+) -> procedencia.Sello:
     """El sello de procedencia de una copia: fuente, URL, fecha, sha256, bytes y filas. Con `url` no sale a la red."""
     if filas is not None and not isinstance(filas, int):
         filas = len(filas["muestreos"] if isinstance(filas, dict) else filas)
     return procedencia.sello(
-        "Intendencia de Montevideo y Facultad de Ciencias — polen y esporas", ruta=Path(ruta), url=url, filas=filas
+        "Intendencia de Montevideo y Facultad de Ciencias — polen y esporas",
+        ruta=Path(ruta),
+        url=url,
+        filas=filas,
+        **(origen or {}),
     )
 
 

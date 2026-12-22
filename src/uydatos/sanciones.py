@@ -58,7 +58,7 @@ from datetime import date
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import catalogo, red, registro
+from uydatos import catalogo, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 DATASET = "defensa-del-consumidor-sanciones-a-empresas"
@@ -120,39 +120,44 @@ def leer(ruta: Path) -> list[dict]:
     ruta = Path(ruta)
     if not ruta.is_file():
         raise SancionesInvalido(f"{ruta}: el archivo no está en el disco")
-    with ruta.open(encoding=CODIFICACION, newline="") as f:
-        lector = csv.reader(f, delimiter=DELIMITADOR)
-        try:
-            encabezado = [c.replace("\ufeff", "").strip() for c in next(lector)]
-        except StopIteration:
-            raise SancionesInvalido(f"{ruta}: archivo vacío") from None
-        if encabezado not in (COLUMNAS, COLUMNAS_2025):
-            raise SancionesInvalido(f"{ruta}: columnas inesperadas {encabezado}, se esperaban {COLUMNAS}")
-        filas = []
-        for n, campos in enumerate(lector, start=2):
-            if not any(c.strip() for c in campos):
-                continue
-            if len(campos) != len(COLUMNAS):
-                raise SancionesInvalido(f"{ruta} fila {n}: {len(campos)} columnas, se esperaban {len(COLUMNAS)}")
-            razon, comercial, rut, dpto, fecha_cruda, motivo, tipo, monto_crudo = (c.strip() for c in campos)
+    try:
+        with ruta.open(encoding=CODIFICACION, newline="") as f:
+            lector = csv.reader(f, delimiter=DELIMITADOR)
             try:
-                monto: Optional[int] = int(monto_crudo) if monto_crudo else None  # vacío = sin dato, no 0
-            except ValueError:
-                raise SancionesInvalido(f"{ruta} fila {n}: monto ilegible {monto_crudo!r} (no es un entero)") from None
-            filas.append(
-                {
-                    "razon_social": razon,
-                    "nombre_comercial": comercial,
-                    # `2,17795E+11`: Excel ya perdió dígitos. Convertirlo daría un RUT inventado.
-                    "rut": None if _RUT_CIENTIFICO.match(rut) else rut,
-                    "rut_crudo": rut,
-                    "departamento": dpto,
-                    "fecha": _fecha(fecha_cruda, ruta, n),
-                    "motivo": motivo,
-                    "tipo": tipo,
-                    "monto_ur": monto,
-                }
-            )
+                encabezado = [c.replace("\ufeff", "").strip() for c in next(lector)]
+            except StopIteration:
+                raise SancionesInvalido(f"{ruta}: archivo vacío") from None
+            if encabezado not in (COLUMNAS, COLUMNAS_2025):
+                raise SancionesInvalido(f"{ruta}: columnas inesperadas {encabezado}, se esperaban {COLUMNAS}")
+            filas = []
+            for n, campos in enumerate(lector, start=2):
+                if not any(c.strip() for c in campos):
+                    continue
+                if len(campos) != len(COLUMNAS):
+                    raise SancionesInvalido(f"{ruta} fila {n}: {len(campos)} columnas, se esperaban {len(COLUMNAS)}")
+                razon, comercial, rut, dpto, fecha_cruda, motivo, tipo, monto_crudo = (c.strip() for c in campos)
+                try:
+                    monto: Optional[int] = int(monto_crudo) if monto_crudo else None  # vacío = sin dato, no 0
+                except ValueError:
+                    raise SancionesInvalido(
+                        f"{ruta} fila {n}: monto ilegible {monto_crudo!r} (no es un entero)"
+                    ) from None
+                filas.append(
+                    {
+                        "razon_social": razon,
+                        "nombre_comercial": comercial,
+                        # `2,17795E+11`: Excel ya perdió dígitos. Convertirlo daría un RUT inventado.
+                        "rut": None if _RUT_CIENTIFICO.match(rut) else rut,
+                        "rut_crudo": rut,
+                        "departamento": dpto,
+                        "fecha": _fecha(fecha_cruda, ruta, n),
+                        "motivo": motivo,
+                        "tipo": tipo,
+                        "monto_ur": monto,
+                    }
+                )
+    except UnicodeDecodeError as e:
+        raise SancionesInvalido(f"{ruta.name}: no se puede leer como {CODIFICACION} ({e})") from None
     if not filas:
         raise SancionesInvalido(f"{ruta}: archivo sin filas de datos")
     return filas
@@ -203,6 +208,20 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def origen() -> dict:
+    """Quién publica el dataset y bajo qué licencia, para `sello(..., origen=origen())`. **Sale a la red.**"""
+    return catalogo.origen(DATASET)
+
+
+def sello(
+    ruta: Path, *, url: Optional[str] = None, filas: Optional[int] = None, origen: Optional[dict] = None
+) -> procedencia.Sello:
+    """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
+    return procedencia.sello(
+        "Defensa del Consumidor, sanciones a empresas", ruta=Path(ruta), url=url, filas=filas, **(origen or {})
+    )
 
 
 REGISTRO: registro.Fuente = {

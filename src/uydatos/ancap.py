@@ -32,7 +32,7 @@ import sys
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import red, registro
+from uydatos import catalogo, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 DATASET = "ancap-precio-combustible-pe"
@@ -185,6 +185,18 @@ def descargar(destino: Path, url: Optional[str] = None) -> Path:
     republica, y una URL fija se rompe en silencio hasta que alguien la corre.
     """
     return red.bajar(url or url_vigente(), destino)
+
+
+def origen() -> dict:
+    """Quién publica el dataset y bajo qué licencia, para `sello(..., origen=origen())`. **Sale a la red.**"""
+    return catalogo.origen(DATASET)
+
+
+def sello(
+    ruta: Path, *, url: Optional[str] = None, filas: Optional[int] = None, origen: Optional[dict] = None
+) -> procedencia.Sello:
+    """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
+    return procedencia.sello("ANCAP, precios de combustibles", ruta=Path(ruta), url=url, filas=filas, **(origen or {}))
 
 
 REGISTRO: registro.Fuente = {

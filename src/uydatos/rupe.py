@@ -140,6 +140,12 @@ if __name__ == "__main__":
     sys.exit(main())
 
 
+def origen(anio: int) -> dict:
+    """Quién publica el registro de `anio` y bajo qué licencia. No hay sello de archivo: se consulta, no se baja.
+    **Sale a la red.**"""
+    return catalogo.origen(DATASET.format(anio=anio))
+
+
 REGISTRO: registro.Fuente = {
     "lector": "rupe",
     "tipo": "url",

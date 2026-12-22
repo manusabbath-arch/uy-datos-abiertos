@@ -208,10 +208,25 @@ def descargar(variable: str, anio: int, destino: Path, url: Optional[str] = None
     return red.bajar(url or url_vigente(variable, anio), destino)
 
 
-def sello(ruta: Path, variable: str, anio: int, *, filas: Optional[int] = None) -> procedencia.Sello:
+def origen(variable: str) -> dict:
+    """Quién publica el dataset de `variable` y bajo qué licencia, para `sello(..., origen=...)`. **Sale a la red.**"""
+    from uydatos import catalogo
+
+    if variable not in DATASETS:
+        raise GrillaInvalida(f"variable desconocida {variable!r}; hay {sorted(DATASETS)}")
+    return catalogo.origen(DATASETS[variable])
+
+
+def sello(
+    ruta: Path, variable: str, anio: int, *, filas: Optional[int] = None, origen: Optional[dict] = None
+) -> procedencia.Sello:
     """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
     return procedencia.sello(
-        f"INIA-GRAS, balance hídrico {variable.upper()} {anio}", ruta=Path(ruta), url=None, filas=filas
+        f"INIA-GRAS, balance hídrico {variable.upper()} {anio}",
+        ruta=Path(ruta),
+        url=None,
+        filas=filas,
+        **(origen or {}),
     )
 
 

@@ -183,6 +183,9 @@ def test_ingresos_nacionales_excluyen_fondos_y_filas_sin_cuenta(tmp_path):
     assert ac["monto_recaudado"] == Decimal("30.00")
     assert ac["conciliado_con_rendicion"] is False
     assert ac["procedencia"]["sha256"] == procedencia.sha256(ruta)
+    # T4: el subtotal es una cifra calculada, y su sello lo dice; el del balance no.
+    assert "11200008, 11200009 y 11200017" in ac["procedencia"]["transformacion"]
+    assert lector.leer(ruta)["procedencia"]["transformacion"] is None
 
 
 @pytest.mark.parametrize("cambio", ["falta", "duplicada", "fuera_del_rubro", "origen_distinto", "cuenta_extra"])
