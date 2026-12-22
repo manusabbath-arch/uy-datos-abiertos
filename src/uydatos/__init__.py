@@ -55,6 +55,7 @@ Módulos:
 - `ose_consumo`  — consumo de agua en m3 y conexiones de agua y saneamiento de OSE por departamento y tarifa.
 - `playas_montevideo` — agua de las playas de Montevideo desde 2011: enterococos, coliformes y cianobacterias.
 - `residuos_playas_im` — kg de residuos retirados por mes en cada playa de Montevideo, desde 2023.
+- `funcionariado_im` — funcionariado activo de la Intendencia de Montevideo: demografía y vínculos laborales por año.
 - `lluvia_montevideo` — pluviómetros de la Intendencia de Montevideo: acumulado diario por estación (no oficial).
 - `tanques_im` — nivel de los 7 tanques de saneamiento de Montevideo (Intendencia), en streaming.
 - `limnigrafos` — nivel del agua en las dos estaciones de limnígrafos de la Intendencia de Montevideo, desde 2022.
