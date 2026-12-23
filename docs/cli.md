@@ -50,6 +50,7 @@ python -m uydatos.tanques_im bajar datos/tanques && python -m uydatos.tanques_im
 python -m uydatos.limnigrafos bajar datos/limnigrafos && python -m uydatos.limnigrafos cambio datos/limnigrafos/ultimas_24h.csv 4
 python -m uydatos.aliviaderos bajar datos/aliviaderos && python -m uydatos.aliviaderos resumen datos/aliviaderos/ultimas_24h.csv
 python -m uydatos.efluentes_im bajar datos/efluentes 2026-01 2026-11 && python -m uydatos.efluentes_im resumen datos/efluentes/efluentes_2026-11.csv
+python -m uydatos.espacios_culturales bajar datos/espacios.csv && python -m uydatos.espacios_culturales cerca datos/espacios.csv -34.9 -56.17 --tipo Biblioteca
 python -m uydatos.arce_llamados bajar datos/llamados.xml && python -m uydatos.arce_llamados ver datos/llamados.xml
 python -m uydatos.sanciones bajar datos/sanciones.csv
 python -m uydatos.sanciones resumen datos/sanciones.csv
