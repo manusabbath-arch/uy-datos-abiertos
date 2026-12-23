@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- `espacios_culturales` entra al manifiesto: figura en los README y en `docs/cli.md`, y el control semanal lo baja y
+  lo valida. Medido el 23/12/2026: 249 filas, el mismo archivo del 8/12. La Intendencia **no declara licencia** para
+  este dataset, así que en `docs/licencias.json` queda en `null`. Cierra #127.
 - `ose.ph_fuera_de_escala(filas)` identifica las filas de pH fuera de la escala 0–14, sin corregirlas ni
   rechazar el archivo: `leer()` y `resumen()` no cambian. Medido el 23/12/2026 sobre las 531.679 filas de
   `fisicoquimico.csv`: hay una sola, el **251,0 de Melo** del segundo trimestre de 2017. Cierra #141.

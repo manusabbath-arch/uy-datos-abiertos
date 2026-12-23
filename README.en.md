@@ -12,7 +12,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**64 readers** · [Modules](#modules) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**65 readers** · [Modules](#modules) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 [Español](README.md) · **English**
 
@@ -81,6 +81,7 @@ traps of its source, documents them and raises an exception with the reason.
 | `uydatos.arce_adjudicaciones` | ARCE, RSS feed and detail page | Government procurement awards for the current year | The RSS cuts off at 1,000 publications without warning (without filtering by office it's four days); the amount can be a rate (1.00 HOUR) rather than the contract; a foreign supplier has no RUT. |
 | `uydatos.arroyos_montevideo` | Montevideo city council, monitoring | Water quality in Montevideo's streams | The source does not declare units, carries 32 of the 65 points of the sheet, `nombre_arroyo` is the name of the basin's watercourse, ISCA is missing in 380 of 1,146 rows, and its last datum is from July 2026. |
 | `uydatos.efluentes_im` | Montevideo city council, SECCA | Monitoring of industrial effluents in Montevideo | A number is sometimes the detection limit and a 0 in a metal means «not detectable» (the metadata says so), the schema changed 12 times, and there are files in cp1252, in UTF-8 and with broken text at the source. |
+| `uydatos.espacios_culturales` | Montevideo city council | Libraries, museums, theatres and other cultural venues in Montevideo, and the nearest ones to a point | 183 of the 249 rows are decentralized venues: without filtering by type, the nearest one is rarely a library or a museum. There is no schedule or opening hours, and the source declares no licence. [Source measurements](docs/2026-12-23-espacios-culturales.md) |
 | `uydatos.limnigrafos` | Montevideo city council | Water level at two stations, measured by limnigraphs | Each station's zero is a floor (the one at Ejido y La Paz changed in 2025), there are whole years with a flat line and gaps of weeks; the unit is not declared. |
 | `uydatos.lluvia_montevideo` | Montevideo city council, Montevideo Meteorological Network | Rain gauge network of the Montevideo city council | The value is a daily accumulation that resets at 00:00 (do not add it up), the unit is not declared, and the years 2019 to 2023 are .rar. |
 | `uydatos.opp_fdi` | OPP, FDI execution dashboard | Project portfolio of the Interior Development Fund (FDI) by department | A department or year with no data returns a valid page with everything at 0; a month not yet finished comes as 0 rather than empty; OPP funding is not the cost of the work. |

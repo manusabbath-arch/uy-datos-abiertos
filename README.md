@@ -12,7 +12,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
-**64 lectores** · [Módulos](#módulos) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**65 lectores** · [Módulos](#módulos) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 **Español** · [English](https://github.com/manusabbath-arch/uy-datos-abiertos/blob/main/README.en.md)
 
@@ -88,6 +88,7 @@ lector conoce las trampas de su fuente, las documenta y levanta una excepción c
 | `uydatos.arce_adjudicaciones` | ARCE, RSS y página de detalle | Adjudicaciones de compras del Estado del año en curso | El RSS corta en 1.000 publicaciones sin avisar (sin inciso son cuatro días); el monto puede ser una tarifa (1,00 HORA) y no el contrato; un proveedor extranjero no trae RUT. |
 | `uydatos.arroyos_montevideo` | Intendencia de Montevideo, monitoreo | Calidad de agua en los arroyos de Montevideo | La fuente no declara unidades, trae 32 de los 65 puntos de la ficha, `nombre_arroyo` es el curso de la cuenca, el ISCA falta en 380 de 1.146 filas y su último dato es de julio de 2026. |
 | `uydatos.efluentes_im` | Intendencia de Montevideo, SECCA | Monitoreo de efluentes industriales de Montevideo | Un número es a veces el límite de detección y un 0 en un metal es «no detectable» (lo dice el metadato), el esquema cambió 12 veces y hay archivos en cp1252, en UTF-8 y con texto roto en la fuente. |
+| `uydatos.espacios_culturales` | Intendencia de Montevideo | Bibliotecas, museos, teatros y otros espacios culturales de Montevideo, y los más cercanos a un punto | 183 de las 249 filas son espacios descentralizados: sin filtrar por tipo, lo más cercano casi nunca es una biblioteca o un museo. No trae agenda ni horarios y la fuente no declara licencia. [Medición](docs/2026-12-23-espacios-culturales.md) |
 | `uydatos.limnigrafos` | Intendencia de Montevideo | Nivel de agua de dos estaciones, medido por limnígrafos | El cero de cada estación es un piso (el de Ejido y La Paz cambió en 2025), hay años enteros con una línea plana y huecos de semanas; la unidad no está declarada. |
 | `uydatos.lluvia_montevideo` | Intendencia de Montevideo, Red Meteorológica de Montevideo | Red de pluviómetros de la Intendencia de Montevideo | El valor es un acumulado diario que se reinicia a las 00:00 (no se suma), la unidad no está declarada y los años 2019 a 2023 son .rar. |
 | `uydatos.opp_fdi` | OPP, tablero de ejecución del FDI | Cartera de proyectos del Fondo de Desarrollo del Interior (FDI) por departamento | Un departamento o año sin datos devuelve una página válida con todo en 0; un mes que no terminó viene en 0 y no vacío; el financiamiento OPP no es el costo de la obra. |

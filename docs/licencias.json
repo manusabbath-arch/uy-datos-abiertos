@@ -79,6 +79,13 @@
       "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
     },
     {
+      "lector": "espacios_culturales",
+      "dataset": "intendencia-montevideo-espacios-culturales",
+      "proveedor": "Intendencia de Montevideo",
+      "licencia": null,
+      "licencia_url": null
+    },
+    {
       "lector": "inia",
       "dataset": "inia-precipitacion-temps-extremas-lb",
       "proveedor": "INIA",

@@ -228,6 +228,27 @@
       "motivo": ""
     },
     {
+      "lector": "espacios_culturales",
+      "filas": 249,
+      "columnas": [
+        "tipo",
+        "gestion",
+        "nombre",
+        "direccion",
+        "telefono",
+        "web",
+        "correo",
+        "informacion",
+        "municipio",
+        "lat",
+        "lon"
+      ],
+      "bytes": 47063,
+      "sha256": "b3de2ea3c9a73b428139671697f1a62430cdb2c297e378fb2236c007018454c3",
+      "ok": true,
+      "motivo": ""
+    },
+    {
       "lector": "feriados",
       "filas": 0,
       "columnas": [],
