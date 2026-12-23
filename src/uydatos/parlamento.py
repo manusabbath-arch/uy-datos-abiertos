@@ -551,7 +551,23 @@ REGISTRO: registro.Fuente = {
     ),
 }
 
+# medir_desde_uruguay(d) conserva la medición de antes: el registro no la ve (no entra al CI),
+# se corre a mano desde una conexión uruguaya.
 SIN_VERIFICAR = (
     "parlamento.gub.uy responde 405 Not Allowed a la URL del CSV de asuntos entrados (medido "
     "el 20/12/2026): hay que revisar la URL o el método antes de volver a medir"
 )
+
+
+def medir_desde_uruguay(d: Path) -> dict:
+    """`proyectos` va por legislatura, no en un solo archivo.
+
+    Medido el 2026-10-19: `descargar("proyectos", ...)` sin legislatura da
+    `ParlamentoInvalido: no hay legislatura None; hay [42, ..., 50]`. Se mide la última publicada.
+    `asistencias` pide además una cámara y va en PENDIENTES.
+    """
+    urls = recursos_por_legislatura("proyectos")
+    if not urls:
+        raise DatosInvalidos(f"{DATASETS['proyectos']}: no declara ninguna legislatura")
+    ruta = descargar("proyectos", d / "proyectos.csv", max(urls))
+    return {"ruta": ruta, **registro.forma(leer_proyectos(ruta))}

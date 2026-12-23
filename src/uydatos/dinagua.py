@@ -561,7 +561,22 @@ REGISTRO: registro.Fuente = {
     ),
 }
 
+# medir_desde_uruguay(d) conserva la medición de antes: el registro no la ve (no entra al CI),
+# se corre a mano desde una conexión uruguaya.
 SIN_VERIFICAR = (
     "la API del Observatorio Hidrológico (ambiente.gub.uy) responde 403 Forbidden desde esta "
     "red (medido el 20/12/2026): no se verifica hasta tener acceso a ese host"
 )
+
+
+def medir_desde_uruguay(d: Path) -> dict:
+    """Las estaciones de nivel: una respuesta sin ninguna no es una fuente sana, y se mide sobre lo fusionado.
+
+    Cuenta estaciones y no series: 662 series de nivel son 106 estaciones, y si el lector dejara de fusionar el
+    número se multiplicaría por seis sin que ningún campo cambiara de nombre."""
+    ruta = descargar_datos(d / "datos.json")
+    datos = leer_datos(ruta)
+    return {
+        "ruta": ruta,
+        **registro.forma([{"nombre": e["nombre"], "proveedor": e["proveedor"]} for e in datos["nivel"]]),
+    }

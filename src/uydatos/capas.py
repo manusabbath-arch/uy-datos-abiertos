@@ -367,7 +367,15 @@ REGISTRO: registro.Fuente = {
     ),
 }
 
+# medir_desde_uruguay(d) conserva la medición de antes: el registro no la ve (no entra al CI),
+# se corre a mano desde una conexión uruguaya.
 SIN_VERIFICAR = (
     "el geoservidor de DINAGUA (ambiente.gub.uy) responde 403 Forbidden desde esta red (medido "
     "el 20/12/2026): no se verifica hasta tener acceso a ese host"
 )
+
+
+def medir_desde_uruguay(d: Path) -> dict:
+    """Una sola de las once, la más liviana: las demás las miden los tests `red` de `test_capas.py`."""
+    ruta = descargar("playas", d / "playas.json")
+    return {"ruta": ruta, **registro.forma(leer("playas", ruta))}

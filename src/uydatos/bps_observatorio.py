@@ -267,7 +267,15 @@ REGISTRO: registro.Fuente = {
     ),
 }
 
+# medir_desde_uruguay(d) conserva la medición de antes: el registro no la ve (no entra al CI),
+# se corre a mano desde una conexión uruguaya.
 SIN_VERIFICAR = (
     "observatorio.bps.gub.uy corta la conexión desde esta red (Connection reset by peer, "
     "medido el 20/12/2026, tres intentos y un reintento): no se verifica hasta tener una conexión que el BPS acepte"
 )
+
+
+def medir_desde_uruguay(d: Path) -> dict:
+    """Los nodos del menú del tablero: 91 el 13/12/2026; cero no es una fuente sana."""
+    ruta = descargar(d / "menu.json", "menu")
+    return {"ruta": ruta, **registro.forma(menu(leer(ruta)))}
