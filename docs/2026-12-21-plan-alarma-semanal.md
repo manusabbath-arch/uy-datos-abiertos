@@ -66,7 +66,7 @@ esté sano. Verificarlo en T4.
   `upload-artifact`. Verificar el supuesto de la insignia; si se confirma, mover el trabajo
   `fuentes-reales` a su propio workflow (`fuentes.yml`) para que la insignia del README vuelva a
   decir solo si el paquete pasa sus tests.
-- [ ] T5 — Lanzar el workflow con `workflow_dispatch` en la rama y comprobar: verde si solo
+- [x] T5 — Lanzar el workflow con `workflow_dispatch` en la rama y comprobar: verde si solo
   fallan fuentes que no contestan; rojo si se rompe un contrato. Pegar el enlace de la corrida en
   el PR.
 
@@ -96,3 +96,6 @@ actualizar un issue automático después de N corridas; queda para cuando haya h
 - L4 (2026-12-23): T4, el supuesto de la insignia se confirma con la documentación de GitHub. En vez de
   crear `fuentes.yml`, la insignia pide `?event=push`: dice lo mismo (si el paquete pasa sus tests) sin
   partir el workflow.
+- L5 (2026-12-23): T5, corrida manual 51265857770 en la rama: verde, 63 aprobados y 11 sin respuesta.
+  El rojo ante un contrato roto se probó sin red (`tests/test_no_contesta.py`), no en el runner: ahí
+  Parlamento contesta 405 antes de llegar a la ley duplicada.
