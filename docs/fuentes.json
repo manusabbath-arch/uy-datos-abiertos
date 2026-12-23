@@ -332,7 +332,7 @@
     },
     {
       "lector": "inale_leche",
-      "filas": 298,
+      "filas": 299,
       "columnas": [
         "mes",
         "litros",
@@ -340,8 +340,8 @@
         "grasa",
         "proteina"
       ],
-      "bytes": 165376,
-      "sha256": "b6a6341e6c0bd5af3396b4b2f73f380f9f280906f83875fe0f819de155e6463e",
+      "bytes": 165888,
+      "sha256": "05531a0142b8a51c4fd72fe5ba3f21c38b976d0286a64fed5228590b990abb3d",
       "ok": true,
       "motivo": ""
     },
@@ -367,8 +367,8 @@
         "puntos",
         "sin_dato"
       ],
-      "bytes": 3550161,
-      "sha256": "12778e5d7e5aea916941b1302171f5bacf7111ec871e93a073a3ccc855b81d4a",
+      "bytes": 3544134,
+      "sha256": "1c9bb2658cd51ebd1de4a95126fd47786e039b57e036fdb705b4133575f5ddea",
       "ok": true,
       "motivo": ""
     },
