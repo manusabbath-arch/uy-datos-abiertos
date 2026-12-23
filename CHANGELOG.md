@@ -2,6 +2,13 @@
 
 ## Sin publicar
 
+## 0.22.17 — 2026-12-23
+
+- `inia_grilla`: el último mes a medio publicar ya no hace rechazar el año entero. Los meses cerrados se leen
+  como antes y el incompleto se declara en `meses_parciales`, sin completarlo ni interpolarlo; un mes
+  incompleto que no es el último se sigue rechazando. Cierra #140.
+- `sanciones.leer`: un archivo que no decodifica en cp1252 da `SancionesInvalido` en vez de un
+  `UnicodeDecodeError`. Cierra #132.
 - `espacios_culturales` entra al manifiesto: figura en los README y en `docs/cli.md`, y el control semanal lo baja y
   lo valida. Medido el 23/12/2026: 249 filas, el mismo archivo del 8/12. La Intendencia **no declara licencia** para
   este dataset, así que en `docs/licencias.json` queda en `null`. Cierra #127.
