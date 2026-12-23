@@ -49,13 +49,13 @@ esté sano. Verificarlo en T4.
 
 ## Tasks
 
-- [ ] T1 (S4) — Bajar el archivo real de temperatura de INUMET con `inumet.descargar`, contar
+- [x] T1 (S4) — Bajar el archivo real de temperatura de INUMET con `inumet.descargar`, contar
   filas, fechas mínima y máxima y estaciones. Escribir la medición en
   `docs/2026-12-2X-inumet-temperatura-medicion.md`, siguiendo el estilo de los otros
   `*-medicion.md`. Ajustar `test_inumet_temperatura_contrato` a lo medido. Commit propio.
-- [ ] T2 (S5) — Medir el endpoint de parlamento con `uydatos.red` desde la máquina local. Anotar el
+- [x] T2 (S5) — Medir el endpoint de parlamento con `uydatos.red` desde la máquina local. Anotar el
   resultado en el mismo commit que lo resuelva (bug del lector o caso de S1).
-- [ ] T3 (S1, S2, S3) — Un hook en `tests/conftest.py` (`pytest_runtest_makereport`) que, **solo
+- [x] T3 (S1, S2, S3) — Un hook en `tests/conftest.py` (`pytest_runtest_makereport`) que, **solo
   para tests marcados `red`**, convierta un `ErrorDeRed` en un resultado distinto de `failed` y
   deje una línea por caso en un archivo (por ejemplo `informes/no-contesta.json`). RED primero:
   con `pytester`, un test `red` que levanta `ErrorDeRed` hoy cuenta como `failed`; otro que hace un
@@ -87,3 +87,9 @@ actualizar un issue automático después de N corridas; queda para cuando haya h
 
 - L1 (2026-12-21): plan escrito a partir de la auditoría de oportunidades, con las corridas
   programadas revisadas con `gh run list --event schedule` y `gh run view --log-failed`.
+- L2 (2026-12-23): T1, el archivo completo tiene 404.458 valores; el umbral no cambia
+  (`docs/2026-12-23-inumet-temperatura-medicion.md`).
+- L3 (2026-12-23): T2, desde una máquina local `asistencias-senado` y `leyes` contestan, así que el
+  405 es un bloqueo al runner (caso S1). Apareció otra cosa: `leer_leyes` rechaza el archivo porque
+  la ley 20559 figura dos veces (filas 6 y 13, con distinta fecha y número de diario). Es un cambio
+  real de la fuente y el test queda en rojo; se trata aparte.

@@ -10,3 +10,5 @@ datos/
 .ruff_cache/
 # lo que la guarda de privacidad verifica y no se publica (ver tests/test_privacidad.py)
 .privacidad-local
+# informes de la corrida semanal (los genera el CI)
+informes/
