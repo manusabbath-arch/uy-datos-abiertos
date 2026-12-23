@@ -61,7 +61,7 @@ esté sano. Verificarlo en T4.
   con `pytester`, un test `red` que levanta `ErrorDeRed` hoy cuenta como `failed`; otro que hace un
   `assert` falso debe seguir contando como `failed` después del cambio. Tests sin red, sin salir a
   internet.
-- [ ] T4 (S1) — En `tests.yml`, un paso `if: always()` que vuelque ese archivo en
+- [x] T4 (S1) — En `tests.yml`, un paso `if: always()` que vuelque ese archivo en
   `$GITHUB_STEP_SUMMARY` con el título «No contestaron», y sumar el archivo al
   `upload-artifact`. Verificar el supuesto de la insignia; si se confirma, mover el trabajo
   `fuentes-reales` a su propio workflow (`fuentes.yml`) para que la insignia del README vuelva a
@@ -93,3 +93,6 @@ actualizar un issue automático después de N corridas; queda para cuando haya h
   405 es un bloqueo al runner (caso S1). Apareció otra cosa: `leer_leyes` rechaza el archivo porque
   la ley 20559 figura dos veces (filas 6 y 13, con distinta fecha y número de diario). Es un cambio
   real de la fuente y el test queda en rojo; se trata aparte.
+- L4 (2026-12-23): T4, el supuesto de la insignia se confirma con la documentación de GitHub. En vez de
+  crear `fuentes.yml`, la insignia pide `?event=push`: dice lo mismo (si el paquete pasa sus tests) sin
+  partir el workflow.
