@@ -45,7 +45,7 @@ jobs:
         # No es un «está bien»: nadie comprobó esas fuentes en esta corrida.
         if: always()
         run: |
-          [ -f informes/no-contesta.json ] || exit 0
+          jq -e 'length > 0' informes/no-contesta.json > /dev/null 2>&1 || exit 0
           {
             echo "## No contestaron"
             echo
