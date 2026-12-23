@@ -129,6 +129,8 @@ NUMERICOS = set(UNIDADES)
 PARAMETROS = NUMERICOS | set(CATEGORIAS)
 
 ANIO_MIN, ANIO_MAX = 2000, 2100
+# Escala física del pH. El archivo trae un 251,0 y no se rechaza ni se corrige: se marca.
+PH_MIN, PH_MAX = 0.0, 14.0
 _TRIMESTRE = re.compile(r"^trimestre\s*([1-4])$", re.I)
 _NUMERO = re.compile(r"^([<>])?\s*(\d+(?:[.,]\d+)?)$")
 
@@ -346,6 +348,31 @@ def resumen(filas: list[dict]) -> dict:
         "categorias": dict(Counter(f["categoria"] for f in filas if f["categoria"]).most_common()),
         "extremos": extremos,
     }
+
+
+def ph_fuera_de_escala(filas: Sequence[dict]) -> list[dict]:
+    """Las filas de pH con valor fuera de la escala física 0–14, sin corregirlas ni descartarlas.
+
+    Recibe lo que devuelve `leer()` y devuelve una ficha por fila imposible con `parametro`,
+    `valor`, `muestra`, `localidad`, `anio` y `trimestre`. El 251,0 de Melo 2017-T2 sigue en el
+    archivo y en `leer()` con su valor original: acá sólo se identifica para quien consume el
+    lector. Los extremos bajos (1,6; 1,8; 2,0; 3,7) están dentro de 0–14 y no se marcan.
+
+    El aviso visible en `calidad_agua` de `mcp-uruguay` requiere un cambio aparte en ese repo:
+    este lector expone la marca, pero no decide cómo mostrarla.
+    """
+    return [
+        {
+            "parametro": f["parametro"],
+            "valor": f["valor"],
+            "muestra": f["muestra"],
+            "localidad": f["localidad"],
+            "anio": f["anio"],
+            "trimestre": f["trimestre"],
+        }
+        for f in filas
+        if f["parametro"] == "PH" and f["valor"] is not None and not PH_MIN <= f["valor"] <= PH_MAX
+    ]
 
 
 def verificar_contra_datastore(area: str, localidad: str, filas: list[dict]) -> dict:
