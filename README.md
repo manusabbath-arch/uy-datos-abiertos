@@ -12,7 +12,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
-**64 lectores** · [Módulos](#módulos) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**65 lectores** · [Módulos](#módulos) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 **Español** · [English](https://github.com/manusabbath-arch/uy-datos-abiertos/blob/main/README.en.md)
 
@@ -101,6 +101,7 @@ lector conoce las trampas de su fuente, las documenta y levanta una excepción c
 | `uydatos.miem_electricidad` | MIEM, Dirección Nacional de Energía (catálogo) | Generación de electricidad por fuente y por año desde 1965, en GWh: fósil, biomasa, hidráulica, eólica, solar y total | El CSV viene en latin-1 (`AÑO`), y una celda vacía de biomasa, eólica o solar es sin dato, no cero |
 | `uydatos.mtop_omnibus` | MTOP, Dirección Nacional de Transporte (catálogo) | Horarios de ómnibus interdepartamentales e internacionales, parada por parada, con su vigencia | El CSV viene en cp1252, `Id.Turno` no identifica una fila y `Fe` en `Dias` es feriado |
 | `uydatos.tanques_im` | Intendencia de Montevideo | Nivel de los tanques de la red de saneamiento de Montevideo | Un 0 no es tanque vacío (Viera marca 0 en todas sus lecturas), la unidad no está declarada y el semestre pesa 47 MB: se lee en streaming. |
+| `uydatos.mef_deuda` | MEF, Unidad de Gestión de Deuda (sitio de la UGD) | Deuda bruta, activos financieros (liquidez de tesorería y otros activos) y deuda neta del Gobierno Central, por período, en millones de USD, miles de millones de UYU y % del PIB | El nombre del XLSX cambia cada trimestre y se resuelve en la página; las etiquetas están en la columna B con espacios iniciales, hay 207 columnas vacías al final y el último período de `% de PIB` trae ` (*)` preliminar |
 
 ## Instalación
 
