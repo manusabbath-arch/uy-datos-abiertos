@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- `ose.ph_fuera_de_escala(filas)` identifica las filas de pH fuera de la escala 0–14, sin corregirlas ni
+  rechazar el archivo: `leer()` y `resumen()` no cambian. Medido el 23/12/2026 sobre las 531.679 filas de
+  `fisicoquimico.csv`: hay una sola, el **251,0 de Melo** del segundo trimestre de 2017. Cierra #141.
 - `miem_electricidad`: generación de electricidad por fuente del Balance Energético Nacional (MIEM, Dirección
   Nacional de Energía), 61 años de 1965 a 2025 en GWh (fósil, biomasa, hidráulica, eólica, solar y total). Medido
   el 20/12/2026: el CSV de 2.581 bytes está en **latin-1** (`AÑO`), las celdas vacías de biomasa (35), eólica (43)
