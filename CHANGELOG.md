@@ -2,6 +2,30 @@
 
 ## Sin publicar
 
+## 0.22.17 — 2026-12-23
+
+- `inia_grilla`: el último mes a medio publicar ya no hace rechazar el año entero. Los meses cerrados se leen
+  como antes y el incompleto se declara en `meses_parciales`, sin completarlo ni interpolarlo; un mes
+  incompleto que no es el último se sigue rechazando. Cierra #140.
+- `sanciones.leer`: un archivo que no decodifica en cp1252 da `SancionesInvalido` en vez de un
+  `UnicodeDecodeError`. Cierra #132.
+- `espacios_culturales` entra al manifiesto: figura en los README y en `docs/cli.md`, y el control semanal lo baja y
+  lo valida. Medido el 23/12/2026: 249 filas, el mismo archivo del 8/12. La Intendencia **no declara licencia** para
+  este dataset, así que en `docs/licencias.json` queda en `null`. Cierra #127.
+- `ose.ph_fuera_de_escala(filas)` identifica las filas de pH fuera de la escala 0–14, sin corregirlas ni
+  rechazar el archivo: `leer()` y `resumen()` no cambian. Medido el 23/12/2026 sobre las 531.679 filas de
+  `fisicoquimico.csv`: hay una sola, el **251,0 de Melo** del segundo trimestre de 2017. Cierra #141.
+- `miem_electricidad`: generación de electricidad por fuente del Balance Energético Nacional (MIEM, Dirección
+  Nacional de Energía), 61 años de 1965 a 2025 en GWh (fósil, biomasa, hidráulica, eólica, solar y total). Medido
+  el 20/12/2026: el CSV de 2.581 bytes está en **latin-1** (`AÑO`), las celdas vacías de biomasa (35), eólica (43)
+  y solar (49) son `None` y no cero, y XLSX, CSV y XML comparten el nombre del recurso. `python -m
+  uydatos.miem_electricidad`. Cierra #128.
+- `inia` lee las cinco estaciones de INIA-GRAS: además de Salto Grande (`sg`, sigue por defecto), Las Brujas
+  (`lb`), La Estanzuela (`le`), Tacuarembó (`tb`) y Treinta y Tres (`tyt`), con `estacion=` en Python y
+  `--estacion` en la línea de comandos. Medido el 23/12/2026: ninguna serie tiene huecos de fechas, pero
+  **Tacuarembó trae las temperaturas vacías hasta septiembre de 1986** y Treinta y Tres la lluvia hasta julio de
+  1972, así que cada normal arranca en el primer año completo en las tres columnas (`periodo_normal()`). El
+  control semanal lee las cinco. Cierra #148.
 - `python -m uydatos.fuentes licencias` lee del catálogo el proveedor y la licencia de los 39 datasets
   del manifiesto y, con `--baseline docs/licencias.json`, dice qué cambió. El trabajo de los lunes lo
   suma a su resumen. Medido el 21/12/2026: los 39 declaran `odc-uy`.

@@ -10,6 +10,7 @@ python -m uydatos.bcu serie datos/bcu 2225
 python -m uydatos.ancap bajar datos/ancap.csv
 python -m uydatos.ancap serie datos/ancap.csv "GASOIL 50-S *"
 python -m uydatos.inia bajar datos/inia && python -m uydatos.inia resumen datos/inia
+python -m uydatos.inia bajar datos/inia --estacion lb && python -m uydatos.inia resumen datos/inia --estacion lb
 python -m uydatos.dinagua bajar datos/dinagua && python -m uydatos.dinagua resumen datos/dinagua/datos.json "santa lucia"
 python -m uydatos.dinagua capturar datos/serie && python -m uydatos.dinagua serie datos/serie "paso de los toros"
 python -m uydatos.inumet_avisos bajar datos/avisos.json && python -m uydatos.inumet_avisos ver datos/avisos.json
@@ -30,6 +31,7 @@ python -m uydatos.ine_ippn bajar datos/ippn.xlsx && python -m uydatos.ine_ippn v
 python -m uydatos.ine_ech bajar datos/ech0013.xlsx && python -m uydatos.ine_ech ver datos/ech0013.xlsx
 python -m uydatos.salto_grande bajar datos/estaciones.xml
 python -m uydatos.salto_grande cerca datos/estaciones.xml -31.383 -57.960
+python -m uydatos.miem_electricidad bajar datos/miem && python -m uydatos.miem_electricidad resumen datos/miem/miem_electricidad.csv 2020 2025
 python -m uydatos.indec bajar datos/ipc_ar.json
 python -m uydatos.ibge bajar datos/ipca.json
 python -m uydatos.catalogo inia-precipitacion-temps-extremas-sg
@@ -48,6 +50,7 @@ python -m uydatos.tanques_im bajar datos/tanques && python -m uydatos.tanques_im
 python -m uydatos.limnigrafos bajar datos/limnigrafos && python -m uydatos.limnigrafos cambio datos/limnigrafos/ultimas_24h.csv 4
 python -m uydatos.aliviaderos bajar datos/aliviaderos && python -m uydatos.aliviaderos resumen datos/aliviaderos/ultimas_24h.csv
 python -m uydatos.efluentes_im bajar datos/efluentes 2026-01 2026-11 && python -m uydatos.efluentes_im resumen datos/efluentes/efluentes_2026-11.csv
+python -m uydatos.espacios_culturales bajar datos/espacios.csv && python -m uydatos.espacios_culturales cerca datos/espacios.csv -34.9 -56.17 --tipo Biblioteca
 python -m uydatos.arce_llamados bajar datos/llamados.xml && python -m uydatos.arce_llamados ver datos/llamados.xml
 python -m uydatos.sanciones bajar datos/sanciones.csv
 python -m uydatos.sanciones resumen datos/sanciones.csv

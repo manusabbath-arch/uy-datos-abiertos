@@ -79,8 +79,43 @@
       "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
     },
     {
+      "lector": "espacios_culturales",
+      "dataset": "intendencia-montevideo-espacios-culturales",
+      "proveedor": "Intendencia de Montevideo",
+      "licencia": null,
+      "licencia_url": null
+    },
+    {
+      "lector": "inia",
+      "dataset": "inia-precipitacion-temps-extremas-lb",
+      "proveedor": "INIA",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "inia",
+      "dataset": "inia-precipitacion-temps-extremas-le",
+      "proveedor": "INIA",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
       "lector": "inia",
       "dataset": "inia-precipitacion-temps-extremas-sg",
+      "proveedor": "INIA",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "inia",
+      "dataset": "inia-precipitacion-temps-extremas-tb",
+      "proveedor": "INIA",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "inia",
+      "dataset": "inia-precipitacion-temps-extremas-tyt",
       "proveedor": "INIA",
       "licencia": "odc-uy",
       "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
@@ -159,6 +194,13 @@
       "lector": "lluvia_montevideo",
       "dataset": "intendencia-montevideo-informacion-pluviometrica",
       "proveedor": "Intendencia de Montevideo",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "miem_electricidad",
+      "dataset": "miem-generacion-de-electricidad-por-fuente",
+      "proveedor": "Ministerio de Industria, Energía y Minería",
       "licencia": "odc-uy",
       "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
     },

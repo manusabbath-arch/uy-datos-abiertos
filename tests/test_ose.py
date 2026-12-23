@@ -137,6 +137,30 @@ def test_el_resumen_declara_los_extremos_en_vez_de_rechazarlos(tmp_path):
     assert (e["min"], e["max"], e["n"]) == (6.9, 251.0, 2)
 
 
+def test_el_ph_fuera_de_escala_se_marca_sin_corregir_ni_rechazar(tmp_path):
+    # El 251,0 de Melo 2017-T2 es imposible en una escala de 0 a 14. No se rechaza el archivo ni se
+    # corrige el valor: se identifica. Los extremos bajos reales (1,6) y el borde (14,0) no se marcan.
+    filas = [
+        _cruda(2017, 2, "Melo", "Lab.Reg. Treinta y Tres", FQ, "PH", "B4DF02E6BCF3BD0", "251,0", "Cerro Largo"),
+        _cruda(2021, 1, "Salto", CEN, FQ, "PH", "EB5718682544D73", "1,6"),
+        _cruda(2025, 1, "Salto", PAY, FQ, "PH", "M1", "14,0"),
+        _cruda(2025, 1, "Salto", PAY, FQ, "COLOR VERDADERO", "M9", "251,0"),
+    ]
+    leidas = ose.leer(_escribir(tmp_path / "ose.csv", filas))
+    assert len(leidas) == 4
+    assert next(f for f in leidas if f["muestra"] == "B4DF02E6BCF3BD0")["valor"] == 251.0
+    assert ose.ph_fuera_de_escala(leidas) == [
+        {
+            "parametro": "PH",
+            "valor": 251.0,
+            "muestra": "B4DF02E6BCF3BD0",
+            "localidad": "Melo",
+            "anio": 2017,
+            "trimestre": 2,
+        }
+    ]
+
+
 def test_filtrar_por_localidad_que_no_esta_se_rechaza(tmp_path):
     # Un filtro que no devuelve nada casi siempre es un nombre mal escrito, no una localidad vacía.
     with pytest.raises(OseInvalido, match="Treinta y Tres"):

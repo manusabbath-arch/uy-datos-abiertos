@@ -228,6 +228,27 @@
       "motivo": ""
     },
     {
+      "lector": "espacios_culturales",
+      "filas": 249,
+      "columnas": [
+        "tipo",
+        "gestion",
+        "nombre",
+        "direccion",
+        "telefono",
+        "web",
+        "correo",
+        "informacion",
+        "municipio",
+        "lat",
+        "lon"
+      ],
+      "bytes": 47063,
+      "sha256": "b3de2ea3c9a73b428139671697f1a62430cdb2c297e378fb2236c007018454c3",
+      "ok": true,
+      "motivo": ""
+    },
+    {
       "lector": "feriados",
       "filas": 0,
       "columnas": [],
@@ -423,15 +444,15 @@
     },
     {
       "lector": "inia",
-      "filas": 20607,
+      "filas": 101154,
       "columnas": [
         "fecha",
         "temperaturaMaxima",
         "temperaturaMinima",
         "pluviometro"
       ],
-      "bytes": 514351,
-      "sha256": "99707bc0db24add75d7396c3e786b42ab09d0be02e8e6ba22f541388f1a9d657",
+      "bytes": 2494274,
+      "sha256": "1d046c3ba62f61b0fd629c78fdd00dc054cf20bdf7822afa91c26d1feefe5fee",
       "ok": true,
       "motivo": ""
     },
@@ -494,6 +515,23 @@
       "sha256": "",
       "ok": false,
       "motivo": "necesita un número de indicador"
+    },
+    {
+      "lector": "miem_electricidad",
+      "filas": 61,
+      "columnas": [
+        "anio",
+        "fosil_gwh",
+        "biomasa_gwh",
+        "hidraulica_gwh",
+        "eolica_gwh",
+        "solar_gwh",
+        "total_gwh"
+      ],
+      "bytes": 2581,
+      "sha256": "a56aebaef96b15cb76641a717130ec1f514d0fac9d172217ec9ee53506950130",
+      "ok": true,
+      "motivo": ""
     },
     {
       "lector": "mtop_omnibus",

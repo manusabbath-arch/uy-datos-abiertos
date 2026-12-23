@@ -12,8 +12,9 @@ Módulos:
 - `bcu`          — cotizaciones del Banco Central del Uruguay (dólar, UI, peso argentino, real).
 - `ancap`        — precios máximos de combustibles fijados por el Poder Ejecutivo.
 - `ancap_ventas` — cantidad de ventas de combustibles por mercado, producto y mes.
-- `inia`         — clima diario de INIA Salto Grande, con normales y anomalías.
+- `inia`         — clima diario de cinco estaciones de INIA, con normales y anomalías.
 - `salto_grande` — estaciones hidrometeorológicas de la CTM de Salto Grande.
+- `miem_electricidad` — generación de electricidad por fuente del Balance Energético Nacional (MIEM), 1965–2025.
 - `inumet`       - observaciones meteorológicas horarias de INUMET, en siete estaciones.
 - `inumet_avisos` - los avisos meteorológicos vigentes de INUMET (JSON del sitio, sin histórico).
 - `bps_valores` - el salario mínimo, la BPC, la BFC y la UR del BPS, mes por mes desde 1992.
@@ -78,7 +79,7 @@ Módulos:
 - `errores`      — la base común de los rechazos: `DatosInvalidos`, que atrapa a los diecinueve.
 """
 
-__version__ = "0.22.16"
+__version__ = "0.22.17"
 
 # `Mozilla/5.0 (compatible; nombre/versión; +url)` es la convención de un cliente que no es navegador.
 # parlamento.gub.uy (CloudFront) responde 403 a `uydatos/X (…)` y 200 a esta forma (medido el

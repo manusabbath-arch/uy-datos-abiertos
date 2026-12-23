@@ -12,14 +12,14 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
-**63 lectores** · [Módulos](#módulos) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**65 lectores** · [Módulos](#módulos) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 **Español** · [English](https://github.com/manusabbath-arch/uy-datos-abiertos/blob/main/README.en.md)
 
 </div>
 
 > **In English:** strict, dependency-free Python readers for Uruguayan and regional public data
-> Central Bank of Uruguay exchange rates, ANCAP fuel prices, INIA weather in Salto, INUMET hourly
+> Central Bank of Uruguay exchange rates, ANCAP fuel prices, INIA daily weather at five stations, INUMET hourly
 > observations from seven national stations, Uruguay River stations, Argentina's CPI, Brazil's
 > IPCA, IDE.uy geocoding, RUT/ID check digits). Each reader documents its source's traps and
 > **raises instead of silently fixing** bad data.
@@ -40,7 +40,7 @@ lector conoce las trampas de su fuente, las documenta y levanta una excepción c
 | `uydatos.bcu` | Banco Central del Uruguay (web service SOAP) | Dólar, Unidad Indexada, peso argentino, real | Una respuesta de error se guarda igual y parece un mes sin cotización. |
 | `uydatos.ancap` | ANCAP, catálogo de datos abiertos | Precio máximo al público de combustibles | Las columnas `Unidad` y `Valor` vienen invertidas, y el archivo apila publicaciones. |
 | `uydatos.ancap_ventas` | ANCAP, catálogo de datos abiertos | Cantidad de ventas de combustibles por mercado, producto y mes: el denominador de mercado | La columna `Unidad` **mezcla miles de m³ con toneladas**, y el archivo es una ventana móvil de cinco años con huecos en el medio, no sólo al final. |
-| `uydatos.inia` | INIA, estación Salto Grande | Lluvia y temperaturas diarias desde 1970, normales y anomalías | El día va de 9:00 a 9:00; un vacío es nulo, no cero. |
+| `uydatos.inia` | INIA-GRAS, cinco estaciones: Salto Grande (por defecto), Las Brujas, La Estanzuela, Tacuarembó y Treinta y Tres | Lluvia y temperaturas diarias, normales y anomalías; la serie arranca entre 1965 y 1978 según la estación | El día va de 9:00 a 9:00; un vacío es nulo, no cero. Tacuarembó no tiene temperaturas hasta octubre de 1986 |
 | `uydatos.inumet` | INUMET, red nacional | Observaciones horarias de temperatura, lluvia, humedad, viento y presión en siete estaciones del país | La columna `estacion_id` trae el nombre y **puede traer el texto de un error del servidor**; la hora es UTC, no local. |
 | `uydatos.ina` | INA (Argentina), sistema de alerta del INFORM (`alerta.ina.gob.ar`) | Nivel y caudal del río Uruguay en las escalas de Prefectura (Salto Grande Arriba/Abajo y Concordia, desde 1931), con fecha de carga | El id es de **serie**, no de estación: por nombre se puede leer la estación 283 «CONCORDIA (DNCPVN-61…)», que es de Brasil. El API no valida el rango (200 con cuerpo vacío) ni declara la unidad; el caudal de Concordia (928) trae 3,5 meses de atraso y la cadena de cache sirve versiones viejas a la primera consulta del día. |
 | `uydatos.dinagua` | DINAGUA, Observatorio Hidrológico (`ambiente.gub.uy/dinagua-obh/api`) | Nivel y caudal de 106 estaciones de los ríos del país (Negro, Santa Lucía, Cuareim, Yí, Laguna Merín...) de seis proveedores, y las reservas de OSE; unos 6 días | **Una estación llega partida en trozos de un día que se repiten** (662 series son 106 estaciones; 3 de 803 lecturas repetidas con valor distinto). `-999.0` es sin dato, no un nivel. La altura **no es comparable entre estaciones** (el cero cambia) y ninguna se llama «río Negro»: se buscan por lugar. |
@@ -88,6 +88,7 @@ lector conoce las trampas de su fuente, las documenta y levanta una excepción c
 | `uydatos.arce_adjudicaciones` | ARCE, RSS y página de detalle | Adjudicaciones de compras del Estado del año en curso | El RSS corta en 1.000 publicaciones sin avisar (sin inciso son cuatro días); el monto puede ser una tarifa (1,00 HORA) y no el contrato; un proveedor extranjero no trae RUT. |
 | `uydatos.arroyos_montevideo` | Intendencia de Montevideo, monitoreo | Calidad de agua en los arroyos de Montevideo | La fuente no declara unidades, trae 32 de los 65 puntos de la ficha, `nombre_arroyo` es el curso de la cuenca, el ISCA falta en 380 de 1.146 filas y su último dato es de julio de 2026. |
 | `uydatos.efluentes_im` | Intendencia de Montevideo, SECCA | Monitoreo de efluentes industriales de Montevideo | Un número es a veces el límite de detección y un 0 en un metal es «no detectable» (lo dice el metadato), el esquema cambió 12 veces y hay archivos en cp1252, en UTF-8 y con texto roto en la fuente. |
+| `uydatos.espacios_culturales` | Intendencia de Montevideo | Bibliotecas, museos, teatros y otros espacios culturales de Montevideo, y los más cercanos a un punto | 183 de las 249 filas son espacios descentralizados: sin filtrar por tipo, lo más cercano casi nunca es una biblioteca o un museo. No trae agenda ni horarios y la fuente no declara licencia. [Medición](docs/2026-12-23-espacios-culturales.md) |
 | `uydatos.limnigrafos` | Intendencia de Montevideo | Nivel de agua de dos estaciones, medido por limnígrafos | El cero de cada estación es un piso (el de Ejido y La Paz cambió en 2025), hay años enteros con una línea plana y huecos de semanas; la unidad no está declarada. |
 | `uydatos.lluvia_montevideo` | Intendencia de Montevideo, Red Meteorológica de Montevideo | Red de pluviómetros de la Intendencia de Montevideo | El valor es un acumulado diario que se reinicia a las 00:00 (no se suma), la unidad no está declarada y los años 2019 a 2023 son .rar. |
 | `uydatos.opp_fdi` | OPP, tablero de ejecución del FDI | Cartera de proyectos del Fondo de Desarrollo del Interior (FDI) por departamento | Un departamento o año sin datos devuelve una página válida con todo en 0; un mes que no terminó viene en 0 y no vacío; el financiamiento OPP no es el costo de la obra. |
@@ -98,6 +99,7 @@ lector conoce las trampas de su fuente, las documenta y levanta una excepción c
 | `uydatos.residuos_playas_im` | Intendencia de Montevideo | Residuos retirados de las playas de Montevideo, en kg por mes | Tres (mes, playa) repetidos que no se suman (uno copia el mes anterior), kg estimado por bolsas y 8 de 25 nombres que no coinciden con el monitoreo de agua. |
 | `uydatos.funcionariado_im` | Intendencia de Montevideo (CKAN) | Funcionariado activo por año: demografía por sexo y franja etaria, y vínculos por dependencia, escalafón y régimen | Los totales mensuales de las dos tablas no coinciden (2026-01: 7.977 contra 7.998); el año y la tabla salen del nombre del recurso y una combinación ausente no es un cero. [Medición](docs/2026-12-21-funcionariado-im.md) |
 | `uydatos.ine_ippn` | INE, planilla del IPPN (`www5.ine.gub.uy`) | El Índice de Precios al Productor de Productos Nacionales mes por mes desde 2024-10, general y 60 códigos CIIU, base octubre 2024 = 100 | Algunos meses vienen como texto (`set-26`) y el secreto estadístico es `(s)`, que no es un cero |
+| `uydatos.miem_electricidad` | MIEM, Dirección Nacional de Energía (catálogo) | Generación de electricidad por fuente y por año desde 1965, en GWh: fósil, biomasa, hidráulica, eólica, solar y total | El CSV viene en latin-1 (`AÑO`), y una celda vacía de biomasa, eólica o solar es sin dato, no cero |
 | `uydatos.mtop_omnibus` | MTOP, Dirección Nacional de Transporte (catálogo) | Horarios de ómnibus interdepartamentales e internacionales, parada por parada, con su vigencia | El CSV viene en cp1252, `Id.Turno` no identifica una fila y `Fe` en `Dias` es feriado |
 | `uydatos.tanques_im` | Intendencia de Montevideo | Nivel de los tanques de la red de saneamiento de Montevideo | Un 0 no es tanque vacío (Viera marca 0 en todas sus lecturas), la unidad no está declarada y el semestre pesa 47 MB: se lee en streaming. |
 

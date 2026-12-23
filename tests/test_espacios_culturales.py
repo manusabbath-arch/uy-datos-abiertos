@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import json
+import shutil
 from pathlib import Path
 
 import pytest
 
+from uydatos import catalogo, fuentes, red, verificar
 from uydatos import espacios_culturales as ec
 from uydatos.espacios_culturales import EspaciosInvalido, cerca_de, leer
 
@@ -92,6 +95,81 @@ def test_cerca_de_rechaza_una_cantidad_invalida(tmp_path):
     filas = leer(_csv(tmp_path, [VIANA]))
     with pytest.raises(EspaciosInvalido, match="cantidad"):
         cerca_de(filas, -34.9, -56.2, cantidad=0)
+
+
+URL_CSV = "https://ckan-data.montevideo.gub.uy/dataset/x/resource/y/download/espacios_culturales.csv"
+
+
+def _recurso(nombre: str, formato: str, archivo: str) -> dict:
+    url = f"https://ckan-data.montevideo.gub.uy/dataset/x/resource/y/download/{archivo}"
+    return {"nombre": nombre, "formato": formato, "url": url, "modificado": "2026-12-08T19:28:55"}
+
+
+def _con_red_falsa(monkeypatch, fixture: Path) -> list[str]:
+    """El catálogo con los dos recursos que publica la fuente, y una descarga que copia `fixture`."""
+    pedidas: list[str] = []
+    recursos = [
+        _recurso("Metadata Espacios Culturales", "TXT", "metadata_espacios_culturales.txt"),
+        _recurso("Espacios Culturales", "CSV", "espacios_culturales.csv"),
+    ]
+    monkeypatch.setattr(catalogo, "recursos", lambda dataset: recursos)
+
+    def bajar(url, destino, **_):
+        pedidas.append(url)
+        shutil.copyfile(fixture, destino)
+        return destino
+
+    monkeypatch.setattr(red, "bajar", bajar)
+    return pedidas
+
+
+def test_el_control_semanal_baja_el_csv_vigente_y_devuelve_su_forma(tmp_path, monkeypatch):
+    pedidas = _con_red_falsa(monkeypatch, _csv(tmp_path, [FLORENCIO, VIANA]))
+    r = verificar.verificar("espacios_culturales", tmp_path / "salida")
+    assert r["ok"], r["motivo"]
+    assert pedidas == [URL_CSV]
+    assert r["filas"] == 2
+    assert r["columnas"] == [*ec._CLAVES, "lat", "lon"]
+    assert r["bytes"] > 0 and len(r["sha256"]) == 64
+
+
+def test_el_control_semanal_informa_una_columna_cambiada(tmp_path, monkeypatch):
+    _con_red_falsa(monkeypatch, _csv(tmp_path, [FLORENCIO], cabecera=CABECERA.replace("Latitud", "Lat")))
+    r = verificar.verificar("espacios_culturales", tmp_path / "salida")
+    assert not r["ok"]
+    assert "EspaciosInvalido" in r["motivo"] and "columnas" in r["motivo"]
+
+
+def test_la_deriva_mira_el_csv_y_no_el_txt_de_metadatos(tmp_path, monkeypatch):
+    _con_red_falsa(monkeypatch, _csv(tmp_path, [VIANA]))
+    r = fuentes.deriva("espacios_culturales")
+    assert [d["recurso"] for d in r["detalle"]] == ["Espacios Culturales"]
+    assert r["movido"] is False
+
+
+def test_la_licencia_queda_vacia_en_la_linea_de_base():
+    """La Intendencia no la declara (leído el 2026-12-23): se anota nula, no la de sus otros datasets."""
+    ruta = Path(__file__).resolve().parent.parent / "docs" / "licencias.json"
+    filas = json.loads(ruta.read_text(encoding="utf-8"))["licencias"]
+    propias = [f for f in filas if f["lector"] == "espacios_culturales"]
+    assert propias == [
+        {
+            "lector": "espacios_culturales",
+            "dataset": ec.DATASET,
+            "proveedor": "Intendencia de Montevideo",
+            "licencia": None,
+            "licencia_url": None,
+        }
+    ]
+
+
+@pytest.mark.red
+def test_el_control_semanal_lee_la_fuente_real():
+    """Medido el 2026-12-23: 249 filas y 11 columnas, el mismo archivo del 2026-12-08."""
+    r = verificar.verificar("espacios_culturales")
+    assert r["ok"], r["motivo"]
+    assert r["filas"] >= 200
+    assert len(r["columnas"]) == 11
 
 
 @pytest.mark.red
