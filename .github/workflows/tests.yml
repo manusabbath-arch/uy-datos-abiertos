@@ -40,6 +40,20 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Tests contra las fuentes reales
         run: uv run --python 3.13 --with openpyxl --with xlrd --with-editable ".[test]" pytest -q -m red
+      - name: No contestaron
+        # Una fuente caída o que bloquea al runner no pone el trabajo en rojo (tests/conftest.py): se lista
+        # acá. Un 404 o un 410 sí: la dirección cambió.
+        # No es un «está bien»: nadie comprobó esas fuentes en esta corrida.
+        if: always()
+        run: |
+          jq -e 'length > 0' informes/no-contesta.json > /dev/null 2>&1 || exit 0
+          {
+            echo "## No contestaron"
+            echo
+            echo "| test | código | URL |"
+            echo "|---|---|---|"
+            jq -r '.[] | "| `\(.test)` | \(.codigo // "sin respuesta") | \(.url // .error) |"' informes/no-contesta.json
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Qué fuente se movió
         # continue-on-error: si el catálogo no contesta, el trabajo igual publica el resultado de los
         # tests, que es la información principal. Una fecha del catálogo no es una revisión (medido

@@ -7,7 +7,7 @@
   <img alt="uydatos: strict public-data readers, in pure Python" src="https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/assets/banner-en-light.svg" width="100%" />
 </picture>
 
-[![tests](https://github.com/manusabbath-arch/uy-datos-abiertos/actions/workflows/tests.yml/badge.svg)](https://github.com/manusabbath-arch/uy-datos-abiertos/actions/workflows/tests.yml)
+[![tests](https://github.com/manusabbath-arch/uy-datos-abiertos/actions/workflows/tests.yml/badge.svg?event=push)](https://github.com/manusabbath-arch/uy-datos-abiertos/actions/workflows/tests.yml)
 [![PyPI](https://img.shields.io/badge/PyPI-uydatos-1F6FB2)](https://pypi.org/project/uydatos/)
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)

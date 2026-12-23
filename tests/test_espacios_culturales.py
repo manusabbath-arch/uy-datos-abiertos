@@ -164,10 +164,9 @@ def test_la_licencia_queda_vacia_en_la_linea_de_base():
 
 
 @pytest.mark.red
-def test_el_control_semanal_lee_la_fuente_real():
+def test_el_control_semanal_lee_la_fuente_real(verificar_real):
     """Medido el 2026-12-23: 249 filas y 11 columnas, el mismo archivo del 2026-12-08."""
-    r = verificar.verificar("espacios_culturales")
-    assert r["ok"], r["motivo"]
+    r = verificar_real("espacios_culturales")
     assert r["filas"] >= 200
     assert len(r["columnas"]) == 11
 

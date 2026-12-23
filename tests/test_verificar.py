@@ -86,11 +86,10 @@ def test_el_informe_json_es_comparable(monkeypatch, tmp_path):
 
 
 @pytest.mark.red
-def test_dos_fuentes_reales_se_verifican():
+def test_dos_fuentes_reales_se_verifican(verificar_real):
     """Contra el catálogo de verdad. Medido el 2026-10-19: ANCAP 893.940 bytes, sanciones 168.759."""
     for lector in ("ancap", "sanciones"):
-        r = verificar.verificar(lector)
-        assert r["ok"] is True, (lector, r["motivo"])
+        r = verificar_real(lector)
         assert r["filas"] > 100
         assert r["sha256"]
 
