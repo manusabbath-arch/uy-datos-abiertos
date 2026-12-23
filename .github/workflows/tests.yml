@@ -41,7 +41,8 @@ jobs:
       - name: Tests contra las fuentes reales
         run: uv run --python 3.13 --with openpyxl --with xlrd --with-editable ".[test]" pytest -q -m red
       - name: No contestaron
-        # Un `ErrorDeRed` en un test de red no pone el trabajo en rojo (tests/conftest.py): se lista acá.
+        # Una fuente caída o que bloquea al runner no pone el trabajo en rojo (tests/conftest.py): se lista
+        # acá. Un 404 o un 410 sí: la dirección cambió.
         # No es un «está bien»: nadie comprobó esas fuentes en esta corrida.
         if: always()
         run: |

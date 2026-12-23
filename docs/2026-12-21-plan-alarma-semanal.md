@@ -30,12 +30,12 @@ esté sano. Verificarlo en T4.
 
 ## Specs
 
-- S1. Un test `red` que falla porque la fuente **no contestó** (`uydatos.red.ErrorDeRed`, con
-  cualquier código o sin código) no pone el trabajo en rojo. Queda listado, con el test, la URL y el
-  código, en el resumen de la corrida (`$GITHUB_STEP_SUMMARY`) y en el artefacto que ya se sube.
+- S1. Un test `red` que falla porque la fuente **no contestó** (`uydatos.red.ErrorDeRed` sin código,
+  con un 5xx o con un bloqueo: 403, 405, 408 o 429; ver L6) no pone el trabajo en rojo.
+  Queda listado, con el test, la URL y el código, en el resumen de la corrida (`$GITHUB_STEP_SUMMARY`) y en el artefacto que ya se sube.
 - S2. Un test `red` que falla por cualquier otro motivo (un `assert`, `DatosInvalidos` o
-  cualquier excepción que no sea `ErrorDeRed`) sigue poniendo el trabajo en rojo. Eso es la
-  alarma.
+  cualquier excepción que no sea `ErrorDeRed`), o porque la dirección ya no existe (404, 410 y
+  los demás 4xx), sigue poniendo el trabajo en rojo. Eso es la alarma.
 - S3. «No contesta» no es «está bien»: no se marca como `passed`. Se reporta como su propia
   categoría (por ejemplo `xfail` con motivo, o una sección aparte del resumen). No se borra ni se
   saltea en silencio ningún test.
@@ -99,3 +99,6 @@ actualizar un issue automático después de N corridas; queda para cuando haya h
 - L5 (2026-12-23): T5, corrida manual 51265857770 en la rama: verde, 63 aprobados y 11 sin respuesta.
   El rojo ante un contrato roto se probó sin red (`tests/test_no_contesta.py`), no en el runner: ahí
   Parlamento contesta 405 antes de llegar a la ley duplicada.
+- L6 (2026-12-23): S1 decía «con cualquier código», y así un 404 o un 410 quedaba en verde. Esos códigos
+  son una respuesta: la dirección cambió y esperar no lo arregla. S1 y S2 se corrigen. Los tests `red` que
+  pasan por `verificar` usan `verificar_real` (`tests/conftest.py`), que vuelve a levantar el error de red.

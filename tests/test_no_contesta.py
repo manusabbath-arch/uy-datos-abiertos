@@ -76,3 +76,65 @@ def test_una_corrida_sin_tests_red_no_escribe_informe(pytester):
     _correr(pytester, "def test_local(): pass")
 
     assert not (pytester.path / "informes").exists()
+
+
+CODES = """
+import pytest
+from uydatos.red import ErrorDeRed
+
+@pytest.mark.red
+@pytest.mark.parametrize("code", {codes})
+def test_code(code):
+    raise ErrorDeRed(f"https://x.uy/a: el servidor respondio {{code}}", codigo=code)
+"""
+
+
+def test_un_bloqueo_o_una_caida_cuentan_como_no_contesto(pytester):
+    resultado = _correr(pytester, CODES.format(codes=[None, 403, 405, 408, 429, 500, 503]))
+
+    resultado.assert_outcomes(xfailed=7)
+    assert resultado.ret == 0
+
+
+def test_una_direccion_que_ya_no_existe_sigue_en_rojo(pytester):
+    """The source did answer: 404 and 410 say the file moved, and waiting does not fix it."""
+    resultado = _correr(pytester, CODES.format(codes=[400, 401, 404, 410]))
+
+    resultado.assert_outcomes(failed=4)
+    assert resultado.ret == 1
+    assert _informe(pytester) == []
+
+
+VERIFY = """
+import pytest
+from uydatos import verificar
+
+def _report(reason):
+    return lambda reader: {{"lector": reader, "ok": not reason, "motivo": reason, "filas": 1}}
+
+@pytest.mark.red
+def test_weekly_check(monkeypatch, verificar_real):
+    monkeypatch.setattr(verificar, "verificar", _report({reason!r}))
+    assert verificar_real("ancap")["filas"] == 1
+"""
+
+
+def test_verificar_real_distingue_una_caida(pytester):
+    motivo = "ErrorDeRed: https://x.uy/a: HTTP Error 503: x (tras 3 intentos)"
+    resultado = _correr(pytester, VERIFY.format(reason=motivo))
+
+    resultado.assert_outcomes(xfailed=1)
+    assert [(c["url"], c["codigo"]) for c in _informe(pytester)] == [("https://x.uy/a", 503)]
+
+
+def test_verificar_real_deja_en_rojo_una_direccion_que_ya_no_existe(pytester):
+    motivo = "ErrorDeRed: https://x.uy/a: el servidor respondio 404 Not Found"
+    _correr(pytester, VERIFY.format(reason=motivo)).assert_outcomes(failed=1)
+
+
+def test_verificar_real_deja_en_rojo_un_contrato_roto(pytester):
+    _correr(pytester, VERIFY.format(reason="AncapInvalido: columnas")).assert_outcomes(failed=1)
+
+
+def test_verificar_real_devuelve_el_informe_de_una_fuente_sana(pytester):
+    _correr(pytester, VERIFY.format(reason="")).assert_outcomes(passed=1)
