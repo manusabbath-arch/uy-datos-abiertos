@@ -208,11 +208,11 @@ def test_destino_compartido_no_contamina_adquisiciones(monkeypatch, tmp_path):
     assert len([p for p in tmp_path.iterdir() if p.is_dir()]) == 3
 
 
-def test_las_muestras_de_arce_y_fdi_no_se_vacian_al_cambiar_de_mes(monkeypatch, tmp_path):
+def test_la_muestra_de_arce_no_se_vacia_al_cambiar_de_mes(monkeypatch, tmp_path):
     """Revisión del PR #69: pedir solo el mes en curso daba un RSS vacío el día 1, y `_forma` lo rechazaba."""
-    from datetime import date, timedelta
+    from datetime import timedelta
 
-    from uydatos import arce_adjudicaciones, opp_fdi
+    from uydatos import arce_adjudicaciones
 
     pedidos = {}
 
@@ -220,15 +220,33 @@ def test_las_muestras_de_arce_y_fdi_no_se_vacian_al_cambiar_de_mes(monkeypatch, 
         pedidos["adj"] = (desde, hasta)
         raise OSError("sin red")
 
-    def fdi(destino, departamento, anio, mes=12):
-        pedidos["fdi"] = anio
-        raise OSError("sin red")
-
     monkeypatch.setattr(arce_adjudicaciones, "descargar", adj)
-    monkeypatch.setattr(opp_fdi, "descargar", fdi)
-    for clave in ("arce_adjudicaciones", "opp_fdi"):
-        with pytest.raises(OSError):
-            verificar.VERIFICAR[clave](tmp_path)
+    with pytest.raises(OSError):
+        verificar.VERIFICAR["arce_adjudicaciones"](tmp_path)
     desde, hasta = pedidos["adj"]
     assert (hasta - desde) >= timedelta(days=60)
-    assert pedidos["fdi"] == (date.today() - timedelta(days=60)).year
+
+
+def test_opp_fdi_declara_el_motivo_del_403():
+    """Medido el 15/12/2026: el tablero del FDI rechaza con 403 los pedidos de fuera de Uruguay (PR #75)."""
+    assert "opp_fdi" not in verificar.VERIFICAR
+    assert "403" in verificar.PENDIENTES["opp_fdi"]
+    assert "PR #75" in verificar.PENDIENTES["opp_fdi"]
+
+
+def test_todo_lector_del_manifiesto_tiene_linea_de_base_o_motivo():
+    """Un lector del manifiesto sin entrada en `docs/fuentes.json` ni motivo en `PENDIENTES` queda
+    fuera del monitoreo semanal sin que nadie lo note. Medido el 20/12: faltaban 14."""
+    base = json.loads((Path(__file__).resolve().parent.parent / "docs" / "fuentes.json").read_text(encoding="utf-8"))
+    con_base = {entrada["lector"] for entrada in base["fuentes"]}
+    faltan = sorted(set(fuentes.FUENTES) - con_base - set(verificar.PENDIENTES))
+    assert not faltan, f"lectores sin línea de base ni motivo en PENDIENTES: {faltan}"
+
+
+@pytest.mark.parametrize("lector", ["bps_valores", "bps_observatorio"])
+def test_bps_queda_fuera_del_control_automatico_por_sus_terminos(lector):
+    """Leído el 2026-12-21 en bps.gub.uy/uso_internet: BPS prohíbe cualquier mecanismo automático de
+    consulta o extracción de datos. El control de los lunes es exactamente eso, así que no lo corre."""
+    assert lector not in verificar.VERIFICAR
+    assert "uso_internet" in verificar.PENDIENTES[lector]
+    assert "automático" in verificar.PENDIENTES[lector]

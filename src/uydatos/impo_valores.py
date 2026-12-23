@@ -51,7 +51,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import procedencia, red
+from uydatos import procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 URL = "https://www.impo.com.uy/valores"
@@ -314,3 +314,24 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "impo_valores",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-12-09",
+    "trampa": (
+        "El HTML deja celdas sin cerrar (correrían las columnas), la página es iso-8859-1, hay 9 celdas con "
+        "typos, los valores anteriores a 1993 están en N$ y el CRA no siempre es el cociente del IPC "
+        "(sí desde 2023-02)."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """Los meses con valor de la UR, la URA y el CRA: 600 y pico filas desde 1974; cero no es una fuente sana."""
+    ruta = descargar(d / "valores.html")
+    datos = leer(ruta)
+    return {"ruta": ruta, **registro.forma(datos["filas"])}

@@ -471,3 +471,45 @@ class TestLentitud:
         monkeypatch.setattr(red.time, "monotonic", lambda: reloj[0])
         monkeypatch.setattr(red, "_abrir", lambda pedido, timeout: _Lenta(b""))
         assert red.bajar("https://ejemplo.uy/x", tmp_path / "x.csv").stat().st_size == 500_000
+
+
+class TestReanudarSinValidador:
+    """Lo que la especificación de T7 pide además de la reanudación: sin validador (ni ETag ni
+    Last-Modified) no se pide `Range`, y un servidor que no manda bytes falla con motivo."""
+
+    CUERPO = b"a;b\n" + b"1;2\n" * 50
+
+    def test_sin_validador_el_reintento_empieza_desde_cero(self, monkeypatch, tmp_path):
+        pedidos: list[dict[str, str | None]] = []
+        intentos = iter(
+            [
+                _RespuestaServida(self.CUERPO[:60], {"Content-Length": str(len(self.CUERPO))}, 200, 60),
+                _RespuestaServida(self.CUERPO, {"Content-Length": str(len(self.CUERPO))}, 200, None),
+            ]
+        )
+
+        def abrir(pedido, timeout):
+            pedidos.append({"range": pedido.get_header("Range"), "if-range": pedido.get_header("If-range")})
+            return next(intentos)
+
+        monkeypatch.setattr(red, "_abrir", abrir)
+        monkeypatch.setattr(red.time, "sleep", lambda s: None)
+        destino = red.bajar("https://ejemplo.uy/x", tmp_path / "x.csv")
+        assert destino.read_bytes() == self.CUERPO
+        assert pedidos[1] == {"range": None, "if-range": None}, "sin validador no se pide Range"
+        assert not list(tmp_path.glob(".*.parcial"))
+
+    def test_un_servidor_que_no_manda_bytes_falla_con_motivo_y_sin_parcial(self, monkeypatch, tmp_path):
+        class _Muda(_Respuesta):
+            status = 200
+
+            def read(self, n=None) -> bytes:
+                raise TimeoutError("timed out")  # sin progreso: ningun byte llega dentro del timeout
+
+        monkeypatch.setattr(red, "_abrir", lambda pedido, timeout: _Muda(b"", {"Content-Length": "100"}))
+        monkeypatch.setattr(red.time, "sleep", lambda s: None)
+        with pytest.raises(red.ErrorDeRed, match="tras 3 intentos") as error:
+            red.bajar("https://ejemplo.uy/x", tmp_path / "x.csv")
+        assert "timed out" in str(error.value)
+        assert not (tmp_path / "x.csv").exists()
+        assert not list(tmp_path.glob(".*.parcial"))

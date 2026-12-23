@@ -38,6 +38,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date, timedelta
 
+from uydatos import registro
+
 ANIO_MINIMO = 2002  # el art. 2 de la Ley 16.805 vigente es el de la Ley 17.414, de noviembre de 2001
 
 FUENTE = (
@@ -170,3 +172,18 @@ def dias_habiles(desde: date, hasta: date) -> DiasHabiles:
                 sin_pagos += 1
         d += timedelta(days=1)
     return DiasHabiles(desde, hasta, (hasta - desde).days + 1, semana, ningun, sin_pagos, en_semana)
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "feriados",
+    "tipo": "offline",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-11-27",
+    "trampa": (
+        "El 19/4, el 18/5 y el 12/10 se observan el lunes más cercano (Ley 16.805): el 18/05/2027 "
+        "es martes y el feriado es el lunes 17. Dos feriados pueden caer el mismo día."
+    ),
+}
+
+SIN_VERIFICAR = "no lee una fuente: calcula los feriados desde las leyes"

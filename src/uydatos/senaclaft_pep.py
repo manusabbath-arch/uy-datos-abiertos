@@ -26,9 +26,10 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import catalogo, rut
+from uydatos import catalogo, registro, rut
 from uydatos.errores import DatosInvalidos
 
 DATASET = "senaclaft-personas_expuestas_politicamente"
@@ -107,3 +108,26 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def origen() -> dict:
+    """Quién publica la lista y bajo qué licencia. No hay sello de archivo: se consulta, no se baja.
+    **Sale a la red.**"""
+    return catalogo.origen(DATASET)
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "senaclaft_pep",
+    "tipo": "catalogo",
+    "datasets": (DATASET,),
+    "recurso": None,
+    "medido": "2026-12-13",
+    "trampa": (
+        "La cédula está en solo dígitos: buscada con puntos y guion devuelve cero filas, que se lee como «no es PEP»."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    recurso = recurso_vigente()["id"]
+    return registro.sin_personas(d / "pep.json", comprobar(recurso))

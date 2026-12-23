@@ -87,7 +87,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import catalogo, procedencia, red
+from uydatos import catalogo, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 ACCIONES = "https://datos.ose.com.uy/api/3/action/"
@@ -129,6 +129,8 @@ NUMERICOS = set(UNIDADES)
 PARAMETROS = NUMERICOS | set(CATEGORIAS)
 
 ANIO_MIN, ANIO_MAX = 2000, 2100
+# Escala física del pH. El archivo trae un 251,0 y no se rechaza ni se corrige: se marca.
+PH_MIN, PH_MAX = 0.0, 14.0
 _TRIMESTRE = re.compile(r"^trimestre\s*([1-4])$", re.I)
 _NUMERO = re.compile(r"^([<>])?\s*(\d+(?:[.,]\d+)?)$")
 
@@ -348,6 +350,31 @@ def resumen(filas: list[dict]) -> dict:
     }
 
 
+def ph_fuera_de_escala(filas: Sequence[dict]) -> list[dict]:
+    """Las filas de pH con valor fuera de la escala física 0–14, sin corregirlas ni descartarlas.
+
+    Recibe lo que devuelve `leer()` y devuelve una ficha por fila imposible con `parametro`,
+    `valor`, `muestra`, `localidad`, `anio` y `trimestre`. El 251,0 de Melo 2017-T2 sigue en el
+    archivo y en `leer()` con su valor original: acá sólo se identifica para quien consume el
+    lector. Los extremos bajos (1,6; 1,8; 2,0; 3,7) están dentro de 0–14 y no se marcan.
+
+    El aviso visible en `calidad_agua` de `mcp-uruguay` requiere un cambio aparte en ese repo:
+    este lector expone la marca, pero no decide cómo mostrarla.
+    """
+    return [
+        {
+            "parametro": f["parametro"],
+            "valor": f["valor"],
+            "muestra": f["muestra"],
+            "localidad": f["localidad"],
+            "anio": f["anio"],
+            "trimestre": f["trimestre"],
+        }
+        for f in filas
+        if f["parametro"] == "PH" and f["valor"] is not None and not PH_MIN <= f["valor"] <= PH_MAX
+    ]
+
+
 def verificar_contra_datastore(area: str, localidad: str, filas: list[dict]) -> dict:
     """Compara lo leído del CSV con lo que el datastore de CKAN dice que hay. **Sale a la red.**
 
@@ -370,7 +397,12 @@ def verificar_contra_datastore(area: str, localidad: str, filas: list[dict]) -> 
     return {"localidad": localidad, "filas": local, "total_datastore": remoto["total"]}
 
 
-def sello(area: str, ruta: Path, filas: Optional[list[dict]] = None):
+def origen() -> dict:
+    """Quién publica el dataset y bajo qué licencia, para `sello(..., origen=origen())`. **Sale a la red.**"""
+    return catalogo.origen(DATASET, base=ACCIONES)
+
+
+def sello(area: str, ruta: Path, filas: Optional[list[dict]] = None, *, origen: Optional[dict] = None):
     """El sello de procedencia del archivo bajado: fuente, fecha, sha256, bytes y filas."""
     vigente = recursos_vigentes().get(area, {})
     return procedencia.sello(
@@ -378,6 +410,7 @@ def sello(area: str, ruta: Path, filas: Optional[list[dict]] = None):
         ruta=Path(ruta),
         url=vigente.get("url"),
         filas=len(filas) if filas is not None else None,
+        **(origen or {}),
     )
 
 
@@ -425,3 +458,29 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "ose",
+    "tipo": "catalogo",
+    # El dataset `calidad-de-agua` vive en el CKAN **propio de OSE** (datos.com.uy), no en
+    # catalogodatos.gub.uy: `deriva()` consulta el catálogo nacional y no lo encontraría. Queda
+    # sin datasets a propósito, como `mides`; lo vigila el test `red` de `test_ose.py`, que le
+    # pregunta a su CKAN por los dos nombres de archivo.
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-10-25",
+    "trampa": (
+        "El separador decimal se parte por localidad (35.062 de los 35.070 pH con punto son de "
+        "Montevideo), el 93,7% de los valores de color son límites de detección `<5`, cuatro "
+        "filas traen el signo al revés (`>0,2`), el pH llega a 251,0 en una escala de 0 a 14 y "
+        "una misma muestra aparece con más de un laboratorio."
+    ),
+}
+
+
+SIN_VERIFICAR = (
+    "son 122 MB y el dataset se actualiza una vez al año: la señal de cambio sale gratis de "
+    "`ose.recursos_vigentes()` (tamaño y last_modified que declara CKAN) y de "
+    "`ose.hace_falta_bajar()`; la forma la fija el test `red` de `test_ose.py`"
+)

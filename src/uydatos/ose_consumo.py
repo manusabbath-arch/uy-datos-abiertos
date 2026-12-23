@@ -667,7 +667,19 @@ def resumen(filas: list[dict]) -> dict:
     )
 
 
-def sello(clave: str, ruta: Path, filas: Optional[int] = None, *, url: Optional[str] = None):
+def origen(clave: str) -> dict:
+    """Quién publica el dataset de `clave` y bajo qué licencia, para `sello(..., origen=...)`. **Sale a la red.**
+
+    Los metadatos son un recurso del mismo dataset que sus datos: `agua_metadatos` responde lo de `agua`.
+    """
+    if clave not in CLAVES:
+        raise OseConsumoInvalido(f"clave desconocida {clave!r}; hay {list(CLAVES)}")
+    return catalogo.origen(DATASETS[clave.removesuffix("_metadatos")], base=ACCIONES)
+
+
+def sello(
+    clave: str, ruta: Path, filas: Optional[int] = None, *, url: Optional[str] = None, origen: Optional[dict] = None
+):
     """El sello de procedencia de una copia: fuente, URL, fecha, sha256, bytes y filas.
 
     `clave` es una de `consumo`, `agua`, `saneamiento` y sus `*_metadatos`. Si no se pasa `url`, se
@@ -685,12 +697,7 @@ def sello(clave: str, ruta: Path, filas: Optional[int] = None, *, url: Optional[
         "saneamiento": "conexiones de saneamiento y unidades habitacionales por departamento y tarifa",
         "saneamiento_metadatos": "metadatos de las conexiones de saneamiento",
     }
-    return procedencia.sello(
-        f"OSE — {nombres[clave]}",
-        ruta=Path(ruta),
-        url=url,
-        filas=filas,
-    )
+    return procedencia.sello(f"OSE — {nombres[clave]}", ruta=Path(ruta), url=url, filas=filas, **(origen or {}))
 
 
 REGISTRO: registro.Fuente = {

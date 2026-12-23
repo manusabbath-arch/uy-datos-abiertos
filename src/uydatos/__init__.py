@@ -12,7 +12,7 @@ Módulos:
 - `bcu`          — cotizaciones del Banco Central del Uruguay (dólar, UI, peso argentino, real).
 - `ancap`        — precios máximos de combustibles fijados por el Poder Ejecutivo.
 - `ancap_ventas` — cantidad de ventas de combustibles por mercado, producto y mes.
-- `inia`         — clima diario de INIA Salto Grande, con normales y anomalías.
+- `inia`         — clima diario de cinco estaciones de INIA, con normales y anomalías.
 - `salto_grande` — estaciones hidrometeorológicas de la CTM de Salto Grande.
 - `miem_electricidad` — generación de electricidad por fuente del Balance Energético Nacional (MIEM), 1965–2025.
 - `inumet`       - observaciones meteorológicas horarias de INUMET, en siete estaciones.
@@ -36,6 +36,7 @@ Módulos:
 - `ine_icc`      - el Índice de Costo de la Construcción de Vivienda del INE (tres series), desde 1976.
 - `ine_ims`      - el Índice Medio de Salarios (nominal) del INE mes por mes desde 1968, base julio 2008 = 100.
 - `ine_ipc`      - el IPC del INE mes por mes desde 1937 (base octubre 2022 = 100).
+- `ine_ippn`     - el IPPN del INE (precios al productor de productos nacionales, CIIU Rev. 4), base octubre 2024 = 100.
 - `ine_ech`      - la tasa de desempleo por área geográfica del INE (ECH0013), mensual, trimestral y anual.
 - `dinagua`      - nivel y caudal de los ríos del país y reservas de OSE (Observatorio Hidrológico), ~6 días.
 - `ina`          — nivel y caudal del río Uruguay (API del INFORM de la INA), con fecha de carga.
@@ -55,13 +56,20 @@ Módulos:
 - `ose`          — calidad del agua potable de OSE, de su propio CKAN: 36 trimestres de 2017 a 2025.
 - `ose_consumo`  — consumo de agua en m3 y conexiones de agua y saneamiento de OSE por departamento y tarifa.
 - `playas_montevideo` — agua de las playas de Montevideo desde 2011: enterococos, coliformes y cianobacterias.
+- `mtop_omnibus` — horarios de ómnibus interdepartamentales e internacionales de la DNT (MTOP), con filtros.
 - `residuos_playas_im` — kg de residuos retirados por mes en cada playa de Montevideo, desde 2023.
+- `funcionariado_im` — funcionariado activo de la Intendencia de Montevideo: demografía y vínculos laborales por año.
 - `lluvia_montevideo` — pluviómetros de la Intendencia de Montevideo: acumulado diario por estación (no oficial).
 - `tanques_im` — nivel de los 7 tanques de saneamiento de Montevideo (Intendencia), en streaming.
 - `limnigrafos` — nivel del agua en las dos estaciones de limnígrafos de la Intendencia de Montevideo, desde 2022.
 - `aliviaderos` — tres sensores de nivel de los aliviaderos de Punta Carretas (no son descargas), desde 2022.
 - `efluentes_im` — muestras de efluentes industriales de Montevideo desde 2013 (Intendencia): 18 mediciones por muestra.
 - `ose_reservas` — reservas diarias de OSE del Sistema Metropolitano (Paso Severino y Canelón Grande) desde 2012.
+- `arroyos_montevideo` — calidad de agua en los arroyos de Montevideo (monitoreo de la Intendencia de Montevideo).
+- `censo`       — población del Censo 2023: los tabulados oficiales del INE, por departamento y por localidad.
+- `feriados`    — feriados nacionales de Uruguay y días hábiles, calculados sin red a partir de la ley.
+- `polen`       — polen y esporas de hongos en el aire de Montevideo (Intendencia y Facultad de Ciencias, Udelar).
+- `presupuesto_montevideo` — balance de ejecución de la Intendencia de Montevideo, formato del ejercicio 2025.
 - `hojas`        — hojas de cálculo XLSX y XLS, con el motor elegido por la firma del archivo.
 - `sanciones`    — sanciones a empresas de Defensa del Consumidor, con su límite de datos personales.
 - `registro`     — cada lector se declara en su módulo y las tablas se arman solas.
@@ -71,7 +79,7 @@ Módulos:
 - `errores`      — la base común de los rechazos: `DatosInvalidos`, que atrapa a los diecinueve.
 """
 
-__version__ = "0.22.15"
+__version__ = "0.22.16"
 
 # `Mozilla/5.0 (compatible; nombre/versión; +url)` es la convención de un cliente que no es navegador.
 # parlamento.gub.uy (CloudFront) responde 403 a `uydatos/X (…)` y 200 a esta forma (medido el

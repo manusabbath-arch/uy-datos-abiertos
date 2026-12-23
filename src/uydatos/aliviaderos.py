@@ -174,9 +174,14 @@ def cambio_reciente(filas: Any, horas: float = 3.0) -> dict[str, dict]:
     return _n.cambio_reciente(ESPECIFICACION, filas, horas)
 
 
-def sello(rol: str, ruta: Path, filas: Any = None, *, url: Optional[str] = None):
+def origen() -> dict:
+    """Quién publica el dataset y bajo qué licencia, para `sello(..., origen=origen())`. **Sale a la red.**"""
+    return _n.origen(ESPECIFICACION)
+
+
+def sello(rol: str, ruta: Path, filas: Any = None, *, url: Optional[str] = None, origen: Optional[dict] = None):
     """El sello de procedencia de una copia (`ultimas_24h` o `periodo`)."""
-    return _n.sello(ESPECIFICACION, rol, ruta, filas, url=url)
+    return _n.sello(ESPECIFICACION, rol, ruta, filas, url=url, origen=origen)
 
 
 REGISTRO: registro.Fuente = {
@@ -195,7 +200,7 @@ REGISTRO: registro.Fuente = {
 def verificar_fuente(d: Path) -> dict:
     """El adaptador del informe semanal (`uydatos.verificar`): baja la vista de 24 h (la liviana) y la valida."""
     ruta = _n.red.bajar(recursos_vigentes()["ultimas_24h"]["url"], Path(d) / "ultimas_24h.csv")
-    return {"ruta": ruta, **registro.forma(leer(ruta)["filas"])}
+    return {"ruta": ruta, **registro.forma(registro.por_estacion(leer(ruta)["filas"]))}
 
 
 def _linea(x: dict) -> str:

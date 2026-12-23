@@ -1,0 +1,313 @@
+{
+  "fecha": "2026-12-21",
+  "licencias": [
+    {
+      "lector": "aliviaderos",
+      "dataset": "intendencia-montevideo-aliviaderos",
+      "proveedor": "Intendencia de Montevideo",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "ancap",
+      "dataset": "ancap-precio-combustible-pe",
+      "proveedor": "ANCAP",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "ancap_ventas",
+      "dataset": "ancap-cantidad-ventas-combustibles",
+      "proveedor": "ANCAP",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "arroyos_montevideo",
+      "dataset": "intendencia-montevideo-monitoreo-de-calidad-en-los-cuerpos-de-agua",
+      "proveedor": "Intendencia de Montevideo",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "compras",
+      "dataset": "arce-datos-historicos-de-compras",
+      "proveedor": "ARCE",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "diea_tierra",
+      "dataset": "mgap-serie-precio-de-la-tierra-arrendamientos",
+      "proveedor": "MGAP",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "diea_tierra",
+      "dataset": "mgap-serie-precio-de-la-tierra-compraventas",
+      "proveedor": "MGAP",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "efluentes_im",
+      "dataset": "intendencia-montevideo-monitoreo-de-efluentes-industriales1",
+      "proveedor": "Intendencia de Montevideo",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "elecciones",
+      "dataset": "corte-electoral-balotaje_2024",
+      "proveedor": "Corte Electoral",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "elecciones",
+      "dataset": "corte-electoral-elecciones-nacionales-2024",
+      "proveedor": "Corte Electoral",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "elecciones",
+      "dataset": "corte-electoral-elecciones_departamentales_y_municipales_2025",
+      "proveedor": "Corte Electoral",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "inia",
+      "dataset": "inia-precipitacion-temps-extremas-lb",
+      "proveedor": "INIA",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "inia",
+      "dataset": "inia-precipitacion-temps-extremas-le",
+      "proveedor": "INIA",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "inia",
+      "dataset": "inia-precipitacion-temps-extremas-sg",
+      "proveedor": "INIA",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "inia",
+      "dataset": "inia-precipitacion-temps-extremas-tb",
+      "proveedor": "INIA",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "inia",
+      "dataset": "inia-precipitacion-temps-extremas-tyt",
+      "proveedor": "INIA",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "inia_grilla",
+      "dataset": "inia-anr-por-grilla",
+      "proveedor": "INIA",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "inia_grilla",
+      "dataset": "inia-ibh-por-grilla",
+      "proveedor": "INIA",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "inia_grilla",
+      "dataset": "inia-pad-por-grilla",
+      "proveedor": "INIA",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "inumet",
+      "dataset": "inumet-observaciones-meteorologicas-direccion-e-intensidad-del-viento-en-el-uruguay",
+      "proveedor": "INUMET",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "inumet",
+      "dataset": "inumet-observaciones-meteorologicas-humedad-relativa-en-el-uruguay",
+      "proveedor": "INUMET",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "inumet",
+      "dataset": "inumet-observaciones-meteorologicas-insolacion-total-en-el-uruguay",
+      "proveedor": "INUMET",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "inumet",
+      "dataset": "inumet-observaciones-meteorologicas-precipitacion-puntual-en-el-uruguay",
+      "proveedor": "INUMET",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "inumet",
+      "dataset": "inumet-observaciones-meteorologicas-presion-atmosferica-en-el-uruguay",
+      "proveedor": "INUMET",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "inumet",
+      "dataset": "inumet-observaciones-meteorologicas-temperatura-del-aire-en-el-uruguay",
+      "proveedor": "INUMET",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "limnigrafos",
+      "dataset": "intendencia-montevideo-limnigrafo",
+      "proveedor": "Intendencia de Montevideo",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "lluvia_montevideo",
+      "dataset": "intendencia-montevideo-informacion-pluviometrica",
+      "proveedor": "Intendencia de Montevideo",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "miem_electricidad",
+      "dataset": "miem-generacion-de-electricidad-por-fuente",
+      "proveedor": "Ministerio de Industria, Energía y Minería",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "ose_reservas",
+      "dataset": "ose-reservas-de-agua-y-agua-elevada-diaria-sistema-metropolitano",
+      "proveedor": "OSE",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "parlamento",
+      "dataset": "crr-nominarepresentanteslegactual2",
+      "proveedor": "Parlamento del Uruguay",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "parlamento",
+      "dataset": "crr-pedidos-de-informes",
+      "proveedor": "Parlamento del Uruguay",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "parlamento",
+      "dataset": "parlamento-del-uruguay-asistencias-a-la-camara-de-representantes",
+      "proveedor": "Parlamento del Uruguay",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "parlamento",
+      "dataset": "parlamento-del-uruguay-asistencias-a-la-camara-de-senadores",
+      "proveedor": "Parlamento del Uruguay",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "parlamento",
+      "dataset": "parlamento-del-uruguay-leyes-promulgadas-del-poder-ejecutivo",
+      "proveedor": "Parlamento del Uruguay",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "parlamento",
+      "dataset": "parlamento-del-uruguay-proyectos-entrados-al-parlamento",
+      "proveedor": "Parlamento del Uruguay",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "playas_montevideo",
+      "dataset": "intendencia-montevideo-monitoreo-de-agua-de-playas",
+      "proveedor": "Intendencia de Montevideo",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "polen",
+      "dataset": "intendencia-montevideo-monitoreo-de-polen-y-esporas-fungicas-en-el-aire-de-montevideo",
+      "proveedor": "Intendencia de Montevideo",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "residuos_playas_im",
+      "dataset": "intendencia-montevideo-residuos-retirados-por-playa",
+      "proveedor": "Intendencia de Montevideo",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "sanciones",
+      "dataset": "defensa-del-consumidor-sanciones-a-empresas",
+      "proveedor": "Defensa del Consumidor",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "senaclaft_pep",
+      "dataset": "senaclaft-personas_expuestas_politicamente",
+      "proveedor": "SENACLAFT",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "tanques_im",
+      "dataset": "intendencia-montevideo-nivel-de-tanques",
+      "proveedor": "Intendencia de Montevideo",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "ursea",
+      "dataset": "ancap-precio-combustible-ex-planta",
+      "proveedor": "ANCAP",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "ursea",
+      "dataset": "ursea-componentes_del_ppi_de_combustibles",
+      "proveedor": "URSEA",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "ursea",
+      "dataset": "ursea-ppi_vs_pe_v2",
+      "proveedor": "URSEA",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    }
+  ]
+}

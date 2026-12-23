@@ -49,7 +49,7 @@ import zlib
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import procedencia, red
+from uydatos import procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 URL = "https://www.bps.gub.uy/bps/uy.gub.bps.valores.ProcesoValores"
@@ -171,7 +171,12 @@ def leer(ruta: Path, indicador: int, anio: int = 0) -> dict:
 
 
 def descargar(indicador: int, destino: Path, anio: int = 0) -> Path:
-    """Baja el fragmento del indicador a `destino` (tal como llega, gzip incluido). **Sale a la red.**"""
+    """Baja el fragmento del indicador a `destino` (tal como llega, gzip incluido). **Sale a la red.**
+
+    **Términos de BPS** (https://bps.gub.uy/uso_internet): prohíben cualquier mecanismo automático de
+    consulta o extracción de datos. Usarla en un script o en un proceso programado choca con eso; por la
+    misma razón el lector no está en el control semanal (`SIN_VERIFICAR`).
+    """
     if indicador not in INDICADORES:
         raise BpsInvalido(f"indicador {indicador}: se esperaba uno de {sorted(INDICADORES)}")
     cuerpo = red.pedir(
@@ -220,3 +225,24 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "bps_valores",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-12-09",
+    "trampa": (
+        "Un año sin datos devuelve la tabla actual sin error (el salario mínimo de 1991 sería el de 2026), el "
+        "servidor responde gzip sin que se lo pidan, antes de 1993 los valores están en N$ y la UR del BPS "
+        "difiere de la de IMPO en 8 meses."
+    ),
+}
+
+
+SIN_VERIFICAR = (
+    "los términos de BPS (https://bps.gub.uy/uso_internet, leídos el 21/12/2026) prohíben cualquier mecanismo "
+    "automático de consulta o extracción de datos, y el control de los lunes es eso: no se corre hasta tener "
+    "autorización de BPS"
+)

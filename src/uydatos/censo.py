@@ -62,7 +62,7 @@ import sys
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import hojas, red
+from uydatos import hojas, red, registro
 from uydatos.errores import DatosInvalidos
 
 BASE = "https://www5.ine.gub.uy/documents/CENSO%202023/Tabulados/Personas/"
@@ -200,3 +200,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+REGISTRO: registro.Fuente = {
+    "lector": "censo",
+    "tipo": "url",
+    "datasets": (),
+    "recurso": None,
+    "medido": "2026-11-21",
+    "trampa": (
+        "Datos ponderados: la capa de localidades trae otra cifra para la misma localidad (Salto "
+        "112.527 acá, 114.043 en la capa), y las localidades de un departamento no suman su fila "
+        "del cuadro 12 por una o dos personas. El INE corrigió las cifras en mayo de 2026."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """El cuadro 13 (localidades): con la fila Total incluida en el contrato, es el más exigente."""
+    ruta = descargar("localidades", d / "censo_localidades.xlsx")
+    return {"ruta": ruta, **registro.forma(leer_localidades(ruta))}
