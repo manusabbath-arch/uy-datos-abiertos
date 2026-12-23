@@ -10,6 +10,7 @@ python -m uydatos.bcu serie datos/bcu 2225
 python -m uydatos.ancap bajar datos/ancap.csv
 python -m uydatos.ancap serie datos/ancap.csv "GASOIL 50-S *"
 python -m uydatos.inia bajar datos/inia && python -m uydatos.inia resumen datos/inia
+python -m uydatos.inia bajar datos/inia --estacion lb && python -m uydatos.inia resumen datos/inia --estacion lb
 python -m uydatos.dinagua bajar datos/dinagua && python -m uydatos.dinagua resumen datos/dinagua/datos.json "santa lucia"
 python -m uydatos.dinagua capturar datos/serie && python -m uydatos.dinagua serie datos/serie "paso de los toros"
 python -m uydatos.inumet_avisos bajar datos/avisos.json && python -m uydatos.inumet_avisos ver datos/avisos.json

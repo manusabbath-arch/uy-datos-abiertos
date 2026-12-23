@@ -14,6 +14,7 @@ Fijan lo que puede romperse en silencio y dar una serie creíble pero falsa:
 
 from __future__ import annotations
 
+import json
 import shutil
 from datetime import date, timedelta
 from pathlib import Path
@@ -257,10 +258,68 @@ class TestEstaciones:
         assert periodo_normal() == (1971, 2025)
         assert periodo_normal("le")[0] == 1966
         assert periodo_normal("sg")[0] == 1971
-        assert periodo_normal("tyt")[0] == 1972
+        assert periodo_normal("tyt")[0] == 1973
         assert periodo_normal("lb")[0] == 1973
-        assert periodo_normal("tb")[0] == 1979
+        assert periodo_normal("tb")[0] == 1987
         assert all(periodo_normal(e)[1] == 2025 for e in ESTACIONES)
+
+    def test_la_normal_no_usa_los_anios_sin_dato_del_comienzo(self):
+        # Tacuarembó publica lluvia desde 1978 pero temperatura recién desde octubre de 1986, y a Treinta y
+        # Tres le falta lluvia en buena parte de 1972: ese año a medias no entra en la normal.
+        def serie(anio_parcial, columna):
+            filas, d = [], date(anio_parcial, 1, 1)
+            while d.year <= anio_parcial + 1:
+                fila = {"fecha": d, "temperaturaMaxima": 20.0, "temperaturaMinima": 10.0, "pluviometro": 1.0}
+                if d.year == anio_parcial:
+                    fila[columna] = 40.0 if d.month > 9 else None
+                filas.append(fila)
+                d += timedelta(days=1)
+            return filas
+
+        assert normales(serie(1986, "temperaturaMaxima"), estacion="tb")[(12, 1)]["tmax"] == 20.0
+        assert normales(serie(1972, "pluviometro"), estacion="tyt")[(12, 1)]["lluvia"] == 1.0
+
+    @pytest.mark.red
+    @pytest.mark.parametrize("estacion", sorted(ESTACIONES))
+    def test_la_normal_arranca_en_el_primer_anio_completo(self, estacion, tmp_path):
+        primero = periodo_normal(estacion)[0]
+        urls = {Path(r["url"].split("?")[0]).name: r["url"] for r in catalogo.recursos(ESTACIONES[estacion]["dataset"])}
+
+        def completo(anio):
+            nombre = f"ppt_tmax_tmin_{estacion}_{anio}.csv"
+            filas = inia.leer_archivo(catalogo.bajar_recurso(urls[nombre], tmp_path / nombre), anio)
+            dias = (date(anio + 1, 1, 1) - date(anio, 1, 1)).days
+            return len(filas) == dias and all(f[c] is not None for f in filas for c in COLUMNAS[1:])
+
+        assert completo(primero)
+        assert not completo(primero - 1)
+
+    def test_el_control_semanal_lee_las_cinco_estaciones(self, monkeypatch, tmp_path):
+        pedidas = []
+
+        def falso_descargar(directorio, estacion="sg"):
+            pedidas.append(estacion)
+            _escribir(directorio, 2020, ["2020-01-01,20.0,10.0,0.0"], codigo=estacion)
+            return []
+
+        monkeypatch.setattr(inia, "descargar", falso_descargar)
+        assert inia.verificar_fuente(tmp_path) == {"ruta": tmp_path, "filas": 5, "columnas": COLUMNAS}
+        assert set(pedidas) == set(ESTACIONES)
+
+    def test_el_control_semanal_avisa_si_se_rompe_una_estacion_nueva(self, monkeypatch, tmp_path):
+        def falso_descargar(directorio, estacion="sg"):
+            encabezado = "fecha,tmax,tmin,lluvia" if estacion == "lb" else ENCABEZADO
+            _escribir(directorio, 2020, ["2020-01-01,20.0,10.0,0.0"], encabezado, codigo=estacion)
+            return []
+
+        monkeypatch.setattr(inia, "descargar", falso_descargar)
+        with pytest.raises(ClimaInvalido, match="ppt_tmax_tmin_lb_2020.csv"):
+            inia.verificar_fuente(tmp_path)
+
+    def test_la_linea_de_base_de_licencias_tiene_las_cinco_estaciones(self):
+        ruta = Path(__file__).resolve().parent.parent / "docs" / "licencias.json"
+        base = json.loads(ruta.read_text(encoding="utf-8"))["licencias"]
+        assert {f["dataset"] for f in base if f["lector"] == "inia"} == {e["dataset"] for e in ESTACIONES.values()}
 
     def test_descargar_por_defecto_sigue_siendo_salgorande(self, monkeypatch, tmp_path):
         visto = {}

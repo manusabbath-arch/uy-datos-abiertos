@@ -19,7 +19,7 @@
 </div>
 
 > **In English:** strict, dependency-free Python readers for Uruguayan and regional public data
-> Central Bank of Uruguay exchange rates, ANCAP fuel prices, INIA weather in Salto, INUMET hourly
+> Central Bank of Uruguay exchange rates, ANCAP fuel prices, INIA daily weather at five stations, INUMET hourly
 > observations from seven national stations, Uruguay River stations, Argentina's CPI, Brazil's
 > IPCA, IDE.uy geocoding, RUT/ID check digits). Each reader documents its source's traps and
 > **raises instead of silently fixing** bad data.
@@ -40,7 +40,7 @@ lector conoce las trampas de su fuente, las documenta y levanta una excepción c
 | `uydatos.bcu` | Banco Central del Uruguay (web service SOAP) | Dólar, Unidad Indexada, peso argentino, real | Una respuesta de error se guarda igual y parece un mes sin cotización. |
 | `uydatos.ancap` | ANCAP, catálogo de datos abiertos | Precio máximo al público de combustibles | Las columnas `Unidad` y `Valor` vienen invertidas, y el archivo apila publicaciones. |
 | `uydatos.ancap_ventas` | ANCAP, catálogo de datos abiertos | Cantidad de ventas de combustibles por mercado, producto y mes: el denominador de mercado | La columna `Unidad` **mezcla miles de m³ con toneladas**, y el archivo es una ventana móvil de cinco años con huecos en el medio, no sólo al final. |
-| `uydatos.inia` | INIA, estación Salto Grande | Lluvia y temperaturas diarias desde 1970, normales y anomalías | El día va de 9:00 a 9:00; un vacío es nulo, no cero. |
+| `uydatos.inia` | INIA-GRAS, cinco estaciones: Salto Grande (por defecto), Las Brujas, La Estanzuela, Tacuarembó y Treinta y Tres | Lluvia y temperaturas diarias, normales y anomalías; la serie arranca entre 1965 y 1978 según la estación | El día va de 9:00 a 9:00; un vacío es nulo, no cero. Tacuarembó no tiene temperaturas hasta octubre de 1986 |
 | `uydatos.inumet` | INUMET, red nacional | Observaciones horarias de temperatura, lluvia, humedad, viento y presión en siete estaciones del país | La columna `estacion_id` trae el nombre y **puede traer el texto de un error del servidor**; la hora es UTC, no local. |
 | `uydatos.ina` | INA (Argentina), sistema de alerta del INFORM (`alerta.ina.gob.ar`) | Nivel y caudal del río Uruguay en las escalas de Prefectura (Salto Grande Arriba/Abajo y Concordia, desde 1931), con fecha de carga | El id es de **serie**, no de estación: por nombre se puede leer la estación 283 «CONCORDIA (DNCPVN-61…)», que es de Brasil. El API no valida el rango (200 con cuerpo vacío) ni declara la unidad; el caudal de Concordia (928) trae 3,5 meses de atraso y la cadena de cache sirve versiones viejas a la primera consulta del día. |
 | `uydatos.dinagua` | DINAGUA, Observatorio Hidrológico (`ambiente.gub.uy/dinagua-obh/api`) | Nivel y caudal de 106 estaciones de los ríos del país (Negro, Santa Lucía, Cuareim, Yí, Laguna Merín...) de seis proveedores, y las reservas de OSE; unos 6 días | **Una estación llega partida en trozos de un día que se repiten** (662 series son 106 estaciones; 3 de 803 lecturas repetidas con valor distinto). `-999.0` es sin dato, no un nivel. La altura **no es comparable entre estaciones** (el cero cambia) y ninguna se llama «río Negro»: se buscan por lugar. |

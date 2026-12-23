@@ -80,7 +80,35 @@
     },
     {
       "lector": "inia",
+      "dataset": "inia-precipitacion-temps-extremas-lb",
+      "proveedor": "INIA",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "inia",
+      "dataset": "inia-precipitacion-temps-extremas-le",
+      "proveedor": "INIA",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "inia",
       "dataset": "inia-precipitacion-temps-extremas-sg",
+      "proveedor": "INIA",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "inia",
+      "dataset": "inia-precipitacion-temps-extremas-tb",
+      "proveedor": "INIA",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "inia",
+      "dataset": "inia-precipitacion-temps-extremas-tyt",
       "proveedor": "INIA",
       "licencia": "odc-uy",
       "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"

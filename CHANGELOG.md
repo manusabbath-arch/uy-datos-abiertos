@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+- `inia` lee las cinco estaciones de INIA-GRAS: además de Salto Grande (`sg`, sigue por defecto), Las Brujas
+  (`lb`), La Estanzuela (`le`), Tacuarembó (`tb`) y Treinta y Tres (`tyt`), con `estacion=` en Python y
+  `--estacion` en la línea de comandos. Medido el 23/12/2026: ninguna serie tiene huecos de fechas, pero
+  **Tacuarembó trae las temperaturas vacías hasta septiembre de 1986** y Treinta y Tres la lluvia hasta julio de
+  1972, así que cada normal arranca en el primer año completo en las tres columnas (`periodo_normal()`). El
+  control semanal lee las cinco. Cierra #148.
 - `python -m uydatos.fuentes licencias` lee del catálogo el proveedor y la licencia de los 39 datasets
   del manifiesto y, con `--baseline docs/licencias.json`, dice qué cambió. El trabajo de los lunes lo
   suma a su resumen. Medido el 21/12/2026: los 39 declaran `odc-uy`.

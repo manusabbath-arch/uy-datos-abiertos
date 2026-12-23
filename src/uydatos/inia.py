@@ -7,8 +7,8 @@ con las columnas `fecha, temperaturaMaxima, temperaturaMinima, pluviometro` (°C
 - `sg` — Salto Grande (litoral norte), desde 1970, en −31,2728 / −57,8908.
 - `lb` — Las Brujas (Canelones, sur), desde 1972.
 - `le` — La Estanzuela (Colonia, litoral oeste), desde 1965.
-- `tb` — Tacuarembó (norte-centro), desde 1978.
-- `tyt` — Treinta y Tres (este), desde 1971.
+- `tb` — Tacuarembó (norte-centro), desde 1978; las temperaturas, recién desde octubre de 1986.
+- `tyt` — Treinta y Tres (este), desde 1971; la lluvia, recién desde agosto de 1972.
 
 **El día de INIA va de 9:00 a 9:00**: la lluvia del día D cayó en buena parte la noche anterior.
 
@@ -19,16 +19,17 @@ rango físico. Un hueco no se rellena. Un campo vacío es un nulo (`None`), no u
 Además calcula **normales y anomalías** de temperatura. Sin la anomalía, cualquier correlación
 con otra serie solo redescubre que el verano es verano. Método (declarado, es una elección):
 
-- **Normal** = media de los años `PERIODO_NORMAL` sobre una ventana circular de ±`VENTANA_DIAS`
-  días alrededor de cada día del año. 1970 queda afuera porque empieza en julio.
+- **Normal** = media de los años de `periodo_normal(estacion)` sobre una ventana circular de
+  ±`VENTANA_DIAS` días alrededor de cada día del año. Arranca en el primer año completo en las tres
+  columnas: 1971 en Salto Grande, porque 1970 empieza en julio; 1987 en Tacuarembó.
 - **Los días se indexan por (mes, día) sobre un año bisiesto**: el 29/02 tiene su normal y el
   01/03 es el mismo día en todos los años.
 - **Solo temperatura.** La lluvia es asimétrica (la mayoría de los días es cero): una anomalía
   como resta no significa lo mismo. Se deja el valor observado.
 
 Uso:
-    python -m uydatos.inia bajar DIRECTORIO
-    python -m uydatos.inia resumen DIRECTORIO
+    python -m uydatos.inia bajar DIRECTORIO [--estacion lb]
+    python -m uydatos.inia resumen DIRECTORIO [--estacion lb]
 """
 
 from __future__ import annotations
@@ -76,7 +77,7 @@ ESTACIONES: dict[str, dict] = {
         "dataset": "inia-precipitacion-temps-extremas-tb",
         "coordenadas": None,
         "patron": re.compile(r"^ppt_tmax_tmin_tb_(\d{4})\.csv$"),
-        "periodo_normal": (1979, 2025),
+        "periodo_normal": (1987, 2025),
     },
     "tyt": {
         "codigo": "tyt",
@@ -84,7 +85,7 @@ ESTACIONES: dict[str, dict] = {
         "dataset": "inia-precipitacion-temps-extremas-tyt",
         "coordenadas": None,
         "patron": re.compile(r"^ppt_tmax_tmin_tyt_(\d{4})\.csv$"),
-        "periodo_normal": (1972, 2025),
+        "periodo_normal": (1973, 2025),
     },
 }
 
@@ -115,8 +116,11 @@ def _estacion(estacion: str) -> dict:
 
 
 def periodo_normal(estacion: str = "sg") -> tuple[int, int]:
-    """Años completos que usa la normal de `estacion`. El primer año de cada serie empieza a mitad
-    de año, así que queda afuera; 2026 también, porque todavía está en curso."""
+    """Los años que usa la normal de `estacion`: del primero completo en las tres columnas a 2025.
+
+    No alcanza con que el año tenga todas sus fechas: Tacuarembó trae las temperaturas vacías hasta
+    septiembre de 1986, y Treinta y Tres la lluvia hasta julio de 1972. 2026 queda afuera por estar en curso.
+    """
     return _estacion(estacion)["periodo_normal"]
 
 
@@ -400,12 +404,18 @@ REGISTRO: registro.Fuente = {
     "tipo": "catalogo",
     "datasets": tuple(e["dataset"] for e in ESTACIONES.values()),
     "recurso": None,
-    "medido": "2026-10-17",
+    "medido": "2026-12-23",
     "trampa": "El día va de 9:00 a 9:00; un vacío es nulo, no cero.",
 }
 
 
 def verificar_fuente(d: Path) -> dict:
-    """57 CSV de Salto Grande, uno por año: el sello es del conjunto (ver `_sha`)."""
-    descargar(d)
-    return {"ruta": d, **registro.forma(leer_serie(d))}
+    """Las cinco estaciones, un CSV por año y estación: el sello es del conjunto (ver `_sha`).
+
+    `filas` es la suma de las cinco. Si una sola no se lee, falla el control entero.
+    """
+    filas: list[dict] = []
+    for estacion in ESTACIONES:
+        descargar(d, estacion)
+        filas.extend(leer_serie(d, estacion))
+    return {"ruta": d, **registro.forma(filas)}
