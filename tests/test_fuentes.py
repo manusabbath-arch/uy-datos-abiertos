@@ -87,6 +87,9 @@ def test_inumet_temperatura_contrato(tmp_path):
     Medido el 09/10/26: 332.070 valores y **una fila cuyo `estacion_id` es el texto de un error
     del servidor**. Si el lector empieza a devolver una octava estación, la fuente cambió: hay
     que mirarla antes de creerle.
+
+    Medido el 23/12/26: 404.458 valores. El 21/12 el CI leyó 283.233 (archivo parcial); ver
+    `docs/2026-12-23-inumet-temperatura-medicion.md`.
     """
     ruta = inumet.descargar("temperatura", tmp_path / "inumet_temperatura.csv")
     serie = inumet.leer_archivo(ruta, inumet.DATASETS["temperatura"][1])
