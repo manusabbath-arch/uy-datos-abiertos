@@ -12,7 +12,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**64 readers** · [Modules](#modules) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**65 readers** · [Modules](#modules) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 [Español](README.md) · **English**
 
@@ -94,6 +94,7 @@ traps of its source, documents them and raises an exception with the reason.
 | `uydatos.miem_electricidad` | Ministry of Industry, Energy and Mining, National Energy Directorate (catalogue) | Electricity generation by source and year since 1965, in GWh: fossil, biomass, hydro, wind, solar and total | The CSV is latin-1 (`AÑO`), and an empty biomass, wind or solar cell means no data, not zero |
 | `uydatos.mtop_omnibus` | Ministry of Transport, National Transport Directorate (catalogue) | Intercity and international bus timetables, stop by stop, with their validity period | The CSV is cp1252, `Id.Turno` does not identify a row and `Fe` in `Dias` means public holiday |
 | `uydatos.tanques_im` | Montevideo city council | Level of the tanks in Montevideo's sanitation network | A 0 is not an empty tank (Viera records 0 in all its readings), the unit is not declared, and the semester weighs 47 MB: it is read in streaming. |
+| `uydatos.mef_deuda` | Ministry of Economy and Finance, Debt Management Unit (UGD site) | Central Government gross debt, financial assets (treasury liquidity and other assets) and net debt by period, in millions of USD, billions of UYU and % of GDP | The XLSX file name changes each quarter and is resolved from the page; labels sit in column B with leading spaces, there are 207 trailing empty columns, and the last `% of GDP` period carries a provisional ` (*)` |
 
 ## Install
 

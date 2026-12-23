@@ -59,6 +59,7 @@ Módulos:
 - `mtop_omnibus` — horarios de ómnibus interdepartamentales e internacionales de la DNT (MTOP), con filtros.
 - `residuos_playas_im` — kg de residuos retirados por mes en cada playa de Montevideo, desde 2023.
 - `funcionariado_im` — funcionariado activo de la Intendencia de Montevideo: demografía y vínculos laborales por año.
+- `mef_deuda`     — deuda bruta, activos financieros y deuda neta del Gobierno Central (MEF-UGD), trimestre a trimestre.
 - `lluvia_montevideo` — pluviómetros de la Intendencia de Montevideo: acumulado diario por estación (no oficial).
 - `tanques_im` — nivel de los 7 tanques de saneamiento de Montevideo (Intendencia), en streaming.
 - `limnigrafos` — nivel del agua en las dos estaciones de limnígrafos de la Intendencia de Montevideo, desde 2022.

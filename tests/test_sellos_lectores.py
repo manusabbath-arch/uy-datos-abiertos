@@ -21,6 +21,7 @@ from uydatos import (
     ine_ipc,
     inia_grilla,
     inumet_avisos,
+    mef_deuda,
     ose_consumo,
 )
 
@@ -56,6 +57,7 @@ CASOS = [
     (lambda r: inia_grilla.sello(r, "ibh", 2025), "inia_gras_ibh2025_recorte.csv", "IBH 2025", None, None),
     (lambda r: inale_leche.sello(r), "inale_remision_a_planta.xls", "INALE", None, None),
     (lambda r: inac_hacienda.sello(r), "inac_serie_mensual_hacienda.xlsx", "INAC", None, None),
+    (lambda r: mef_deuda.sello(r), "mef_deuda_niveles_2026_trim3.xlsx", "MEF", None, None),
     (
         lambda r: ose_consumo.sello("consumo", r, filas=41, url=URL_OSE_CONSUMO),
         "ose_consumos_m3_departamento.csv",
