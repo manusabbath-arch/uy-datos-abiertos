@@ -423,15 +423,15 @@
     },
     {
       "lector": "inia",
-      "filas": 20607,
+      "filas": 101154,
       "columnas": [
         "fecha",
         "temperaturaMaxima",
         "temperaturaMinima",
         "pluviometro"
       ],
-      "bytes": 514351,
-      "sha256": "99707bc0db24add75d7396c3e786b42ab09d0be02e8e6ba22f541388f1a9d657",
+      "bytes": 2494274,
+      "sha256": "1d046c3ba62f61b0fd629c78fdd00dc054cf20bdf7822afa91c26d1feefe5fee",
       "ok": true,
       "motivo": ""
     },

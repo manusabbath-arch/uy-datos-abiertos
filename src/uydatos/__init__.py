@@ -12,7 +12,7 @@ Módulos:
 - `bcu`          — cotizaciones del Banco Central del Uruguay (dólar, UI, peso argentino, real).
 - `ancap`        — precios máximos de combustibles fijados por el Poder Ejecutivo.
 - `ancap_ventas` — cantidad de ventas de combustibles por mercado, producto y mes.
-- `inia`         — clima diario de INIA Salto Grande, con normales y anomalías.
+- `inia`         — clima diario de cinco estaciones de INIA, con normales y anomalías.
 - `salto_grande` — estaciones hidrometeorológicas de la CTM de Salto Grande.
 - `inumet`       - observaciones meteorológicas horarias de INUMET, en siete estaciones.
 - `inumet_avisos` - los avisos meteorológicos vigentes de INUMET (JSON del sitio, sin histórico).
