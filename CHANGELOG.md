@@ -2,6 +2,11 @@
 
 ## Sin publicar
 
+- `miem_electricidad`: generación de electricidad por fuente del Balance Energético Nacional (MIEM, Dirección
+  Nacional de Energía), 61 años de 1965 a 2025 en GWh (fósil, biomasa, hidráulica, eólica, solar y total). Medido
+  el 20/12/2026: el CSV de 2.581 bytes está en **latin-1** (`AÑO`), las celdas vacías de biomasa (35), eólica (43)
+  y solar (49) son `None` y no cero, y XLSX, CSV y XML comparten el nombre del recurso. `python -m
+  uydatos.miem_electricidad`. Cierra #128.
 - `inia` lee las cinco estaciones de INIA-GRAS: además de Salto Grande (`sg`, sigue por defecto), Las Brujas
   (`lb`), La Estanzuela (`le`), Tacuarembó (`tb`) y Treinta y Tres (`tyt`), con `estacion=` en Python y
   `--estacion` en la línea de comandos. Medido el 23/12/2026: ninguna serie tiene huecos de fechas, pero

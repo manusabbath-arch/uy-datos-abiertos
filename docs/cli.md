@@ -31,6 +31,7 @@ python -m uydatos.ine_ippn bajar datos/ippn.xlsx && python -m uydatos.ine_ippn v
 python -m uydatos.ine_ech bajar datos/ech0013.xlsx && python -m uydatos.ine_ech ver datos/ech0013.xlsx
 python -m uydatos.salto_grande bajar datos/estaciones.xml
 python -m uydatos.salto_grande cerca datos/estaciones.xml -31.383 -57.960
+python -m uydatos.miem_electricidad bajar datos/miem && python -m uydatos.miem_electricidad resumen datos/miem/miem_electricidad.csv 2020 2025
 python -m uydatos.indec bajar datos/ipc_ar.json
 python -m uydatos.ibge bajar datos/ipca.json
 python -m uydatos.catalogo inia-precipitacion-temps-extremas-sg

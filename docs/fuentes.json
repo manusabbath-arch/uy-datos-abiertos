@@ -496,6 +496,23 @@
       "motivo": "necesita un número de indicador"
     },
     {
+      "lector": "miem_electricidad",
+      "filas": 61,
+      "columnas": [
+        "anio",
+        "fosil_gwh",
+        "biomasa_gwh",
+        "hidraulica_gwh",
+        "eolica_gwh",
+        "solar_gwh",
+        "total_gwh"
+      ],
+      "bytes": 2581,
+      "sha256": "a56aebaef96b15cb76641a717130ec1f514d0fac9d172217ec9ee53506950130",
+      "ok": true,
+      "motivo": ""
+    },
+    {
       "lector": "mtop_omnibus",
       "filas": 8353,
       "columnas": [

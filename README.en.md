@@ -12,7 +12,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**63 readers** · [Modules](#modules) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**64 readers** · [Modules](#modules) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 [Español](README.md) · **English**
 
@@ -91,6 +91,7 @@ traps of its source, documents them and raises an exception with the reason.
 | `uydatos.residuos_playas_im` | Montevideo city council | Waste removed from Montevideo's beaches, in kg per month | Three repeated (month, beach) pairs that must not be added (one copies the previous month), kg estimated from bags, and 8 of 25 names that do not match the water monitoring. |
 | `uydatos.funcionariado_im` | Montevideo city council (CKAN) | Active staff by year: demographics by sex and age bracket, and employment links by department, grade and contract type | Monthly totals differ between the two tables (2026-01: 7,977 vs 7,998); year and table come from the resource name, and a missing combination is not a zero. [Source measurements](docs/2026-12-21-funcionariado-im.md) |
 | `uydatos.ine_ippn` | INE, Producer Price Index spreadsheet (`www5.ine.gub.uy`) | Producer prices of domestic products month by month since 2024-10, overall and 60 ISIC codes, base October 2024 = 100 | Some months come as text (`set-26`) and statistical secrecy is `(s)`, which is not a zero |
+| `uydatos.miem_electricidad` | Ministry of Industry, Energy and Mining, National Energy Directorate (catalogue) | Electricity generation by source and year since 1965, in GWh: fossil, biomass, hydro, wind, solar and total | The CSV is latin-1 (`AÑO`), and an empty biomass, wind or solar cell means no data, not zero |
 | `uydatos.mtop_omnibus` | Ministry of Transport, National Transport Directorate (catalogue) | Intercity and international bus timetables, stop by stop, with their validity period | The CSV is cp1252, `Id.Turno` does not identify a row and `Fe` in `Dias` means public holiday |
 | `uydatos.tanques_im` | Montevideo city council | Level of the tanks in Montevideo's sanitation network | A 0 is not an empty tank (Viera records 0 in all its readings), the unit is not declared, and the semester weighs 47 MB: it is read in streaming. |
 
