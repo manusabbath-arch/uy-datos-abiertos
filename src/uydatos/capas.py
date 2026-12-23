@@ -367,8 +367,7 @@ REGISTRO: registro.Fuente = {
     ),
 }
 
-
-def verificar_fuente(d: Path) -> dict:
-    """Una sola de las once, la más liviana: las demás las miden los tests `red` de `test_capas.py`."""
-    ruta = descargar("playas", d / "playas.json")
-    return {"ruta": ruta, **registro.forma(leer("playas", ruta))}
+SIN_VERIFICAR = (
+    "el geoservidor de DINAGUA (ambiente.gub.uy) responde 403 Forbidden desde esta red (medido "
+    "el 20/12/2026): no se verifica hasta tener acceso a ese host"
+)

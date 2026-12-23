@@ -235,8 +235,7 @@ REGISTRO: registro.Fuente = {
     ),
 }
 
-
-def verificar_fuente(d: Path) -> dict:
-    """La historia del salario mínimo (59 vigencias desde 1992); una tabla sin filas no es una fuente sana."""
-    ruta = descargar(21, d / "salario_minimo.html")
-    return {"ruta": ruta, **registro.forma(leer(ruta, 21)["filas"])}
+SIN_VERIFICAR = (
+    "www.bps.gub.uy corta la conexión desde esta red (Connection reset by peer, medido el "
+    "20/12/2026, tres intentos y un reintento): no se verifica hasta tener una conexión que el BPS acepte"
+)
