@@ -87,8 +87,8 @@
         "valor",
         "moneda"
       ],
-      "bytes": 1432,
-      "sha256": "39dc57525c702a28480a036cfe2f988c1bd796f4e6ccd1ebd9de80cb265b7e68",
+      "bytes": 1436,
+      "sha256": "f94ea244a1bbbf82aa0b40ac910a01ce7da3dd07481bf5f2fce5f8511d723222",
       "ok": true,
       "motivo": ""
     },
@@ -194,13 +194,13 @@
     },
     {
       "lector": "dinagua",
-      "filas": 109,
+      "filas": 111,
       "columnas": [
         "nombre",
         "proveedor"
       ],
-      "bytes": 4570243,
-      "sha256": "ea79780b8dd7255dd3385301af1577434397da96b02c14e2ac32bd4aadd988b1",
+      "bytes": 3689917,
+      "sha256": "75fdbd46d280aa54c15ee7953ed0366738c6a08735bd4ae692df387e864b4e53",
       "ok": true,
       "motivo": ""
     },
@@ -502,7 +502,7 @@
     },
     {
       "lector": "parlamento",
-      "filas": 569,
+      "filas": 577,
       "columnas": [
         "fecha",
         "asunto",
@@ -510,8 +510,8 @@
         "titulo",
         "tipo"
       ],
-      "bytes": 93774,
-      "sha256": "230146bb4125f21f649ed538ec08b5fbd4b73d58be933b8d2fe93436b0fcf3dc",
+      "bytes": 95129,
+      "sha256": "dac513ea5f57fccc8eb42967f999036d83e6cd9aa8b402ad0ba34a1126ff5c36",
       "ok": true,
       "motivo": ""
     },
