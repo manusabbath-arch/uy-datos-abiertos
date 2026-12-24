@@ -2,6 +2,14 @@
 
 ## Sin publicar
 
+- **`camara_raciones`: alimentos balanceados de la Cámara Mercantil de Productos del País.** Precio por kilo en US$
+  de 20 raciones (aves, cerdos, terneros, lecheras, carneros, equinos), a retirar de planta. Medido el 24/12/2026:
+  el GET del XLSX (`2026.12.18.xlsx`) devolvió WAF HTML (~12 KB, «One moment, please…»); el scraper sí leyó la hoja
+  `ESPAÑOL`. Las celdas son texto `USD 0.492` (a veces coma decimal); `USD 0.000` es cero publicado; `2026-09-25`
+  está duplicada y se queda la columna de la derecha; la hoja `ENGLISH` no se lee. La Cámara no declara licencia.
+  El control semanal no la baja (`SIN_VERIFICAR`) hasta que un runner obtenga el ZIP real.
+  `python -m uydatos.camara_raciones`. [Medición](docs/2026-12-24-camara-raciones.md)
+
 ## 0.22.18 — 2026-12-24
 
 - **Spike CONEAT en `descargas.mgap.gub.uy`:** la carpeta `DGRN/Comunicaciones/CONEAT_17_8_2026` (302 a
@@ -61,6 +69,13 @@
   orden distinto; los totales de 2018 no suman los departamentos por 1; la nota define el corte al 30 de
   junio y la ficha del MGAP no declara licencia (`null`). `python -m uydatos.diea_anuario_existencias`.
   [Medición](docs/2026-12-24-diea-anuario-mapa.md)
+- **`camara_raciones`: alimentos balanceados de la Cámara Mercantil de Productos del País.** Precio por kilo en US$
+  de 20 raciones (aves, cerdos, terneros, lecheras, carneros, equinos), a retirar de planta. Medido el 24/12/2026:
+  el GET del XLSX (`2026.12.18.xlsx`) devolvió WAF HTML (~12 KB, «One moment, please…»); el scraper sí leyó la hoja
+  `ESPAÑOL`. Las celdas son texto `USD 0.492` (a veces coma decimal); `USD 0.000` es cero publicado; `2026-09-25`
+  está duplicada y se queda la columna de la derecha; la hoja `ENGLISH` no se lee. La Cámara no declara licencia.
+  El control semanal no la baja (`SIN_VERIFICAR`) hasta que un runner obtenga el ZIP real.
+  `python -m uydatos.camara_raciones`. [Medición](docs/2026-12-24-camara-raciones.md)
 - **`camara_granos`: la pizarra de granos de la Cámara Mercantil de Productos del País.** Precio por tonelada en US$
   de 34 productos (trigo, maíz, sorgo, avena, cebada, girasol, soja, canola y derivados) en 95 fechas, dos veces por
   semana. Medido el 24/12/2026 sobre el XLSX del 23/12/2026 (49.254 bytes, sha256 `3c66c74f…`, hoja `ESPAÑOL`, 45
