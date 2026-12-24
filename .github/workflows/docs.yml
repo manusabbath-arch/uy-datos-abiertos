@@ -20,12 +20,13 @@ jobs:
       - name: Construir el sitio
         run: uv run --python 3.13 --with-editable . --with-requirements requirements-docs.txt mkdocs build --strict
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        # push a main, o un «Run workflow» desde Actions: un dispatch no es push y si no se sube el artefacto el deploy no tiene qué publicar (medido el 24/12/2026).
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         with:
           path: site
 
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: build
     runs-on: ubuntu-latest
     environment:
