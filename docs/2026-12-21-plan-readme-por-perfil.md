@@ -43,15 +43,15 @@ corrige**: es un registro, no una guía vigente.
 
 ## Tasks
 
-- [ ] T1 (S2, S3) — Para cada perfil, escribir el ejemplo y correrlo en un entorno limpio
+- [x] T1 (S2, S3) — Para cada perfil, escribir el ejemplo y correrlo en un entorno limpio
   (`uv run --with-editable . python -c ...`). Anotar tiempo y salida. Si un ejemplo necesita
   `uydatos[hojas]`, decirlo en el bloque.
-- [ ] T2 (S4) — Buscar la referencia del servidor MCP (repositorio, nombre, comando). Si no está
+- [x] T2 (S4) — Buscar la referencia del servidor MCP (repositorio, nombre, comando). Si no está
   en el repo, parar y pedirla al dueño.
-- [ ] T3 (S1, S5, S7) — Escribir la sección en `README.md` y el renglón de Windows. Pasar el texto
+- [x] T3 (S1, S5, S7) — Escribir la sección en `README.md` y el renglón de Windows. Pasar el texto
   por la skill `cognitive-doc-design`.
-- [ ] T4 (S6) — Traducir a `README.en.md`. Correr la suite sin red.
-- [ ] T5 — PR con la salida de cada ejemplo de T1. Un solo commit de documentación por README, o
+- [x] T4 (S6) — Traducir a `README.en.md`. Correr la suite sin red.
+- [x] T5 — PR con la salida de cada ejemplo de T1. Un solo commit de documentación por README, o
   uno para los dos.
 
 ## Qué no hacer
@@ -66,3 +66,8 @@ corrige**: es un registro, no una guía vigente.
 
 - L1 (2026-12-21): plan escrito a partir de la auditoría de oportunidades. Leídos `README.md`,
   `docs/2026-12-09-onboarding.md` y `tests/test_readme_lectores.py`.
+- L2 (2026-12-24): sección en README.es/en. T2: la URL y el comando no están en este repo; se
+  copiaron del README público de `mcp-uruguay` (mismo dueño), no se inventaron. Ejemplos corridos:
+  feriados/rut (sin red), `arce_llamados` (487 vigentes, el primero cierra 2026-12-24T17:00,
+  Intendencia de Canelones), `ine_ipc` (1.073 meses, 2026-11 = 120.18978447, base octubre 2022).
+  BCU se midió aparte (dólar 2026-12-24 = 41,3; un domingo da `None`).

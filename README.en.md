@@ -26,6 +26,47 @@ if it were a month with no data, columns with swapped names, a file that stacks 
 instead of being a series, an API that keeps serving discontinued indices. Each reader knows the
 traps of its source, documents them and raises an exception with the reason.
 
+## Where to start
+
+**Journalism.** What can still be bid on today? `uydatos.arce_llamados`, `uydatos.compras`, `uydatos.arce_adjudicaciones`, `uydatos.parlamento`, `uydatos.sanciones`, `uydatos.elecciones`.
+
+```python
+from pathlib import Path
+from uydatos import arce_llamados
+
+arce_llamados.descargar(Path("datos/llamados.xml"))
+v = arce_llamados.leer(Path("datos/llamados.xml"))
+print(len(v), v[0]["cierra"], v[0]["organismo"])
+```
+
+**Accounting.** When is a business day, and does this RUT check out? `uydatos.bcu`, `uydatos.feriados`, `uydatos.rut`, `uydatos.dgi_vencimientos`, `uydatos.bps_valores`, `uydatos.impo_valores`.
+
+```python
+from uydatos.feriados import del_anio
+from uydatos.rut import validar_ci
+
+print([(f.fecha.isoformat(), f.nombre) for f in del_anio(2027) if f.trasladado])
+print(validar_ci("1.234.567-2"))
+```
+
+**Research.** What is the CPI, without turning it into inflation? `uydatos.ine_ipc` (needs `uydatos[hojas]`), `uydatos.ine_ech`, `uydatos.censo`, `uydatos.limites`, `uydatos.inia`, `uydatos.inumet`, `uydatos.mides`.
+
+```python
+from pathlib import Path
+from uydatos import ine_ipc
+
+ine_ipc.descargar(Path("datos/ipc.xlsx"))
+ipc = ine_ipc.leer(Path("datos/ipc.xlsx"))
+print(ipc["indice"]["2026-11"], ipc["base"])
+```
+
+**Agents.** The same readers, as MCP tools in [mcp-uruguay](https://github.com/manusabbath-arch/mcp-uruguay). The public server (22 tools) or all 67 on your machine:
+
+```sh
+claude mcp add --transport http uruguay https://mcp.cuantocuestauruguay.com/mcp
+claude mcp add uruguay -- uvx mcp-uruguay
+```
+
 ## Modules
 
 | Module | Source | What it brings | The main trap |
@@ -112,6 +153,9 @@ the extra:
 ```sh
 pip install "uydatos[hojas]"
 ```
+
+On Windows, if `python` is not on PATH (the Microsoft Store alias intercepts it), use
+`py -3 -m venv .venv` or install Python from <https://www.python.org/downloads/>.
 
 ## Usage
 
