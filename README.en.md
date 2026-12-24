@@ -137,13 +137,12 @@ validar_ci("1.234.567-3")    # ('dv_no_valida', '12345673')
 From the command line, every reader ships `bajar` plus a read or summary command: [the full
 list](docs/cli.md) (in Spanish).
 
-## What these readers refuse to do
+## Principles
 
-- **Fill gaps.** A weekend with no quote returns `None`, unless the last business day is explicitly
-  requested (`hacia_atras=True`), and even then it does not jump more than a week.
-- **Turn an index into inflation.** That is an analysis decision, not a reading.
-- **Invent units** the source does not declare.
-- **Choose for you** which quote applies to a fiscal weekend.
+A reader **rejects instead of fixing**: if the data breaks the contract it raises with the reason;
+a gap is null and never zero; every figure can be cited. What these readers refuse to do —fill
+gaps, turn an index into inflation, invent units, choose for you— and the rest of the rules are in
+[design principles](docs/principios.md) (in Spanish).
 
 ## Demos
 
@@ -167,6 +166,32 @@ Offline, with test files: `pytest`. Against the real sources: `pytest -m red`. O
 
 This repository publishes **code**, not data. Each source has its own terms of use; data from
 Uruguayan catalogues is published under Uruguay's Open Data Licence.
+
+## How to cite
+
+If you use `uydatos` in a work, cite the package with the information in
+[`CITATION.cff`](CITATION.cff) (GitHub shows it under **Cite this repository**). The data is not
+ours: each source has its own provider and licence, and `uydatos.origen` reads them from the source
+so you can cite the data:
+
+```sh
+python -m uydatos origen ursea ex_planta
+```
+
+What was measured for each reader is in
+[2026-12-21-licencias-medicion.md](docs/2026-12-21-licencias-medicion.md) (in Spanish).
+
+## Contributing
+
+There is [a guide](CONTRIBUTING.md) (in Spanish) with the package's rules and
+[a template](docs/plantilla-lector.md) for writing a new reader, step by step. Issue and PR
+templates cover reporting a bug or proposing a source. Every measurement, guide and plan is listed
+in the [documents index](docs/README.md) (in Spanish).
+
+## Security
+
+To report a vulnerability, [see the policy](SECURITY.md). Only the latest published version
+receives fixes.
 
 ## License
 

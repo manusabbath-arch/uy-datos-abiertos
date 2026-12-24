@@ -1,6 +1,6 @@
 # Línea de comandos
 
-Cada lector trae su `python -m uydatos.<modulo>` con `bajar` y una orden de lectura o resumen. Los archivos que genera `bajar` son los mismos que lee Python: sirven para revisar la copia al día siguiente.
+Cada lector trae su `python -m uydatos.<modulo>` con `bajar` y una orden de lectura o resumen. Los archivos que genera `bajar` son los mismos que lee Python: sirven para revisar la copia al día siguiente. `python -m uydatos` (sin módulo) lista todos los subcomandos; `feriados`, `rut` y `semanas` son sólo biblioteca y no tienen CLI.
 
 Desde la línea de comandos:
 
@@ -82,11 +82,9 @@ su licencia de la fuente; lo medido para cada uno está en
 [2026-12-21-licencias-medicion.md](2026-12-21-licencias-medicion.md). Sale con 2 si el lector no existe, no
 lee su licencia o los argumentos no sirven, y con 1 si la fuente no respondió.
 
-[← Volver al README](../README.md)
-
 ## Más lectores
 
-Estos lectores no tenían ejemplo en esta guía. Cada orden se verificó contra el `argparse` de su módulo y, donde el módulo trae ejemplos en su docstring, se copió de ahí.
+Las órdenes de los lectores que no están arriba, verificadas contra el `argparse` de cada módulo (y copiadas de su docstring cuando trae ejemplos):
 
 ```sh
 python -m uydatos.ancap_ventas resumen datos/ancap_ventas.csv
@@ -110,3 +108,5 @@ python -m uydatos.rupe 12345678
 python -m uydatos.senaclaft_pep 12345678
 python -m uydatos.ursea comparar datos/ "Gasoil 50-S"
 ```
+
+[← Volver al README](../README.md)

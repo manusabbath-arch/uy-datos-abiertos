@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Si usás uydatos en un trabajo, citá el paquete con esta información."
+type: software
+title: "uydatos"
+abstract: "Lectores estrictos de datos públicos de Uruguay y la región, en Python puro y sin dependencias: rechazan en vez de arreglar."
+authors:
+  - family-names: Martinez
+    given-names: Manu
+version: 0.22.17
+date-released: 2026-12-23
+license: MIT
+repository-code: "https://github.com/manusabbath-arch/uy-datos-abiertos"
+url: "https://github.com/manusabbath-arch/uy-datos-abiertos"
+keywords:
+  - datos abiertos
+  - open data
+  - Uruguay
+  - Python
