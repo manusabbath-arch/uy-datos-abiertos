@@ -24,6 +24,7 @@ python -m uydatos.impo_normas bajar datos/ley-19850.json leyes 2019 19850 && pyt
 python -m uydatos.inac_hacienda bajar datos/hacienda.xlsx && python -m uydatos.inac_hacienda ver datos/hacienda.xlsx 2026-01 2026-11
 python -m uydatos.inac_novillo_tipo bajar datos/novillo_tipo.xls && python -m uydatos.inac_novillo_tipo ver datos/novillo_tipo.xls 2007-01 2021-12
 python -m uydatos.inale_leche bajar datos/remision.xls && python -m uydatos.inale_leche ver datos/remision.xls 2025-10 2026-10
+python -m uydatos.camara_granos bajar datos/granos.xlsx && python -m uydatos.camara_granos ver datos/granos.xlsx 2026-12-23
 python -m uydatos.inale_poder_compra bajar datos/poder_compra.xlsx && python -m uydatos.inale_poder_compra ver datos/poder_compra.xlsx 2026-01 2026-11
 python -m uydatos.inale_precio_industria bajar datos/precio_industria.xlsx && python -m uydatos.inale_precio_industria ver datos/precio_industria.xlsx 2026-01 2026-10
 python -m uydatos.inia_grilla bajar ibh 2025 datos/ibh_2025.csv && python -m uydatos.inia_grilla ver ibh datos/ibh_2025.csv 2025 -34.9 -56.2
