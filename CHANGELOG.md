@@ -40,6 +40,15 @@
   partes en 22 de 180 meses, y la serie tabular termina en 2021 (la página «Novillo Tipo 2.0» solo publica un PDF).
   `python -m uydatos.inac_novillo_tipo`. Las páginas de RHE bovinos y ovinos no tienen planilla: solo un iframe de
   PowerBI y un PDF.
+- `inac_novillo_tipo_2`: el Valor del Novillo Tipo 2.0 de INAC (total, valor de la hacienda y valor agregado
+  industrial) en USD por cabeza, 58 meses seguidos de 2022-01 a 2026-10. Medido el 24/12/2026: el `.xls` OLE/BIFF de
+  83.456 bytes (sha256 `7edee755…`) trae las fechas como seriales de Excel y una cabecera de ocho filas; en 3 de los
+  58 meses el total no cierra al centavo con sus dos partes por decimales de la fuente (−0,885 en 2022-05, +0,195 en
+  2024-01 y −0,44 en 2025-07) y no se recalcula. El informe PDF actualizado el 15/12/2026 ya publica noviembre de 2026
+  (2.207 USD/cabeza, hacienda 81 %, valor agregado industrial 19 %), pero la planilla medida llega hasta octubre
+  (2.212). Los términos de INAC restringen la redistribución: el lector es local y no publica una URL con los datos;
+  su licencia queda en `docs/licencias.json` como `null`. `python -m uydatos.inac_novillo_tipo_2`.
+  [Medición](docs/2026-12-24-inac-novillo-tipo-2.md)
 - `inale_precio_industria`: precio de venta de la industria láctea por leche equivalente (promedio, mercado
   interno y exportación) con el tipo de cambio, mes por mes de 2016-01 a 2026-10 (130 meses). Medido el
   24/12/2026: el archivo enlazado desde la página «precio en tambo» es el de precio de la industria

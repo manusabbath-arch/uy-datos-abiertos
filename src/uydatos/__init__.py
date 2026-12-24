@@ -33,6 +33,7 @@ Módulos:
 - `inac_hacienda` - los precios de la hacienda gorda de INAC (novillo, vaca, vaquillona, ovinos) mes por mes desde 1998.
 - `inac_novillo_tipo` - el Valor del Novillo Tipo de INAC en USD por cabeza, 2007-2021.
 - `inac_rhe` — la Relación Hacienda/Exportación semanal de INAC (promedio móvil de 3 semanas), desde 2005.
+- `inac_novillo_tipo_2` - el Valor del Novillo Tipo 2.0 de INAC en USD por cabeza, desde 2022-01.
 - `inale_leche`  - la remisión de leche a plantas de INALE (litros, sólidos, grasa, proteína) mes por mes desde 2002.
 - `inale_poder_compra` - el poder de compra de la leche de INALE en pesos y dólares, desde 2014-03.
 - `inale_precio_industria` - precio de la industria láctea por leche equivalente, de INALE, desde 2016-01.
