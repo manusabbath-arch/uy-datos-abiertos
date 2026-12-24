@@ -2,6 +2,13 @@
 
 ## Sin publicar
 
+- `inale_precio_industria`: precio de venta de la industria láctea por leche equivalente (promedio, mercado
+  interno y exportación) con el tipo de cambio, mes por mes de 2016-01 a 2026-10 (130 meses). Medido el
+  24/12/2026: el archivo enlazado desde la página «precio en tambo» es el de precio de la industria
+  (`Precios-por-litro-LE-Industria-revision-2018.xlsx`, 113.881 bytes, sha256 85cb7ae8…); la tabla está en la
+  hoja `Listado Datos` con la cabecera en la fila 13 y la fecha en la columna B; hay celdas en pesos escritas a
+  mano que no cierran con US$ × tipo de cambio (2021-04 interno: 22,76 en vez de 28,10) y no se corrigen.
+  `python -m uydatos.inale_precio_industria`.
 - `catalogo.recursos` y `catalogo.origen`: una respuesta que no es un objeto JSON da `CatalogoInvalido` en vez de un
   `JSONDecodeError` suelto, que dejaba a `uydatos.verificar` sin escribir el informe de ninguna fuente.
 

@@ -367,6 +367,24 @@
       "motivo": ""
     },
     {
+      "lector": "inale_precio_industria",
+      "filas": 130,
+      "columnas": [
+        "mes",
+        "tipo_cambio",
+        "promedio_usd",
+        "promedio_pesos",
+        "interno_usd",
+        "interno_pesos",
+        "exportacion_usd",
+        "exportacion_pesos"
+      ],
+      "bytes": 113881,
+      "sha256": "85cb7ae841fdb54d6bd88f92cc57e75813a0c7835f6c836d44be71c4d9eb7d4a",
+      "ok": true,
+      "motivo": ""
+    },
+    {
       "lector": "indec",
       "filas": 119,
       "columnas": [
