@@ -13,7 +13,8 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
-**71 lectores** · [Módulos](#módulos) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**72 lectores** · [Módulos](#módulos) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**70 lectores** · [Módulos](#módulos) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 **Español** · [English](https://github.com/manusabbath-arch/uy-datos-abiertos/blob/main/README.en.md)
 
@@ -95,6 +96,7 @@ claude mcp add uruguay -- uvx mcp-uruguay
 | `uydatos.impo_valores` | IMPO, `impo.com.uy/valores` | La UR, la URA y el CRA mes por mes desde 1974, con sus decretos | El HTML deja celdas sin cerrar, hay 9 typos de la fuente, antes de 1993 los valores están en `N$` y el CRA no siempre sale del IPC |
 | `uydatos.presupuesto_montevideo` | Intendencia de Montevideo, balance 2025 (CKAN) | Ingresos y egresos del ejercicio, con importes decimales y procedencia | Recaudado no es autorizado; en egresos `monto_incorporado` no acredita pago. Hay importes negativos válidos. [Medición](docs/2026-12-18-presupuesto-montevideo.md) |
 | `uydatos.impo_normas` | IMPO, datos abiertos JSON | El texto oficial de una norma por tipo, año y número, con su articulado | Un número inexistente contesta `200` con HTML (no 404), el JSON es `ISO-8859-1` y la búsqueda por texto no existe como JSON: `/bases/search` redirige a Google CSE y `/bases` es HTML |
+| `uydatos.inac_faena_semanal` | INAC, faena semanal por especie (XLSX del sitio) | Cabezas faenadas por semana en establecimientos habilitados: bovinos (novillos, vacas, vaquillonas, terneros, toros) y ovinos (borregos, capones, carneros, corderos, ovejas), desde 2005 | Cinco filas con fechas incoherentes (una termina el 02/01/2015), cuatro celdas con media cabeza, 32 vacíos en Ovinos y cuatro totales que no suman sus categorías; solo dos hojas, sin porcinos |
 | `uydatos.inac_hacienda` | INAC, serie mensual de precios de hacienda (XLSX del sitio) | Los precios del novillo, la vaca, la vaquillona y los ovinos en USD por kilo, mes por mes desde 1998 | La columna Fecha no coincide con Año y Mes; el mes viene como `Set` y `set`; «en pie» y «en 4ta balanza» no son comparables |
 | `uydatos.inac_novillo_tipo` | INAC, serie mensual del Novillo Tipo 2007-2021 (XLS del sitio) | El Valor Novillo Tipo, el valor de la hacienda y el valor agregado industrial en USD por cabeza, mes por mes de 2007 a 2021 | Es un `.xls` con fechas seriales de Excel; el total no siempre suma las dos partes (±1 USD en 22 de 180 meses) y la serie termina en 2021 |
 | `uydatos.inac_rhe` | INAC, Relación Hacienda/Exportación semanal (XLSX del sitio) | El RHE de novillo y vaca (promedio móvil de 3 semanas de hacienda en 4ta balanza sobre el ingreso de exportación, en USD/kg canal), semana a semana desde 2005 | La URL fechada `serie-rhe-DD-MM-AAAA.xlsx` cambia cada semana y la fecha del nombre es el fin de semana; dos filas de cabecera con celdas combinadas; no es el ACG spot ni el `inac_hacienda` mensual; los términos de INAC restringen distribuirlo, queda de uso local |
