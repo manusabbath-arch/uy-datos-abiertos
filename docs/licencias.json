@@ -86,6 +86,20 @@
       "licencia_url": null
     },
     {
+      "lector": "inac_hacienda",
+      "dataset": null,
+      "proveedor": "INAC",
+      "licencia": null,
+      "licencia_url": "https://www.inac.uy/innovaportal/v/14571/37/innova.bs/terminos-y-condiciones-de-uso-del-portal-del-instituto-nacional-de-carnes-inac"
+    },
+    {
+      "lector": "inac_novillo_tipo",
+      "dataset": null,
+      "proveedor": "INAC",
+      "licencia": null,
+      "licencia_url": "https://www.inac.uy/innovaportal/v/14571/37/innova.bs/terminos-y-condiciones-de-uso-del-portal-del-instituto-nacional-de-carnes-inac"
+    },
+    {
       "lector": "inac_rhe",
       "dataset": null,
       "proveedor": "INAC",

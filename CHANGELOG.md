@@ -17,6 +17,15 @@
   mensual. Los términos de INAC restringen distribución y publicación sin permiso escrito: el lector queda de
   uso local, fuera de la URL pública del MCP. `python -m uydatos.inac_rhe`.
   [Medición](docs/2026-12-24-inac-rhe.md)
+- **Términos de INAC: prohibición de redistribución.** Leído el 24/12/2026 en la página de términos del
+  portal de INAC: «Cualquier distribución, publicación o explotación comercial o promocional del sitio
+  web de INAC, o de cualquiera de sus contenidos, códigos, datos o materiales, está estrictamente
+  prohibida, a menos de que el Usuario haya recibido el previo permiso expreso por escrito…». Alcanza
+  al sitio, sus contenidos, códigos, datos y materiales. Los lectores `inac_hacienda` e
+  `inac_novillo_tipo` quedan en `docs/licencias.json` con `licencia: null` y la URL de los términos en
+  `licencia_url`; se mantienen en `uydatos` para instalación local y verificación, pero no se
+  redistribuyen desde la URL pública del MCP hasta tener permiso escrito, y `precio_hacienda` se retira
+  de `AGUA_AGRO` en `mcp-uruguay`. [Medición](docs/2026-12-24-licencias-inac.md)
 - **`camara_granos`: la pizarra de granos de la Cámara Mercantil de Productos del País.** Precio por tonelada en US$
   de 34 productos (trigo, maíz, sorgo, avena, cebada, girasol, soja, canola y derivados) en 95 fechas, dos veces por
   semana. Medido el 24/12/2026 sobre el XLSX del 23/12/2026 (49.254 bytes, sha256 `3c66c74f…`, hoja `ESPAÑOL`, 45
