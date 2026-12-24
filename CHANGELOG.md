@@ -42,6 +42,14 @@
   fila. Los términos de INAC prohíben publicar o distribuir los contenidos sin permiso: el lector es local, la
   licencia queda `null` y `licencia_url` apunta a los términos. `python -m uydatos.inac_imex_semanal`.
   [Medición](docs/2026-12-24-inac-imex-semanal.md)
+- **`inac_hacienda_semanal`: los precios semanales de la hacienda de INAC.** Cinco hojas (novillo, vaca,
+  vaquillona, cordero y oveja) con 5.788 filas semana a semana; medido el 24/12/2026 sobre el XLSX de 1.151.501
+  bytes (sha256 `f355b2f1…`): tres layouts distintos y hojas que declaran hasta 16.384 columnas (se leen
+  acotadas; 2,35 s), una fecha en texto `31/02/2021` en NOVILLO se saltea y se cuenta (`sin_fecha = 1`),
+  `Sem_Fin` no siempre son seis días, `Año`/`Mes`/`Sem` están a medio llenar y «en pie» y «en 4ta balanza» no
+  son comparables (el novillo en 4ta cuesta 1,77 a 1,95 veces el en pie). INAC no declara licencia abierta: queda
+  en `null` con sus términos de uso. `python -m uydatos.inac_hacienda_semanal`.
+  [Medición](docs/2026-12-24-inac-hacienda-semanal.md)
 - **`camara_granos`: la pizarra de granos de la Cámara Mercantil de Productos del País.** Precio por tonelada en US$
   de 34 productos (trigo, maíz, sorgo, avena, cebada, girasol, soja, canola y derivados) en 95 fechas, dos veces por
   semana. Medido el 24/12/2026 sobre el XLSX del 23/12/2026 (49.254 bytes, sha256 `3c66c74f…`, hoja `ESPAÑOL`, 45

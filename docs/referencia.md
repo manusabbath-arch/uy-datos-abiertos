@@ -160,6 +160,7 @@ esta página no la copia.
       heading_level: 2
 
 ::: uydatos.inac_imex_semanal
+::: uydatos.inac_hacienda_semanal
     options:
       show_source: false
       heading_level: 2

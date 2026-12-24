@@ -100,6 +100,13 @@
       "licencia_url": "https://www.inac.uy/innovaportal/v/14571/37/innova.bs/terminos-y-condiciones-de-uso-del-portal-del-instituto-nacional-de-carnes-inac"
     },
     {
+      "lector": "inac_hacienda_semanal",
+      "dataset": null,
+      "proveedor": "INAC",
+      "licencia": null,
+      "licencia_url": "https://www.inac.uy/innovaportal/v/14571/37/innova.bs/terminos-y-condiciones-de-uso-del-portal-del-instituto-nacional-de-carnes-inac"
+    },
+    {
       "lector": "inac_imex_semanal",
       "dataset": null,
       "proveedor": "INAC",
