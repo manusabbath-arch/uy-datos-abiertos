@@ -1030,6 +1030,22 @@
       "sha256": "3441f09245e3a64a370ffe21250973d401730aacf9203844be7f67b21daa66ec",
       "ok": true,
       "motivo": ""
+    },
+    {
+      "lector": "anep_egresos",
+      "filas": 588,
+      "columnas": [
+        "nivel",
+        "anio",
+        "departamento",
+        "es_total",
+        "egresados",
+        "nota_anio"
+      ],
+      "bytes": 186472,
+      "sha256": "754a51d0d3cb41836b7e1a84e761cef33995158ec6086e9ca9ebdee7dadc3506",
+      "ok": true,
+      "motivo": ""
     }
   ]
 }

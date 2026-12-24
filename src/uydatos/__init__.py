@@ -45,6 +45,7 @@ Módulos:
 - `ideuy`        — geocodificación de direcciones uruguayas con IDE.uy, directa e inversa.
 - `limites`      — departamentos y localidades del INE (con población 2023), y en cuál cae un punto.
 - `espacios_culturales` — bibliotecas, museos y teatros de Montevideo, y los más cercanos a un punto.
+- `anep_egresos` — egresados de educación pública por departamento (ANEP): Primaria, Ciclo Básico y Bachillerato.
 - `capas`        — cuencas, áreas protegidas, playas, aguas navegables y asentamientos, en GeoJSON.
 - `rut`          — dígito verificador de RUT y cédula uruguaya.
 - `semanas`      — semanas ISO 8601 (W1, W2...) con los bordes de año resueltos.
