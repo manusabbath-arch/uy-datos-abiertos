@@ -168,6 +168,17 @@ Offline, with test files: `pytest`. Against the real sources: `pytest -m red`. O
 This repository publishes **code**, not data. Each source has its own terms of use; data from
 Uruguayan catalogues is published under Uruguay's Open Data Licence.
 
+## Contributing
+
+There is [a guide](CONTRIBUTING.md) (in Spanish) with the package's rules and
+[a template](docs/plantilla-lector.md) for writing a new reader, step by step. Issue and PR
+templates cover reporting a bug or proposing a source.
+
+## Security
+
+To report a vulnerability, [see the policy](SECURITY.md). Only the latest published version
+receives fixes.
+
 ## License
 
 MIT. Use it, adapt it and share it; just keep the attribution notice.

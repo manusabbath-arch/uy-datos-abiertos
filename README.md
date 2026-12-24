@@ -172,6 +172,17 @@ Sin red, con archivos de prueba: `pytest`. Contra las fuentes reales: `pytest -m
 Este repositorio publica **código**, no datos. Cada fuente tiene sus propias condiciones de uso;
 los datos de los catálogos de Uruguay se publican bajo la Licencia de Datos Abiertos de Uruguay.
 
+## Contribuir
+
+Hay [una guía](CONTRIBUTING.md) con las reglas del paquete y [una plantilla](docs/plantilla-lector.md)
+para escribir un lector nuevo, punto por punto. Los issues y los PR tienen plantillas para reportar
+un bug o proponer una fuente.
+
+## Seguridad
+
+Para reportar una vulnerabilidad, [mirá la política](SECURITY.md). Solo la última versión publicada
+recibe arreglos.
+
 ## Licencia
 
 MIT. Usalo, adaptalo y compartilo; solo mantené el aviso de autoría.
