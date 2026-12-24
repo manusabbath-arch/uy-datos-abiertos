@@ -39,6 +39,22 @@ _forma = registro.forma
 _serie = registro.serie
 
 
+# Lectores cuya respuesta trae un `timeStamp` de servidor (WFS): dos bajadas del mismo dato tienen sha distinto.
+# Para ellos el sello ignora ese campo. Medido el 20/12: limites y capas; el resto no declara ruido.
+SIN_TIMESTAMP = frozenset({"limites", "capas"})
+
+
+def sello(lector: str, ruta: Path) -> tuple[int, str]:
+    """Bytes y sha256 del archivo, con la regla del lector: sin `timeStamp` si el lector lo declara ruido."""
+    ruta = Path(ruta)
+    if lector not in SIN_TIMESTAMP or not ruta.is_file():
+        return _sha(ruta)
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    datos.pop("timeStamp", None)
+    canonico = json.dumps(datos, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    return len(canonico), hashlib.sha256(canonico).hexdigest()
+
+
 def _sha(ruta: Path) -> tuple[int, str]:
     """Bytes y sha256 de un archivo, o del conjunto si es un directorio (por nombre y contenido).
 
@@ -107,7 +123,7 @@ def _en(lector: str, directorio: Path, base: dict) -> dict:
         if forma.get("filas", 0) <= 0:
             raise errores.DatosInvalidos("leyó cero filas: una fuente vacía no es una fuente sana")
         ruta = forma.pop("ruta")
-        bytes_, sha = _sha(ruta)
+        bytes_, sha = sello(lector, ruta)
     except (errores.DatosInvalidos, OSError) as e:
         return {**base, "ok": False, "motivo": f"{type(e).__name__}: {e}"}
     return {**base, **forma, "ok": True, "motivo": "", "bytes": bytes_, "sha256": sha}

@@ -241,3 +241,18 @@ def test_todo_lector_del_manifiesto_tiene_linea_de_base_o_motivo():
     con_base = {entrada["lector"] for entrada in base["fuentes"]}
     faltan = sorted(set(fuentes.FUENTES) - con_base - set(verificar.PENDIENTES))
     assert not faltan, f"lectores sin línea de base ni motivo en PENDIENTES: {faltan}"
+
+
+def test_limites_y_capas_no_cambian_de_sello_por_el_timestamp_de_la_respuesta(tmp_path):
+    """El WFS de la IDE y de DINAGUA pone su hora en `timeStamp`: dos bajadas del mismo dato tienen
+    sha distinto. El sello de esos dos lectores ignora ese campo; el de los demás no cambia."""
+    import json as _json
+
+    a = tmp_path / "a.json"
+    b = tmp_path / "b.json"
+    a.write_text(_json.dumps({"timeStamp": "2026-12-20T17:42:39Z", "features": [1, 2]}), encoding="utf-8")
+    b.write_text(_json.dumps({"timeStamp": "2026-12-20T17:42:56Z", "features": [1, 2]}), encoding="utf-8")
+    for lector in ("limites", "capas"):
+        assert verificar.sello(lector, a) == verificar.sello(lector, b), lector
+    # control: en otro lector el timestamp sigue contando, porque ese lector no lo declara como ruido
+    assert verificar.sello("ina", a) != verificar.sello("ina", b)

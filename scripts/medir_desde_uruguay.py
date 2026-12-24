@@ -38,7 +38,7 @@ def main(argv: list[str]) -> int:
             (salida / nombre).mkdir(parents=True, exist_ok=True)
             r = modulo.medir_desde_uruguay(salida / nombre)
             # el mismo sello que usa verificar: bytes y sha256 del archivo, o del conjunto si es carpeta
-            n_bytes, sha = verificar._sha(Path(r["ruta"]))
+            n_bytes, sha = verificar.sello(nombre, Path(r["ruta"]))
             entrada = {
                 "lector": nombre,
                 "ok": True,
