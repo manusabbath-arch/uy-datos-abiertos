@@ -367,6 +367,21 @@
       "motivo": ""
     },
     {
+      "lector": "inale_poder_compra",
+      "filas": 153,
+      "columnas": [
+        "mes",
+        "poder_compra_pesos_2014",
+        "poder_compra_pesos_2024",
+        "poder_compra_usd_2014",
+        "poder_compra_usd_2024"
+      ],
+      "bytes": 88677,
+      "sha256": "536cadd23412b2dfece4cc964a6aebe15f399c7e55ff57ce7d413e5898cad23a",
+      "ok": true,
+      "motivo": ""
+    },
+    {
       "lector": "inale_precio_industria",
       "filas": 130,
       "columnas": [

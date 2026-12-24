@@ -18,6 +18,7 @@ su fecha no se cita.
 | `2026-12-09-onboarding.md` | de cero al primer número en un entorno limpio: 52,3 s y cinco tropiezos, con lo que no se midió |
 | `2026-12-13-capas-geograficas.md` | las once capas WFS de `capas`, sus trampas, y las capas candidatas que están caídas |
 | `2026-12-21-funcionariado-im.md` | el funcionariado activo de la Intendencia: dos tablas anuales que no suman lo mismo, recursos por nombre y año |
+| `2026-12-24-inale-poder-compra.md` | el poder de compra de la leche de INALE: 153 meses, dos bloques lado a lado, dos bases y la URL que cambia cada mes |
 
 ## El corpus de fallos
 

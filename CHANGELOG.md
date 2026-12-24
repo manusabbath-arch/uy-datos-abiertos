@@ -9,6 +9,12 @@
   hoja `Listado Datos` con la cabecera en la fila 13 y la fecha en la columna B; hay celdas en pesos escritas a
   mano que no cierran con US$ × tipo de cambio (2021-04 interno: 22,76 en vez de 28,10) y no se corrigen.
   `python -m uydatos.inale_precio_industria`.
+- `inale_poder_compra`: el índice de poder de compra de la leche de INALE (XLSX del sitio), en pesos y en dólares,
+  con base marzo 2014 y marzo 2024. Medido el 24/12/2026: la hoja `Poder de Compra` trae 153 meses seguidos de
+  2014-03 a 2026-11, cabecera en la fila 11, dos bloques lado a lado (columnas B–D en pesos y G–I en dólares) con
+  cabecera idéntica y dos bases; los bloques difieren en solo 10 meses (máximo 0,0124). La URL cambia con el año y
+  el mes de subida y se resuelve en la página; las hojas `ModelRiskDSN` y `ModelRiskSYS1` no se leen.
+  `python -m uydatos.inale_poder_compra`.
 - `catalogo.recursos` y `catalogo.origen`: una respuesta que no es un objeto JSON da `CatalogoInvalido` en vez de un
   `JSONDecodeError` suelto, que dejaba a `uydatos.verificar` sin escribir el informe de ninguna fuente.
 
