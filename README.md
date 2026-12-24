@@ -33,6 +33,47 @@ como si fuera un mes sin datos, columnas con los nombres invertidos, un archivo 
 publicaciones en vez de ser una serie, una API que sigue sirviendo índices discontinuados. Cada
 lector conoce las trampas de su fuente, las documenta y levanta una excepción con el motivo.
 
+## Por dónde empezar
+
+**Periodismo.** ¿Qué se puede ofertar hoy? `uydatos.arce_llamados`, `uydatos.compras`, `uydatos.arce_adjudicaciones`, `uydatos.parlamento`, `uydatos.sanciones`, `uydatos.elecciones`.
+
+```python
+from pathlib import Path
+from uydatos import arce_llamados
+
+arce_llamados.descargar(Path("datos/llamados.xml"))
+v = arce_llamados.leer(Path("datos/llamados.xml"))
+print(len(v), v[0]["cierra"], v[0]["organismo"])
+```
+
+**Contabilidad y pymes.** ¿Cuándo es hábil y si el RUT cierra? `uydatos.bcu`, `uydatos.feriados`, `uydatos.rut`, `uydatos.dgi_vencimientos`, `uydatos.bps_valores`, `uydatos.impo_valores`.
+
+```python
+from uydatos.feriados import del_anio
+from uydatos.rut import validar_ci
+
+print([(f.fecha.isoformat(), f.nombre) for f in del_anio(2027) if f.trasladado])
+print(validar_ci("1.234.567-2"))
+```
+
+**Investigación.** ¿Qué vale el IPC, sin convertirlo en inflación? `uydatos.ine_ipc` (pide `uydatos[hojas]`), `uydatos.ine_ech`, `uydatos.censo`, `uydatos.limites`, `uydatos.inia`, `uydatos.inumet`, `uydatos.mides`.
+
+```python
+from pathlib import Path
+from uydatos import ine_ipc
+
+ine_ipc.descargar(Path("datos/ipc.xlsx"))
+ipc = ine_ipc.leer(Path("datos/ipc.xlsx"))
+print(ipc["indice"]["2026-11"], ipc["base"])
+```
+
+**Agentes y asistentes.** Los mismos lectores, como herramientas MCP en [mcp-uruguay](https://github.com/manusabbath-arch/mcp-uruguay). El servidor público (22 herramientas) o las 67 en tu máquina:
+
+```sh
+claude mcp add --transport http uruguay https://mcp.cuantocuestauruguay.com/mcp
+claude mcp add uruguay -- uvx mcp-uruguay
+```
+
 ## Módulos
 
 | Módulo | Fuente | Qué trae | La trampa principal |
@@ -119,6 +160,9 @@ cálculo necesita el extra:
 ```sh
 pip install "uydatos[hojas]"
 ```
+
+En Windows, si `python` no está en el PATH (el alias de Microsoft Store lo intercepta), usá
+`py -3 -m venv .venv` o instalá Python desde <https://www.python.org/downloads/>.
 
 ## Uso
 
