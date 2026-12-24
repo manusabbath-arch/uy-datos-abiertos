@@ -384,6 +384,23 @@
       "motivo": ""
     },
     {
+      "lector": "inac_rhe",
+      "filas": 1145,
+      "columnas": [
+        "semana_inicio",
+        "semana_fin",
+        "ingreso_exportacion_usd_kg",
+        "precio_novillo_usd_kg",
+        "precio_vaca_usd_kg",
+        "rhe_novillo",
+        "rhe_vaca"
+      ],
+      "bytes": 119449,
+      "sha256": "04a1debd468089fa804f7c4af199a0ea44877a0b662720f5413aef01683d6702",
+      "ok": true,
+      "motivo": ""
+    },
+    {
       "lector": "inale_leche",
       "filas": 298,
       "columnas": [

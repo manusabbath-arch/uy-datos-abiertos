@@ -13,7 +13,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**69 readers** · [Modules](#modules) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**70 readers** · [Modules](#modules) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 [Español](README.md) · **English**
 
@@ -90,6 +90,7 @@ claude mcp add uruguay -- uvx mcp-uruguay
 | `uydatos.impo_normas` | IMPO, open data JSON | The official text of a norm by type, year and number, with its articles | A non-existent number answers `200` with HTML (not 404), the JSON is `ISO-8859-1` and text search does not exist as JSON: `/bases/search` redirects to Google CSE and `/bases` is HTML |
 | `uydatos.inac_hacienda` | INAC, monthly cattle price series (site XLSX) | Prices for steer, cow, heifer and sheep in USD per kilo, month by month since 1998 | The Date column does not match Year and Month; the month comes as `Set` and `set`; "en pie" and "en 4ta balanza" are not comparable |
 | `uydatos.inac_novillo_tipo` | INAC, monthly Novillo Tipo series 2007-2021 (site XLS) | Novillo Tipo value, cattle value and industrial value added in USD per head, month by month from 2007 to 2021 | It is an `.xls` with Excel serial dates; the total does not always add up the two parts (±1 USD in 22 of 180 months) and the series ends in 2021 |
+| `uydatos.inac_rhe` | INAC, weekly Hacienda/Exportación (RHE) (site XLSX) | The steer and cow RHE (3-week moving average of fourth-scale cattle price over beef export income, in USD/kg carcass), week by week since 2005 | The dated URL `serie-rhe-DD-MM-YYYY.xlsx` changes every week and the date in the name is the week end; two header rows with merged cells; it is not the spot ACG nor the monthly `inac_hacienda`; INAC terms restrict redistribution, so it stays local-use |
 | `uydatos.inale_leche` | INALE, plant delivery and milk composition (site XLS) | Litres, kilos of solids, fat and protein of milk delivered to plants, month by month since 2002 | The URL changes every month; solids are a calculation; part of the series is estimated and does not say which months |
 | `uydatos.inale_poder_compra` | INALE, milk purchasing power index (site XLSX) | Milk purchasing power in pesos and US dollars, base March 2014 and March 2024, month by month since 2014-03 | The URL changes with the upload year and month; two side-by-side blocks (pesos and US dollars) with identical headers and two bases, almost equal but different in 10 months; the header is on row 11 |
 | `uydatos.inale_precio_industria` | INALE, industry selling price per milk equivalent (site XLSX) | Price per litre of milk equivalent (average, domestic market and export) in USD and pesos, with the exchange rate, month by month since 2016-01 | The "farm price" page links the industry price; the header is on row 13 and the date is in column B; the peso price is not always USD × exchange rate |
