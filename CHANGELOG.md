@@ -2,6 +2,13 @@
 
 ## Sin publicar
 
+- `anep_egresos`: egresados de educación pública por departamento y año del Observatorio de la Educación de la
+  ANEP, en tres XLSX de descarga directa: 6.° de Primaria (2015–2025), Ciclo Básico (2017–2025) y Bachillerato
+  (2018–2025). Medido el 24/12/2026: 588 filas largas (532 sin los agregados `Total` e `Interior`), 19
+  departamentos por año y nivel; Primaria trae **89 decimales de Excel** que se redondean sólo si están a
+  1e-6 de un entero y los años 2020 y 2021 de Ciclo Básico y Bachillerato vienen como «2020 (b)» y «2021 (b)»
+  (el sufijo va a `nota_anio`). Cierra #163.
+
 ## 0.22.17 — 2026-12-23
 
 - `inia_grilla`: el último mes a medio publicar ya no hace rechazar el año entero. Los meses cerrados se leen
