@@ -28,6 +28,19 @@ class CatalogoInvalido(DatosInvalidos):
 ACCIONES = "https://catalogodatos.gub.uy/api/3/action/"
 
 
+def _pedir_json(url: str, nombre: str) -> dict:
+    """El cuerpo de una acción como objeto JSON. **Sale a la red.** Lo que no lo es, se rechaza."""
+    cuerpo = red.pedir(url)
+    try:
+        crudo = json.loads(cuerpo.decode("utf-8"))
+    except ValueError:
+        # CKAN en mantenimiento contesta 200 con HTML. Sin la URL: puede llevar un filtro con datos.
+        raise CatalogoInvalido(f"{nombre}: el catalogo no respondio JSON") from None
+    if not isinstance(crudo, dict):
+        raise CatalogoInvalido(f"{nombre}: el catalogo no respondio un objeto JSON")
+    return crudo
+
+
 def accion(nombre: str, *, base: str = ACCIONES, **parametros) -> dict:
     """Llama una accion de la API de CKAN y devuelve `result`, o levanta si `success` es falso.
 
@@ -45,14 +58,7 @@ def accion(nombre: str, *, base: str = ACCIONES, **parametros) -> dict:
     import urllib.parse
 
     url = f"{base}{nombre}?{urllib.parse.urlencode(parametros)}"
-    cuerpo = red.pedir(url)
-    try:
-        crudo = json.loads(cuerpo.decode("utf-8"))
-    except ValueError:
-        # CKAN en mantenimiento contesta 200 con HTML. Sin la URL: puede llevar un filtro con datos.
-        raise CatalogoInvalido(f"{nombre}: el catalogo no respondio JSON") from None
-    if not isinstance(crudo, dict):
-        raise CatalogoInvalido(f"{nombre}: el catalogo no respondio un objeto JSON")
+    crudo = _pedir_json(url, nombre)
     if not crudo.get("success"):
         raise CatalogoInvalido(
             f"{nombre}: el catalogo respondio success={crudo.get('success')!r}: {crudo.get('error')}"
@@ -298,7 +304,7 @@ def origen(dataset: str, *, base: str = ACCIONES) -> dict:
     La licencia se lee por dataset y no por lector: `ursea` usa un dataset que publica ANCAP.
     """
     url = f"{base}package_show?{red.codificar({'id': dataset})}"
-    return parsear_origen(json.loads(red.pedir(url).decode("utf-8")))
+    return parsear_origen(_pedir_json(url, "package_show"))
 
 
 def recursos(dataset: str, *, base: str = ACCIONES) -> list[dict]:
@@ -309,7 +315,7 @@ def recursos(dataset: str, *, base: str = ACCIONES) -> list[dict]:
     crudo de `accion("package_show", ...)`: acá se devuelven solo los cuatro campos del contrato.
     """
     url = f"{base}package_show?{red.codificar({'id': dataset})}"
-    return parsear_package_show(json.loads(red.pedir(url).decode("utf-8")))
+    return parsear_package_show(_pedir_json(url, "package_show"))
 
 
 def bajar_recurso(url: str, destino: Path) -> Path:

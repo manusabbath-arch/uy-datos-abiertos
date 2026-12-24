@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- `catalogo.recursos` y `catalogo.origen`: una respuesta que no es un objeto JSON da `CatalogoInvalido` en vez de un
+  `JSONDecodeError` suelto, que dejaba a `uydatos.verificar` sin escribir el informe de ninguna fuente.
+
 ## 0.22.17 — 2026-12-23
 
 - `inia_grilla`: el último mes a medio publicar ya no hace rechazar el año entero. Los meses cerrados se leen
