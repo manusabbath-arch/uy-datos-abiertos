@@ -18,6 +18,7 @@ su fecha no se cita.
 | `2026-12-09-onboarding.md` | de cero al primer número en un entorno limpio: 52,3 s y cinco tropiezos, con lo que no se midió |
 | `2026-12-13-capas-geograficas.md` | las once capas WFS de `capas`, sus trampas, y las capas candidatas que están caídas |
 | `2026-12-21-funcionariado-im.md` | el funcionariado activo de la Intendencia: dos tablas anuales que no suman lo mismo, recursos por nombre y año |
+| `2026-12-24-camara-granos.md` | la pizarra de granos de la Cámara Mercantil: 34 productos por 95 fechas, 3.230 celdas de precio y las trampas del XLSX (el día que miente, «Nominal», asteriscos y rangos) |
 | `2026-12-24-inac-novillo-tipo.md` | el Novillo Tipo de INAC 2007-2021 en `.xls` y los spikes de RHE bovinos/ovinos, que solo publican PowerBI y PDF |
 | `2026-12-24-inale-poder-compra.md` | el poder de compra de la leche de INALE: 153 meses, dos bloques lado a lado, dos bases y la URL que cambia cada mes |
 

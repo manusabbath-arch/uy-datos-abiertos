@@ -132,6 +132,24 @@
       "motivo": ""
     },
     {
+      "lector": "camara_granos",
+      "filas": 3230,
+      "columnas": [
+        "rubro",
+        "producto",
+        "posicion",
+        "fecha",
+        "estado",
+        "precio_usd_t",
+        "minimo_usd_t",
+        "maximo_usd_t"
+      ],
+      "bytes": 49254,
+      "sha256": "3c66c74f33fadf9b70112fc5d776fdbc734c86562f26d98973534d67e86ee5b6",
+      "ok": true,
+      "motivo": ""
+    },
+    {
       "lector": "compras",
       "filas": 140144,
       "columnas": [

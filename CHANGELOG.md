@@ -2,6 +2,14 @@
 
 ## Sin publicar
 
+- **`camara_granos`: la pizarra de granos de la Cámara Mercantil de Productos del País.** Precio por tonelada en US$
+  de 34 productos (trigo, maíz, sorgo, avena, cebada, girasol, soja, canola y derivados) en 95 fechas, dos veces por
+  semana. Medido el 24/12/2026 sobre el XLSX del 23/12/2026 (49.254 bytes, sha256 `3c66c74f…`, hoja `ESPAÑOL`, 45
+  filas x 96 columnas): 3.230 celdas de precio —587 números, 642 rangos `180/190`, 1.561 «Nominal» y 440 asteriscos
+  de 5 y 6— con un **180190** en U6 (trigo exportación, 2026-03-18) que se informa tal cual; la URL fechada
+  (`2026.12.23_MIERCOLES.xlsx`) se resuelve en la página eligiendo la fecha más reciente, y el día del nombre no es
+  el de la semana (2026-02-17 es martes y dice Miércoles). La Cámara no declara licencia. `python -m
+  uydatos.camara_granos`. [Medición](docs/2026-12-24-camara-granos.md)
 - `inac_novillo_tipo`: el Valor del Novillo Tipo de INAC (total, valor de la hacienda y valor agregado industrial) en
   USD por cabeza, 180 meses seguidos de 2007-01 a 2021-12. Medido el 24/12/2026: el `.xls` OLE/BIFF de 90.112 bytes
   trae las fechas como seriales de Excel y una cabecera de ocho filas; el total difiere ±1 USD de la suma de sus dos
