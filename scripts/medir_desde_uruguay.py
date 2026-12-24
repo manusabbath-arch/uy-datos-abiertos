@@ -15,7 +15,7 @@ import json
 import sys
 from pathlib import Path
 
-from uydatos import bps_observatorio, bps_valores, capas, dinagua, parlamento
+from uydatos import bps_observatorio, bps_valores, capas, dinagua, parlamento, verificar
 
 LECTORES = {
     "capas": capas,
@@ -35,14 +35,17 @@ def main(argv: list[str]) -> int:
     resultados = {}
     for nombre, modulo in LECTORES.items():
         try:
+            (salida / nombre).mkdir(parents=True, exist_ok=True)
             r = modulo.medir_desde_uruguay(salida / nombre)
+            # el mismo sello que usa verificar: bytes y sha256 del archivo, o del conjunto si es carpeta
+            n_bytes, sha = verificar._sha(Path(r["ruta"]))
             entrada = {
                 "lector": nombre,
                 "ok": True,
                 "filas": r.get("filas"),
                 "columnas": r.get("columnas"),
-                "bytes": r.get("bytes"),
-                "sha256": r.get("sha256"),
+                "bytes": n_bytes,
+                "sha256": sha,
             }
         except Exception as e:  # noqa: BLE001 - cada lector se mide aparte; el motivo queda en el JSON
             entrada = {"lector": nombre, "ok": False, "motivo": f"{type(e).__name__}: {e}"}
