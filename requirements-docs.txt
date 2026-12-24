@@ -1,0 +1,4 @@
+# Solo para construir el sitio (mkdocs). No entra al paquete.
+mkdocs==1.6.1
+mkdocs-material==9.6.14
+mkdocstrings[python]==0.27.0

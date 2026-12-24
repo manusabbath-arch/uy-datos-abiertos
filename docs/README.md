@@ -21,6 +21,7 @@ su fecha no se cita.
 | `2026-12-24-camara-granos.md` | la pizarra de granos de la Cámara Mercantil: 34 productos por 95 fechas, 3.230 celdas de precio y las trampas del XLSX (el día que miente, «Nominal», asteriscos y rangos) |
 | `2026-12-24-inac-novillo-tipo.md` | el Novillo Tipo de INAC 2007-2021 en `.xls` y los spikes de RHE bovinos/ovinos, que solo publican PowerBI y PDF |
 | `2026-12-24-inale-poder-compra.md` | el poder de compra de la leche de INALE: 153 meses, dos bloques lado a lado, dos bases y la URL que cambia cada mes |
+| `2026-12-24-inale_precio_industria.md` | el precio de la leche a la industria de INALE |
 
 ## El corpus de fallos
 
@@ -33,4 +34,9 @@ su fecha no se cita.
 
 | Archivo | Para que |
 |---|---|
+| `index.md` | la portada del sitio publicado (MkDocs Material) |
+| `cli.md` | la línea de comandos de cada lector |
+| `tests.md` | cómo correr los tests con y sin red, y qué hace el monitoreo semanal |
 | `plantilla-lector.md` | la lista de control de un lector nuevo, cada punto con su motivo medido |
+| `referencia.md` | docstring y firmas de cada lector, para el sitio |
+| `2026-12-24-roadmap-lectores-agro-bloqueados.md` | cuatro fuentes agro de alto ROI bloqueadas por red: plan, no medición |

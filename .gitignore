@@ -12,3 +12,5 @@ datos/
 .privacidad-local
 # informes de la corrida semanal (los genera el CI)
 informes/
+# salida de `mkdocs build`
+site/
