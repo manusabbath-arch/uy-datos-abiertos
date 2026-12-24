@@ -37,6 +37,13 @@
       "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
     },
     {
+      "lector": "diea_anuario_existencias",
+      "dataset": null,
+      "proveedor": "MGAP",
+      "licencia": null,
+      "licencia_url": null
+    },
+    {
       "lector": "diea_tierra",
       "dataset": "mgap-serie-precio-de-la-tierra-arrendamientos",
       "proveedor": "MGAP",

@@ -22,6 +22,7 @@ No sale a la red.
 | [`compras`](fichas/compras.md) | `catalogo` | 2026-10-17 | Un solo ítem es el 77% de lo adjudicado en pesos en 2024 (y otro el 53% en 2025), con cantidad × precio imposible. El… |
 | [`dgi_tasas`](fichas/dgi_tasas.md) | `url` | 2026-12-13 | La tabla HTML trae el año en curso completo (diciembre incluido por adelantado), el período sale de la vigencia «01 a… |
 | [`dgi_vencimientos`](fichas/dgi_vencimientos.md) | `url` | 2026-12-09 | Las celdas dicen «22» y el mes está en la columna; el `data-title` de CEDE y NO CEDE está corrido una columna; el ast… |
+| [`diea_anuario_existencias`](fichas/diea_anuario_existencias.md) | `url` | 2026-12-24 | El XLSX está formateado para imprimir (título combinado, cabecera con la columna A vacía, bloques vacunos y ovinos co… |
 | [`diea_tierra`](fichas/diea_tierra.md) | `catalogo` | 2026-12-09 | El CSV de compraventas no trae el departamento y parte los decimales (coma); el semestre 999 es sin dato y se suma al… |
 | [`dinagua`](fichas/dinagua.md) | `url` | 2026-12-09 | Cada estación llega partida en trozos de un día que se repiten (3 de 803 lecturas con valor distinto), el -999.0 es s… |
 | [`efluentes_im`](fichas/efluentes_im.md) | `catalogo` | 2026-12-18 | Un número es a veces el límite de detección y un 0 en un metal es «no detectable» (lo dice el metadato), el esquema c… |

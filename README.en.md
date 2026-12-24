@@ -13,7 +13,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**75 readers** · [Modules](#modules) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**76 readers** · [Modules](#modules) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 [Español](README.md) · **English**
 
@@ -81,6 +81,7 @@ claude mcp add uruguay -- uvx mcp-uruguay
 | `uydatos.dinagua` | DINAGUA, Hydrological Observatory (`ambiente.gub.uy/dinagua-obh/api`) | Level and flow of 106 river stations across the country (Negro, Santa Lucía, Cuareim, Yí, Laguna Merín...) from six providers, and OSE's reserves; about 6 days | **One station arrives split into one-day pieces that repeat** (662 series are 106 stations; 3 of 803 readings repeated with a different value). `-999.0` means no data, not a level. Height **is not comparable between stations** (the zero changes) and none is called "río Negro": they are searched by place. |
 | `uydatos.inumet_avisos` | INUMET, `inumet.gub.uy/tiempo/avisos` | Current weather warnings (site JSON, no history) | The text is escaped twice and `&nbsp;` acts as a paragraph separator; `active` is text; `due_date` has no time. An empty list does not prove calm: it is what the site publishes. No zones or colours are inferred. |
 | `uydatos.diea_tierra` | MGAP-DIEA, "Land price" series (open data catalogue) | Farm sales and leases of 10 hectares or more by department and semester, with USD amount, area and contracts | The sales CSV does not carry the department and splits decimals; semester 999 means no data; a missing row is not a zero |
+| `uydatos.diea_anuario_existencias` | MGAP-DIEA, Statistical Yearbook of Agriculture 2026, Table 10 (XLSX from the Download Center) | Cattle and sheep stocks by agricultural year and department, in thousands of head, as of 30 June (2018–2025) | The XLSX is print-formatted: merged title, header with column A blank, and two blocks (cattle and sheep) with departments in different order; 2018 totals are off by 1 from the department sum; the source sheet declares no licence. [Source measurements](docs/2026-12-24-diea-anuario-mapa.md) |
 | `uydatos.bps_valores` | BPS, historical values (`bps.gub.uy`) | National minimum wage, BPC, BFC and UR month by month since 1992 | A year with no data returns the current table with no error; the server responds gzip without being asked; before 1993 the values are in `N$` |
 | `uydatos.bps_observatorio` | BPS, "BPS en Cifras" Observatory (JSON API) | Menu, panels and indicators (pensions, contributors) of the dashboard | Of the 118 blocks in the panels only 16 return data and the rest list an empty array; `pagina` does not always paginate; the values in `datos` are heterogeneous and are not converted |
 | `uydatos.dgi_vencimientos` | DGI, general due-date calendar (`gub.uy/direccion-general-impositiva`) | The dates of each obligation for the year (CEDE, NO CEDE and by tax) with the resolution of each extension | The month is in the column and the `data-title` is offset; the asterisk restarts at each ordinal; no update date |
