@@ -23,6 +23,7 @@ python -m uydatos.impo_valores bajar datos/valores.html && python -m uydatos.imp
 python -m uydatos.impo_normas bajar datos/ley-19850.json leyes 2019 19850 && python -m uydatos.impo_normas leer datos/ley-19850.json
 python -m uydatos.inac_faena_semanal bajar datos/faena_semanal.xlsx && python -m uydatos.inac_faena_semanal ver datos/faena_semanal.xlsx 2026-12-06 2026-12-19
 python -m uydatos.inac_hacienda bajar datos/hacienda.xlsx && python -m uydatos.inac_hacienda ver datos/hacienda.xlsx 2026-01 2026-11
+python -m uydatos.inac_imex_semanal bajar datos/imex.xlsx && python -m uydatos.inac_imex_semanal ver datos/imex.xlsx 2026-11-01 2026-12-31
 python -m uydatos.inac_novillo_tipo bajar datos/novillo_tipo.xls && python -m uydatos.inac_novillo_tipo ver datos/novillo_tipo.xls 2007-01 2021-12
 python -m uydatos.inac_rhe bajar datos/rhe.xlsx && python -m uydatos.inac_rhe ver datos/rhe.xlsx 2026-11-01 2026-12-12
 python -m uydatos.inac_novillo_tipo_2 bajar datos/novillo_tipo_2.xls && python -m uydatos.inac_novillo_tipo_2 ver datos/novillo_tipo_2.xls 2022-01 2026-10

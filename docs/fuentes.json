@@ -514,6 +514,27 @@
       "motivo": ""
     },
     {
+      "lector": "inac_imex_semanal",
+      "filas": 1303,
+      "columnas": [
+        "semana",
+        "bovina_musd",
+        "bovina_ton_pc",
+        "bovina_usd_ton_pc",
+        "bovina_usd_ton_pc_movil_30d",
+        "ovina_musd",
+        "ovina_ton_pc",
+        "ovina_usd_ton_pc",
+        "ovina_usd_ton_pc_movil_30d",
+        "otros_musd",
+        "total_musd"
+      ],
+      "bytes": 281329,
+      "sha256": "5a546d658041d68ad10f76756fc89d830197ca639964e647cbf23480848ed6e9",
+      "ok": true,
+      "motivo": ""
+    },
+    {
       "lector": "inac_novillo_tipo",
       "filas": 180,
       "columnas": [

@@ -31,6 +31,17 @@
   sin porcinos) y 26 columnas de las que solo 8 tienen datos; cinco filas tienen fechas incoherentes (una termina el
   02/01/2015), cuatro celdas traen media cabeza, hay 32 vacíos en Ovinos y cuatro totales de Bovinos que no suman sus
   categorías. `python -m uydatos.inac_faena_semanal`. [Medición](docs/2026-12-24-inac-faena-semanal.md)
+- **`inac_imex_semanal`: la evolución semanal de las exportaciones del sector cárnico de INAC (IMEx), denominador
+  del RHE.** Exportaciones de carne bovina, ovina y otros productos en millones de USD, miles de toneladas peso
+  carcasa y USD/tonelada, con su media móvil de 30 días. Medido el 24/12/2026 sobre el XLSX de 281.329 bytes (sha256
+  `5a546d65…`, hoja `INAC`, 1.330 filas x 23 columnas): 1.303 semanas, todos sábados corridos de 2002-01-05 a
+  2026-12-19, con años de 53 semanas (2005, 2011, 2016 y 2022). Trampas que corta: dos filas de cabecera y tres
+  columnas vacías bajo OTROS PRODUCTOS; «Ton PC» está en miles de toneladas (M USD × 1e6 / (Ton PC × 1000) da el
+  USD/Ton PC en las 1.303 filas); la «Fecha de actualización» de la hoja (16/12) es anterior a la última semana
+  (19/12); 3 filas traen la ovina vacía (`None`, no 0) y la media móvil de 30 días viene publicada desde la primera
+  fila. Los términos de INAC prohíben publicar o distribuir los contenidos sin permiso: el lector es local, la
+  licencia queda `null` y `licencia_url` apunta a los términos. `python -m uydatos.inac_imex_semanal`.
+  [Medición](docs/2026-12-24-inac-imex-semanal.md)
 - **`camara_granos`: la pizarra de granos de la Cámara Mercantil de Productos del País.** Precio por tonelada en US$
   de 34 productos (trigo, maíz, sorgo, avena, cebada, girasol, soja, canola y derivados) en 95 fechas, dos veces por
   semana. Medido el 24/12/2026 sobre el XLSX del 23/12/2026 (49.254 bytes, sha256 `3c66c74f…`, hoja `ESPAÑOL`, 45
