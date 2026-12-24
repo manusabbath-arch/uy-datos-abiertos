@@ -44,6 +44,7 @@ fecha no se cita.
 | `cli.md` | la línea de comandos de cada lector, `origen` para citar la fuente, y la advertencia de los tres módulos que son sólo biblioteca |
 | `tests.md` | cómo correr los tests con y sin red, y qué hace el monitoreo semanal |
 | `plantilla-lector.md` | la lista de control de un lector nuevo, cada punto con su motivo medido |
+| `principios.md` | los principios de diseño del paquete, con el motivo medido detrás de cada uno y dónde se hace cumplir |
 | `fuentes.md` | el diccionario de `fuentes.json` en texto: filas y columnas observadas de cada fuente |
 
 ## El corpus de fallos
@@ -51,6 +52,7 @@ fecha no se cita.
 | Archivo | Para qué |
 |---|---|
 | `fallos.json` | los once casos reproducibles: categoría, contrato, esperado, test y comando |
+| `fallos.md` | la vista humana de `fallos.json` (generada): categorías, casos, cómo se reproduce cada uno y qué no cubre |
 | `2026-12-09-corpus-de-fallos.md` | qué es el corpus, cómo se reproduce, cómo crece y qué no prueba |
 
 ## Líneas de base

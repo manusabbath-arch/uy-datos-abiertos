@@ -56,6 +56,10 @@ fix(catalogo): el 0 del filtro por etiqueta no es "no hay datos"
 El índice está en [`docs/README.md`](docs/README.md): cada medición con fecha entra ahí y en su
 tabla. Lo que no es una medición (planes, guías, líneas de base) tiene su propia sección.
 
+`llms.txt` y `docs/fallos.md` se generan con `python scripts/generar_docs.py`; si cambia la tabla de
+módulos del README o `docs/fallos.json`, se corre y se commitea el resultado (`--check` lo verifica,
+y la suite sin red también).
+
 ## Seguridad
 
 Las vulnerabilidades van en privado, por el aviso de seguridad de GitHub, no en un issue público:
