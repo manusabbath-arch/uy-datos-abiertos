@@ -32,6 +32,7 @@ Módulos:
 - `impo_normas` - el texto oficial de una norma de IMPO por tipo, año y número (datos abiertos JSON).
 - `inac_hacienda` - los precios de la hacienda gorda de INAC (novillo, vaca, vaquillona, ovinos) mes por mes desde 1998.
 - `inale_leche`  - la remisión de leche a plantas de INALE (litros, sólidos, grasa, proteína) mes por mes desde 2002.
+- `inale_precio_industria` - precio de la industria láctea por leche equivalente, de INALE, desde 2016-01.
 - `inia_grilla`  - el balance hídrico de INIA-GRAS (IBH, ANR, PAD) por celda de 30 km, décadas y meses, desde 2000.
 - `ine_icc`      - el Índice de Costo de la Construcción de Vivienda del INE (tres series), desde 1976.
 - `ine_ims`      - el Índice Medio de Salarios (nominal) del INE mes por mes desde 1968, base julio 2008 = 100.

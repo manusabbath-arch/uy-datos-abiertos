@@ -12,7 +12,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**65 readers** · [Modules](#modules) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**66 readers** · [Modules](#modules) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 [Español](README.md) · **English**
 
@@ -48,6 +48,7 @@ traps of its source, documents them and raises an exception with the reason.
 | `uydatos.impo_normas` | IMPO, open data JSON | The official text of a norm by type, year and number, with its articles | A non-existent number answers `200` with HTML (not 404), the JSON is `ISO-8859-1` and text search does not exist as JSON: `/bases/search` redirects to Google CSE and `/bases` is HTML |
 | `uydatos.inac_hacienda` | INAC, monthly cattle price series (site XLSX) | Prices for steer, cow, heifer and sheep in USD per kilo, month by month since 1998 | The Date column does not match Year and Month; the month comes as `Set` and `set`; "en pie" and "en 4ta balanza" are not comparable |
 | `uydatos.inale_leche` | INALE, plant delivery and milk composition (site XLS) | Litres, kilos of solids, fat and protein of milk delivered to plants, month by month since 2002 | The URL changes every month; solids are a calculation; part of the series is estimated and does not say which months |
+| `uydatos.inale_precio_industria` | INALE, industry selling price per milk equivalent (site XLSX) | Price per litre of milk equivalent (average, domestic market and export) in USD and pesos, with the exchange rate, month by month since 2016-01 | The "farm price" page links the industry price; the header is on row 13 and the date is in column B; the peso price is not always USD × exchange rate |
 | `uydatos.inia_grilla` | INIA-GRAS, water balance grid (open data catalogue) | IBH, ANR and PAD per 30 km cell, by decade and month, since 2000 | The "ANR 2022" resource downloads the PAD file; 2003's IBH comes empty; the format changes between years; it is a model and there are no drought thresholds |
 | `uydatos.ine_icc` | INE, Construction Cost Index spreadsheet (`www5.ine.gub.uy`) | The general ICCV, with public and private shares, month by month (the public series since 1976), base June 2023 = 100 | The long series is not the general index; there is an official version and one recalculated by the arbitration award; 2017 months were corrected |
 | `uydatos.ine_ims` | INE, Wage Index spreadsheet (`www5.ine.gub.uy`) | The nominal IMS month by month since 1968, base July 2008 = 100 | It is an `.xls` with Excel serial dates; the last months come rounded; it does not discount inflation |
