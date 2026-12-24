@@ -31,6 +31,7 @@ Módulos:
 - `senaclaft_pep` - si una cédula figura en la lista PEP de SENACLAFT.
 - `impo_normas` - el texto oficial de una norma de IMPO por tipo, año y número (datos abiertos JSON).
 - `inac_hacienda` - los precios de la hacienda gorda de INAC (novillo, vaca, vaquillona, ovinos) mes por mes desde 1998.
+- `inac_novillo_tipo` - el Valor del Novillo Tipo de INAC en USD por cabeza, 2007-2021.
 - `inale_leche`  - la remisión de leche a plantas de INALE (litros, sólidos, grasa, proteína) mes por mes desde 2002.
 - `inale_poder_compra` - el poder de compra de la leche de INALE en pesos y dólares, desde 2014-03.
 - `inale_precio_industria` - precio de la industria láctea por leche equivalente, de INALE, desde 2016-01.
