@@ -352,6 +352,20 @@
       "motivo": ""
     },
     {
+      "lector": "inac_novillo_tipo",
+      "filas": 180,
+      "columnas": [
+        "mes",
+        "valor_novillo_tipo",
+        "valor_hacienda",
+        "valor_agregado_industrial"
+      ],
+      "bytes": 90112,
+      "sha256": "0dec4e4240769c593f38fab34353e1c92843a21ebc6c6b4bc9327bbdcbf9471c",
+      "ok": true,
+      "motivo": ""
+    },
+    {
       "lector": "inale_leche",
       "filas": 298,
       "columnas": [
