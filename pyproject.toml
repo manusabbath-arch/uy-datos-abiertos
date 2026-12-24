@@ -1,7 +1,7 @@
 [project]
 name = "uydatos"
 version = "0.22.17"
-description = "Lectores estrictos de datos públicos de Uruguay y la región: BCU, ANCAP, INIA, INUMET, Salto Grande, INDEC, IBGE, IDE.uy, RUT y cédula."
+description = "Lectores estrictos de datos públicos de Uruguay y la región, en Python puro y sin dependencias: 65 lectores que rechazan en vez de arreglar."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -71,4 +71,5 @@ select = ["E", "F", "I", "W"]
 
 [project.urls]
 Repository = "https://github.com/manusabbath-arch/uy-datos-abiertos"
+Issues = "https://github.com/manusabbath-arch/uy-datos-abiertos/issues"
 Changelog = "https://github.com/manusabbath-arch/uy-datos-abiertos/blob/main/CHANGELOG.md"

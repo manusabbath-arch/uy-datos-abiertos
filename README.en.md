@@ -172,7 +172,8 @@ Uruguayan catalogues is published under Uruguay's Open Data Licence.
 
 There is [a guide](CONTRIBUTING.md) (in Spanish) with the package's rules and
 [a template](docs/plantilla-lector.md) for writing a new reader, step by step. Issue and PR
-templates cover reporting a bug or proposing a source.
+templates cover reporting a bug or proposing a source. Every measurement, guide and plan is listed
+in the [documents index](docs/README.md) (in Spanish).
 
 ## Security
 

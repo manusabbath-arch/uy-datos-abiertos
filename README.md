@@ -176,7 +176,8 @@ los datos de los catálogos de Uruguay se publican bajo la Licencia de Datos Abi
 
 Hay [una guía](CONTRIBUTING.md) con las reglas del paquete y [una plantilla](docs/plantilla-lector.md)
 para escribir un lector nuevo, punto por punto. Los issues y los PR tienen plantillas para reportar
-un bug o proponer una fuente.
+un bug o proponer una fuente. Todas las mediciones, guías y planes están en el
+[índice de documentos](docs/README.md).
 
 ## Seguridad
 
