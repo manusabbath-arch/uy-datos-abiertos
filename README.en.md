@@ -8,11 +8,12 @@
 </picture>
 
 [![tests](https://github.com/manusabbath-arch/uy-datos-abiertos/actions/workflows/tests.yml/badge.svg?event=push)](https://github.com/manusabbath-arch/uy-datos-abiertos/actions/workflows/tests.yml)
+[![docs](https://img.shields.io/badge/docs-GitHub%20Pages-1F6FB2)](https://manusabbath-arch.github.io/uy-datos-abiertos/)
 [![PyPI](https://img.shields.io/badge/PyPI-uydatos-1F6FB2)](https://pypi.org/project/uydatos/)
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**69 readers** · [Modules](#modules) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**69 readers** · [Modules](#modules) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 [Español](README.md) · **English**
 

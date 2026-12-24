@@ -1,0 +1,123 @@
+site_name: uydatos
+site_description: Lectores estrictos de datos públicos de Uruguay y la región.
+site_url: https://manusabbath-arch.github.io/uy-datos-abiertos/
+repo_url: https://github.com/manusabbath-arch/uy-datos-abiertos
+repo_name: uy-datos-abiertos
+edit_uri: edit/main/docs/
+docs_dir: docs
+exclude_docs: |
+  README.md
+copyright: MIT · Manu Martinez
+
+theme:
+  name: material
+  language: es
+  features:
+    - navigation.sections
+    - navigation.expand
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Modo oscuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Modo claro
+
+plugins:
+  - search:
+      lang: es
+  - mkdocstrings:
+      default_handler: python
+      handlers:
+        python:
+          paths: [src]
+          options:
+            docstring_style: google
+            show_source: false
+            show_root_heading: true
+            show_root_full_path: false
+            heading_level: 2
+            members_order: source
+            filters:
+              - "!^_"
+
+hooks:
+  - scripts/mkdocs_hooks.py
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+
+validation:
+  omitted_files: ignore
+  absolute_links: ignore
+  unrecognized_links: ignore
+  anchors: ignore
+
+nav:
+  - Inicio: index.md
+  - Guías:
+      - Línea de comandos: cli.md
+      - Tests: tests.md
+      - Plantilla de lector: plantilla-lector.md
+      - Contrato observado: fuentes.md
+  - Referencia: referencia.md
+  - Corpus de fallos: 2026-12-09-corpus-de-fallos.md
+  - Mediciones:
+      - Fuentes candidatas: 2026-10-09-fuentes-candidatas.md
+      - MIDES: 2026-10-09-mides-medicion.md
+      - Datos cívicos: 2026-10-10-datos-civicos.md
+      - Hojas de cálculo: 2026-10-10-hojas-medicion.md
+      - Mapa del catálogo: 2026-10-17-mapa-del-catalogo.md
+      - Oportunidades: 2026-10-17-oportunidades.md
+      - OPP: 2026-10-18-opp-medicion.md
+      - Informe de fuentes: 2026-10-19-informe-de-fuentes.md
+      - OSE calidad: 2026-10-25-ose-medicion.md
+      - INA A5: 2026-10-27-ina-a5-medicion.md
+      - Purga de datos de terceros: 2026-11-17-purga-datos-de-terceros.md
+      - Onboarding: 2026-12-09-onboarding.md
+      - Capas geográficas: 2026-12-13-capas-geograficas.md
+      - Comisiones del Parlamento: 2026-12-13-comisiones-parlamento.md
+      - Corpus dorado INE: 2026-12-13-corpus-dorado-ine.md
+      - Llamados, PEP y RUPE: 2026-12-13-llamados-pep-rupe.md
+      - Adjudicaciones ARCE: 2026-12-14-arce-adjudicaciones.md
+      - OPP FDI: 2026-12-14-opp-fdi.md
+      - Intendencia de Montevideo: 2026-12-17-im-medicion.md
+      - OSE consumo: 2026-12-17-ose-consumo.md
+      - Arroyos de Montevideo: 2026-12-18-arroyos-montevideo.md
+      - Conciliación de ingresos: 2026-12-18-conciliacion-ingresos-montevideo.md
+      - Polen: 2026-12-18-polen.md
+      - Presupuesto de Montevideo: 2026-12-18-presupuesto-montevideo.md
+      - MIEM electricidad: 2026-12-20-miem-electricidad.md
+      - Funcionariado IM: 2026-12-21-funcionariado-im.md
+      - Licencias: 2026-12-21-licencias-medicion.md
+      - Espacios culturales: 2026-12-23-espacios-culturales.md
+      - INUMET temperatura: 2026-12-23-inumet-temperatura-medicion.md
+      - Cámara de granos: 2026-12-24-camara-granos.md
+      - Novillo Tipo INAC: 2026-12-24-inac-novillo-tipo.md
+      - INALE poder de compra: 2026-12-24-inale-poder-compra.md
+      - INALE precio industria: 2026-12-24-inale_precio_industria.md
+  - Planes:
+      - Masterplan: 2026-12-20-masterplan-haiku.md
+      - Roadmap: 2026-12-20-roadmap-haiku.md
+      - Estado del roadmap: roadmap-haiku-estado.md
+      - Lectores agro bloqueados: 2026-12-24-roadmap-lectores-agro-bloqueados.md
+      - Alarma semanal: 2026-12-21-plan-alarma-semanal.md
+      - README por perfil: 2026-12-21-plan-readme-por-perfil.md
+      - Salida uniforme: 2026-12-21-plan-salida-uniforme.md
