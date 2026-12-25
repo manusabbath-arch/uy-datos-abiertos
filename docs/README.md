@@ -24,6 +24,7 @@ su fecha no se cita.
 | `2026-12-24-inac-rhe.md` | la Relación Hacienda/Exportación semanal de INAC: 1.145 semanas (2005-2026), promedio móvil de 3 semanas y los términos que la dejan de uso local |
 | `2026-12-24-inale-poder-compra.md` | el poder de compra de la leche de INALE: 153 meses, dos bloques lado a lado, dos bases y la URL que cambia cada mes |
 | `2026-12-24-inale_precio_industria.md` | el precio de la leche a la industria de INALE |
+| `2026-12-24-licencias-inac.md` | términos de INAC contra la redistribución: cita, alcance, comparación con DICOSE e INALE y política de los lectores |
 
 ## El corpus de fallos
 

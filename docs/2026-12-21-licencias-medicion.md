@@ -32,7 +32,9 @@ Quedan en `None`. Para cada fuente se indica qué declara, si declara algo.
   condiciones de uso». Dice que la información es «de carácter público», pero no nombra ninguna licencia.
 - **WFS de MTOP, MIDES y Ambiente (`capas`):** `AccessConstraints: NONE`, `Fees: NONE`.
 - **INUMET:** su página de políticas solo habla de las marcas.
-- **INAC, INALE, OBH de DINAGUA, API de direcciones de IDEuy, INA (Argentina):** no se encontró ningún texto de términos.
+- **INAC:** sus términos de uso prohíben la distribución sin permiso previo por escrito; ver
+  `docs/2026-12-24-licencias-inac.md`.
+- **INALE, OBH de DINAGUA, API de direcciones de IDEuy, INA (Argentina):** no se encontró ningún texto de términos.
 - **Salto Grande:** solo tiene «© 2013 Comisión Técnica Mixta de Salto Grande».
 - **IBGE:** la URL de términos que dio la primera búsqueda devuelve 404, y la página de datos abiertos
   (`ibge.gov.br/acesso-informacao/dados-abertos.html`, leída en el navegador) no nombra ninguna licencia.
