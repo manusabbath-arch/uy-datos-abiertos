@@ -15,6 +15,7 @@ python -m uydatos.dinagua bajar datos/dinagua && python -m uydatos.dinagua resum
 python -m uydatos.dinagua capturar datos/serie && python -m uydatos.dinagua serie datos/serie "paso de los toros"
 python -m uydatos.inumet_avisos bajar datos/avisos.json && python -m uydatos.inumet_avisos ver datos/avisos.json
 python -m uydatos.diea_tierra bajar arrendamientos datos/arrendamientos.xlsx && python -m uydatos.diea_tierra resumen arrendamientos datos/arrendamientos.xlsx Soriano
+python -m uydatos.diea_anuario_existencias bajar datos/existencias.xlsx && python -m uydatos.diea_anuario_existencias ver datos/existencias.xlsx 2025 Tacuarembó
 python -m uydatos.bps_valores bajar 21 datos/salario_minimo.html && python -m uydatos.bps_valores ver 21 datos/salario_minimo.html
 python -m uydatos.bps_observatorio bajar datos/menu.json menu && python -m uydatos.bps_observatorio leer datos/menu.json
 python -m uydatos.dgi_vencimientos bajar datos/vencimientos.html && python -m uydatos.dgi_vencimientos ver datos/vencimientos.html 3

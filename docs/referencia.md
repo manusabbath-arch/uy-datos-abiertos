@@ -84,6 +84,11 @@ esta página no la copia.
       show_source: false
       heading_level: 2
 
+::: uydatos.diea_anuario_existencias
+    options:
+      show_source: false
+      heading_level: 2
+
 ::: uydatos.diea_tierra
     options:
       show_source: false

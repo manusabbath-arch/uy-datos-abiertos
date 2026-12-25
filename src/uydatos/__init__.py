@@ -20,6 +20,7 @@ Módulos:
 - `bps_valores` - el salario mínimo, la BPC, la BFC y la UR del BPS, mes por mes desde 1992.
 - `bps_observatorio` - el tablero «BPS en Cifras»: menú, paneles e indicadores desde su API JSON.
 - `diea_tierra` - el precio de la tierra de DIEA (compraventas y arrendamientos por departamento y semestre).
+- `diea_anuario_existencias` - existencias de vacunos y ovinos por departamento del Anuario 2026 de DIEA-MGAP.
 - `dgi_vencimientos` - el calendario de vencimientos de la DGI (CEDE, NO CEDE y por impuesto) con sus prórrogas.
 - `dgi_tasas` - las tasas de interés mensuales de la DGI (mora, facilidades y reducida) del año en curso.
 - `impo_valores` - la UR, la URA y el CRA mes por mes desde 1974 (IMPO, con sus typos y su `N$` declarados).

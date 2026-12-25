@@ -50,6 +50,15 @@
   son comparables (el novillo en 4ta cuesta 1,77 a 1,95 veces el en pie). INAC no declara licencia abierta: queda
   en `null` con sus términos de uso. `python -m uydatos.inac_hacienda_semanal`.
   [Medición](docs/2026-12-24-inac-hacienda-semanal.md)
+- **`diea_anuario_existencias`: existencias de vacunos y ovinos por departamento del Anuario Estadístico
+  Agropecuario 2026 (DIEA-MGAP).** 304 observaciones (19 departamentos x 2 especies x 8 años agrícolas,
+  2018–2025) en miles de cabezas, al 30 de junio. Medido el 24/12/2026 sobre el Cuadro 10
+  (`https://descargas.mgap.gub.uy/DIEA/Anuarios/Anuario2026/Descargas/CAPII/226_2_010.xlsx`, 22.650 bytes,
+  sha256 `1e60c62c…`, hoja `226_2_010`, 54 filas x 11 columnas): el XLSX está formateado para imprimir, con
+  título combinado y cabecera de años en la fila 5; los bloques vacunos y ovinos traen los departamentos en
+  orden distinto; los totales de 2018 no suman los departamentos por 1; la nota define el corte al 30 de
+  junio y la ficha del MGAP no declara licencia (`null`). `python -m uydatos.diea_anuario_existencias`.
+  [Medición](docs/2026-12-24-diea-anuario-mapa.md)
 - **`camara_granos`: la pizarra de granos de la Cámara Mercantil de Productos del País.** Precio por tonelada en US$
   de 34 productos (trigo, maíz, sorgo, avena, cebada, girasol, soja, canola y derivados) en 95 fechas, dos veces por
   semana. Medido el 24/12/2026 sobre el XLSX del 23/12/2026 (49.254 bytes, sha256 `3c66c74f…`, hoja `ESPAÑOL`, 45

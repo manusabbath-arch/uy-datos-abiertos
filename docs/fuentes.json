@@ -256,6 +256,20 @@
       "motivo": ""
     },
     {
+      "lector": "diea_anuario_existencias",
+      "filas": 304,
+      "columnas": [
+        "anio",
+        "especie",
+        "departamento",
+        "miles_cabezas"
+      ],
+      "bytes": 22650,
+      "sha256": "1e60c62c6e886df51237f88dc7e0ebd20fe1dc7431ea5cdb158a9fe349e9dda3",
+      "ok": true,
+      "motivo": ""
+    },
+    {
       "lector": "diea_tierra",
       "filas": 817,
       "columnas": [
