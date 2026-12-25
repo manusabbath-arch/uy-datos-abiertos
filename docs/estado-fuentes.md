@@ -6,8 +6,8 @@ Esta página **no es un ping** y no sale a la red: se regenera con
 El trabajo de los lunes compara contra esta misma línea de base; si una fuente se movió
 o cambió de columnas, el resumen del workflow lo dice.
 
-**62** con forma en la línea de base · **14** no se verifican o no tienen forma ·
-**76** en el manifiesto.
+**62** con forma en la línea de base · **15** no se verifican o no tienen forma ·
+**77** en el manifiesto.
 
 ## Cadencia
 
@@ -32,6 +32,7 @@ que el contrato se haya movido. El aviso semanal las distingue para no gritar en
 | `bps_observatorio` | no se verifica | 91 | `05d008f9e817` |
 | `bps_valores` | no se verifica | 59 | `39dc57525c70` |
 | `camara_granos` | ok | 3230 | `3c66c74f33fa` |
+| `camara_raciones` | no se verifica | — | `—` |
 | `capas` | ok | 237 | `b17704ef1d53` |
 | `catalogo` | no se verifica | — | `—` |
 | `censo` | ok | 660 | `220933b37201` |
@@ -111,6 +112,10 @@ los términos de BPS (https://bps.gub.uy/uso_internet, leídos el 21/12/2026) pr
 ### `bps_valores`
 
 los términos de BPS (https://bps.gub.uy/uso_internet, leídos el 21/12/2026) prohíben cualquier mecanismo automático de consulta o extracción de datos, y el control de los lunes es eso: no se corre hasta tener autorización de BPS
+
+### `camara_raciones`
+
+el GET del XLSX desde este entorno devolvió WAF HTML («One moment, please…», ~12 KB, text/html) el 2026-12-24; el scraper sí leyó la hoja ESPAÑOL. Sin sha256 del archivo real no entra a docs/fuentes.json.
 
 ### `catalogo`
 

@@ -25,6 +25,7 @@ su fecha no se cita.
 | `2026-12-24-inac-hacienda-semanal.md` | los precios semanales de hacienda de INAC: cinco hojas, 5.788 filas, una fecha en texto y «en pie» contra «4ta balanza» |
 | `2026-12-24-inac-dressing-semanal.md` | la serie semanal de faena de INAC: 32.024 filas, 689 semanas, el pivote truncado, las columnas derivadas que no coinciden y el dressing que no es el porcentaje |
 | `2026-12-24-diea-anuario-mapa.md` | el Anuario Estadístico Agropecuario 2026 de DIEA-MGAP: capítulos, el Cuadro 10 de existencias por departamento y las trampas del XLSX (bloques en orden distinto, totales de 2018 por 1, año al 30 de junio) |
+| `2026-12-24-camara-raciones.md` | raciones de la Cámara Mercantil: 20 productos, celdas `USD 0.492`, cero publicado, fecha duplicada y WAF HTML |
 | `2026-12-24-inac-novillo-tipo.md` | el Novillo Tipo de INAC 2007-2021 en `.xls` y los spikes de RHE bovinos/ovinos, que solo publican PowerBI y PDF |
 | `2026-12-24-inac-rhe.md` | la Relación Hacienda/Exportación semanal de INAC: 1.145 semanas (2005-2026), promedio móvil de 3 semanas y los términos que la dejan de uso local |
 | `2026-12-24-inac-novillo-tipo-2.md` | el Valor Novillo Tipo 2.0 de INAC (XLS desde 2022-01): 58 meses, las tres series y el centavo que no cierra en 3 meses |

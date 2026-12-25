@@ -83,6 +83,7 @@ Módulos:
 - `hojas`        — hojas de cálculo XLSX y XLS, con el motor elegido por la firma del archivo.
 - `sanciones`    — sanciones a empresas de Defensa del Consumidor, con su límite de datos personales.
 - `camara_granos` — pizarra de granos de la Cámara Mercantil: precio por tonelada en US$, dos veces por semana.
+- `camara_raciones` — raciones de la Cámara Mercantil: USD/kg a retirar de planta (aves, cerdos, terneros, lecheras).
 - `registro`     — cada lector se declara en su módulo y las tablas se arman solas.
 - `fuentes`      — el manifiesto de las fuentes y si alguna se movió desde la última medición.
 - `revisiones`   — qué cambió entre dos copias de una fuente, y si el cambio es de dominio.

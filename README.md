@@ -13,7 +13,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
-**76 lectores** · [Módulos](#módulos) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**77 lectores** · [Módulos](#módulos) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 **Español** · [English](https://github.com/manusabbath-arch/uy-datos-abiertos/blob/main/README.en.md)
 
@@ -151,6 +151,7 @@ claude mcp add uruguay -- uvx mcp-uruguay
 | `uydatos.residuos_playas_im` | Intendencia de Montevideo | Residuos retirados de las playas de Montevideo, en kg por mes | Tres (mes, playa) repetidos que no se suman (uno copia el mes anterior), kg estimado por bolsas y 8 de 25 nombres que no coinciden con el monitoreo de agua. |
 | `uydatos.funcionariado_im` | Intendencia de Montevideo (CKAN) | Funcionariado activo por año: demografía por sexo y franja etaria, y vínculos por dependencia, escalafón y régimen | Los totales mensuales de las dos tablas no coinciden (2026-01: 7.977 contra 7.998); el año y la tabla salen del nombre del recurso y una combinación ausente no es un cero. [Medición](docs/2026-12-21-funcionariado-im.md) |
 | `uydatos.camara_granos` | Cámara Mercantil de Productos del País, pizarra de cereales y oleaginosas (XLSX del sitio) | Precio por tonelada en US$ de trigo, maíz, sorgo, avena, cebada, girasol, soja, canola y sus derivados, puesto en Montevideo, Nueva Palmira o establecimiento, dos veces por semana | La URL fechada (`AAAA.MM.DD_MIERCOLES.xlsx`) cambia dos veces por semana y la página apila todos los años; el día del nombre miente (2026-02-17 es martes y dice Miércoles); no hay celdas vacías para «sin precio» sino «Nominal», asteriscos de 5 y 6 y rangos `180/190`; un 180190 en U6 no se corrige. [Medición](docs/2026-12-24-camara-granos.md) |
+| `uydatos.camara_raciones` | Cámara Mercantil de Productos del País, alimentos balanceados (XLSX del sitio) | Precio por kilo en US$ de 20 raciones (aves, cerdos, terneros, lecheras, carneros, equinos), a retirar de planta | La URL es `AAAA.MM.DD.xlsx` (2025 trae un guion colgando); las celdas son texto `USD 0.492` o coma decimal; `USD 0.000` es cero publicado; `2026-09-25` está duplicada; solo se lee la hoja `ESPAÑOL`; el GET puede devolver WAF HTML. [Medición](docs/2026-12-24-camara-raciones.md) |
 | `uydatos.ine_ippn` | INE, planilla del IPPN (`www5.ine.gub.uy`) | El Índice de Precios al Productor de Productos Nacionales mes por mes desde 2024-10, general y 60 códigos CIIU, base octubre 2024 = 100 | Algunos meses vienen como texto (`set-26`) y el secreto estadístico es `(s)`, que no es un cero |
 | `uydatos.miem_electricidad` | MIEM, Dirección Nacional de Energía (catálogo) | Generación de electricidad por fuente y por año desde 1965, en GWh: fósil, biomasa, hidráulica, eólica, solar y total | El CSV viene en latin-1 (`AÑO`), y una celda vacía de biomasa, eólica o solar es sin dato, no cero |
 | `uydatos.mtop_omnibus` | MTOP, Dirección Nacional de Transporte (catálogo) | Horarios de ómnibus interdepartamentales e internacionales, parada por parada, con su vigencia | El CSV viene en cp1252, `Id.Turno` no identifica una fila y `Fe` en `Dias` es feriado |
