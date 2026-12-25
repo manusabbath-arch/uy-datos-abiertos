@@ -12,6 +12,7 @@ uv run --with-editable ".[test,hojas]" pytest -q          # la suite sin red
 uv run --with-editable ".[test,hojas]" pytest -m red -q   # contra las fuentes reales, minutos
 uv run --with-editable . --with-requirements requirements-docs.txt mkdocs build --strict
 python scripts/generar_estado.py                              # snapshot de docs/fuentes.json
+python scripts/generar_fichas.py                              # una ficha por lector
 ```
 
 ## Las reglas del paquete

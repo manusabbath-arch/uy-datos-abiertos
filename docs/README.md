@@ -47,4 +47,5 @@ su fecha no se cita.
 | `plantilla-lector.md` | la lista de control de un lector nuevo, cada punto con su motivo medido |
 | `referencia.md` | docstring y firmas de cada lector, para el sitio |
 | `estado-fuentes.md` | snapshot de la línea de base: ok / no se verifica, cadencia y motivos medidos (generado) |
+| `fichas.md` | índice de las fichas generadas (una por lector: trampa, línea de base, licencia, CLI) |
 | `2026-12-24-roadmap-lectores-agro-bloqueados.md` | cuatro fuentes agro de alto ROI bloqueadas por red: plan, no medición |
