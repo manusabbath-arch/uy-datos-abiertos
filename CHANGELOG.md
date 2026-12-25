@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+- **Spike CONEAT en `descargas.mgap.gub.uy`:** la carpeta `DGRN/Comunicaciones/CONEAT_17_8_2026` (302 a
+  SharePoint, archivos por 119.700.884 bytes; `.shp` de 116.790.136 y `.dbf` de 2.248.714) trae 33.560
+  polígonos y un DBF de 5 campos (`AREA`, `PERIMETER`, `SUE_UTM_AJ`, `SUE_UTM__1`, `SC`) con 188 códigos
+  de **grupo de suelos** y ningún padrón, departamento ni índice CONEAT por padrón. Un lector de DBF
+  puro es viable (~60–100 líneas), pero no responde el `coneat_padron` bloqueado; no-go para ese
+  objetivo. [Medición](docs/2026-12-24-coneat-spike.md)
 - **`camara_granos`: la pizarra de granos de la Cámara Mercantil de Productos del País.** Precio por tonelada en US$
   de 34 productos (trigo, maíz, sorgo, avena, cebada, girasol, soja, canola y derivados) en 95 fechas, dos veces por
   semana. Medido el 24/12/2026 sobre el XLSX del 23/12/2026 (49.254 bytes, sha256 `3c66c74f…`, hoja `ESPAÑOL`, 45
