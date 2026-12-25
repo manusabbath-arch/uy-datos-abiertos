@@ -46,4 +46,5 @@ su fecha no se cita.
 | `tests.md` | cómo correr los tests con y sin red, y qué hace el monitoreo semanal |
 | `plantilla-lector.md` | la lista de control de un lector nuevo, cada punto con su motivo medido |
 | `referencia.md` | docstring y firmas de cada lector, para el sitio |
+| `estado-fuentes.md` | snapshot de la línea de base: ok / no se verifica, cadencia y motivos medidos (generado) |
 | `2026-12-24-roadmap-lectores-agro-bloqueados.md` | cuatro fuentes agro de alto ROI bloqueadas por red: plan, no medición |
