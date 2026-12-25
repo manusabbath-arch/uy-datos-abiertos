@@ -17,7 +17,9 @@ Columnas: `mes`, `valor_novillo_tipo`, `valor_hacienda`, `valor_agregado_industr
 
 ## Licencia
 
-No figura en `docs/licencias.json`: la fuente no pasa por el catálogo nacional, o no se midió todavía. Ver [licencias-medicion](../2026-12-21-licencias-medicion.md).
+| Dataset | Proveedor | Licencia |
+|---|---|---|
+| `—` | INAC | no declara |
 
 ## CLI
 

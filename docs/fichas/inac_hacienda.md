@@ -17,7 +17,9 @@ Columnas: `mes`
 
 ## Licencia
 
-No figura en `docs/licencias.json`: la fuente no pasa por el catálogo nacional, o no se midió todavía. Ver [licencias-medicion](../2026-12-21-licencias-medicion.md).
+| Dataset | Proveedor | Licencia |
+|---|---|---|
+| `—` | INAC | no declara |
 
 ## CLI
 

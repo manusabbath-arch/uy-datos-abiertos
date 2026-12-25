@@ -35,8 +35,12 @@ No sale a la red.
 | [`impo_normas`](fichas/impo_normas.md) | `url` | 2026-12-13 | Un número inexistente contesta 200 con HTML (no 404), el JSON no es UTF-8 sino ISO-8859-1, y la búsqueda por texto ya… |
 | [`impo_valores`](fichas/impo_valores.md) | `url` | 2026-12-09 | El HTML deja celdas sin cerrar (correrían las columnas), la página es iso-8859-1, hay 9 celdas con typos, los valores… |
 | [`ina`](fichas/ina.md) | `url` | 2026-10-27 | El id es de serie, no de estación: la estación 283 «CONCORDIA (DNCPVN-61…)» es de Brasil, el API responde 200 con cue… |
+| [`inac_faena_semanal`](fichas/inac_faena_semanal.md) | `url` | 2026-12-24 | Dos hojas (Bovinos y Ovinos, sin porcinos) y 26 columnas de las que solo 8 tienen datos; 5 filas con fechas incoheren… |
 | [`inac_hacienda`](fichas/inac_hacienda.md) | `url` | 2026-12-09 | La columna Fecha no coincide con Año y Mes en 37 de 88 filas, el mes viene como «Set» y «set», la cabecera es de dos … |
+| [`inac_hacienda_semanal`](fichas/inac_hacienda_semanal.md) | `url` | 2026-12-24 | Cinco hojas con tres layouts y hasta 16.384 columnas declaradas; una fecha en texto (31/02/2021) en NOVILLO se saltea… |
+| [`inac_imex_semanal`](fichas/inac_imex_semanal.md) | `url` | 2026-12-24 | Dos cabeceras y tres columnas vacías bajo OTROS PRODUCTOS; semanas sabados corridas (años de 53), la fecha de actuali… |
 | [`inac_novillo_tipo`](fichas/inac_novillo_tipo.md) | `url` | 2026-12-24 | Es un .xls con fechas seriales de Excel, cabecera de ocho filas y el total no siempre suma las dos partes (±1 USD en … |
+| [`inac_novillo_tipo_2`](fichas/inac_novillo_tipo_2.md) | `url` | 2026-12-24 | Es un .xls con fechas seriales de Excel y cabecera de ocho filas; el total no cierra al centavo con las dos partes en… |
 | [`inac_rhe`](fichas/inac_rhe.md) | `url` | 2026-12-24 | La URL fechada serie-rhe-DD-MM-AAAA.xlsx cambia cada semana (la fecha del nombre es el fin de semana, no el inicio); … |
 | [`inale_leche`](fichas/inale_leche.md) | `url` | 2026-12-09 | La URL del .xls lleva el año y mes de subida y cambia cada mes; los sólidos son una cuenta (litros x 1,03 x (grasa + … |
 | [`inale_poder_compra`](fichas/inale_poder_compra.md) | `url` | 2026-12-24 | La URL del .xlsx cambia con el año y mes de subida; la hoja Poder de Compra tiene dos bloques lado a lado (pesos y dó… |
