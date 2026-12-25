@@ -489,6 +489,26 @@
       "motivo": ""
     },
     {
+      "lector": "inac_dressing_semanal",
+      "filas": 32024,
+      "columnas": [
+        "semana",
+        "categoria",
+        "establecimiento",
+        "cabezas",
+        "peso_en_pie",
+        "peso_en_3ra",
+        "peso_en_4ta",
+        "rendimiento_3ra",
+        "rendimiento_4ta",
+        "dressing"
+      ],
+      "bytes": 3449100,
+      "sha256": "85ae5002c5bb9bd638bc52ca43fe633e501c8612e56e84fb8cc561d016ef5bc6",
+      "ok": true,
+      "motivo": ""
+    },
+    {
       "lector": "inac_faena_semanal",
       "filas": 1146,
       "columnas": [

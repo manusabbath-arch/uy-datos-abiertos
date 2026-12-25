@@ -31,6 +31,7 @@ Módulos:
 - `senaclaft_pep` - si una cédula figura en la lista PEP de SENACLAFT.
 - `impo_normas` - el texto oficial de una norma de IMPO por tipo, año y número (datos abiertos JSON).
 - `inac_faena_semanal` - la faena semanal de bovinos y ovinos de INAC, en cabezas, desde 2005.
+- `inac_dressing_semanal` - el dressing semanal de INAC por categoría y establecimiento, desde 2013-09.
 - `inac_hacienda` - los precios de la hacienda gorda de INAC (novillo, vaca, vaquillona, ovinos) mes por mes desde 1998.
 - `inac_imex_semanal` - las exportaciones semanales del sector cárnico de INAC, el denominador del RHE.
 - `inac_hacienda_semanal` - precios semanales de la hacienda de INAC (cinco productos), desde 2000.

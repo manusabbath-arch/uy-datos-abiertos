@@ -58,6 +58,15 @@
   (`2026.12.23_MIERCOLES.xlsx`) se resuelve en la página eligiendo la fecha más reciente, y el día del nombre no es
   el de la semana (2026-02-17 es martes y dice Miércoles). La Cámara no declara licencia. `python -m
   uydatos.camara_granos`. [Medición](docs/2026-12-24-camara-granos.md)
+- **`inac_dressing_semanal`: la serie semanal de pesos, rendimiento y dressing de la faena de INAC.** 32.024 filas
+  únicas (32.026 publicadas), 689 semanas seguidas de 2013-09-28 a 2026-12-05, dos categorías (novillos y vacas) y
+  31 establecimientos más `TOTAL`. Medido el 24/12/2026 sobre el XLSX de 3.449.100 bytes (sha256 `85ae5002…`, dos
+  hojas: `Grafico` es un pivote truncado solo de Novillos y `DCP3 BDD` es la tabla, 32.033 x 15): `Dressing` es
+  `rendimiento_4ta / rendimiento_3ra - 1` (brecha negativa, no el porcentaje), las columnas `Semana`, `Año`,
+  `Trimestre` y `Mes` no coinciden con la fecha en miles de filas, conviven `TOTAL` y `Total`, hay dos pares de
+  filas idénticas y ocho claves repetidas con valores distintos; los rendimientos tienen 26 filas imposibles y
+  quedan sin rango. INAC no declara licencia abierta. `python -m uydatos.inac_dressing_semanal`.
+  [Medición](docs/2026-12-24-inac-dressing-semanal.md)
 - `inac_novillo_tipo`: el Valor del Novillo Tipo de INAC (total, valor de la hacienda y valor agregado industrial) en
   USD por cabeza, 180 meses seguidos de 2007-01 a 2021-12. Medido el 24/12/2026: el `.xls` OLE/BIFF de 90.112 bytes
   trae las fechas como seriales de Excel y una cabecera de ocho filas; el total difiere ±1 USD de la suma de sus dos

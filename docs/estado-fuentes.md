@@ -6,8 +6,8 @@ Esta página **no es un ping** y no sale a la red: se regenera con
 El trabajo de los lunes compara contra esta misma línea de base; si una fuente se movió
 o cambió de columnas, el resumen del workflow lo dice.
 
-**60** con forma en la línea de base · **14** no se verifican o no tienen forma ·
-**74** en el manifiesto.
+**61** con forma en la línea de base · **14** no se verifican o no tienen forma ·
+**75** en el manifiesto.
 
 ## Cadencia
 
@@ -51,6 +51,7 @@ que el contrato se haya movido. El aviso semanal las distingue para no gritar en
 | `impo_normas` | ok | 1 | `d0808c14c938` |
 | `impo_valores` | ok | 628 | `635955fbe02d` |
 | `ina` | ok | 32 | `2867e2105431` |
+| `inac_dressing_semanal` | ok | 32024 | `85ae5002c5bb` |
 | `inac_faena_semanal` | ok | 1146 | `d936d2a37646` |
 | `inac_hacienda` | ok | 337 | `045c1970f5c8` |
 | `inac_hacienda_semanal` | ok | 5788 | `f355b2f1387b` |

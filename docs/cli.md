@@ -22,6 +22,7 @@ python -m uydatos.dgi_tasas bajar datos/mora.html mora && python -m uydatos.dgi_
 python -m uydatos.impo_valores bajar datos/valores.html && python -m uydatos.impo_valores ver datos/valores.html 2026
 python -m uydatos.impo_normas bajar datos/ley-19850.json leyes 2019 19850 && python -m uydatos.impo_normas leer datos/ley-19850.json
 python -m uydatos.inac_faena_semanal bajar datos/faena_semanal.xlsx && python -m uydatos.inac_faena_semanal ver datos/faena_semanal.xlsx 2026-12-06 2026-12-19
+python -m uydatos.inac_dressing_semanal bajar datos/dressing.xlsx && python -m uydatos.inac_dressing_semanal ver datos/dressing.xlsx 2026-10-31 2026-12-05
 python -m uydatos.inac_hacienda bajar datos/hacienda.xlsx && python -m uydatos.inac_hacienda ver datos/hacienda.xlsx 2026-01 2026-11
 python -m uydatos.inac_imex_semanal bajar datos/imex.xlsx && python -m uydatos.inac_imex_semanal ver datos/imex.xlsx 2026-11-01 2026-12-31
 python -m uydatos.inac_hacienda_semanal bajar datos/hacienda_semanal.xlsx && python -m uydatos.inac_hacienda_semanal ver datos/hacienda_semanal.xlsx 2026-11-01 2026-12-13
