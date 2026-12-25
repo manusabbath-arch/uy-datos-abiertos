@@ -160,6 +160,7 @@ esta página no la copia.
       heading_level: 2
 
 ::: uydatos.inac_rhe
+::: uydatos.inac_novillo_tipo_2
     options:
       show_source: false
       heading_level: 2
