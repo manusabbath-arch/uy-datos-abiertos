@@ -2,6 +2,8 @@
 
 ## Sin publicar
 
+## 0.22.19 — 2026-12-25
+
 - **`camara_raciones`: alimentos balanceados de la Cámara Mercantil de Productos del País.** Precio por kilo en US$
   de 20 raciones (aves, cerdos, terneros, lecheras, carneros, equinos), a retirar de planta. Medido el 24/12/2026:
   el GET del XLSX (`2026.12.18.xlsx`) devolvió WAF HTML (~12 KB, «One moment, please…»); el scraper sí leyó la hoja
