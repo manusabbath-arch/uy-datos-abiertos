@@ -13,7 +13,8 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**71 readers** · [Modules](#modules) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**72 readers** · [Modules](#modules) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**70 readers** · [Modules](#modules) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 [Español](README.md) · **English**
 
@@ -88,6 +89,7 @@ claude mcp add uruguay -- uvx mcp-uruguay
 | `uydatos.impo_valores` | IMPO, `impo.com.uy/valores` | UR, URA and CRA month by month since 1974, with their decrees | The HTML leaves cells unclosed, there are 9 typos from the source, before 1993 the values are in `N$` and the CRA does not always come from the CPI |
 | `uydatos.presupuesto_montevideo` | Municipality of Montevideo, 2025 budget statement (CKAN) | Revenue and expenditure for the fiscal year, with decimal amounts and provenance | Collected is not authorized; for expenditure, `monto_incorporado` does not establish payment. Negative amounts are valid. [Source measurements](docs/2026-12-18-presupuesto-montevideo.md) |
 | `uydatos.impo_normas` | IMPO, open data JSON | The official text of a norm by type, year and number, with its articles | A non-existent number answers `200` with HTML (not 404), the JSON is `ISO-8859-1` and text search does not exist as JSON: `/bases/search` redirects to Google CSE and `/bases` is HTML |
+| `uydatos.inac_faena_semanal` | INAC, weekly slaughter by species (site XLSX) | Heads slaughtered per week in licensed plants: cattle (steers, cows, heifers, calves, bulls) and sheep (lambs, wethers, rams, hoggets, ewes), since 2005 | Five rows with inconsistent dates (one ends on 2015-01-02), four half-head cells, 32 blanks in Ovinos and four totals that do not add up their categories; only two sheets, no pigs |
 | `uydatos.inac_hacienda` | INAC, monthly cattle price series (site XLSX) | Prices for steer, cow, heifer and sheep in USD per kilo, month by month since 1998 | The Date column does not match Year and Month; the month comes as `Set` and `set`; "en pie" and "en 4ta balanza" are not comparable |
 | `uydatos.inac_novillo_tipo` | INAC, monthly Novillo Tipo series 2007-2021 (site XLS) | Novillo Tipo value, cattle value and industrial value added in USD per head, month by month from 2007 to 2021 | It is an `.xls` with Excel serial dates; the total does not always add up the two parts (±1 USD in 22 of 180 months) and the series ends in 2021 |
 | `uydatos.inac_rhe` | INAC, weekly Hacienda/Exportación (RHE) (site XLSX) | The steer and cow RHE (3-week moving average of fourth-scale cattle price over beef export income, in USD/kg carcass), week by week since 2005 | The dated URL `serie-rhe-DD-MM-YYYY.xlsx` changes every week and the date in the name is the week end; two header rows with merged cells; it is not the spot ACG nor the monthly `inac_hacienda`; INAC terms restrict redistribution, so it stays local-use |

@@ -489,6 +489,20 @@
       "motivo": ""
     },
     {
+      "lector": "inac_faena_semanal",
+      "filas": 1146,
+      "columnas": [
+        "semana",
+        "inicio",
+        "bovinos",
+        "ovinos"
+      ],
+      "bytes": 300663,
+      "sha256": "d936d2a37646b0accb7416117c18660f37f0143b6c4ec369d7a69f4c6b0d2fdd",
+      "ok": true,
+      "motivo": ""
+    },
+    {
       "lector": "inac_hacienda",
       "filas": 337,
       "columnas": [

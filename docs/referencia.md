@@ -149,6 +149,11 @@ esta página no la copia.
       show_source: false
       heading_level: 2
 
+::: uydatos.inac_faena_semanal
+    options:
+      show_source: false
+      heading_level: 2
+
 ::: uydatos.inac_hacienda
     options:
       show_source: false

@@ -26,6 +26,11 @@
   `licencia_url`; se mantienen en `uydatos` para instalación local y verificación, pero no se
   redistribuyen desde la URL pública del MCP hasta tener permiso escrito, y `precio_hacienda` se retira
   de `AGUA_AGRO` en `mcp-uruguay`. [Medición](docs/2026-12-24-licencias-inac.md)
+- `inac_faena_semanal`: la faena semanal de bovinos y ovinos de INAC en cabezas por semana, 1146 semanas de
+  2005-01-08 a 2026-12-19. Medido el 24/12/2026: el XLSX de 300.663 bytes trae dos hojas (`Bovinos` y `Ovinos`,
+  sin porcinos) y 26 columnas de las que solo 8 tienen datos; cinco filas tienen fechas incoherentes (una termina el
+  02/01/2015), cuatro celdas traen media cabeza, hay 32 vacíos en Ovinos y cuatro totales de Bovinos que no suman sus
+  categorías. `python -m uydatos.inac_faena_semanal`. [Medición](docs/2026-12-24-inac-faena-semanal.md)
 - **`camara_granos`: la pizarra de granos de la Cámara Mercantil de Productos del País.** Precio por tonelada en US$
   de 34 productos (trigo, maíz, sorgo, avena, cebada, girasol, soja, canola y derivados) en 95 fechas, dos veces por
   semana. Medido el 24/12/2026 sobre el XLSX del 23/12/2026 (49.254 bytes, sha256 `3c66c74f…`, hoja `ESPAÑOL`, 45
