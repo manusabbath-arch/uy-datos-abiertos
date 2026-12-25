@@ -2,6 +2,13 @@
 
 ## Sin publicar
 
+- **`ursea_sanciones`: sanciones de URSEA a empresas reguladas.** Dataset
+  `ursea-ursea_basesanciones2019` del catálogo nacional, resuelto por el único CSV del dataset (el
+  recurso dice `marzo-2025` pero se actualiza en el lugar). Medido el 2026-12-25: 2.685 filas,
+  285.680 bytes, 4 fechas ilegibles conservadas con su texto crudo, `Importe ` y `Moneda ` con
+  espacio final, `Moneda` con `Unidades Idexadas` y `-`, `Sector` con `Electricidad` y `Combustiles
+  líquidos` (typo), 9 duplicadas. [Medición](docs/2026-12-25-ursea-sanciones.md)
+
 ## 0.22.18 — 2026-12-24
 
 - **Spike CONEAT en `descargas.mgap.gub.uy`:** la carpeta `DGRN/Comunicaciones/CONEAT_17_8_2026` (302 a

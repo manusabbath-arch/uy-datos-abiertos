@@ -372,3 +372,8 @@ esta página no la copia.
       show_source: false
       heading_level: 2
 
+::: uydatos.ursea_sanciones
+    options:
+      show_source: false
+      heading_level: 2
+

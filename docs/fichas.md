@@ -82,5 +82,6 @@ No sale a la red.
 | [`senaclaft_pep`](fichas/senaclaft_pep.md) | `catalogo` | 2026-12-13 | La cédula está en solo dígitos: buscada con puntos y guion devuelve cero filas, que se lee como «no es PEP». |
 | [`tanques_im`](fichas/tanques_im.md) | `catalogo` | 2026-12-18 | Un 0 no es tanque vacío (Viera marca 0 en todas sus lecturas), la unidad no está declarada y el semestre pesa 47 MB: … |
 | [`ursea`](fichas/ursea.md) | `catalogo` | 2026-10-17 | Se compara sin impuestos contra sin impuestos; el PPI de una ventana rige el mes siguiente; el archivo ex planta de A… |
+| [`ursea_sanciones`](fichas/ursea_sanciones.md) | `catalogo` | 2026-12-25 | El archivo dice marzo-2025 pero el recurso se actualiza en el lugar (se elige el único CSV del dataset); dos encabeza… |
 
 [← Inicio](index.md)

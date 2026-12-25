@@ -6,8 +6,8 @@ Esta página **no es un ping** y no sale a la red: se regenera con
 El trabajo de los lunes compara contra esta misma línea de base; si una fuente se movió
 o cambió de columnas, el resumen del workflow lo dice.
 
-**62** con forma en la línea de base · **14** no se verifican o no tienen forma ·
-**76** en el manifiesto.
+**63** con forma en la línea de base · **14** no se verifican o no tienen forma ·
+**77** en el manifiesto.
 
 ## Cadencia
 
@@ -98,6 +98,7 @@ que el contrato se haya movido. El aviso semanal las distingue para no gritar en
 | `senaclaft_pep` | ok | 5595 | `431b2add20d1` |
 | `tanques_im` | ok | 7 | `ee20229a0466` |
 | `ursea` | ok | 590 | `40e0d3cddfac` |
+| `ursea_sanciones` | ok | 2685 | `301de4b0c3dd` |
 
 ## No se verifican
 

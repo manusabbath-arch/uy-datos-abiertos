@@ -378,6 +378,13 @@
       "proveedor": "URSEA",
       "licencia": "odc-uy",
       "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "ursea_sanciones",
+      "dataset": "ursea-ursea_basesanciones2019",
+      "proveedor": "URSEA",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
     }
   ]
 }

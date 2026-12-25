@@ -60,6 +60,7 @@ Módulos:
 - `semanas`      — semanas ISO 8601 (W1, W2...) con los bordes de año resueltos.
 - `catalogo`     — recursos del catálogo de datos abiertos de Uruguay (CKAN).
 - `ursea`        — precio de paridad de importación de los combustibles, y su comparación con ANCAP.
+- `ursea_sanciones` — sanciones aplicadas por URSEA a empresas reguladas, con fecha, importe y sector.
 - `parlamento`   — asistencias de las dos cámaras, proyectos desde 1985 y leyes promulgadas.
 - `mides`        — la familia de indicadores de MIDES, todos con la misma forma (copia de 2019).
 - `observatorio` — los indicadores del Observatorio Social del MIDES, de su página viva en gub.uy.
