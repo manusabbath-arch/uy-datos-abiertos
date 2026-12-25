@@ -1,5 +1,5 @@
 site_name: uydatos
-site_description: Lectores estrictos de datos públicos de Uruguay y la región.
+site_description: 'Lectores estrictos de datos públicos de Uruguay y la región (76 fuentes). Python puro, sin dependencias: cada cifra trae fuente, fecha y sha256; si no cierra, se rechaza.'
 site_url: https://manusabbath-arch.github.io/uy-datos-abiertos/
 repo_url: https://github.com/manusabbath-arch/uy-datos-abiertos
 repo_name: uy-datos-abiertos
