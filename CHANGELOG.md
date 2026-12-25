@@ -8,6 +8,15 @@
   de **grupo de suelos** y ningún padrón, departamento ni índice CONEAT por padrón. Un lector de DBF
   puro es viable (~60–100 líneas), pero no responde el `coneat_padron` bloqueado; no-go para ese
   objetivo. [Medición](docs/2026-12-24-coneat-spike.md)
+- **`inac_rhe`: la Relación Hacienda/Exportación semanal de INAC.** El RHE de novillo y vaca (promedio móvil de
+  3 semanas de hacienda en 4ta balanza sobre el ingreso promedio de exportación, en USD/kg canal), 1.145 semanas
+  seguidas de 2005-01-02 a 2026-12-12. Medido el 24/12/2026 sobre `serie-rhe-12-12-2026.xlsx` (119.449 bytes,
+  sha256 `04a1debd…6702`, hoja `Serie RHE`): la URL fechada `DD-MM-AAAA` cambia cada semana y la fecha del nombre
+  es el fin de semana (el archivo está en la página de precios, no en la de RHE bovinos, que solo tiene PowerBI
+  y PDF); la cabecera ocupa dos filas con celdas combinadas; el RHE no es el ACG spot ni el `inac_hacienda`
+  mensual. Los términos de INAC restringen distribución y publicación sin permiso escrito: el lector queda de
+  uso local, fuera de la URL pública del MCP. `python -m uydatos.inac_rhe`.
+  [Medición](docs/2026-12-24-inac-rhe.md)
 - **`camara_granos`: la pizarra de granos de la Cámara Mercantil de Productos del País.** Precio por tonelada en US$
   de 34 productos (trigo, maíz, sorgo, avena, cebada, girasol, soja, canola y derivados) en 95 fechas, dos veces por
   semana. Medido el 24/12/2026 sobre el XLSX del 23/12/2026 (49.254 bytes, sha256 `3c66c74f…`, hoja `ESPAÑOL`, 45

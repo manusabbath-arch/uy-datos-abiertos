@@ -21,6 +21,7 @@ su fecha no se cita.
 | `2026-12-24-camara-granos.md` | la pizarra de granos de la Cámara Mercantil: 34 productos por 95 fechas, 3.230 celdas de precio y las trampas del XLSX (el día que miente, «Nominal», asteriscos y rangos) |
 | `2026-12-24-coneat-spike.md` | el shapefile CONEAT de `descargas.mgap.gub.uy`: 7 archivos, 119.700.884 bytes, 33.560 polígonos y un DBF de 5 campos con solo grupos de suelo (`SC`), sin padrón ni índice CONEAT |
 | `2026-12-24-inac-novillo-tipo.md` | el Novillo Tipo de INAC 2007-2021 en `.xls` y los spikes de RHE bovinos/ovinos, que solo publican PowerBI y PDF |
+| `2026-12-24-inac-rhe.md` | la Relación Hacienda/Exportación semanal de INAC: 1.145 semanas (2005-2026), promedio móvil de 3 semanas y los términos que la dejan de uso local |
 | `2026-12-24-inale-poder-compra.md` | el poder de compra de la leche de INALE: 153 meses, dos bloques lado a lado, dos bases y la URL que cambia cada mes |
 | `2026-12-24-inale_precio_industria.md` | el precio de la leche a la industria de INALE |
 

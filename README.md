@@ -13,7 +13,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
-**69 lectores** · [Módulos](#módulos) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**70 lectores** · [Módulos](#módulos) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 **Español** · [English](https://github.com/manusabbath-arch/uy-datos-abiertos/blob/main/README.en.md)
 
@@ -97,6 +97,7 @@ claude mcp add uruguay -- uvx mcp-uruguay
 | `uydatos.impo_normas` | IMPO, datos abiertos JSON | El texto oficial de una norma por tipo, año y número, con su articulado | Un número inexistente contesta `200` con HTML (no 404), el JSON es `ISO-8859-1` y la búsqueda por texto no existe como JSON: `/bases/search` redirige a Google CSE y `/bases` es HTML |
 | `uydatos.inac_hacienda` | INAC, serie mensual de precios de hacienda (XLSX del sitio) | Los precios del novillo, la vaca, la vaquillona y los ovinos en USD por kilo, mes por mes desde 1998 | La columna Fecha no coincide con Año y Mes; el mes viene como `Set` y `set`; «en pie» y «en 4ta balanza» no son comparables |
 | `uydatos.inac_novillo_tipo` | INAC, serie mensual del Novillo Tipo 2007-2021 (XLS del sitio) | El Valor Novillo Tipo, el valor de la hacienda y el valor agregado industrial en USD por cabeza, mes por mes de 2007 a 2021 | Es un `.xls` con fechas seriales de Excel; el total no siempre suma las dos partes (±1 USD en 22 de 180 meses) y la serie termina en 2021 |
+| `uydatos.inac_rhe` | INAC, Relación Hacienda/Exportación semanal (XLSX del sitio) | El RHE de novillo y vaca (promedio móvil de 3 semanas de hacienda en 4ta balanza sobre el ingreso de exportación, en USD/kg canal), semana a semana desde 2005 | La URL fechada `serie-rhe-DD-MM-AAAA.xlsx` cambia cada semana y la fecha del nombre es el fin de semana; dos filas de cabecera con celdas combinadas; no es el ACG spot ni el `inac_hacienda` mensual; los términos de INAC restringen distribuirlo, queda de uso local |
 | `uydatos.inale_leche` | INALE, remisión a planta y composición de la leche (XLS del sitio) | Litros, kilos de sólidos, grasa y proteína de la leche remitida a plantas, mes por mes desde 2002 | La URL cambia cada mes; los sólidos son una cuenta; parte de la serie es estimada y no dice qué meses |
 | `uydatos.inale_poder_compra` | INALE, índice de poder de compra de la leche (XLSX del sitio) | El poder de compra de la leche en pesos y en dólares, con base marzo 2014 y marzo 2024, mes por mes desde 2014-03 | La URL cambia con el año y el mes de subida; dos bloques lado a lado (pesos y dólares) con cabecera idéntica y dos bases, casi iguales pero distintos en 10 meses; la cabecera está en la fila 11 |
 | `uydatos.inale_precio_industria` | INALE, precio de venta de la industria por leche equivalente (XLSX del sitio) | Precio por litro de leche equivalente (promedio, mercado interno y exportación) en US$ y en pesos, con el tipo de cambio, mes por mes desde 2016-01 | La página «precio en tambo» enlaza el precio de la industria; la cabecera está en la fila 13 y la fecha en la columna B; el precio en $ no siempre es US$ × tipo de cambio |
