@@ -22,6 +22,7 @@ Python 3.10 o posterior. El paquete base no tiene dependencias. Para planillas: 
 - [Referencia](referencia.md) — docstring y firmas de cada lector.
 - [Plantilla de lector](plantilla-lector.md) — lista de control para una fuente nueva.
 - [Tests](tests.md) — suite sin red, tests contra las fuentes reales y el control semanal.
+- [Estado de las fuentes](estado-fuentes.md) — snapshot de la línea de base, sin ping.
 - [Corpus de fallos](2026-12-09-corpus-de-fallos.md) — once defectos reproducibles.
 - [Índice de documentos](https://github.com/manusabbath-arch/uy-datos-abiertos/blob/main/docs/README.md) — cada medición con su fecha.
 
