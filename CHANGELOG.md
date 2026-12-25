@@ -2,6 +2,8 @@
 
 ## Sin publicar
 
+## 0.22.18 — 2026-12-24
+
 - **Spike CONEAT en `descargas.mgap.gub.uy`:** la carpeta `DGRN/Comunicaciones/CONEAT_17_8_2026` (302 a
   SharePoint, archivos por 119.700.884 bytes; `.shp` de 116.790.136 y `.dbf` de 2.248.714) trae 33.560
   polígonos y un DBF de 5 campos (`AREA`, `PERIMETER`, `SUE_UTM_AJ`, `SUE_UTM__1`, `SC`) con 188 códigos
