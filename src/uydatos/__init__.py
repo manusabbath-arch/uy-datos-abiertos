@@ -33,6 +33,7 @@ Módulos:
 - `inac_faena_semanal` - la faena semanal de bovinos y ovinos de INAC, en cabezas, desde 2005.
 - `inac_hacienda` - los precios de la hacienda gorda de INAC (novillo, vaca, vaquillona, ovinos) mes por mes desde 1998.
 - `inac_imex_semanal` - las exportaciones semanales del sector cárnico de INAC, el denominador del RHE.
+- `inac_hacienda_semanal` - precios semanales de la hacienda de INAC (cinco productos), desde 2000.
 - `inac_novillo_tipo` - el Valor del Novillo Tipo de INAC en USD por cabeza, 2007-2021.
 - `inac_rhe` — la Relación Hacienda/Exportación semanal de INAC (promedio móvil de 3 semanas), desde 2005.
 - `inac_novillo_tipo_2` - el Valor del Novillo Tipo 2.0 de INAC en USD por cabeza, desde 2022-01.

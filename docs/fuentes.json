@@ -514,6 +514,27 @@
       "motivo": ""
     },
     {
+      "lector": "inac_hacienda_semanal",
+      "filas": 5788,
+      "columnas": [
+        "producto",
+        "semana_inicio",
+        "semana_fin",
+        "en_pie_usd_kg",
+        "en_predressing_usd_kg",
+        "en_4ta_balanza_usd_kg",
+        "en_gancho_usd_kg",
+        "corriente_a_campo_usd_kg",
+        "corriente_puesto_usd_kg",
+        "corriente_a_levantar_usd_kg",
+        "corriente_campo_a_levantar_usd_kg"
+      ],
+      "bytes": 1151501,
+      "sha256": "f355b2f1387ba0dba3283fdd1a095b0cef63a05afd73197eebbc82854006dfaf",
+      "ok": true,
+      "motivo": ""
+    },
+    {
       "lector": "inac_imex_semanal",
       "filas": 1303,
       "columnas": [
