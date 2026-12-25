@@ -31,6 +31,7 @@ su fecha no se cita.
 | `2026-12-24-inale-poder-compra.md` | el poder de compra de la leche de INALE: 153 meses, dos bloques lado a lado, dos bases y la URL que cambia cada mes |
 | `2026-12-24-inale_precio_industria.md` | el precio de la leche a la industria de INALE |
 | `2026-12-24-licencias-inac.md` | términos de INAC contra la redistribución: cita, alcance, comparación con DICOSE e INALE y política de los lectores |
+| `2026-12-25-ursea-sanciones.md` | las sanciones de URSEA: 2.685 filas, encabezados con espacio, 4 fechas ilegibles, variantes de `Moneda`/`Sector`/`Sancion aplicada` y 9 duplicadas |
 
 ## El corpus de fallos
 

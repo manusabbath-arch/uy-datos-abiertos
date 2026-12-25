@@ -1,7 +1,7 @@
 [project]
 name = "uydatos"
 version = "0.22.18"
-description = "Lectores estrictos de datos públicos de Uruguay y la región (76 fuentes: BCU, INE, INAC, INALE, MGAP-DIEA, ANCAP, INUMET, INIA, Salto Grande, Cámara Mercantil, INDEC, IBGE, IDE.uy). Python puro, sin dependencias: cada cifra trae fuente, fecha y sha256; si no cierra, se rechaza."
+description = "Lectores estrictos de datos públicos de Uruguay y la región (77 fuentes: BCU, INE, INAC, INALE, MGAP-DIEA, ANCAP, INUMET, INIA, Salto Grande, Cámara Mercantil, INDEC, IBGE, IDE.uy). Python puro, sin dependencias: cada cifra trae fuente, fecha y sha256; si no cierra, se rechaza."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
