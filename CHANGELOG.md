@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+- **`parlamento.leer_leyes` ya no rechaza el archivo entero por una ley repetida con contenido distinto.** Medido el
+  25/12/2026: el CSV traía la 20559 dos veces (fecha 10/12 y 16/12, asunto 168297 y 170180). Esa ley no entra en
+  `leyes` y sus versiones se informan en la clave nueva `en_conflicto`; el resto se devuelve igual.
+
 ## 0.22.19 — 2026-12-25
 
 - **`camara_raciones`: alimentos balanceados de la Cámara Mercantil de Productos del País.** Precio por kilo en US$

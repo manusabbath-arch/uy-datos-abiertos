@@ -259,8 +259,9 @@ def leer_leyes(ruta: Path) -> dict:
     """Las leyes promulgadas, sin duplicados exactos ni registros sin número.
 
     Devuelve `leyes` (ordenadas por número), `duplicadas` (filas idénticas descartadas), `sin_numero`
-    (las filas con número 0) y `faltantes` (los números que no están entre el menor y el mayor). Un
-    mismo número con dos contenidos distintos se rechaza: no se sabe cuál es el bueno."""
+    (las filas con número 0), `en_conflicto` y `faltantes` (los números que no están entre el menor y el
+    mayor). Un mismo número con dos contenidos distintos no está en `leyes`: no se sabe cuál es el bueno,
+    así que todas sus versiones van a `en_conflicto` (ordenadas por número y fecha)."""
     ruta = Path(ruta)
     encabezado, datos = _leer_csv(ruta)
     claves = [_clave(c) for c in encabezado]
@@ -268,7 +269,7 @@ def leer_leyes(ruta: Path) -> dict:
     if any(c not in claves for c in req):
         raise ParlamentoInvalido(f"{ruta.name}: columnas {encabezado}: no parecen leyes promulgadas")
     i = {c: claves.index(c) for c in claves}
-    por_numero: dict[int, dict] = {}
+    versiones: dict[int, list[dict]] = {}
     duplicadas, sin_numero = 0, []
     for n, fila in enumerate(datos, start=2):
         donde = f"{ruta.name} fila {n}"
@@ -292,18 +293,20 @@ def leer_leyes(ruta: Path) -> dict:
         if num == 0:
             sin_numero.append(ley)
             continue
-        if num in por_numero:
-            if por_numero[num] != ley:
-                raise ParlamentoInvalido(f"{donde}: la ley {num} aparece dos veces con contenido distinto")
+        vistas = versiones.setdefault(num, [])
+        if ley in vistas:
             duplicadas += 1
             continue
-        por_numero[num] = ley
-    numeros = sorted(por_numero)
+        vistas.append(ley)
+    numeros = sorted(versiones)
     faltantes = sorted(set(range(numeros[0], numeros[-1] + 1)) - set(numeros)) if numeros else []
     return {
-        "leyes": [por_numero[k] for k in numeros],
+        "leyes": [versiones[k][0] for k in numeros if len(versiones[k]) == 1],
         "duplicadas": duplicadas,
         "sin_numero": sin_numero,
+        "en_conflicto": [
+            x for k in numeros if len(versiones[k]) > 1 for x in sorted(versiones[k], key=lambda v: v["fecha"])
+        ],
         "faltantes": faltantes,
     }
 
