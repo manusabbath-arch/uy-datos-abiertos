@@ -25,6 +25,7 @@ import pytest
 from uydatos.ancap import (
     AncapInvalido,
     leer_publicaciones,
+    numero_europeo,
     precio_del_mes,
     serie_mensual,
 )
@@ -214,3 +215,38 @@ class TestUrlVigente:
         monkeypatch.setattr(catalogo, "recursos", lambda d: self._recursos(*[u.format(i) for i in range(cuantos)]))
         with pytest.raises(AncapInvalido, match=f"{cuantos} recursos"):
             ancap.url_vigente()
+
+
+class TestNumerosQueNoSonEuropeos:
+    def test_un_numero_que_desborda_a_infinito_no_se_lee(self):
+        assert numero_europeo("9" * 5000) is None
+
+    """`50.5` se leía como 505: el punto se borraba siempre, fuera o no separador de miles."""
+
+    @pytest.mark.parametrize(
+        "texto, valor",
+        [("58,68", 58.68), ("59", 59.0), ("1.234,50", 1234.5), ("1.234.567", 1234567.0), ("-0,000101", -0.000101)],
+    )
+    def test_el_formato_de_la_fuente_se_lee(self, texto, valor):
+        assert numero_europeo(texto) == pytest.approx(valor)
+
+    @pytest.mark.parametrize(
+        "texto",
+        ["50.5", "50.50", "0.500", "-0.101", "1234.567", "1.23,4", "1,234.50", "nan", "inf", "1e5", "1_0"],
+    )
+    def test_lo_que_no_es_coma_decimal_y_punto_de_miles_no_se_lee(self, texto):
+        assert numero_europeo(texto) is None
+
+    @pytest.mark.parametrize("precio", ["50.5", "nan", "inf", "-5", "-58,68"])
+    def test_un_precio_imposible_rechaza_el_archivo(self, tmp_path, precio):
+        f = tmp_path / "a.csv"
+        _escribir(f, [f"2026;7;GASOIL 50-S *;{precio};$/lt"])
+        with pytest.raises(AncapInvalido, match="fila 2: precio"):
+            leer_publicaciones(f)
+
+    @pytest.mark.parametrize("mes", ["0", "13"])
+    def test_un_mes_que_no_existe_se_rechaza(self, tmp_path, mes):
+        f = tmp_path / "a.csv"
+        _escribir(f, [f"2026;{mes};GASOIL 50-S *;58,68;$/lt"])
+        with pytest.raises(AncapInvalido, match="mes fuera de 1 a 12"):
+            leer_publicaciones(f)

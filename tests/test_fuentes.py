@@ -226,7 +226,10 @@ def test_parlamento_senado_actual_y_leyes(tmp_path):
     asis = parlamento.leer_asistencias(parlamento.descargar("asistencias-senado", tmp_path / "s.csv", 50))
     assert len(asis) > 31
     leyes = parlamento.leer_leyes(parlamento.descargar("leyes", tmp_path / "l.csv"))
-    assert len(leyes["leyes"]) > 4700 and leyes["faltantes"] == []
+    assert len(leyes["leyes"]) > 4700
+    # Las más nuevas pueden llegar desordenadas o mal numeradas (faltaba la 20569 el 26/12/2026): el hueco se
+    # exige vacío sólo en el tramo medido el 10/10/2026.
+    assert [n for n in leyes["faltantes"] if n <= 20531] == []
 
 
 def test_los_recursos_de_la_ech_no_bajan_un_archivo():

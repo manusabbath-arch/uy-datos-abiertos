@@ -11,6 +11,11 @@
   Si la deuda neta no es la bruta menos los activos, o los activos no son la suma de sus dos partes, se rechaza.
   `python -m uydatos.mef_deuda`. Cierra #156.
 
+- **`ancap`, `ancap_ventas` y `ursea.leer_ex_planta`: un número con punto decimal se rechaza en vez de leerse sin el
+  punto.** `50.5` daba 505. El punto vale solo como separador de miles. `ancap` rechaza además un precio negativo y un
+  mes fuera de 1 a 12. Medido el 26/12/2026: ninguna fila publicada de los tres archivos trae un punto decimal, y lo
+  leído no cambia.
+
 - `anep_egresos`: egresados de educación pública por departamento y año del Observatorio de la Educación de la
   ANEP, en tres XLSX de descarga directa: 6.° de Primaria (2015–2025), Ciclo Básico (2017–2025) y Bachillerato
   (2018–2025). Medido el 24/12/2026: 588 filas largas (532 sin los agregados `Total` e `Interior`), 19
@@ -30,6 +35,10 @@
   285.680 bytes, 4 fechas ilegibles conservadas con su texto crudo, `Importe ` y `Moneda ` con
   espacio final, `Moneda` con `Unidades Idexadas` y `-`, `Sector` con `Electricidad` y `Combustiles
   líquidos` (typo), 9 duplicadas. [Medición](docs/2026-12-25-ursea-sanciones.md)
+
+- **La prueba en vivo de `bps_observatorio` deja de correr los lunes.** BPS ya estaba fuera del control semanal, pero
+  `pytest -m red` la incluía. Tiene marcador propio, `red_a_mano`, y se corre solo a mano. El menú del Observatorio
+  pasó de 91 a 92 nodos (medido el 26/12/2026); la lectura no cambia.
 
 - **`hojas`: un XLSX dañado se rechaza siempre con `HojasInvalido`.** Escapaban `zlib.error`, `ValueError`, `TypeError`
   y otros según dónde cayera el daño: 363 de 1.464 variantes, medido el 26/12/2026. El `.xls` ya se trataba así.
