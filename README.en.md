@@ -13,7 +13,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**78 readers** · [Modules](#modules) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**79 readers** · [Modules](#modules) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 [Español](README.md) · **English**
 
@@ -150,6 +150,7 @@ claude mcp add uruguay -- uvx mcp-uruguay
 | `uydatos.tanques_im` | Montevideo city council | Level of the tanks in Montevideo's sanitation network | A 0 is not an empty tank (Viera records 0 in all its readings), the unit is not declared, and the semester weighs 47 MB: it is read in streaming. |
 | `uydatos.camara_granos` | Cámara Mercantil de Productos del País, cereals and oilseeds board (site XLSX) | Price per tonne in US$ for wheat, corn, sorghum, oats, barley, sunflower, soy, canola and their products, placed in Montevideo, Nueva Palmira or at the establishment, twice a week | The dated URL (`AAAA.MM.DD_MIERCOLES.xlsx`) changes twice a week and the page stacks every year; the weekday label lies (2026-02-17 is a Tuesday and says Miércoles); there are no empty cells for «no price» but «Nominal», 5- and 6-asterisk marks and `180/190` ranges; a 180190 in U6 is not corrected. [Source measurements](docs/2026-12-24-camara-granos.md) |
 | `uydatos.camara_raciones` | Cámara Mercantil de Productos del País, compound feed (site XLSX) | Price per kilo in US$ of 20 feeds (poultry, pigs, calves, dairy, rams, horses), pickup at plant | The URL is `AAAA.MM.DD.xlsx` (2025 has a trailing hyphen); cells are text `USD 0.492` or comma decimals; `USD 0.000` is a published zero; `2026-09-25` is duplicated; only the `ESPAÑOL` sheet is read; GET may return WAF HTML. [Source measurements](docs/2026-12-24-camara-raciones.md) |
+| `uydatos.anep_egresos` | ANEP, Education Observatory (XLSX) | Public education graduates by department and year: 6th grade of Primary (2015–2025), Lower Secondary (2017–2025) and Upper Secondary/Bachillerato (2018–2025) | Primary carries Excel float artifacts (rounded only within 1e-6 of an integer), the years 2020 and 2021 come as «2020 (b)» and «2021 (b)», `MONTEVIDEO` is uppercase and totals are mixed with the 19 departments. [Source measurements](docs/2026-12-24-anep-egresos.md) |
 
 ## Install
 

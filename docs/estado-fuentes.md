@@ -6,8 +6,8 @@ Esta página **no es un ping** y no sale a la red: se regenera con
 El trabajo de los lunes compara contra esta misma línea de base; si una fuente se movió
 o cambió de columnas, el resumen del workflow lo dice.
 
-**63** con forma en la línea de base · **15** no se verifican o no tienen forma ·
-**78** en el manifiesto.
+**64** con forma en la línea de base · **15** no se verifican o no tienen forma ·
+**79** en el manifiesto.
 
 ## Cadencia
 
@@ -25,6 +25,7 @@ que el contrato se haya movido. El aviso semanal las distingue para no gritar en
 | `aliviaderos` | ok | 3 | `9b472adfa36c` |
 | `ancap` | ok | 26618 | `aacfbc064d4a` |
 | `ancap_ventas` | ok | 1223 | `a2654fbf667d` |
+| `anep_egresos` | ok | 588 | `754a51d0d3cb` |
 | `arce_adjudicaciones` | ok | 20 | `8327be277f14` |
 | `arce_llamados` | ok | 634 | `32d6731bce5d` |
 | `arroyos_montevideo` | ok | 1146 | `771b92ddacc0` |
