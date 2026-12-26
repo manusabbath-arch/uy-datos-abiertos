@@ -98,7 +98,7 @@ def leer_estaciones(ruta: Path) -> list[dict]:
         raise SaltoGrandeInvalido(f"{ruta}: el archivo no está en el disco")
     try:
         raiz = ET.parse(ruta).getroot()
-    except ET.ParseError as e:
+    except (ET.ParseError, LookupError, ValueError) as e:
         raise SaltoGrandeInvalido(f"{ruta}: XML ilegible ({e})") from None
 
     ret = raiz.find(f".//{{{NS}}}return")
@@ -176,7 +176,7 @@ def leer_datos(ruta: Path) -> list[dict]:
     ruta = Path(ruta)
     try:
         raiz = ET.parse(ruta).getroot()
-    except ET.ParseError as e:
+    except (ET.ParseError, LookupError, ValueError) as e:
         raise SaltoGrandeInvalido(f"{ruta}: XML ilegible ({e})") from None
     _rechazar_fault(raiz, ruta)
     ret = raiz.find(f".//{{{NS}}}return")

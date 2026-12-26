@@ -18,6 +18,12 @@
   1e-6 de un entero y los años 2020 y 2021 de Ciclo Básico y Bachillerato vienen como «2020 (b)» y «2021 (b)»
   (el sufijo va a `nota_anio`). Cierra #163.
 
+- **`bcu.descargar` no guarda una respuesta que `leer_crudo` rechazaría.** El archivo malo quedaba en el disco y, como
+  no se pisa lo que existe, el mes no se volvía a pedir. Un rango al revés da `BcuInvalido`. Un archivo malo que ya
+  estaba en el disco no se toca: hay que borrarlo.
+- **Un XML que declara una codificación que no se puede leer se rechaza con el error del lector** en `bcu`,
+  `salto_grande`, `arce_llamados` y `arce_adjudicaciones`; lo mismo un archivo guardado de `ina` que no es UTF-8.
+
 - **`ursea_sanciones`: sanciones de URSEA a empresas reguladas.** Dataset
   `ursea-ursea_basesanciones2019` del catálogo nacional, resuelto por el único CSV del dataset (el
   recurso dice `marzo-2025` pero se actualiza en el lugar). Medido el 2026-12-25: 2.685 filas,
