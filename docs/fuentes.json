@@ -1216,6 +1216,28 @@
       "sha256": "40e0d3cddfac09d1056f22bf200f2e990e7e064d5685f24a80f4bd97ddf8972c",
       "ok": true,
       "motivo": ""
+    },
+    {
+      "lector": "ursea_sanciones",
+      "filas": 2685,
+      "columnas": [
+        "fecha",
+        "fecha_cruda",
+        "empresa",
+        "resolucion",
+        "sancion",
+        "sancion_cruda",
+        "importe",
+        "moneda",
+        "moneda_cruda",
+        "sector",
+        "sector_crudo",
+        "motivo"
+      ],
+      "bytes": 285680,
+      "sha256": "301de4b0c3dd50786e4c9e84452232b7c5251ea892155ca2f15132bd92e2822f",
+      "ok": true,
+      "motivo": ""
     }
   ]
 }
