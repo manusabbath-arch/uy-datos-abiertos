@@ -229,6 +229,12 @@ Sin red, con archivos de prueba: `pytest`. Contra las fuentes reales: `pytest -m
 Este repositorio publica **código**, no datos. Cada fuente tiene sus propias condiciones de uso;
 los datos de los catálogos de Uruguay se publican bajo la Licencia de Datos Abiertos de Uruguay.
 
+El sitio tiene una excepción declarada: la calculadora de
+[ajuste paramétrico](https://manusabbath-arch.github.io/uy-datos-abiertos/ajuste-parametrico/) publica las series
+del IPC, el IMS y el ICCV del INE, citadas y con su sha256. Las baja el workflow `docs` al publicar y no se versionan acá: un `mkdocs build` local
+no las trae, y la calculadora pide los valores a mano. Para tenerlas en local, corré antes
+`python scripts/generar_indices.py`.
+
 ## Licencia
 
 MIT. Usalo, adaptalo y compartilo; solo mantené el aviso de autoría.

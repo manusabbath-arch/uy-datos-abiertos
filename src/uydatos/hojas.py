@@ -70,11 +70,15 @@ def _abrir_xlsx(modulo: ModuleType, ruta: Path):
     quiere. Sin esto, el motor elegido por firma igual se caería en el nombre."""
     with Path(ruta).open("rb") as f:
         try:
-            return modulo.load_workbook(f, data_only=True)
-        except (zipfile.BadZipFile, KeyError) as e:
-            # Un OOXML a medias: la firma dice XLSX pero el ZIP no se puede abrir. Es una planilla que no se
-            # puede leer, no un error del programa.
+            libro = modulo.load_workbook(f, data_only=True)
+        except (zipfile.BadZipFile, KeyError, SyntaxError) as e:
+            # Un OOXML a medias: la firma dice XLSX pero el ZIP no se puede abrir o el XML de adentro está mal
+            # formado. Es una planilla que no se puede leer, no un error del programa. `SyntaxError` es la base
+            # común del `ParseError` de la biblioteca estándar y del de lxml, que openpyxl usa si está instalado.
             raise HojasInvalido(f"{ruta}: el XLSX está roto ({type(e).__name__})") from None
+    if not libro.sheetnames:  # openpyxl abre sin quejarse un libro que no declara ninguna hoja
+        raise HojasInvalido(f"{ruta}: el XLSX está roto (no tiene hojas)")
+    return libro
 
 
 def _abrir_xls(modulo: ModuleType, ruta: Path):

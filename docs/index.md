@@ -18,6 +18,7 @@ Python 3.10 o posterior. El paquete base no tiene dependencias. Para planillas: 
 
 ## Por dónde seguir
 
+- [Ajuste paramétrico](ajuste-parametrico.md) — calculadora para contratos con el Estado, con los índices del INE.
 - [Línea de comandos](cli.md) — `python -m uydatos.<modulo>` con `bajar` y una orden de lectura.
 - [Referencia](referencia.md) — docstring y firmas de cada lector.
 - [Plantilla de lector](plantilla-lector.md) — lista de control para una fuente nueva.

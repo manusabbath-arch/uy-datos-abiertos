@@ -33,6 +33,13 @@ su fecha no se cita.
 | `2026-12-24-inale_precio_industria.md` | el precio de la leche a la industria de INALE |
 | `2026-12-24-licencias-inac.md` | términos de INAC contra la redistribución: cita, alcance, comparación con DICOSE e INALE y política de los lectores |
 
+## Micro apps
+
+| Archivo | Para que |
+|---|---|
+| `2026-12-25-micro-apps.md` | cinco micro apps posibles: quién pagaría, qué ya se vende, licencias y cómo validarlas |
+| `ajuste-parametrico.md` | la calculadora de ajuste paramétrico del sitio |
+
 ## El corpus de fallos
 
 | Archivo | Para que |

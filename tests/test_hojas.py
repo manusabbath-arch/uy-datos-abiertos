@@ -12,6 +12,7 @@ falta `openpyxl`, y para correrlos de verdad hay que dárselo.
 from __future__ import annotations
 
 import sys
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -126,6 +127,25 @@ def test_un_xlsx_con_la_firma_correcta_y_el_zip_roto_es_una_planilla_ilegible(tm
         hojas.leer(p)
     with pytest.raises(HojasInvalido, match="el XLSX está roto"):
         hojas.nombres(p)
+
+
+@pytest.mark.parametrize(
+    ("parte", "contenido"),
+    [
+        ("xl/worksheets/sheet1.xml", b"<worksheet><sheetData>"),
+        ("xl/workbook.xml", b"<workbook><sheets>"),
+        ("xl/workbook.xml", b"<workbook/>"),
+    ],
+    ids=["hoja-mal-formada", "libro-mal-formado", "libro-sin-hojas"],
+)
+def test_un_xlsx_con_el_zip_sano_y_el_xml_roto_es_una_planilla_ilegible(tmp_path, parte, contenido):
+    sano, roto = tmp_path / "sano.xlsx", tmp_path / "roto.xlsx"
+    openpyxl.Workbook().save(sano)
+    with zipfile.ZipFile(sano) as z, zipfile.ZipFile(roto, "w") as salida:
+        for nombre in z.namelist():
+            salida.writestr(nombre, contenido if nombre == parte else z.read(nombre))
+    with pytest.raises(HojasInvalido, match="el XLSX está roto"):
+        hojas.leer(roto)
 
 
 def test_un_xls_roto_es_una_planilla_ilegible(tmp_path):
