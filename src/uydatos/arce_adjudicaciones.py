@@ -117,7 +117,7 @@ def leer(ruta: Path) -> list[dict]:
     ruta = Path(ruta)
     try:
         raiz = ET.fromstring(ruta.read_bytes())
-    except (ET.ParseError, OSError) as e:
+    except (ET.ParseError, LookupError, ValueError, OSError) as e:
         raise AdjudicacionInvalida(f"{ruta.name}: no es el RSS ({e})") from None
     canal = raiz.find("channel")
     if raiz.tag != "rss" or canal is None:

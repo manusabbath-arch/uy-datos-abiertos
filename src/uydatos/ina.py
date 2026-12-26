@@ -69,7 +69,7 @@ from pathlib import Path
 from typing import Optional, Sequence
 
 from uydatos import errores, procedencia, red, registro
-from uydatos.errores import DatosInvalidos
+from uydatos.errores import DatosInvalidos, legible
 
 BASE = "https://alerta.ina.gob.ar/a5/obs/puntual"
 CODIFICACION = "utf-8"
@@ -235,7 +235,8 @@ def observaciones(id_serie: int, desde: date, hasta: date, *, crudo: Optional[Pa
         crudo = Path(crudo)
         if not crudo.is_file():
             raise InaInvalido(f"{crudo}: el archivo no está en el disco")
-        texto = crudo.read_text(encoding=CODIFICACION)
+        with legible(InaInvalido, crudo):
+            texto = crudo.read_text(encoding=CODIFICACION)
         ruta = Path(crudo)
     else:
         cuerpo = red.pedir(url_observaciones(id_serie, desde, hasta))

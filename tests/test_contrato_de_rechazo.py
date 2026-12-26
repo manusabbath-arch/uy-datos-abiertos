@@ -21,6 +21,7 @@ from uydatos import (
     ancap,
     ancap_ventas,
     arce_adjudicaciones,
+    arce_llamados,
     arroyos_montevideo,
     bcu,
     compras,
@@ -29,6 +30,7 @@ from uydatos import (
     hojas,
     ibge,
     impo_normas,
+    ina,
     indec,
     inia,
     inumet,
@@ -288,3 +290,29 @@ def test_bcu_rechaza_un_mes_mal_escrito(mes, tmp_path):
 def test_salto_grande_rechaza_un_pedido_mal_armado_con_su_error(tmp_path):
     with pytest.raises(salto_grande.SaltoGrandeInvalido, match="se espera un id"):
         salto_grande.descargar_datos("2024-01-01", date(2026, 1, 1), date(2026, 1, 2), tmp_path / "x.xml")
+
+
+XML = {
+    "arce_adjudicaciones": arce_adjudicaciones.leer,
+    "arce_llamados": arce_llamados.leer,
+    "bcu": lambda r: bcu.leer_crudo(r, 2225),
+    "salto_grande.leer_datos": salto_grande.leer_datos,
+    "salto_grande.leer_estaciones": salto_grande.leer_estaciones,
+}
+
+
+@pytest.mark.parametrize("declarada", ["no-existe", "shift_jis"])
+@pytest.mark.parametrize("lector", sorted(XML))
+def test_un_xml_que_declara_una_codificacion_que_no_se_lee_se_rechaza(lector, declarada, tmp_path):
+    """El analizador de XML levanta `LookupError` o `ValueError`, no `ParseError`."""
+    ruta = tmp_path / "raro.xml"
+    ruta.write_bytes(f'<?xml version="1.0" encoding="{declarada}"?><a/>'.encode())
+    with pytest.raises(errores.DatosInvalidos, match="raro.xml"):
+        XML[lector](ruta)
+
+
+def test_un_archivo_guardado_del_ina_ilegible_se_rechaza(tmp_path):
+    ruta = tmp_path / "serie_79.csv"
+    ruta.write_bytes(b"id;a\xf1o\n")
+    with pytest.raises(ina.InaInvalido, match="serie_79.csv"):
+        ina.observaciones(79, date(2026, 1, 1), date(2026, 1, 2), crudo=ruta)

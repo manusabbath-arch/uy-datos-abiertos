@@ -65,6 +65,7 @@ MONEDAS = {
 MAX_DIAS_ATRAS = 7
 
 _NS = "{Cotiza}"
+_MES = re.compile(r"(?:19|20)[0-9]{2}-(0[1-9]|1[0-2])")
 
 
 class BcuInvalido(DatosInvalidos):
@@ -79,9 +80,13 @@ def _texto(nodo: ET.Element, etiqueta: str) -> str:
 def leer_crudo(ruta: Path, moneda: int) -> dict[date, float]:
     """Lee una respuesta SOAP guardada y devuelve {fecha: TCV}. Rechaza en vez de arreglar."""
     ruta = Path(ruta)
+    return _leer_cuerpo(ruta.read_bytes(), ruta, moneda)
+
+
+def _leer_cuerpo(cuerpo: bytes, ruta: Path, moneda: int) -> dict[date, float]:
     try:
-        raiz = ET.parse(ruta).getroot()
-    except ET.ParseError as e:
+        raiz = ET.fromstring(cuerpo)
+    except (ET.ParseError, LookupError, ValueError) as e:  # los dos últimos: codificación declarada que no se lee
         raise BcuInvalido(f"{ruta.name}: no es XML ({e})") from e
 
     status = raiz.find(f".//{_NS}respuestastatus")
@@ -187,7 +192,7 @@ def _sobre(moneda: int, desde: date, hasta: date) -> bytes:
 
 def _meses(desde: str, hasta: str) -> list[tuple[date, date]]:
     for mes in (desde, hasta):
-        if not re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", mes):
+        if not _MES.fullmatch(mes):
             raise BcuInvalido(f"mes {mes!r}: se espera AAAA-MM")
     a, m = map(int, desde.split("-"))
     fa, fm = map(int, hasta.split("-"))
@@ -206,13 +211,19 @@ def descargar(moneda: int, desde: str, hasta: str, destino: Path) -> list[Path]:
     **Única función que sale a la red.** No pisa un archivo que ya existe: un mes cerrado no
     debería cambiar, y si cambia conviene verlo comparando, no sobreescribiendo. El mes en
     curso queda parcial: para completarlo, borrar ese archivo y volver a bajarlo.
+
+    Una respuesta que `leer_crudo()` rechazaría **no se guarda**: con el archivo en el disco, el mes
+    no se volvería a pedir. Los meses anteriores del mismo pedido ya quedaron escritos.
     """
     if moneda not in MONEDAS:
         raise BcuInvalido(f"moneda {moneda} no declarada en MONEDAS")
+    meses = _meses(desde, hasta)
+    if not meses:
+        raise BcuInvalido(f"rango al revés: {desde} es posterior a {hasta}")
     destino = Path(destino)
     destino.mkdir(parents=True, exist_ok=True)
     escritos = []
-    for ini, fin in _meses(desde, hasta):
+    for ini, fin in meses:
         p = destino / f"{moneda}_{ini:%Y-%m}.xml"
         if p.exists():
             continue
@@ -224,6 +235,7 @@ def descargar(moneda: int, desde: str, hasta: str, destino: Path) -> list[Path]:
                 "SOAPAction": "Cotizaaction/AWSBCUCOTIZACIONES.Execute",
             },
         )
+        _leer_cuerpo(cuerpo, p, moneda)
         p.write_bytes(cuerpo)
         escritos.append(p)
     return escritos

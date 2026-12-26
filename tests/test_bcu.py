@@ -29,6 +29,7 @@ from uydatos.bcu import (
     _meses,
     a_pesos_de,
     cotizacion_del_dia,
+    descargar,
     leer_crudo,
     leer_serie,
     promedio_mensual,
@@ -252,3 +253,51 @@ class TestMeses:
 
     def test_desde_posterior_a_hasta_no_da_meses(self):
         assert _meses("2026-03", "2026-02") == []
+
+
+class TestDescargar:
+    """Una respuesta de error se guardaba, y como el archivo ya existía nunca se volvía a pedir."""
+
+    BUENA = _xml_con_texto("2026-01-02", "40.5", "40.5").encode("utf-8")
+
+    def _servidor(self, monkeypatch, *cuerpos):
+        pendientes = list(cuerpos)
+        monkeypatch.setattr("uydatos.red.pedir", lambda *a, **k: pendientes.pop(0))
+        return pendientes
+
+    @pytest.mark.parametrize("mala", [b"<html>mantenimiento</html>", b"no es xml", b""])
+    def test_una_respuesta_mala_no_se_guarda_y_se_puede_reintentar(self, tmp_path, monkeypatch, mala):
+        pendientes = self._servidor(monkeypatch, mala, self.BUENA)
+        with pytest.raises(BcuInvalido, match="2225_2026-01.xml"):
+            descargar(2225, "2026-01", "2026-01", tmp_path)
+        assert list(tmp_path.iterdir()) == []
+        (p,) = descargar(2225, "2026-01", "2026-01", tmp_path)
+        assert not pendientes and p.read_bytes() == self.BUENA
+
+    def test_un_mes_malo_conserva_los_anteriores(self, tmp_path, monkeypatch):
+        self._servidor(monkeypatch, self.BUENA, b"no es xml")
+        with pytest.raises(BcuInvalido, match="2026-02"):
+            descargar(2225, "2026-01", "2026-02", tmp_path)
+        assert [p.name for p in tmp_path.iterdir()] == ["2225_2026-01.xml"]
+
+    def test_no_pisa_un_archivo_que_ya_existe(self, tmp_path, monkeypatch):
+        self._servidor(monkeypatch)
+        (tmp_path / "2225_2026-01.xml").write_bytes(b"lo que habia")
+        assert descargar(2225, "2026-01", "2026-01", tmp_path) == []
+        assert (tmp_path / "2225_2026-01.xml").read_bytes() == b"lo que habia"
+
+    @pytest.mark.parametrize(
+        "desde, hasta",
+        [
+            ("2026-13", "2026-13"),
+            ("2026-00", "2026-01"),
+            ("enero", "2026-01"),
+            ("2026-03", "2026-02"),
+            ("0000-01", "0000-02"),
+            ("2026-01", "9999-12"),
+        ],
+    )
+    def test_un_rango_imposible_se_rechaza_sin_salir_a_la_red(self, tmp_path, monkeypatch, desde, hasta):
+        self._servidor(monkeypatch)
+        with pytest.raises(BcuInvalido, match="AAAA-MM|posterior"):
+            descargar(2225, desde, hasta, tmp_path)
