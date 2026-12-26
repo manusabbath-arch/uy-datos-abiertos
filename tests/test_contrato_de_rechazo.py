@@ -8,6 +8,7 @@ Medido el 2026-12-26 corrompiendo de a una celda los archivos que leen los tests
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import zipfile
@@ -268,6 +269,40 @@ def test_el_modulo_suelto_tampoco_muestra_un_traceback(tmp_path):
     )
     assert r.returncode == 1
     assert "Traceback" not in r.stderr and "columnas inesperadas" in r.stderr
+
+
+def test_una_salida_que_no_tiene_la_flecha_no_corta_el_informe(tmp_path):
+    """En Windows, redirigir la salida usa cp1252, que no tiene el `→` que imprime `revisiones`."""
+    for dia, filas in (("2026-01-05", 1000), ("2026-01-12", 12)):
+        fuente = {"lector": "ancap", "ok": True, "filas": filas, "columnas": ["a"], "motivo": "", "sha256": dia}
+        informe = {"fecha": dia, "fuentes": [{**fuente, "bytes": 1}]}
+        (tmp_path / f"fuentes-{dia}.json").write_text(json.dumps(informe), encoding="utf-8")
+    r = subprocess.run(
+        [sys.executable, "-m", "uydatos.revisiones", "desde-json", str(tmp_path)],
+        capture_output=True,
+        env={**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"},
+    )
+    assert b"Traceback" not in r.stderr
+    assert b"fuentes-2026-01-05.json \\u2192 fuentes-2026-01-12.json" in r.stdout
+
+
+def test_sin_salida_estandar_la_cli_no_explota(monkeypatch):
+    """`>&-` o `pythonw`: Python deja `sys.stdout` y `sys.stderr` en `None`."""
+    monkeypatch.setattr(sys, "stdout", None)
+    monkeypatch.setattr(sys, "stderr", None)
+    assert errores.correr(lambda argv: 0) == 0
+
+
+def test_ancap_serie_con_un_producto_que_no_esta_no_sale_con_cero(tmp_path, capsys):
+    ruta = tmp_path / "ancap.csv"
+    ruta.write_text("Año;Mes;Producto;Unidad;Valor\n2026;7;GASOIL;58,68;$/lt\n", encoding="utf-8")
+    assert main(["ancap", "serie", str(ruta), "NAFTA"]) == 1
+    salida = capsys.readouterr()
+    assert salida.out == "" and salida.err.startswith("error: ") and "NAFTA" in salida.err
+    assert main(["ancap", "serie", str(ruta), "GASOIL"]) == 0
+    assert capsys.readouterr().out == (
+        "1 publicaciones, 1 meses distintos (producto x año x mes)\nanio;mes;precio;unidad\n2026;07;58.68;$/lt\n"
+    )
 
 
 def test_todo_modulo_con_linea_de_comandos_sale_por_correr():

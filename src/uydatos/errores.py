@@ -89,7 +89,13 @@ def json_finito(texto: str, **opciones: Any) -> Any:
 
 def correr(main: Callable[[Optional[Sequence[str]]], int], argv: Optional[Sequence[str]] = None) -> int:
     """`main(argv)` para una terminal: el rechazo de la fuente o el error del disco o de la red salen como un
-    mensaje y código 1, no como un traceback. Cualquier otra excepción es un bug y se muestra entera."""
+    mensaje y código 1, no como un traceback. Cualquier otra excepción es un bug y se muestra entera.
+
+    Al redirigir la salida en Windows la codificación es cp1252, que no tiene `→`: lo que no entra se escribe
+    escapado (`\\u2192`) en vez de cortar el informe. No se cambia por `?`, que borraría el dato."""
+    for flujo in (sys.stdout, sys.stderr):
+        if hasattr(flujo, "reconfigure"):  # `None` con `>&-` o `pythonw`
+            flujo.reconfigure(errors="backslashreplace")
     try:
         return main(argv)
     except (DatosInvalidos, OSError) as e:

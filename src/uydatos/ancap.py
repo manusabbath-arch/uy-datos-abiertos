@@ -243,6 +243,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 0
     publicaciones = leer_publicaciones(args.archivo)
     serie = serie_mensual(publicaciones)
+    if args.producto and args.producto not in {s["producto"] for s in serie}:
+        raise AncapInvalido(f"{args.archivo}: no trae el producto {args.producto!r}; sin producto se listan")
     print(f"{len(publicaciones)} publicaciones, {len(serie)} meses distintos (producto x año x mes)")
     if not args.producto:
         for p in sorted({s["producto"] for s in serie}):
