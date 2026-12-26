@@ -57,8 +57,8 @@ from pathlib import Path
 from typing import Optional, Sequence
 from urllib.parse import quote
 
-from uydatos import __version__, red, registro
-from uydatos.errores import DatosInvalidos
+from uydatos import __version__, errores, red, registro
+from uydatos.errores import DatosInvalidos, legible
 
 BASE = "https://www.comprasestatales.gub.uy/consultas"
 URL_INCISOS = f"{BASE}/"
@@ -310,7 +310,8 @@ def descargar_incisos(destino: Path) -> Path:
 def leer_incisos(ruta: Path) -> dict[int, str]:
     """Número de inciso → nombre del organismo, del `<select name="inciso">` del formulario de ARCE."""
     ruta = Path(ruta)
-    h = ruta.read_text(encoding="utf-8")
+    with legible(AdjudicacionInvalida, ruta):
+        h = ruta.read_text(encoding="utf-8")
     select = re.search(r'<select[^>]*name="inciso"[^>]*>(.*?)</select>', h, re.S)
     if not select:
         raise AdjudicacionInvalida(f"{ruta.name}: no trae el selector de incisos: la página cambió de forma")
@@ -364,7 +365,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 REGISTRO: registro.Fuente = {

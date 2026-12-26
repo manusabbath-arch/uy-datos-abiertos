@@ -63,6 +63,18 @@ def test_verificar_atrapa_el_rechazo_del_lector(monkeypatch, tmp_path):
     assert "faltan columnas" in r["motivo"]
 
 
+@pytest.mark.parametrize(
+    "falla",
+    [KeyError("columna"), UnicodeDecodeError("utf-8", b"\xff", 0, 1, "byte"), IndexError("fuera"), TypeError("x")],
+)
+def test_verificar_nunca_levanta(monkeypatch, tmp_path, falla):
+    """Un lector que se cae con un error que nadie previó no puede llevarse el informe de las otras fuentes."""
+    monkeypatch.setitem(verificar.VERIFICAR, "ancap", _escritor([], 0, falla))
+    r = verificar.verificar("ancap", tmp_path)
+    assert r["ok"] is False
+    assert r["motivo"].startswith(type(falla).__name__)
+
+
 def test_verificar_no_deja_pasar_una_fuente_vacia(monkeypatch, tmp_path):
     monkeypatch.setitem(verificar.VERIFICAR, "ancap", _escritor(["a"], 0))
     assert verificar.verificar("ancap", tmp_path)["ok"] is False

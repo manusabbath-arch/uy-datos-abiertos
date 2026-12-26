@@ -49,7 +49,7 @@ import zlib
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import procedencia, red, registro
+from uydatos import errores, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 URL = "https://www.bps.gub.uy/bps/uy.gub.bps.valores.ProcesoValores"
@@ -224,7 +224,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 REGISTRO: registro.Fuente = {

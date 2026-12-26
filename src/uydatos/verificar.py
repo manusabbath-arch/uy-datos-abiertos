@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import sys
 import tempfile
 from datetime import date
 from pathlib import Path
@@ -108,7 +109,7 @@ def _en(lector: str, directorio: Path, base: dict) -> dict:
             raise errores.DatosInvalidos("leyó cero filas: una fuente vacía no es una fuente sana")
         ruta = forma.pop("ruta")
         bytes_, sha = _sha(ruta)
-    except (errores.DatosInvalidos, OSError) as e:
+    except Exception as e:  # no solo `DatosInvalidos`: un lector con un bug no se lleva el informe de los demás
         return {**base, "ok": False, "motivo": f"{type(e).__name__}: {e}"}
     return {**base, **forma, "ok": True, "motivo": "", "bytes": bytes_, "sha256": sha}
 
@@ -182,4 +183,4 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(errores.correr(main))

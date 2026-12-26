@@ -96,8 +96,8 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Optional, Sequence
 
-from uydatos import catalogo, procedencia, red, registro
-from uydatos.errores import DatosInvalidos
+from uydatos import catalogo, errores, procedencia, red, registro
+from uydatos.errores import DatosInvalidos, legible
 
 ACCIONES = catalogo.ACCIONES
 DATASET = "intendencia-montevideo-monitoreo-de-polen-y-esporas-fungicas-en-el-aire-de-montevideo"
@@ -170,7 +170,8 @@ def leer_umbrales(ruta: Path) -> dict[str, tuple]:
     ruta = Path(ruta)
     if not ruta.is_file():
         raise PolenInvalido(f"{ruta}: el archivo no está en el disco")
-    texto = ruta.read_bytes().decode("utf-8-sig")
+    with legible(PolenInvalido, ruta):
+        texto = ruta.read_bytes().decode("utf-8-sig")
     partes: dict[str, dict[str, Any]] = {}
     for fila in csv.reader(io.StringIO(texto, newline="")):
         if len(fila) < 2:
@@ -633,4 +634,4 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))

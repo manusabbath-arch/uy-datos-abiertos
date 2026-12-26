@@ -51,8 +51,8 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import __version__, red, registro
-from uydatos.errores import DatosInvalidos
+from uydatos import __version__, errores, red, registro
+from uydatos.errores import DatosInvalidos, legible
 
 URL = "https://www.opp.gub.uy/dashboard_fdi/ejecucion_2.php"
 URL_TABLERO = "https://www.opp.gub.uy/dashboard_fdi/"
@@ -136,7 +136,8 @@ def _pesos(texto: str, donde: str) -> int:
 def leer_departamentos(ruta: Path) -> dict[int, str]:
     """Número del tablero → departamento, del `<select id="organismo">`."""
     ruta = Path(ruta)
-    h = ruta.read_text(encoding="utf-8")
+    with legible(FdiInvalido, ruta):
+        h = ruta.read_text(encoding="utf-8")
     select = re.search(r'<select id="organismo"[^>]*>(.*?)</select>', h, re.S)
     if not select:
         raise FdiInvalido(f"{ruta.name}: no trae el selector de departamentos: el tablero cambió de forma")
@@ -263,7 +264,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 REGISTRO: registro.Fuente = {

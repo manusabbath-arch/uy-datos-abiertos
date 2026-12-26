@@ -8,11 +8,12 @@
 </picture>
 
 [![tests](https://github.com/manusabbath-arch/uy-datos-abiertos/actions/workflows/tests.yml/badge.svg?event=push)](https://github.com/manusabbath-arch/uy-datos-abiertos/actions/workflows/tests.yml)
+[![docs](https://img.shields.io/badge/docs-GitHub%20Pages-1F6FB2)](https://manusabbath-arch.github.io/uy-datos-abiertos/)
 [![PyPI](https://img.shields.io/badge/PyPI-uydatos-1F6FB2)](https://pypi.org/project/uydatos/)
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
-**66 lectores** · [Módulos](#módulos) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**78 lectores** · [Módulos](#módulos) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 **Español** · [English](https://github.com/manusabbath-arch/uy-datos-abiertos/blob/main/README.en.md)
 
@@ -33,6 +34,47 @@ como si fuera un mes sin datos, columnas con los nombres invertidos, un archivo 
 publicaciones en vez de ser una serie, una API que sigue sirviendo índices discontinuados. Cada
 lector conoce las trampas de su fuente, las documenta y levanta una excepción con el motivo.
 
+## Por dónde empezar
+
+**Periodismo.** ¿Qué se puede ofertar hoy? `uydatos.arce_llamados`, `uydatos.compras`, `uydatos.arce_adjudicaciones`, `uydatos.parlamento`, `uydatos.sanciones`, `uydatos.elecciones`.
+
+```python
+from pathlib import Path
+from uydatos import arce_llamados
+
+arce_llamados.descargar(Path("datos/llamados.xml"))
+v = arce_llamados.leer(Path("datos/llamados.xml"))
+print(len(v), v[0]["cierra"], v[0]["organismo"])
+```
+
+**Contabilidad y pymes.** ¿Cuándo es hábil y si el RUT cierra? `uydatos.bcu`, `uydatos.feriados`, `uydatos.rut`, `uydatos.dgi_vencimientos`, `uydatos.bps_valores`, `uydatos.impo_valores`.
+
+```python
+from uydatos.feriados import del_anio
+from uydatos.rut import validar_ci
+
+print([(f.fecha.isoformat(), f.nombre) for f in del_anio(2027) if f.trasladado])
+print(validar_ci("1.234.567-2"))
+```
+
+**Investigación.** ¿Qué vale el IPC, sin convertirlo en inflación? `uydatos.ine_ipc` (pide `uydatos[hojas]`), `uydatos.ine_ech`, `uydatos.censo`, `uydatos.limites`, `uydatos.inia`, `uydatos.inumet`, `uydatos.mides`.
+
+```python
+from pathlib import Path
+from uydatos import ine_ipc
+
+ine_ipc.descargar(Path("datos/ipc.xlsx"))
+ipc = ine_ipc.leer(Path("datos/ipc.xlsx"))
+print(ipc["indice"]["2026-11"], ipc["base"])
+```
+
+**Agentes y asistentes.** Los mismos lectores, como herramientas MCP en [mcp-uruguay](https://github.com/manusabbath-arch/mcp-uruguay). El servidor público (22 herramientas) o las 67 en tu máquina:
+
+```sh
+claude mcp add --transport http uruguay https://mcp.cuantocuestauruguay.com/mcp
+claude mcp add uruguay -- uvx mcp-uruguay
+```
+
 ## Módulos
 
 | Módulo | Fuente | Qué trae | La trampa principal |
@@ -46,6 +88,7 @@ lector conoce las trampas de su fuente, las documenta y levanta una excepción c
 | `uydatos.dinagua` | DINAGUA, Observatorio Hidrológico (`ambiente.gub.uy/dinagua-obh/api`) | Nivel y caudal de 106 estaciones de los ríos del país (Negro, Santa Lucía, Cuareim, Yí, Laguna Merín...) de seis proveedores, y las reservas de OSE; unos 6 días | **Una estación llega partida en trozos de un día que se repiten** (662 series son 106 estaciones; 3 de 803 lecturas repetidas con valor distinto). `-999.0` es sin dato, no un nivel. La altura **no es comparable entre estaciones** (el cero cambia) y ninguna se llama «río Negro»: se buscan por lugar. |
 | `uydatos.inumet_avisos` | INUMET, `inumet.gub.uy/tiempo/avisos` | Los avisos meteorológicos vigentes (JSON del sitio, sin histórico) | El texto viene escapado dos veces y `&nbsp;` hace de separador de párrafos; `active` es texto; `due_date` no trae hora. Una lista vacía no prueba calma: es lo que el sitio publica. No se deducen zonas ni colores. |
 | `uydatos.diea_tierra` | MGAP-DIEA, serie «Precio de la tierra» (catálogo de datos abiertos) | Compraventas y arrendamientos de campos de 10 o más hectáreas por departamento y semestre, con monto en USD, superficie y contratos | El CSV de compraventas no trae el departamento y parte los decimales; el semestre 999 es sin dato; una fila que falta no es un cero |
+| `uydatos.diea_anuario_existencias` | MGAP-DIEA, Anuario Estadístico Agropecuario 2026, Cuadro 10 (XLSX del Centro de Descargas) | Existencias de vacunos y ovinos por año agrícola y departamento, en miles de cabezas, al 30 de junio (2018–2025) | El XLSX está formateado para imprimir: título combinado, cabecera con la columna A vacía y dos bloques (vacunos y ovinos) con los departamentos en orden distinto; los totales de 2018 no suman los departamentos por 1; la ficha no declara licencia. [Medición](docs/2026-12-24-diea-anuario-mapa.md) |
 | `uydatos.bps_valores` | BPS, valores históricos (`bps.gub.uy`) | El salario mínimo nacional, la BPC, la BFC y la UR mes por mes desde 1992 | Un año sin datos devuelve la tabla actual sin error; el servidor responde gzip sin que se lo pidan; antes de 1993 los valores están en `N$` |
 | `uydatos.bps_observatorio` | BPS, Observatorio «BPS en Cifras» (API JSON) | Menú, paneles e indicadores (jubilaciones, pensiones, cotizantes) del tablero | De los 118 bloques de los paneles solo 16 devuelven datos y el resto lista vacía; `pagina` no siempre pagina; los valores de `datos` son heterogéneos y no se convierten |
 | `uydatos.dgi_vencimientos` | DGI, calendario general de vencimientos (`gub.uy/direccion-general-impositiva`) | Las fechas de cada obligación del año (CEDE, NO CEDE y por impuesto) con la resolución de cada prórroga | El mes está en la columna y el `data-title` está corrido; el asterisco se reinicia en cada ordinal; sin fecha de actualización |
@@ -53,8 +96,17 @@ lector conoce las trampas de su fuente, las documenta y levanta una excepción c
 | `uydatos.impo_valores` | IMPO, `impo.com.uy/valores` | La UR, la URA y el CRA mes por mes desde 1974, con sus decretos | El HTML deja celdas sin cerrar, hay 9 typos de la fuente, antes de 1993 los valores están en `N$` y el CRA no siempre sale del IPC |
 | `uydatos.presupuesto_montevideo` | Intendencia de Montevideo, balance 2025 (CKAN) | Ingresos y egresos del ejercicio, con importes decimales y procedencia | Recaudado no es autorizado; en egresos `monto_incorporado` no acredita pago. Hay importes negativos válidos. [Medición](docs/2026-12-18-presupuesto-montevideo.md) |
 | `uydatos.impo_normas` | IMPO, datos abiertos JSON | El texto oficial de una norma por tipo, año y número, con su articulado | Un número inexistente contesta `200` con HTML (no 404), el JSON es `ISO-8859-1` y la búsqueda por texto no existe como JSON: `/bases/search` redirige a Google CSE y `/bases` es HTML |
+| `uydatos.inac_faena_semanal` | INAC, faena semanal por especie (XLSX del sitio) | Cabezas faenadas por semana en establecimientos habilitados: bovinos (novillos, vacas, vaquillonas, terneros, toros) y ovinos (borregos, capones, carneros, corderos, ovejas), desde 2005 | Cinco filas con fechas incoherentes (una termina el 02/01/2015), cuatro celdas con media cabeza, 32 vacíos en Ovinos y cuatro totales que no suman sus categorías; solo dos hojas, sin porcinos |
+| `uydatos.inac_dressing_semanal` | INAC, serie semanal de pesos, rendimiento y dressing (XLSX del sitio) | Peso promedio, rendimiento en 3ra y 4ta, y la brecha de dressing por semana, categoría (novillos, vacas) y establecimiento, desde 2013-09 | La hoja `Grafico` es un pivote truncado solo de Novillos; `Dressing` es `R4/R3 − 1` (negativo), no el porcentaje; `Semana`, `Año`, `Trimestre` y `Mes` no coinciden con la fecha; «TOTAL» y «Total», claves repetidas y rendimientos con valores de peso |
 | `uydatos.inac_hacienda` | INAC, serie mensual de precios de hacienda (XLSX del sitio) | Los precios del novillo, la vaca, la vaquillona y los ovinos en USD por kilo, mes por mes desde 1998 | La columna Fecha no coincide con Año y Mes; el mes viene como `Set` y `set`; «en pie» y «en 4ta balanza» no son comparables |
+| `uydatos.inac_imex_semanal` | INAC, evolución semanal de exportaciones del sector cárnico (XLSX del sitio) | Exportaciones semanales de carne bovina, ovina y otros productos en millones de USD, miles de toneladas peso carcasa y USD/tonelada, desde 2002; es el denominador del RHE | Dos cabeceras y tres columnas vacías bajo OTROS PRODUCTOS; «Ton PC» está en miles de toneladas; la fecha de actualización de la hoja (16/12) es anterior a la última semana (19/12); 3 filas sin ovina son `None` | [Medición](docs/2026-12-24-inac-imex-semanal.md) |
+| `uydatos.inac_hacienda_semanal` | INAC, serie semanal de precios de hacienda (XLSX del sitio) | Los precios semanales del novillo, la vaca, la vaquillona, el cordero y la oveja en USD por kilo, desde 2000; «en pie», «en predressing», «en 4ta balanza» y «en gancho» | Cinco hojas con tres layouts y hasta 16.384 columnas declaradas; una fecha en texto (`31/02/2021`) en novillo se saltea y se cuenta; `Sem_Fin` no siempre son seis días; «en pie» y «en 4ta balanza» no son comparables. [Medición](docs/2026-12-24-inac-hacienda-semanal.md) |
+| `uydatos.inac_novillo_tipo` | INAC, serie mensual del Novillo Tipo 2007-2021 (XLS del sitio) | El Valor Novillo Tipo, el valor de la hacienda y el valor agregado industrial en USD por cabeza, mes por mes de 2007 a 2021 | Es un `.xls` con fechas seriales de Excel; el total no siempre suma las dos partes (±1 USD en 22 de 180 meses) y la serie termina en 2021 |
+| `uydatos.inac_rhe` | INAC, Relación Hacienda/Exportación semanal (XLSX del sitio) | El RHE de novillo y vaca (promedio móvil de 3 semanas de hacienda en 4ta balanza sobre el ingreso de exportación, en USD/kg canal), semana a semana desde 2005 | La URL fechada `serie-rhe-DD-MM-AAAA.xlsx` cambia cada semana y la fecha del nombre es el fin de semana; dos filas de cabecera con celdas combinadas; no es el ACG spot ni el `inac_hacienda` mensual; los términos de INAC restringen distribuirlo, queda de uso local |
+| `uydatos.inac_novillo_tipo_2` | INAC, serie mensual del Novillo Tipo 2.0 (XLS del sitio) | El Valor Novillo Tipo 2.0, el valor de la hacienda y el valor agregado industrial en USD por cabeza, mes por mes desde 2022-01 | Es un `.xls` con fechas seriales de Excel y cabecera de ocho filas; en 3 de 58 meses el total no cierra al centavo con las dos partes; el XLS llega a 2026-10 y el PDF a 2026-11; los términos de INAC restringen redistribuir, así que se lee en local. [Medición](docs/2026-12-24-inac-novillo-tipo-2.md) |
 | `uydatos.inale_leche` | INALE, remisión a planta y composición de la leche (XLS del sitio) | Litros, kilos de sólidos, grasa y proteína de la leche remitida a plantas, mes por mes desde 2002 | La URL cambia cada mes; los sólidos son una cuenta; parte de la serie es estimada y no dice qué meses |
+| `uydatos.inale_poder_compra` | INALE, índice de poder de compra de la leche (XLSX del sitio) | El poder de compra de la leche en pesos y en dólares, con base marzo 2014 y marzo 2024, mes por mes desde 2014-03 | La URL cambia con el año y el mes de subida; dos bloques lado a lado (pesos y dólares) con cabecera idéntica y dos bases, casi iguales pero distintos en 10 meses; la cabecera está en la fila 11 |
+| `uydatos.inale_precio_industria` | INALE, precio de venta de la industria por leche equivalente (XLSX del sitio) | Precio por litro de leche equivalente (promedio, mercado interno y exportación) en US$ y en pesos, con el tipo de cambio, mes por mes desde 2016-01 | La página «precio en tambo» enlaza el precio de la industria; la cabecera está en la fila 13 y la fecha en la columna B; el precio en $ no siempre es US$ × tipo de cambio |
 | `uydatos.inia_grilla` | INIA-GRAS, balance hídrico por grilla (catálogo de datos abiertos) | IBH, ANR y PAD por celda de 30 km, por década y mes, desde 2000 | El recurso «ANR 2022» baja el archivo de PAD; el IBH de 2003 viene vacío; el formato cambia entre años; es un modelo y no hay umbrales de sequía |
 | `uydatos.ine_icc` | INE, planilla del Índice de Costo de la Construcción de Vivienda (`www5.ine.gub.uy`) | El ICCV general, con participación pública y privado, mes por mes (la serie pública desde 1976), base junio 2023 = 100 | La serie larga no es el índice general; hay una versión oficial y otra recalculada por el laudo; meses de 2017 corregidos |
 | `uydatos.ine_ims` | INE, planilla del Índice Medio de Salarios (`www5.ine.gub.uy`) | El IMS nominal mes por mes desde 1968, base julio 2008 = 100 | Es un `.xls` con fechas seriales de Excel; los últimos meses vienen redondeados; no descuenta la inflación |
@@ -98,6 +150,8 @@ lector conoce las trampas de su fuente, las documenta y levanta una excepción c
 | `uydatos.polen` | Intendencia de Montevideo y Facultad de Ciencias, Udelar | Polen y esporas de hongos en el aire de Montevideo | Una celda vacía no es cero, cada fecha cubre una ventana de 24 a 144 h con huecos de meses, la columna `otras` cambia de significado y el nivel de la fila no siempre es el máximo de sus grupos. |
 | `uydatos.residuos_playas_im` | Intendencia de Montevideo | Residuos retirados de las playas de Montevideo, en kg por mes | Tres (mes, playa) repetidos que no se suman (uno copia el mes anterior), kg estimado por bolsas y 8 de 25 nombres que no coinciden con el monitoreo de agua. |
 | `uydatos.funcionariado_im` | Intendencia de Montevideo (CKAN) | Funcionariado activo por año: demografía por sexo y franja etaria, y vínculos por dependencia, escalafón y régimen | Los totales mensuales de las dos tablas no coinciden (2026-01: 7.977 contra 7.998); el año y la tabla salen del nombre del recurso y una combinación ausente no es un cero. [Medición](docs/2026-12-21-funcionariado-im.md) |
+| `uydatos.camara_granos` | Cámara Mercantil de Productos del País, pizarra de cereales y oleaginosas (XLSX del sitio) | Precio por tonelada en US$ de trigo, maíz, sorgo, avena, cebada, girasol, soja, canola y sus derivados, puesto en Montevideo, Nueva Palmira o establecimiento, dos veces por semana | La URL fechada (`AAAA.MM.DD_MIERCOLES.xlsx`) cambia dos veces por semana y la página apila todos los años; el día del nombre miente (2026-02-17 es martes y dice Miércoles); no hay celdas vacías para «sin precio» sino «Nominal», asteriscos de 5 y 6 y rangos `180/190`; un 180190 en U6 no se corrige. [Medición](docs/2026-12-24-camara-granos.md) |
+| `uydatos.camara_raciones` | Cámara Mercantil de Productos del País, alimentos balanceados (XLSX del sitio) | Precio por kilo en US$ de 20 raciones (aves, cerdos, terneros, lecheras, carneros, equinos), a retirar de planta | La URL es `AAAA.MM.DD.xlsx` (2025 trae un guion colgando); las celdas son texto `USD 0.492` o coma decimal; `USD 0.000` es cero publicado; `2026-09-25` está duplicada; solo se lee la hoja `ESPAÑOL`; el GET puede devolver WAF HTML. [Medición](docs/2026-12-24-camara-raciones.md) |
 | `uydatos.ine_ippn` | INE, planilla del IPPN (`www5.ine.gub.uy`) | El Índice de Precios al Productor de Productos Nacionales mes por mes desde 2024-10, general y 60 códigos CIIU, base octubre 2024 = 100 | Algunos meses vienen como texto (`set-26`) y el secreto estadístico es `(s)`, que no es un cero |
 | `uydatos.miem_electricidad` | MIEM, Dirección Nacional de Energía (catálogo) | Generación de electricidad por fuente y por año desde 1965, en GWh: fósil, biomasa, hidráulica, eólica, solar y total | El CSV viene en latin-1 (`AÑO`), y una celda vacía de biomasa, eólica o solar es sin dato, no cero |
 | `uydatos.mtop_omnibus` | MTOP, Dirección Nacional de Transporte (catálogo) | Horarios de ómnibus interdepartamentales e internacionales, parada por parada, con su vigencia | El CSV viene en cp1252, `Id.Turno` no identifica una fila y `Fe` en `Dias` es feriado |
@@ -116,6 +170,9 @@ cálculo necesita el extra:
 ```sh
 pip install "uydatos[hojas]"
 ```
+
+En Windows, si `python` no está en el PATH (el alias de Microsoft Store lo intercepta), usá
+`py -3 -m venv .venv` o instalá Python desde <https://www.python.org/downloads/>.
 
 ## Uso
 
@@ -172,6 +229,12 @@ Sin red, con archivos de prueba: `pytest`. Contra las fuentes reales: `pytest -m
 
 Este repositorio publica **código**, no datos. Cada fuente tiene sus propias condiciones de uso;
 los datos de los catálogos de Uruguay se publican bajo la Licencia de Datos Abiertos de Uruguay.
+
+El sitio tiene una excepción declarada: la calculadora de
+[ajuste paramétrico](https://manusabbath-arch.github.io/uy-datos-abiertos/ajuste-parametrico/) publica las series
+del IPC, el IMS y el ICCV del INE, citadas y con su sha256. Las baja el workflow `docs` al publicar y no se versionan acá: un `mkdocs build` local
+no las trae, y la calculadora pide los valores a mano. Para tenerlas en local, corré antes
+`python scripts/generar_indices.py`.
 
 ## Licencia
 

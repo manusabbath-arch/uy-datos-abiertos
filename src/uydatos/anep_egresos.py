@@ -107,7 +107,7 @@ import sys
 from pathlib import Path
 from typing import Any, Mapping, Optional, Sequence
 
-from uydatos import hojas, procedencia, red, registro
+from uydatos import errores, hojas, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 NIVELES = ("primaria_6to", "ciclo_basico", "bachillerato")
@@ -603,4 +603,4 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))

@@ -37,6 +37,13 @@
       "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
     },
     {
+      "lector": "diea_anuario_existencias",
+      "dataset": null,
+      "proveedor": "MGAP",
+      "licencia": null,
+      "licencia_url": null
+    },
+    {
       "lector": "diea_tierra",
       "dataset": "mgap-serie-precio-de-la-tierra-arrendamientos",
       "proveedor": "MGAP",
@@ -84,6 +91,62 @@
       "proveedor": "Intendencia de Montevideo",
       "licencia": null,
       "licencia_url": null
+    },
+    {
+      "lector": "inac_dressing_semanal",
+      "dataset": null,
+      "proveedor": "Instituto Nacional de Carnes (INAC)",
+      "licencia": null,
+      "licencia_url": "https://www.inac.uy/innovaportal/v/14571/37/innova.bs/terminos-y-condiciones-de-uso-del-portal-del-instituto-nacional-de-carnes-inac"
+    },
+    {
+      "lector": "inac_faena_semanal",
+      "dataset": null,
+      "proveedor": "Instituto Nacional de Carnes (INAC)",
+      "licencia": null,
+      "licencia_url": "https://www.inac.uy/innovaportal/v/14571/37/innova.bs/terminos-y-condiciones-de-uso-del-portal-del-instituto-nacional-de-carnes-inac"
+    },
+    {
+      "lector": "inac_hacienda",
+      "dataset": null,
+      "proveedor": "INAC",
+      "licencia": null,
+      "licencia_url": "https://www.inac.uy/innovaportal/v/14571/37/innova.bs/terminos-y-condiciones-de-uso-del-portal-del-instituto-nacional-de-carnes-inac"
+    },
+    {
+      "lector": "inac_hacienda_semanal",
+      "dataset": null,
+      "proveedor": "INAC",
+      "licencia": null,
+      "licencia_url": "https://www.inac.uy/innovaportal/v/14571/37/innova.bs/terminos-y-condiciones-de-uso-del-portal-del-instituto-nacional-de-carnes-inac"
+    },
+    {
+      "lector": "inac_imex_semanal",
+      "dataset": null,
+      "proveedor": "INAC",
+      "licencia": null,
+      "licencia_url": "https://www.inac.uy/innovaportal/v/14571/37/innova.bs/terminos-y-condiciones-de-uso-del-portal-del-instituto-nacional-de-carnes-inac"
+    },
+    {
+      "lector": "inac_novillo_tipo",
+      "dataset": null,
+      "proveedor": "INAC",
+      "licencia": null,
+      "licencia_url": "https://www.inac.uy/innovaportal/v/14571/37/innova.bs/terminos-y-condiciones-de-uso-del-portal-del-instituto-nacional-de-carnes-inac"
+    },
+    {
+      "lector": "inac_novillo_tipo_2",
+      "dataset": null,
+      "proveedor": "INAC",
+      "licencia": null,
+      "licencia_url": "https://www.inac.uy/innovaportal/v/14571/37/innova.bs/terminos-y-condiciones-de-uso-del-portal-del-instituto-nacional-de-carnes-inac"
+    },
+    {
+      "lector": "inac_rhe",
+      "dataset": null,
+      "proveedor": "INAC",
+      "licencia": null,
+      "licencia_url": "https://www.inac.uy/innovaportal/v/14571/37/innova.bs/terminos-y-condiciones-de-uso-del-portal-del-instituto-nacional-de-carnes-inac"
     },
     {
       "lector": "inia",

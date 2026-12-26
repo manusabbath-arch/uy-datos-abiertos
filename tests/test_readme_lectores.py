@@ -32,6 +32,14 @@ def test_cada_lector_del_manifiesto_tiene_fila_en_el_readme(nombre):
 
 
 @pytest.mark.parametrize("nombre", READMES)
+def test_hay_un_solo_encabezado_de_conteo(nombre):
+    """Un rebase que deja **70** y **74** juntos pasa `search()` (toma el primero) y miente."""
+    texto = (RAIZ / nombre).read_text(encoding="utf-8")
+    encontrados = ENCABEZADO.findall(texto)
+    assert len(encontrados) == 1, f"{nombre} declara {encontrados} en el encabezado; tiene que haber uno"
+
+
+@pytest.mark.parametrize("nombre", READMES)
 def test_el_encabezado_cuenta_los_modulos_de_la_tabla(nombre):
     """El «N lectores» del encabezado tiene que ser la cantidad de módulos distintos de la tabla."""
     texto = (RAIZ / nombre).read_text(encoding="utf-8")

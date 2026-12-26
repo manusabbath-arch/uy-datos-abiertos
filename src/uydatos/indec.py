@@ -25,11 +25,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 from typing import Any, Optional, Sequence, Union
 
-from uydatos import procedencia, red, registro
+from uydatos import errores, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 ID_NACIONAL_VIVA = "148.3_INIVELNAL_DICI_M_26"
@@ -83,8 +84,10 @@ def leer(ruta: Path, id_serie: str = ID_NACIONAL_VIVA, solo_meta: bool = False) 
         raise IpcInvalido(f"{ruta}: el archivo no está en el disco")
     try:
         crudo = json.loads(ruta.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as e:
+    except (UnicodeDecodeError, json.JSONDecodeError) as e:
         raise IpcInvalido(f"{ruta}: JSON ilegible ({e})") from None
+    if not isinstance(crudo, dict):
+        raise IpcInvalido(f"{ruta}: se esperaba un objeto y llegó {type(crudo).__name__}")
 
     meta = crudo.get("meta") or []
     if not meta:
@@ -112,6 +115,8 @@ def leer(ruta: Path, id_serie: str = ID_NACIONAL_VIVA, solo_meta: bool = False) 
     for periodo, valor in puntos:
         if valor is None:
             continue
+        if isinstance(valor, bool) or not isinstance(valor, (int, float)) or not math.isfinite(valor):
+            raise IpcInvalido(f"{ruta}: {periodo}: el valor {valor!r} no es un número")  # `json` acepta NaN
         serie.append({"periodo": str(periodo)[:7], "valor": float(valor)})
     if not serie:
         raise IpcInvalido(f"{ruta}: ninguna fila con valor")
@@ -194,7 +199,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 REGISTRO: registro.Fuente = {

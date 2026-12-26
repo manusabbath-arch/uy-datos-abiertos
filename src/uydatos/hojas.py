@@ -36,7 +36,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Optional, Sequence
 
-from uydatos import procedencia, registro
+from uydatos import errores, procedencia, registro
 from uydatos.errores import DatosInvalidos
 
 # Los primeros bytes deciden el motor. El `formato` que declara el catálogo miente 23 de 24 veces y
@@ -70,19 +70,29 @@ def _abrir_xlsx(modulo: ModuleType, ruta: Path):
     quiere. Sin esto, el motor elegido por firma igual se caería en el nombre."""
     with Path(ruta).open("rb") as f:
         try:
-            return modulo.load_workbook(f, data_only=True)
-        except (zipfile.BadZipFile, KeyError) as e:
-            # Un OOXML a medias: la firma dice XLSX pero el ZIP no se puede abrir. Es una planilla que no se
-            # puede leer, no un error del programa.
+            libro = modulo.load_workbook(f, data_only=True)
+        except (zipfile.BadZipFile, KeyError, SyntaxError) as e:
+            # Un OOXML a medias: la firma dice XLSX pero el ZIP no se puede abrir o el XML de adentro está mal
+            # formado. Es una planilla que no se puede leer, no un error del programa. `SyntaxError` es la base
+            # común del `ParseError` de la biblioteca estándar y del de lxml, que openpyxl usa si está instalado.
             raise HojasInvalido(f"{ruta}: el XLSX está roto ({type(e).__name__})") from None
+    if not libro.sheetnames:  # openpyxl abre sin quejarse un libro que no declara ninguna hoja
+        raise HojasInvalido(f"{ruta}: el XLSX está roto (no tiene hojas)")
+    return libro
 
 
 def _abrir_xls(modulo: ModuleType, ruta: Path):
-    """xlrd levanta `XLRDError` para un `.xls` roto; se traduce como el XLSX."""
+    """xlrd levanta `XLRDError` para un `.xls` roto; se traduce como el XLSX.
+
+    No siempre: con un OLE2 cortado o con bytes cambiados se le escapan `IndexError`, `AssertionError`, `struct.error`
+    y otros según dónde caiga el daño (medido el 2026-12-26). Todo lo que falle adentro de xlrd es una planilla
+    ilegible, salvo no poder abrir el archivo (`OSError`), que es otra cosa y sigue de largo."""
     try:
         return modulo.open_workbook(ruta)
-    except (modulo.XLRDError, modulo.compdoc.CompDocError) as e:  # tipo desconocido y OLE2 corrupto
-        raise HojasInvalido(f"{ruta}: el .xls está roto ({e})") from None
+    except OSError:
+        raise
+    except Exception as e:
+        raise HojasInvalido(f"{ruta}: el .xls está roto ({type(e).__name__}: {e})") from None
 
 
 def _motor(ruta: Path) -> ModuleType:
@@ -187,7 +197,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 REGISTRO: registro.Fuente = {

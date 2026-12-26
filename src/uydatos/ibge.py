@@ -20,17 +20,22 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import red, registro
+from uydatos import errores, red, registro
 from uydatos.errores import DatosInvalidos
 
 URL = "https://apisidra.ibge.gov.br/values/t/1737/n1/all/v/2266/p/all"
 VARIABLE = "2266"
 UNIDAD = "Número-índice"
 SIN_DATO = ("...", "-", "..", "X", "")
+
+
+_PERIODO = re.compile(r"[0-9]{4}(0[1-9]|1[0-2])")
+_NUMERO = re.compile(r"[0-9]+(\.[0-9]+)?")  # no `float()` a secas: acepta «NaN» e «inf»
 
 
 class IpcaInvalido(DatosInvalidos):
@@ -42,21 +47,27 @@ def leer(ruta: Path) -> list[dict]:
     ruta = Path(ruta)
     try:
         filas = json.loads(ruta.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as e:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
         raise IpcaInvalido(f"{ruta}: ilegible ({e})") from None
     if not isinstance(filas, list) or len(filas) < 2:
         raise IpcaInvalido(f"{ruta}: sin filas de datos (la primera es el diccionario de columnas)")
     serie = []
     for f in filas[1:]:
+        if not isinstance(f, dict):
+            raise IpcaInvalido(f"{ruta}: una fila es {type(f).__name__}, no un objeto")
         if f.get("D2C") != VARIABLE or f.get("MN") != UNIDAD:
             raise IpcaInvalido(
                 f"{ruta}: fila de la variable {f.get('D2C')} ({f.get('MN')}); se exige {VARIABLE} ({UNIDAD})"
             )
-        valor = (f.get("V") or "").strip()
-        if valor in SIN_DATO:
+        p = f.get("D3C")
+        if not isinstance(p, str) or not _PERIODO.fullmatch(p):
+            raise IpcaInvalido(f"{ruta}: período {p!r}; se esperaba AAAAMM")
+        crudo = f.get("V")
+        if crudo is None or (isinstance(crudo, str) and crudo.strip() in SIN_DATO):
             continue
-        p = f["D3C"]
-        serie.append({"periodo": f"{p[:4]}-{p[4:6]}", "valor": float(valor)})
+        if not isinstance(crudo, str) or not _NUMERO.fullmatch(crudo.strip()):
+            raise IpcaInvalido(f"{ruta}: {p}: el valor {crudo!r} no es un número")
+        serie.append({"periodo": f"{p[:4]}-{p[4:6]}", "valor": float(crudo)})
     if not serie:
         raise IpcaInvalido(f"{ruta}: ninguna fila con valor")
     return serie
@@ -104,4 +115,4 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
