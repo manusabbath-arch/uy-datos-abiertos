@@ -1,0 +1,115 @@
+/* Solo para la página «Ajuste paramétrico». Usa los colores del tema, así que sigue el modo claro y oscuro. */
+#parametrica input,
+#parametrica select {
+  width: 100%;
+  min-height: 2.2rem;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--md-default-fg-color--light);
+  border-radius: 0.2rem;
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  font: inherit;
+  box-sizing: border-box;
+}
+#parametrica :is(input, select, button, summary):focus-visible {
+  outline: 2px solid var(--md-accent-fg-color);
+  outline-offset: 2px;
+}
+.pm-campo {
+  display: block;
+  min-width: 0;
+}
+.pm-campo > span,
+.pm-rotulo {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--md-default-fg-color--light);
+}
+.pm-precio,
+.pm-fila {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+  gap: 0.6rem;
+}
+.pm-fila {
+  margin: 0.8rem 0;
+  padding: 0.6rem 0.8rem 0.8rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.2rem;
+}
+.pm-fila legend {
+  padding: 0 0.3rem;
+  font-size: 0.7rem;
+}
+.pm-detalle {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  gap: 0.6rem;
+}
+.pm-detalle:empty {
+  display: none;
+}
+#parametrica .pm-aviso {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.7rem;
+}
+.pm-quitar {
+  justify-self: start;
+  min-height: 1.6rem;
+  color: var(--md-typeset-a-color);
+  cursor: pointer;
+}
+.pm-botones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.8rem 0;
+}
+.pm-resultado {
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+  border-left: 0.2rem solid var(--md-accent-fg-color);
+  background: var(--md-code-bg-color);
+}
+.pm-resultado strong {
+  display: block;
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+#parametrica .pm-nota {
+  padding: 0.8rem 1rem;
+  background: var(--md-code-bg-color);
+  font-size: 0.65rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Al imprimir con una nota armada sale solo la nota. */
+@media print {
+  body:has(.pm-nota:not(:empty)) :is(.md-header, .md-tabs, .md-sidebar, .md-footer, .md-content__button) {
+    display: none !important;
+  }
+  .md-content__inner:has(.pm-nota:not(:empty)) > :not(#parametrica),
+  #parametrica:has(.pm-nota:not(:empty)) > :not(:last-child),
+  #parametrica h2,
+  #parametrica .pm-botones {
+    display: none !important;
+  }
+  .md-main__inner,
+  .md-content__inner {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .md-content__inner::before {
+    display: none;
+  }
+  #parametrica .pm-nota {
+    margin: 0;
+    background: none;
+    color: #000;
+    font-size: 9pt;
+  }
+}

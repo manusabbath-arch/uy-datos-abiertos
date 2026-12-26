@@ -361,3 +361,27 @@ def test_el_archivo_real_de_ursea(tmp_path):
         845,
         811,
     )
+
+
+@pytest.mark.parametrize("importe", ["9" * 5000, "١٢", "12.5", "NaN", "1_000"])
+def test_un_importe_que_no_es_un_entero_ascii_se_rechaza(tmp_path, importe):
+    """Con 5.000 dígitos `int()` levantaba un `ValueError` ajeno al paquete; «١٢» pasaba por 12."""
+    ruta = tmp_path / "s.csv"
+    ruta.write_text(
+        "Fecha,Empresa,Resolucion,Sancion aplicada,Importe ,Moneda ,Sector,Motivo\n"
+        f"2024-01-02,Empresa,1/024,Multa,{importe},UBT,Electricidad,Motivo\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ursea_sanciones.UrseaSancionesInvalido, match="importe ilegible"):
+        ursea_sanciones.leer(ruta)
+
+
+def test_un_campo_mas_largo_que_el_limite_de_csv_se_rechaza(tmp_path):
+    ruta = tmp_path / "s.csv"
+    ruta.write_text(
+        "Fecha,Empresa,Resolucion,Sancion aplicada,Importe ,Moneda ,Sector,Motivo\n"
+        f"2024-01-02,Empresa,1/024,Multa,5,UBT,Electricidad,{'a' * 200_000}\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ursea_sanciones.UrseaSancionesInvalido, match="CSV ilegible"):
+        ursea_sanciones.leer(ruta)

@@ -42,7 +42,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Iterator, Optional, Sequence
 
-from uydatos import catalogo, red, registro
+from uydatos import catalogo, errores, red, registro
 from uydatos.errores import DatosInvalidos
 
 BASE = "https://parlamento.gub.uy"
@@ -509,7 +509,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 REGISTRO: registro.Fuente = {

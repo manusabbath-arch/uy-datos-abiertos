@@ -62,8 +62,8 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Optional, Sequence
 
-from uydatos import catalogo, procedencia, red, registro
-from uydatos.errores import DatosInvalidos
+from uydatos import catalogo, errores, procedencia, red, registro
+from uydatos.errores import DatosInvalidos, legible
 
 ACCIONES = catalogo.ACCIONES
 DATASET = "ose-reservas-de-agua-y-agua-elevada-diaria-sistema-metropolitano"
@@ -218,7 +218,7 @@ def leer(ruta: Path) -> dict:
     vistas: set[date] = set()
     sin_fecha = 0
     sin_dato = {campo: 0 for campo in NUMERICOS}
-    with ruta.open(encoding=CODIFICACION, newline="") as f:
+    with legible(OseReservasInvalido, ruta), ruta.open(encoding=CODIFICACION, newline="") as f:
         lector = csv.reader(f, delimiter=DELIMITADOR)
         try:
             encabezado = [c.replace("\ufeff", "").strip() for c in next(lector)]
@@ -483,4 +483,4 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))

@@ -87,8 +87,8 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import catalogo, procedencia, red, registro
-from uydatos.errores import DatosInvalidos
+from uydatos import catalogo, errores, procedencia, red, registro
+from uydatos.errores import DatosInvalidos, legible
 
 ACCIONES = "https://datos.ose.com.uy/api/3/action/"
 DATASET = "calidad-de-agua"
@@ -237,7 +237,7 @@ def leer(ruta: Path, *, localidades: Optional[Sequence[str]] = None) -> list[dic
         raise OseInvalido(f"{ruta}: el archivo no está en el disco")
     quiero = set(localidades) if localidades else None
     filas: list[dict] = []
-    with ruta.open(encoding=CODIFICACION, newline="") as f:
+    with legible(OseInvalido, ruta), ruta.open(encoding=CODIFICACION, newline="") as f:
         lector = csv.reader(f, delimiter=DELIMITADOR)
         try:
             encabezado = [c.replace("﻿", "").strip() for c in next(lector)]
@@ -457,7 +457,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 REGISTRO: registro.Fuente = {

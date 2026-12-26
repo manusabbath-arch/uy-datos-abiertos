@@ -4,6 +4,9 @@ on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    # Los lunes: los índices del INE de la calculadora se cargan al publicar y sin esto quedan viejos.
+    - cron: "37 10 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -17,16 +20,23 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Índices del INE para la calculadora
+        # Solo al publicar: un PR no sale a la red y la página ofrece cargar los valores a mano. Una planilla
+        # que no baja no frena el sitio: el script la marca como no disponible y lo dice en el resumen.
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          set -o pipefail
+          uv run --python 3.13 --with-editable ".[hojas]" python scripts/generar_indices.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Construir el sitio
         run: uv run --python 3.13 --with-editable . --with-requirements requirements-docs.txt mkdocs build --strict
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         # push a main, o un «Run workflow» desde Actions: un dispatch no es push y si no se sube el artefacto el deploy no tiene qué publicar (medido el 24/12/2026).
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')
         with:
           path: site
 
   deploy:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')
     needs: build
     runs-on: ubuntu-latest
     environment:

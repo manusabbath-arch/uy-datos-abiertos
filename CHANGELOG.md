@@ -9,6 +9,53 @@
   espacio final, `Moneda` con `Unidades Idexadas` y `-`, `Sector` con `Electricidad` y `Combustiles
   líquidos` (typo), 9 duplicadas. [Medición](docs/2026-12-25-ursea-sanciones.md)
 
+## 0.22.21 — 2026-12-26
+
+- **`impo_normas` lee el Código General del Proceso.** IMPO deja un salto sin escapar dentro de una cadena y
+  el parser estricto rechazaba los 553 artículos (`codigo-general-proceso/15982-1988`, medido el 26/12/2026). Se
+  aceptan saltos y tabulaciones; cualquier otro carácter de control se rechaza.
+- **`NaN` e infinito ya no pasan por dato.** `float()` los acepta, y entraban como cifra en `ancap`, `ancap_ventas`,
+  `ursea`, `mides`, `ibge`, `indec` y `salto_grande`. En `ursea` además anulaban la guarda que compara el total en
+  pesos con el total en dólares. Medido el 26/12/2026 con 24.339 variantes corruptas de los archivos de los tests.
+- **Un archivo ilegible se rechaza siempre con el error del lector.** En 21 módulos escapaba `UnicodeDecodeError`, que
+  no es `DatosInvalidos`; también `BadZipFile` en `compras` y los errores internos de xlrd con un `.xls` cortado.
+- **`verificar`: un lector que se cae no corta el informe semanal.** Prometía no levantar nunca y solo atrapaba
+  `DatosInvalidos` y `OSError`.
+- **`revisiones.desde_json`: una fuente que se recupera figura en `volvieron`.** Antes se informaba como cambio de
+  columnas y ponía en rojo `--falla-si-cambio`.
+- **La línea de comandos muestra el motivo y sale con código 1, sin traceback**, tanto con `python -m uydatos <lector>`
+  como con `python -m uydatos.<lector>`. Un error de programación se sigue mostrando entero.
+- **`calidad.marcar`: volver de un valor fuera de rango ya no se marca como salto.** La referencia es la última lectura
+  válida, como decía la documentación.
+- **`rut`: un dígito que no es ASCII («²») da `no_numerico`** en vez de levantar `ValueError`. Lo mismo en los enteros
+  de `arroyos_montevideo`, `parlamento`, `residuos_playas_im`, `ursea` e `impo_normas`.
+- **`rut`: un RUT en texto con decimales (`"12345678919.0"`) da `no_entero`.** Es el `float` de una planilla pasado a
+  texto; se leía como `123456789190`, con los dígitos corridos. En una cédula no cambia nada, porque es ambiguo.
+- **`red.bajar`: una bajada lenta que llegó entera se publica.** Se descartaba, y el reintento terminaba en un 416.
+
+## 0.22.20 — 2026-12-26
+
+- **Sitio: calculadora de ajuste paramétrico.** `ajuste-parametrico/` calcula `P1 = P0 × Σ (peso × índice del
+  ajuste / índice base)` con el IPC, el IMS general y el ICCV del INE, o con valores a mano, y arma la nota con
+  fuentes y sha256. La cuenta usa fracciones exactas y rechaza pesos que no suman 100 %. Los índices se bajan al
+  publicar el sitio (`scripts/generar_indices.py`, también los lunes) y no se versionan.
+  [Exploración](docs/2026-12-25-micro-apps.md)
+- **`hojas`: un XLSX con el ZIP sano y el XML mal formado, o sin hojas, se rechaza con `HojasInvalido`.** Antes
+  escapaba el error de la biblioteca de XML, y una sola planilla dañada cortaba la publicación del sitio.
+- **`parlamento.leer_leyes` ya no rechaza el archivo entero por una ley repetida con contenido distinto.** Medido el
+  25/12/2026: el CSV traía la 20559 dos veces (fecha 10/12 y 16/12, asunto 168297 y 170180). Esa ley no entra en
+  `leyes` y sus versiones se informan en la clave nueva `en_conflicto`; el resto se devuelve igual.
+
+## 0.22.19 — 2026-12-25
+
+- **`camara_raciones`: alimentos balanceados de la Cámara Mercantil de Productos del País.** Precio por kilo en US$
+  de 20 raciones (aves, cerdos, terneros, lecheras, carneros, equinos), a retirar de planta. Medido el 24/12/2026:
+  el GET del XLSX (`2026.12.18.xlsx`) devolvió WAF HTML (~12 KB, «One moment, please…»); el scraper sí leyó la hoja
+  `ESPAÑOL`. Las celdas son texto `USD 0.492` (a veces coma decimal); `USD 0.000` es cero publicado; `2026-09-25`
+  está duplicada y se queda la columna de la derecha; la hoja `ENGLISH` no se lee. La Cámara no declara licencia.
+  El control semanal no la baja (`SIN_VERIFICAR`) hasta que un runner obtenga el ZIP real.
+  `python -m uydatos.camara_raciones`. [Medición](docs/2026-12-24-camara-raciones.md)
+
 ## 0.22.18 — 2026-12-24
 
 - **Spike CONEAT en `descargas.mgap.gub.uy`:** la carpeta `DGRN/Comunicaciones/CONEAT_17_8_2026` (302 a
@@ -68,6 +115,13 @@
   orden distinto; los totales de 2018 no suman los departamentos por 1; la nota define el corte al 30 de
   junio y la ficha del MGAP no declara licencia (`null`). `python -m uydatos.diea_anuario_existencias`.
   [Medición](docs/2026-12-24-diea-anuario-mapa.md)
+- **`camara_raciones`: alimentos balanceados de la Cámara Mercantil de Productos del País.** Precio por kilo en US$
+  de 20 raciones (aves, cerdos, terneros, lecheras, carneros, equinos), a retirar de planta. Medido el 24/12/2026:
+  el GET del XLSX (`2026.12.18.xlsx`) devolvió WAF HTML (~12 KB, «One moment, please…»); el scraper sí leyó la hoja
+  `ESPAÑOL`. Las celdas son texto `USD 0.492` (a veces coma decimal); `USD 0.000` es cero publicado; `2026-09-25`
+  está duplicada y se queda la columna de la derecha; la hoja `ENGLISH` no se lee. La Cámara no declara licencia.
+  El control semanal no la baja (`SIN_VERIFICAR`) hasta que un runner obtenga el ZIP real.
+  `python -m uydatos.camara_raciones`. [Medición](docs/2026-12-24-camara-raciones.md)
 - **`camara_granos`: la pizarra de granos de la Cámara Mercantil de Productos del País.** Precio por tonelada en US$
   de 34 productos (trigo, maíz, sorgo, avena, cebada, girasol, soja, canola y derivados) en 95 fechas, dos veces por
   semana. Medido el 24/12/2026 sobre el XLSX del 23/12/2026 (49.254 bytes, sha256 `3c66c74f…`, hoja `ESPAÑOL`, 45

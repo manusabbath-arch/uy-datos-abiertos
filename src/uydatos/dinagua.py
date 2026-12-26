@@ -64,7 +64,7 @@ from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from typing import Any, Optional, Sequence
 
-from uydatos import procedencia, red, registro
+from uydatos import errores, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 from uydatos.salto_grande import distancia_km
 
@@ -546,7 +546,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 REGISTRO: registro.Fuente = {

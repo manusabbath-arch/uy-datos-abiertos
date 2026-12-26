@@ -57,14 +57,15 @@ from __future__ import annotations
 
 import argparse
 import csv
+import math
 import sys
 from collections import defaultdict
 from datetime import date
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import catalogo, procedencia, red, registro
-from uydatos.errores import DatosInvalidos
+from uydatos import catalogo, errores, procedencia, red, registro
+from uydatos.errores import DatosInvalidos, legible
 
 # clave -> (dataset del catálogo, nombre del archivo CSV dentro del dataset). La URL se resuelve
 # por el catálogo al bajar: el dataset del PPI tiene seis recursos de tres modelos distintos, y el
@@ -112,9 +113,12 @@ class UrseaInvalido(DatosInvalidos):
 def _numero(texto: str, donde: str) -> float:
     t = texto.strip()
     try:
-        return float(t.replace(",", ".")) if t.count(",") == 1 and "." not in t else float(t)
+        valor = float(t.replace(",", ".")) if t.count(",") == 1 and "." not in t else float(t)
     except ValueError:
-        raise UrseaInvalido(f"{donde}: {texto!r} no es un número") from None
+        valor = math.nan
+    if not math.isfinite(valor):  # `float()` acepta «NaN» e «inf», y con ellos ninguna guarda corta
+        raise UrseaInvalido(f"{donde}: {texto!r} no es un número")
+    return valor
 
 
 def _mes_siguiente(d: date) -> str:
@@ -139,7 +143,7 @@ def leer_ppi(ruta: Path) -> list[dict]:
     dos ventanas con la misma vigencia.
     """
     ruta = Path(ruta)
-    with ruta.open(encoding="utf-8-sig", newline="") as f:
+    with legible(UrseaInvalido, ruta), ruta.open(encoding="utf-8-sig", newline="") as f:
         lector = csv.reader(f)
         encabezado = _encabezado(next(lector, []))
         if encabezado != COLUMNAS_PPI:
@@ -195,7 +199,7 @@ def leer_componentes(ruta: Path) -> list[dict]:
     dólares por el tipo de cambio.
     """
     ruta = Path(ruta)
-    with ruta.open(encoding="utf-8-sig", newline="") as f:
+    with legible(UrseaInvalido, ruta), ruta.open(encoding="utf-8-sig", newline="") as f:
         lector = csv.DictReader(f)
         requeridas = {"producto", "fecha_cierre", "fecha_vigencia", "total_precio_ex_planta_1"}
         requeridas |= {
@@ -209,6 +213,8 @@ def leer_componentes(ruta: Path) -> list[dict]:
         filas = []
         for n, d in enumerate(lector, start=2):
             donde = f"{ruta} fila {n}"
+            if None in d or None in d.values():  # `DictReader` completa con None una fila de otro largo
+                raise UrseaInvalido(f"{donde}: la cantidad de columnas no es la del encabezado")
             try:
                 cierre, vig = date.fromisoformat(d["fecha_cierre"]), date.fromisoformat(d["fecha_vigencia"])
             except ValueError:
@@ -240,7 +246,7 @@ def _mes_ancap(texto: str, donde: str) -> str:
     t = texto.strip().replace(",", "")
     if len(t) == 7 and t[4] == "-":
         t = t[:4] + t[5:]
-    if len(t) != 6 or not t.isdigit() or not 1 <= int(t[4:]) <= 12:
+    if len(t) != 6 or not (t.isascii() and t.isdigit()) or not 1 <= int(t[4:]) <= 12:
         raise UrseaInvalido(f"{donde}: {texto!r} no es un año-mes")
     return f"{t[:4]}-{t[4:]}"
 
@@ -255,7 +261,7 @@ def leer_ex_planta(ruta: Path) -> dict:
     ruta = Path(ruta)
     vistos: dict[tuple[str, str], set[tuple[float, str]]] = defaultdict(set)
     filas = 0
-    with ruta.open(encoding="utf-8-sig", newline="") as f:
+    with legible(UrseaInvalido, ruta), ruta.open(encoding="utf-8-sig", newline="") as f:
         lector = csv.reader(f, delimiter=";")
         encabezado = _encabezado(next(lector, []))
         if encabezado != COLUMNAS_EX_PLANTA:
@@ -366,7 +372,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 _FUENTES = {

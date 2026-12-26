@@ -32,6 +32,7 @@ python -m uydatos.inac_rhe bajar datos/rhe.xlsx && python -m uydatos.inac_rhe ve
 python -m uydatos.inac_novillo_tipo_2 bajar datos/novillo_tipo_2.xls && python -m uydatos.inac_novillo_tipo_2 ver datos/novillo_tipo_2.xls 2022-01 2026-10
 python -m uydatos.inale_leche bajar datos/remision.xls && python -m uydatos.inale_leche ver datos/remision.xls 2025-10 2026-10
 python -m uydatos.camara_granos bajar datos/granos.xlsx && python -m uydatos.camara_granos ver datos/granos.xlsx 2026-12-23
+python -m uydatos.camara_raciones bajar datos/raciones.xlsx && python -m uydatos.camara_raciones ver datos/raciones.xlsx 2026-12-18
 python -m uydatos.inale_poder_compra bajar datos/poder_compra.xlsx && python -m uydatos.inale_poder_compra ver datos/poder_compra.xlsx 2026-01 2026-11
 python -m uydatos.inale_precio_industria bajar datos/precio_industria.xlsx && python -m uydatos.inale_precio_industria ver datos/precio_industria.xlsx 2026-01 2026-10
 python -m uydatos.inia_grilla bajar ibh 2025 datos/ibh_2025.csv && python -m uydatos.inia_grilla ver ibh datos/ibh_2025.csv 2025 -34.9 -56.2

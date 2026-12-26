@@ -51,8 +51,8 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import catalogo, procedencia, registro
-from uydatos.errores import DatosInvalidos
+from uydatos import catalogo, errores, procedencia, registro
+from uydatos.errores import DatosInvalidos, legible
 
 # Nombre corto -> (dataset del catálogo, columnas de valor medidas en el encabezado, si es horaria)
 DATASETS: dict[str, tuple[str, tuple[str, ...], bool]] = {
@@ -175,7 +175,7 @@ def leer_archivo(ruta: Path, columnas: Sequence[str]) -> list[dict]:
     """
     ruta = Path(ruta)
     esperado = [*COLUMNAS_FIJAS, *columnas]
-    with ruta.open(encoding="utf-8-sig", newline="") as f:
+    with legible(InumetInvalido, ruta), ruta.open(encoding="utf-8-sig", newline="") as f:
         lector = csv.reader(f, delimiter=";")
         try:
             encabezado = [c.strip() for c in next(lector)]
@@ -224,7 +224,7 @@ def filas_sin_dato(ruta: Path) -> int:
     de un error del servidor—. Se cuentan, no se esconden, y un archivo que solo traiga líneas sin
     dato es un archivo vacío disfrazado (`leer_archivo` lo rechaza por no tener filas).
     """
-    with Path(ruta).open(encoding="utf-8-sig", newline="") as f:
+    with legible(InumetInvalido, ruta), Path(ruta).open(encoding="utf-8-sig", newline="") as f:
         lector = csv.reader(f, delimiter=";")
         next(lector, None)
         return sum(1 for campos in lector if not campos or not campos[0].strip())
@@ -417,7 +417,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 def _dataset(clave: str) -> str:

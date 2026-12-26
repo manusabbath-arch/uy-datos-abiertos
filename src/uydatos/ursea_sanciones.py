@@ -86,7 +86,7 @@ from datetime import date
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import catalogo, procedencia, red, registro
+from uydatos import catalogo, errores, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 DATASET = "ursea-ursea_basesanciones2019"
@@ -109,7 +109,7 @@ CAMPOS = [
 ]
 
 _FECHA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-_ENTERO = re.compile(r"^-?\d+$")
+_ENTERO = re.compile(r"-?[0-9]{1,18}")  # ASCII y con tope: `int()` se cae con miles de dígitos
 
 _MONEDA = {
     "unidades indexadas": "Unidades Indexadas",
@@ -190,7 +190,7 @@ def _sancion(texto: str) -> Optional[str]:
 def _importe(texto: str, ruta: Path, fila: int) -> Optional[int]:
     if not texto:
         return None
-    if not _ENTERO.match(texto):
+    if not _ENTERO.fullmatch(texto):
         raise UrseaSancionesInvalido(f"{ruta.name} fila {fila}: importe ilegible {texto!r} (se esperaba un entero)")
     return int(texto)
 
@@ -205,7 +205,7 @@ def leer(ruta: Path) -> list[dict]:
     ruta = Path(ruta)
     if not ruta.is_file():
         raise UrseaSancionesInvalido(f"{ruta}: el archivo no está en el disco")
-    try:
+    with errores.legible(UrseaSancionesInvalido, ruta):
         with ruta.open(encoding=CODIFICACION, newline="") as f:
             lector = csv.reader(f, delimiter=DELIMITADOR)
             try:
@@ -241,8 +241,6 @@ def leer(ruta: Path) -> list[dict]:
                         "motivo": motivo,
                     }
                 )
-    except UnicodeDecodeError as e:
-        raise UrseaSancionesInvalido(f"{ruta.name}: no se puede leer como {CODIFICACION} ({e})") from None
     if not filas:
         raise UrseaSancionesInvalido(f"{ruta}: archivo sin filas de datos")
     return filas
@@ -317,7 +315,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 def origen() -> dict:

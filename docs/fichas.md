@@ -16,6 +16,7 @@ No sale a la red.
 | [`bps_observatorio`](fichas/bps_observatorio.md) | `url` | 2026-12-13 | El menú trae días conmemorativos y nodos de prueba; de los 118 bloques de los paneles solo 16 devuelven datos (el res… |
 | [`bps_valores`](fichas/bps_valores.md) | `url` | 2026-12-09 | Un año sin datos devuelve la tabla actual sin error (el salario mínimo de 1991 sería el de 2026), el servidor respond… |
 | [`camara_granos`](fichas/camara_granos.md) | `url` | 2026-12-24 | La URL cambia dos veces por semana y la página apila todos los años; la fila 2 trae las fechas y la etiqueta del día … |
+| [`camara_raciones`](fichas/camara_raciones.md) | `url` | 2026-12-24 | La URL es AAAA.MM.DD.xlsx (2025 trae un guion colgando); las celdas son texto «USD 0.492» o coma decimal; USD 0.000 e… |
 | [`capas`](fichas/capas.md) | `url` | 2026-12-13 | La capa «balnearios» son 1.110 planos de fraccionamiento de 206 balnearios, con nombres de propietarios que no se pid… |
 | [`catalogo`](fichas/catalogo.md) | `url` | 2026-10-17 | Las URLs de descarga cambian cuando el organismo resube un archivo. |
 | [`censo`](fichas/censo.md) | `url` | 2026-11-21 | Datos ponderados: la capa de localidades trae otra cifra para la misma localidad (Salto 112.527 acá, 114.043 en la ca… |

@@ -22,7 +22,7 @@ import urllib.request
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import USER_AGENT
+from uydatos import USER_AGENT, errores
 
 TIMEOUT = 60
 TIMEOUT_DESCARGA = 180
@@ -196,7 +196,9 @@ def bajar(
                     f.write(trozo)
                     total += len(trozo)
                     ahora = time.monotonic()
-                    if ahora - marca >= VENTANA_LENTA:
+                    # Entera no se corta, por lenta que haya sido: no queda nada que retomar, y pedir `Range`
+                    # desde el final da un 416.
+                    if ahora - marca >= VENTANA_LENTA and total != esperado:
                         if (total - en_marca) / (ahora - marca) < MINIMO_BYTES_S:
                             raise OSError(
                                 f"bajada demasiado lenta: menos de {MINIMO_BYTES_S} B/s durante {VENTANA_LENTA:.0f} s"
@@ -235,4 +237,4 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))

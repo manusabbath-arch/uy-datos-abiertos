@@ -94,8 +94,8 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Optional, Sequence
 
-from uydatos import catalogo, procedencia, red, registro
-from uydatos.errores import DatosInvalidos
+from uydatos import catalogo, errores, procedencia, red, registro
+from uydatos.errores import DatosInvalidos, legible
 
 ACCIONES = catalogo.ACCIONES
 DATASET = "intendencia-montevideo-monitoreo-de-agua-de-playas"
@@ -218,7 +218,11 @@ def _abrir(ruta: Path, columnas: list[str]):
     f = ruta.open(encoding=CODIFICACION, newline="")
     lector = csv.reader(f)
     try:
-        encabezado = [c.replace("﻿", "").strip() for c in next(lector)]
+        with legible(PlayasInvalido, ruta):
+            encabezado = [c.replace("﻿", "").strip() for c in next(lector)]
+    except PlayasInvalido:
+        f.close()
+        raise
     except StopIteration:
         f.close()
         raise PlayasInvalido(f"{ruta.name}: archivo vacío") from None
@@ -254,7 +258,7 @@ def leer(ruta: Path) -> dict:
     sin_dato = {c: 0 for c in CAMPOS_NUMERICOS}
     ruta = Path(ruta)
     f, lector = _abrir(ruta, COLUMNAS)
-    with f:
+    with legible(PlayasInvalido, ruta), f:
         for n, c in enumerate(lector, start=2):
             if not c or not c[0].strip():
                 sin_fecha += 1
@@ -329,7 +333,7 @@ def leer_media(ruta: Path, parametro: str) -> dict:
     filas: dict[tuple, dict] = {}
     repetidas = 0
     f, lector = _abrir(ruta, COLUMNAS_MEDIA)
-    with f:
+    with legible(PlayasInvalido, ruta), f:
         for n, c in enumerate(lector, start=2):
             if not c or not c[0].strip():
                 continue
@@ -573,4 +577,4 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))

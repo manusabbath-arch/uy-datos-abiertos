@@ -13,7 +13,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**77 readers** · [Modules](#modules) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**78 readers** · [Modules](#modules) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 [Español](README.md) · **English**
 
@@ -149,6 +149,7 @@ claude mcp add uruguay -- uvx mcp-uruguay
 | `uydatos.mtop_omnibus` | Ministry of Transport, National Transport Directorate (catalogue) | Intercity and international bus timetables, stop by stop, with their validity period | The CSV is cp1252, `Id.Turno` does not identify a row and `Fe` in `Dias` means public holiday |
 | `uydatos.tanques_im` | Montevideo city council | Level of the tanks in Montevideo's sanitation network | A 0 is not an empty tank (Viera records 0 in all its readings), the unit is not declared, and the semester weighs 47 MB: it is read in streaming. |
 | `uydatos.camara_granos` | Cámara Mercantil de Productos del País, cereals and oilseeds board (site XLSX) | Price per tonne in US$ for wheat, corn, sorghum, oats, barley, sunflower, soy, canola and their products, placed in Montevideo, Nueva Palmira or at the establishment, twice a week | The dated URL (`AAAA.MM.DD_MIERCOLES.xlsx`) changes twice a week and the page stacks every year; the weekday label lies (2026-02-17 is a Tuesday and says Miércoles); there are no empty cells for «no price» but «Nominal», 5- and 6-asterisk marks and `180/190` ranges; a 180190 in U6 is not corrected. [Source measurements](docs/2026-12-24-camara-granos.md) |
+| `uydatos.camara_raciones` | Cámara Mercantil de Productos del País, compound feed (site XLSX) | Price per kilo in US$ of 20 feeds (poultry, pigs, calves, dairy, rams, horses), pickup at plant | The URL is `AAAA.MM.DD.xlsx` (2025 has a trailing hyphen); cells are text `USD 0.492` or comma decimals; `USD 0.000` is a published zero; `2026-09-25` is duplicated; only the `ESPAÑOL` sheet is read; GET may return WAF HTML. [Source measurements](docs/2026-12-24-camara-raciones.md) |
 
 ## Install
 
@@ -224,6 +225,13 @@ Offline, with test files: `pytest`. Against the real sources: `pytest -m red`. O
 
 This repository publishes **code**, not data. Each source has its own terms of use; data from
 Uruguayan catalogues is published under Uruguay's Open Data Licence.
+
+The docs site has one declared exception: the
+[contract price adjustment calculator](https://manusabbath-arch.github.io/uy-datos-abiertos/ajuste-parametrico/)
+(in Spanish) publishes INE's CPI, wage and construction cost series, cited and with their sha256. The
+`docs` workflow downloads them when it publishes the site and they are not versioned here: a local `mkdocs build`
+does not fetch them, and the calculator asks for the values by hand. To have them locally, run
+`python scripts/generar_indices.py` first.
 
 ## License
 

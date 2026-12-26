@@ -70,6 +70,31 @@ class TestUrlYPedido:
             _url(tipo, anio, nro)
 
 
+def _norma_con_titulo(tmp_path, separador: bytes):
+    """Una norma mínima con `separador` crudo, sin escapar, dentro de una cadena."""
+    archivo = tmp_path / "x.json"
+    archivo.write_bytes(
+        b'{"tipoNorma":"C\xf3digo","nroNorma":"15982","anioNorma":"1988","nombreNorma":"CGP",'
+        b'"articulos":[{"nroArticulo":"472","tituloArticulo":"Art\xedculo 472",'
+        b'"textoArticulo":"Proceso' + separador + b'arbitral"}]}'
+    )
+    return archivo
+
+
+class TestSaltosDentroDeUnaCadena:
+    """Medido el 26/12/2026: el CGP (`codigo-general-proceso/15982-1988`) trae un `\\r` sin escapar."""
+
+    @pytest.mark.parametrize("separador", [b"\r", b"\n", b"\r\n", b"\t"])
+    def test_un_salto_sin_escapar_se_lee_como_un_espacio(self, tmp_path, separador):
+        norma = leer(_norma_con_titulo(tmp_path, separador))
+        assert norma["articulos"][0]["texto"] == "Proceso arbitral"
+
+    @pytest.mark.parametrize("control", [b"\x00", b"\x08", b"\x1b"])
+    def test_cualquier_otro_caracter_de_control_se_rechaza(self, tmp_path, control):
+        with pytest.raises(NormaInvalida, match="control"):
+            leer(_norma_con_titulo(tmp_path, control))
+
+
 class TestRechazos:
     def test_una_pagina_html_con_200_se_rechaza(self, tmp_path):
         archivo = tmp_path / "x.json"
