@@ -2,6 +2,25 @@
 
 ## Sin publicar
 
+- **`NaN` e infinito ya no pasan por dato.** `float()` los acepta, y entraban como cifra en `ancap`, `ancap_ventas`,
+  `ursea`, `mides`, `ibge`, `indec` y `salto_grande`. En `ursea` además anulaban la guarda que compara el total en
+  pesos con el total en dólares. Medido el 26/12/2026 con 24.339 variantes corruptas de los archivos de los tests.
+- **Un archivo ilegible se rechaza siempre con el error del lector.** En 21 módulos escapaba `UnicodeDecodeError`, que
+  no es `DatosInvalidos`; también `BadZipFile` en `compras` y los errores internos de xlrd con un `.xls` cortado.
+- **`verificar`: un lector que se cae no corta el informe semanal.** Prometía no levantar nunca y solo atrapaba
+  `DatosInvalidos` y `OSError`.
+- **`revisiones.desde_json`: una fuente que se recupera figura en `volvieron`.** Antes se informaba como cambio de
+  columnas y ponía en rojo `--falla-si-cambio`.
+- **La línea de comandos muestra el motivo y sale con código 1, sin traceback**, tanto con `python -m uydatos <lector>`
+  como con `python -m uydatos.<lector>`. Un error de programación se sigue mostrando entero.
+- **`calidad.marcar`: volver de un valor fuera de rango ya no se marca como salto.** La referencia es la última lectura
+  válida, como decía la documentación.
+- **`rut`: un dígito que no es ASCII («²») da `no_numerico`** en vez de levantar `ValueError`. Lo mismo en los enteros
+  de `arroyos_montevideo`, `parlamento`, `residuos_playas_im`, `ursea` e `impo_normas`.
+- **`rut`: un RUT en texto con decimales (`"12345678919.0"`) da `no_entero`.** Es el `float` de una planilla pasado a
+  texto; se leía como `123456789190`, con los dígitos corridos. En una cédula no cambia nada, porque es ambiguo.
+- **`red.bajar`: una bajada lenta que llegó entera se publica.** Se descartaba, y el reintento terminaba en un 416.
+
 ## 0.22.20 — 2026-12-26
 
 - **Sitio: calculadora de ajuste paramétrico.** `ajuste-parametrico/` calcula `P1 = P0 × Σ (peso × índice del

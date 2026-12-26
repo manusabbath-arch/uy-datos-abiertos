@@ -87,8 +87,8 @@ import sys
 from pathlib import Path
 from typing import Any, Iterator, Optional, Sequence
 
+from uydatos import errores, registro
 from uydatos import niveles_im as _n
-from uydatos import registro
 from uydatos.niveles_im import NivelesInvalido
 
 DATASET = "intendencia-montevideo-aliviaderos"
@@ -255,4 +255,4 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))

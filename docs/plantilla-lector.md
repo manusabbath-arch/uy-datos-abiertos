@@ -49,6 +49,11 @@ Cada una con el numero que la prueba:
 - Que hace el lector con una fila fuera de contrato: levanta, con el motivo.
 - La clase del rechazo hereda de `uydatos.errores.DatosInvalidos`, con el nombre del dominio
   (`InumetInvalido`) y la base común: un consumidor atrapa todas con un tipo.
+- La lectura va adentro de `errores.legible(InumetInvalido, ruta)`: un byte ilegible en la fila 40.000 tambien
+  sale con la clase del dominio, y no como `UnicodeDecodeError`.
+- Despues de `float()`, `math.isfinite()`: `float("NaN")` y `float("inf")` no levantan, y con un `NaN`
+  ninguna comparacion corta.
+- El modulo termina en `sys.exit(errores.correr(main))`: el rechazo sale como mensaje y no como traceback.
 
 La regla de fondo: **rechazar el archivo entero solo cuando el defecto cambia el dominio del dato**
 (una estacion nueva, una columna mas); saltear y contar lo que no es un dato.

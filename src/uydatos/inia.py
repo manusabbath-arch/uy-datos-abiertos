@@ -43,8 +43,8 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import catalogo, procedencia, registro
-from uydatos.errores import DatosInvalidos
+from uydatos import catalogo, errores, procedencia, registro
+from uydatos.errores import DatosInvalidos, legible
 
 ESTACIONES: dict[str, dict] = {
     "sg": {
@@ -148,7 +148,7 @@ def _validar_fisica(fila: dict, archivo: str, n: int) -> None:
 def leer_archivo(ruta: Path, anio: int) -> list[dict]:
     """Lee el CSV de un año. Cada fila: `fecha` (date) y las tres numéricas (float | None)."""
     ruta = Path(ruta)
-    with ruta.open(encoding="utf-8", newline="") as f:
+    with legible(ClimaInvalido, ruta), ruta.open(encoding="utf-8", newline="") as f:
         lector = csv.reader(f)
         try:
             encabezado = next(lector)
@@ -375,7 +375,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 def origen(estacion: str = "sg") -> dict:

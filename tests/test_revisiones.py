@@ -311,3 +311,14 @@ def test_una_fuente_sin_medir_no_cuenta_como_sana(tmp_path):
     )
     r = revisiones.desde_json(antes, despues)
     assert r["sanos"] == ["ancap"]
+
+
+def test_una_fuente_que_vuelve_no_es_un_cambio_de_columnas(tmp_path):
+    """La línea de base la midió caída, sin columnas: contra eso, todas parecen «nuevas» y el CI se ponía rojo
+    justo cuando la fuente se recuperó."""
+    antes = _informe(tmp_path / "fuentes-1.json", [_fuente("ancap", ok=False, filas=0, columnas=[], motivo="403")])
+    despues = _informe(tmp_path / "fuentes-2.json", [_fuente("ancap")])
+    r = revisiones.desde_json(antes, despues)
+    assert r["columnas"] == [] and r["rompieron"] == [] and r["sanos"] == []
+    assert r["volvieron"] == ["ancap"]
+    assert "| `ancap` | volvió |" in revisiones.markdown(r)

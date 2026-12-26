@@ -46,7 +46,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import red, registro
+from uydatos import errores, red, registro
 from uydatos.errores import DatosInvalidos
 
 URL = "https://cotizaciones.bcu.gub.uy/wscotizaciones/servlet/awsbcucotizaciones"
@@ -186,6 +186,9 @@ def _sobre(moneda: int, desde: date, hasta: date) -> bytes:
 
 
 def _meses(desde: str, hasta: str) -> list[tuple[date, date]]:
+    for mes in (desde, hasta):
+        if not re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", mes):
+            raise BcuInvalido(f"mes {mes!r}: se espera AAAA-MM")
     a, m = map(int, desde.split("-"))
     fa, fm = map(int, hasta.split("-"))
     out = []
@@ -252,7 +255,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 REGISTRO: registro.Fuente = {

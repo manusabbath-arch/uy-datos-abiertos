@@ -46,7 +46,7 @@ import sys
 from pathlib import Path
 from typing import Any, Optional, Sequence
 
-from uydatos import red, registro
+from uydatos import errores, red, registro
 from uydatos.errores import DatosInvalidos
 
 URL = "https://observatorio.bps.gub.uy/DashboardNegocioWebRest/api/wsDashboardWeb"
@@ -255,7 +255,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 REGISTRO: registro.Fuente = {

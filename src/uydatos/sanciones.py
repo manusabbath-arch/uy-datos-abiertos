@@ -58,7 +58,7 @@ from datetime import date
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import catalogo, procedencia, red, registro
+from uydatos import catalogo, errores, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 DATASET = "defensa-del-consumidor-sanciones-a-empresas"
@@ -207,7 +207,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 def origen() -> dict:

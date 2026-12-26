@@ -92,7 +92,7 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Optional, Sequence
 
-from uydatos import catalogo, procedencia, red, registro
+from uydatos import catalogo, errores, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 DATASET = "intendencia-montevideo-monitoreo-de-calidad-en-los-cuerpos-de-agua"
@@ -148,7 +148,7 @@ def _valor(texto: str, campo: str, ruta: Path, n: int) -> Any:
     if campo == "isca":
         if _NUMERO.match(t) and "." in t:
             raise ArroyosInvalido(f"{ruta.name} fila {n}: isca {t!r} no es un entero")
-        if not t.isdigit():
+        if not (t.isascii() and t.isdigit()):
             raise ArroyosInvalido(f"{ruta.name} fila {n}: isca no numérico: {t!r}")
     elif not _NUMERO.match(t):
         raise ArroyosInvalido(f"{ruta.name} fila {n}: {campo} no numérico: {t!r}")
@@ -439,4 +439,4 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
