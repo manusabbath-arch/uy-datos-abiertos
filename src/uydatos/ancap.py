@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import csv
 import math
+import re
 import sys
 from pathlib import Path
 from typing import Optional, Sequence
@@ -54,16 +55,22 @@ class AncapInvalido(DatosInvalidos):
     """La serie no cumple el contrato de la fuente."""
 
 
+# Punto solo entre grupos de tres cifras y coma solo como decimal. Un grupo de miles no empieza con
+# cero: `0.500` es un punto decimal, no quinientos.
+_EUROPEO = re.compile(r"-?(?:[1-9][0-9]{0,2}(?:\.[0-9]{3})+|[0-9]+)(?:,[0-9]+)?")
+
+
 def numero_europeo(texto: str) -> Optional[float]:
-    """`'1.234,50'` -> 1234.5. `None` si no se puede leer: nunca un cero inventado."""
-    t = texto.replace("\xa0", " ").strip().replace(".", "").replace(",", ".")
-    if not t:
+    """`'1.234,50'` -> 1234.5. `None` si no se puede leer: nunca un cero inventado.
+
+    El punto vale solo como separador de miles: `'50.5'` no se lee, porque borrarlo daría 505.
+    `'50.500'` sí es legible, y son cincuenta mil quinientos.
+    """
+    t = texto.replace("\xa0", " ").strip()
+    if not _EUROPEO.fullmatch(t):
         return None
-    try:
-        valor = float(t)
-    except ValueError:
-        return None
-    return valor if math.isfinite(valor) else None  # `float()` acepta «NaN» e «inf»: no son un precio
+    valor = float(t.replace(".", "").replace(",", "."))
+    return valor if math.isfinite(valor) else None  # miles de dígitos desbordan a infinito: no son un precio
 
 
 def _limpiar_encabezado(campos: list[str]) -> list[str]:
@@ -104,12 +111,16 @@ def leer_publicaciones(ruta: Path) -> list[dict]:
                 anio, mes = int(anio_crudo), int(mes_crudo)
             except ValueError:
                 raise AncapInvalido(f"{ruta} fila {n}: año/mes ilegible {campos[:2]!r}") from None
+            if not 1 <= mes <= 12:
+                raise AncapInvalido(f"{ruta} fila {n}: mes fuera de 1 a 12: {mes_crudo!r}")
             if precio_crudo == SIN_COTIZACION:
                 precio = None
             else:
                 precio = numero_europeo(precio_crudo)
                 if precio is None:
                     raise AncapInvalido(f"{ruta} fila {n}: precio ilegible {precio_crudo!r}")
+                if precio < 0:
+                    raise AncapInvalido(f"{ruta} fila {n}: precio negativo {precio_crudo!r}")
             publicaciones.append(
                 {
                     "anio": anio,
