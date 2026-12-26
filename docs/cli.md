@@ -67,6 +67,8 @@ python -m uydatos.anep_egresos bajar datos/anep_egresos && python -m uydatos.ane
 python -m uydatos.arce_llamados bajar datos/llamados.xml && python -m uydatos.arce_llamados ver datos/llamados.xml
 python -m uydatos.sanciones bajar datos/sanciones.csv
 python -m uydatos.sanciones resumen datos/sanciones.csv
+python -m uydatos.ursea_sanciones bajar datos/ursea_sanciones.csv
+python -m uydatos.ursea_sanciones resumen datos/ursea_sanciones.csv
 ```
 
 Para el balance de Montevideo, `verificar` guarda cada copia oficial en un subdirectorio nuevo. `resumen` lee una copia sin red ni suma importes:

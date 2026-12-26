@@ -9,6 +9,16 @@
   1e-6 de un entero y los años 2020 y 2021 de Ciclo Básico y Bachillerato vienen como «2020 (b)» y «2021 (b)»
   (el sufijo va a `nota_anio`). Cierra #163.
 
+- **`ursea_sanciones`: sanciones de URSEA a empresas reguladas.** Dataset
+  `ursea-ursea_basesanciones2019` del catálogo nacional, resuelto por el único CSV del dataset (el
+  recurso dice `marzo-2025` pero se actualiza en el lugar). Medido el 2026-12-25: 2.685 filas,
+  285.680 bytes, 4 fechas ilegibles conservadas con su texto crudo, `Importe ` y `Moneda ` con
+  espacio final, `Moneda` con `Unidades Idexadas` y `-`, `Sector` con `Electricidad` y `Combustiles
+  líquidos` (typo), 9 duplicadas. [Medición](docs/2026-12-25-ursea-sanciones.md)
+
+- **`hojas`: un XLSX dañado se rechaza siempre con `HojasInvalido`.** Escapaban `zlib.error`, `ValueError`, `TypeError`
+  y otros según dónde cayera el daño: 363 de 1.464 variantes, medido el 26/12/2026. El `.xls` ya se trataba así.
+
 ## 0.22.21 — 2026-12-26
 
 - **`impo_normas` lee el Código General del Proceso.** IMPO deja un salto sin escapar dentro de una cadena y
