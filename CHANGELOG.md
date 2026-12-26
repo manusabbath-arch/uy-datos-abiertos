@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- **`impo_normas` lee el Código General del Proceso.** IMPO deja un salto sin escapar dentro de una cadena y
+  el parser estricto rechazaba los 553 artículos (`codigo-general-proceso/15982-1988`, medido el 26/12/2026). Se
+  aceptan saltos y tabulaciones; cualquier otro carácter de control se rechaza.
 - **`NaN` e infinito ya no pasan por dato.** `float()` los acepta, y entraban como cifra en `ancap`, `ancap_ventas`,
   `ursea`, `mides`, `ibge`, `indec` y `salto_grande`. En `ursea` además anulaban la guarda que compara el total en
   pesos con el total en dólares. Medido el 26/12/2026 con 24.339 variantes corruptas de los archivos de los tests.

@@ -34,6 +34,10 @@ Las trampas, y por qué el lector las corta
 6. **La URL va número-año, al revés que los campos.** La forma medida es `leyes/19850-2019`;
    `leyes/2019-19850` contesta `200` con la misma página de error, sin JSON. El orden del path no
    sigue el de `tipoNorma`, `anioNorma` y `nroNorma`.
+7. **Puede no ser JSON estricto.** El Código General del Proceso
+   (`codigo-general-proceso/15982-1988`, medido el 26/12/2026: 829.529 bytes, 553 artículos) trae un
+   `\\r` sin escapar dentro de `titulosArticulo`. Se aceptan saltos de línea y tabulaciones dentro de
+   las cadenas, que terminan como un espacio; cualquier otro carácter de control se rechaza.
 
 El contrato: `tipo`, `numero`, `anio`, `nombre`, `leyenda`, `promulgacion`, `publicacion`,
 `firmantes`, `diario_oficial` y `articulos` (cada uno con `numero`, `titulo`, `texto`, `notas` y
@@ -65,6 +69,8 @@ CAMPOS = ("tipoNorma", "nroNorma", "anioNorma", "nombreNorma")
 _SLUG = re.compile(r"[a-z][a-z0-9-]*")
 _CIERRES = re.compile(r"</[^>]*>")
 _ETIQUETAS = re.compile(r"<[^>]*>")
+#: Los caracteres de control que no son salto de línea ni tabulación.
+_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 
 
 class NormaInvalida(DatosInvalidos):
@@ -123,8 +129,12 @@ def leer(ruta: Path) -> dict[str, Any]:
             f"{ruta.name}: llegó HTML, no JSON (la fuente contesta 200 con una página de error): "
             f"{texto.lstrip()[:80]!r}"
         )
+    control = _CONTROL.search(texto)
+    if control:
+        raise NormaInvalida(f"{ruta.name}: carácter de control {control.group()!r} en la posición {control.start()}")
     try:
-        datos = json.loads(texto)
+        # `strict=False`: la fuente deja saltos sin escapar dentro de las cadenas (trampa 7).
+        datos = json.loads(texto, strict=False)
     except json.JSONDecodeError as e:
         raise NormaInvalida(f"{ruta.name}: JSON ilegible ({e})") from None
     if not isinstance(datos, dict):
