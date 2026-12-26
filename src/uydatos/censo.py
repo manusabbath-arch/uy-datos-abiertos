@@ -62,7 +62,7 @@ import sys
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import hojas, red, registro
+from uydatos import errores, hojas, red, registro
 from uydatos.errores import DatosInvalidos
 
 BASE = "https://www5.ine.gub.uy/documents/CENSO%202023/Tabulados/Personas/"
@@ -199,7 +199,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 REGISTRO: registro.Fuente = {

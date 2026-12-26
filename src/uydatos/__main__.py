@@ -15,6 +15,7 @@ import sys
 from typing import Optional, Sequence
 
 from uydatos import (
+    errores,
     red,
     registro,
 )
@@ -103,8 +104,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if lector not in LECTORES:
         print(f"lector {lector!r} no existe. Hay: {', '.join(sorted(LECTORES))}", file=sys.stderr)
         return 2
-    return LECTORES[lector].main(resto)
+    return errores.correr(LECTORES[lector].main, resto)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))

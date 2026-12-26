@@ -46,9 +46,9 @@ def marcar(
     """Una marca por valor: `ok`, `rango`, `plano`, `salto` o `sin_dato`.
 
     `repeticiones` es cuantas lecturas iguales seguidas ya son un sensor trabado (QARTOD usa 3 a 7;
-    6 es un dia y medio de lecturas cada 15 minutos). `max_salto` se compara contra la ultima
-    lectura **valida** anterior, asi un hueco no convierte la vuelta en un salto. Sin `max_salto` no
-    se prueba el salto.
+    6 es una hora y media de lecturas cada 15 minutos). `max_salto` se compara contra la ultima
+    lectura **valida** anterior: ni un hueco ni un valor fuera de rango convierten la
+    vuelta en un salto. Sin `max_salto` no se prueba el salto.
     """
     if minimo >= maximo:
         raise ValueError(f"los limites no encierran un rango: minimo {minimo} >= maximo {maximo}")
@@ -65,11 +65,13 @@ def marcar(
             marcas.append(SIN_DATO)
             iguales = 0  # un hueco corta la racha: no es un sensor trabado
             continue
-        repetido = anterior is not None and valor == anterior
-        iguales = iguales + 1 if repetido else 1  # cuantas veces seguidas aparece este valor
         if not minimo <= valor <= maximo:
             marcas.append(RANGO)
-        elif repetido and iguales >= repeticiones:
+            iguales = 0  # tampoco es la referencia de la lectura que sigue
+            continue
+        repetido = iguales > 0 and valor == anterior
+        iguales = iguales + 1 if repetido else 1  # cuantas veces seguidas aparece este valor
+        if repetido and iguales >= repeticiones:
             marcas.append(PLANO)
         elif max_salto is not None and anterior is not None and abs(valor - anterior) > max_salto:
             marcas.append(SALTO)

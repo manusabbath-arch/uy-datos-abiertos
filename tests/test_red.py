@@ -457,6 +457,28 @@ class TestLentitud:
             red.bajar("https://ejemplo.uy/x", tmp_path / "x.csv")
         assert list(tmp_path.iterdir()) == []
 
+    def test_una_bajada_lenta_que_llego_entera_se_publica(self, monkeypatch, tmp_path):
+        """Con el archivo completo no hay nada que cortar: el reintento pedía `Range` desde el final y el
+        416 del servidor volvía definitivo el fallo de una bajada que ya estaba entera."""
+        reloj, pedidos = [0.0], []
+
+        class _Lenta(_Respuesta):
+            def read(self, n=None) -> bytes:
+                reloj[0] += 100.0  # 1.000 bytes en 100 s: por debajo del minimo
+                return super().read(n)
+
+        def abrir(pedido, timeout):
+            pedidos.append(pedido.get_header("Range"))
+            if pedido.get_header("Range"):
+                raise urllib.error.HTTPError(pedido.full_url, 416, "Range Not Satisfiable", {}, None)
+            return _Lenta(b"x" * 1000, {"Content-Length": "1000", "ETag": '"v1"'})
+
+        monkeypatch.setattr(red.time, "monotonic", lambda: reloj[0])
+        monkeypatch.setattr(red.time, "sleep", lambda s: None)
+        monkeypatch.setattr(red, "_abrir", abrir)
+        assert red.bajar("https://ejemplo.uy/x", tmp_path / "x.csv").stat().st_size == 1000
+        assert pedidos == [None]
+
     def test_una_bajada_lenta_pero_sostenida_termina(self, monkeypatch, tmp_path):
         reloj = [0.0]
         trozos = [b"a" * 100_000] * 5  # 100 KB cada 10 s: 10 KB/s, por encima del minimo

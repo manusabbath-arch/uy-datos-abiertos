@@ -32,7 +32,7 @@ from datetime import date
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import catalogo, registro, rut
+from uydatos import catalogo, errores, registro, rut
 from uydatos.errores import DatosInvalidos
 
 DATASET = "arce-registro-unico-de-proveedores-del-estado-rupe-{anio}"
@@ -137,7 +137,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 def origen(anio: int) -> dict:

@@ -44,7 +44,7 @@ import sys
 import unicodedata
 from typing import Optional, Sequence
 
-from uydatos import red, registro
+from uydatos import errores, red, registro
 
 URL_V0 = "https://direcciones.ide.uy/api/v0/geocode/BusquedaDireccion"
 URL_V1 = "https://direcciones.ide.uy/api/v1/geocode/direcUnica"
@@ -377,7 +377,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 REGISTRO: registro.Fuente = {

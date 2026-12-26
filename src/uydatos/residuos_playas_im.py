@@ -62,8 +62,8 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Optional, Sequence
 
-from uydatos import catalogo, procedencia, red, registro
-from uydatos.errores import DatosInvalidos
+from uydatos import catalogo, errores, procedencia, red, registro
+from uydatos.errores import DatosInvalidos, legible
 from uydatos.playas_montevideo import clave_playa
 
 ACCIONES = catalogo.ACCIONES
@@ -191,7 +191,7 @@ def leer(ruta: Path) -> dict:
         raise ResiduosInvalido(f"{ruta}: el archivo no está en el disco")
     crudas: list[dict] = []
     sin_mes = 0
-    with ruta.open(encoding=CODIFICACION, newline="") as f:
+    with legible(ResiduosInvalido, ruta), ruta.open(encoding=CODIFICACION, newline="") as f:
         lector = csv.reader(f)
         try:
             encabezado = [c.replace("﻿", "").strip() for c in next(lector)]
@@ -213,7 +213,7 @@ def leer(ruta: Path) -> dict:
             if sector and sector not in SECTORES:
                 raise ResiduosInvalido(f"{ruta.name} fila {n}: sector desconocido {sector!r}; hay {list(SECTORES)}")
             kg = c[3].strip()
-            if not kg.isdigit():
+            if not (kg.isascii() and kg.isdigit()):
                 raise ResiduosInvalido(f"{ruta.name} fila {n}: kg no entero {kg!r}")
             if int(kg) > KG_MAXIMO:
                 raise ResiduosInvalido(f"{ruta.name} fila {n}: kg={kg} fuera de rango 0..{KG_MAXIMO}")
@@ -391,4 +391,4 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))

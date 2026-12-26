@@ -44,7 +44,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import procedencia, red, registro
+from uydatos import errores, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 _WFS = "service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&srsName=EPSG:4326"
@@ -106,9 +106,9 @@ def leer(capa: str, ruta: Path) -> list[dict]:
     c, ruta = CAPAS[capa], Path(ruta)
     try:
         crudo = json.loads(ruta.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as e:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
         raise LimitesInvalido(f"{ruta.name}: no es GeoJSON (un error del WFS viene en XML con HTTP 200): {e}") from None
-    if crudo.get("type") != "FeatureCollection" or not crudo.get("features"):
+    if not isinstance(crudo, dict) or crudo.get("type") != "FeatureCollection" or not crudo.get("features"):
         raise LimitesInvalido(f"{ruta.name}: no es una FeatureCollection con elementos")
     areas, codigos = [], set()
     for i, f in enumerate(crudo["features"]):
@@ -284,7 +284,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 REGISTRO: registro.Fuente = {
