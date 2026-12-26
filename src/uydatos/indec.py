@@ -84,7 +84,7 @@ def leer(ruta: Path, id_serie: str = ID_NACIONAL_VIVA, solo_meta: bool = False) 
         raise IpcInvalido(f"{ruta}: el archivo no está en el disco")
     try:
         crudo = json.loads(ruta.read_text(encoding="utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as e:
+    except ValueError as e:  # no es UTF-8, no es JSON, o trae un entero de miles de dígitos
         raise IpcInvalido(f"{ruta}: JSON ilegible ({e})") from None
     if not isinstance(crudo, dict):
         raise IpcInvalido(f"{ruta}: se esperaba un objeto y llegó {type(crudo).__name__}")

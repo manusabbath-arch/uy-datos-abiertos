@@ -133,6 +133,7 @@ def _pesos(texto: str, donde: str) -> int:
     return int(texto.replace(".", ""))
 
 
+@errores.lectura(FdiInvalido)
 def leer_departamentos(ruta: Path) -> dict[int, str]:
     """Número del tablero → departamento, del `<select id="organismo">`."""
     ruta = Path(ruta)

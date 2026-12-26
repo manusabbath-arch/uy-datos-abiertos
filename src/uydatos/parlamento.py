@@ -159,6 +159,7 @@ def legislatura_del_titulo(titulo: str) -> Optional[int]:
 # --- Asistencias -------------------------------------------------------------------------------------
 
 
+@errores.lectura(ParlamentoInvalido)
 def leer_asistencias(ruta: Path) -> list[dict]:
     """Una fila por persona y legislatura: nombre (None si viene vacío), citaciones, asistencias, faltas
     con y sin aviso, licencias, pasajes a presidente y `pct_asistencia` calculado. Rechaza una fila donde
@@ -220,6 +221,7 @@ def resumen_asistencias(filas: list[dict], minimo_citaciones: int = 10, nombre: 
 # --- Proyectos ---------------------------------------------------------------------------------------
 
 
+@errores.lectura(ParlamentoInvalido)
 def leer_proyectos(ruta: Path) -> list[dict]:
     """Los proyectos entrados de una legislatura: fecha, asunto (número), carpetas (órgano, número,
     año), título sin el tipo, y tipo («PROYECTO DE LEY», «PROYECTO DE RESOLUCION»…)."""
@@ -255,6 +257,7 @@ def leer_proyectos(ruta: Path) -> list[dict]:
 # --- Leyes -------------------------------------------------------------------------------------------
 
 
+@errores.lectura(ParlamentoInvalido)
 def leer_leyes(ruta: Path) -> dict:
     """Las leyes promulgadas, sin duplicados exactos ni registros sin número.
 
@@ -317,6 +320,7 @@ def leer_leyes(ruta: Path) -> dict:
 # --- Pedidos de informes y nómina ---------------------------------------------------------------
 
 
+@errores.lectura(ParlamentoInvalido)
 def leer_nomina(ruta: Path) -> list[dict]:
     """La nómina de Diputados (titulares y suplentes con actuación). No sale a la red.
 
@@ -357,6 +361,7 @@ def identificar(autor: str, nomina: list[dict]) -> Optional[dict]:
     return candidatos[0] if len(candidatos) == 1 else None
 
 
+@errores.lectura(ParlamentoInvalido)
 def leer_pedidos(ruta: Path) -> list[dict]:
     """Los pedidos de informes de Diputados, uno por fila. No sale a la red.
 

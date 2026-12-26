@@ -111,6 +111,7 @@ def _fecha(texto: str, ruta: Path, fila: int) -> date:
         raise SancionesInvalido(f"{ruta.name} fila {fila}: fecha imposible {texto!r} ({e})") from e
 
 
+@errores.lectura(SancionesInvalido)
 def leer(ruta: Path) -> list[dict]:
     """Las resoluciones, una por fila, con `rut` sin relleno y `fecha` como `date`.
 

@@ -109,7 +109,6 @@ import argparse
 import math
 import re
 import sys
-import zipfile
 from datetime import date, datetime
 from pathlib import Path
 from typing import Optional, Sequence
@@ -211,15 +210,20 @@ def _filas(ruta: Path) -> list[list]:
                         f"{ruta.name}: no tiene la hoja `{HOJA}`. Tiene: {nombres} "
                         f"(la primera hoja `{HOJA_GRAFICO}` es un pivote truncado y no se usa)"
                     )
-                filas = [
-                    list(fila)
-                    for fila in libro[HOJA].iter_rows(min_row=1, min_col=1, max_col=MAX_COLUMNAS, values_only=True)
-                ]
+                filas = hojas.exigir_enteros(
+                    [
+                        list(fila)
+                        for fila in libro[HOJA].iter_rows(min_row=1, min_col=1, max_col=MAX_COLUMNAS, values_only=True)
+                    ],
+                    ruta,
+                )
             finally:
                 libro.close()
     except hojas.HojasInvalido as e:
         raise InacDressingInvalido(str(e)) from None
-    except (zipfile.BadZipFile, KeyError, OSError) as e:
+    except InacDressingInvalido:
+        raise
+    except Exception as e:  # según dónde caiga el daño falla el ZIP, zlib o el XML: ver `hojas._abrir_xlsx`
         raise InacDressingInvalido(f"{ruta.name}: el XLSX no se puede leer ({type(e).__name__})") from None
     return filas
 

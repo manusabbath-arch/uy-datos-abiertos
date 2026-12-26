@@ -164,6 +164,7 @@ def _municipio(texto: str) -> Optional[str]:
     return None if t.upper() in SIN_MUNICIPIO else t
 
 
+@errores.lectura(EleccionesInvalido)
 def leer_totales(ruta: Path) -> list[dict]:
     """Una mesa por fila: departamento, crv, serie, municipio (o None), habilitados, emitidos,
     no_observados, observados, anulados, en_blanco y `opciones` (las columnas restantes: candidatos
@@ -260,6 +261,7 @@ def resumen(mesas: list[dict], departamento: str = "") -> dict:
     }
 
 
+@errores.lectura(EleccionesInvalido)
 def leer_desglose(ruta: Path) -> list[dict]:
     """Una fila por (mesa, hoja o lema): departamento, crv, nivel (nacional, departamental o
     municipal), clase (hoja o lema), lema, hoja, municipio y votos."""
@@ -328,6 +330,7 @@ def normalizar_lema(nombre: str) -> str:
     return n[len("PARTIDO ") :].strip() if n.startswith("PARTIDO ") else n
 
 
+@errores.lectura(EleccionesInvalido)
 def leer_plan(ruta: Path) -> list[dict]:
     """Un circuito por fila: departamento, circuito, serie, municipio, localidad, local, tipo
     (urbano o rural) y accesible."""

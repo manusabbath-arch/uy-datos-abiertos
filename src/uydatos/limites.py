@@ -105,7 +105,7 @@ def leer(capa: str, ruta: Path) -> list[dict]:
         raise LimitesInvalido(f"capa {capa!r}: {', '.join(CAPAS)}")
     c, ruta = CAPAS[capa], Path(ruta)
     try:
-        crudo = json.loads(ruta.read_text(encoding="utf-8"))
+        crudo = errores.json_finito(ruta.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
         raise LimitesInvalido(f"{ruta.name}: no es GeoJSON (un error del WFS viene en XML con HTTP 200): {e}") from None
     if not isinstance(crudo, dict) or crudo.get("type") != "FeatureCollection" or not crudo.get("features"):

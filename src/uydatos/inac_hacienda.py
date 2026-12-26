@@ -110,6 +110,8 @@ def leer(ruta: Path) -> list[dict]:
         donde = f"{ruta.name}: fila {n}"
         if not math.isfinite(f[0]):
             raise HaciendaInvalida(f"{donde}: el año {f[0]!r} no es finito")
+        if not 1900 <= f[0] <= 2100:
+            raise HaciendaInvalida(f"{donde}: el año {f[0]!r} está fuera de 1900..2100")
         mes = _MESES.get((_texto(f[2]) or "").lower())
         if mes is None or f[0] != int(f[0]):
             raise HaciendaInvalida(f"{donde}: el período {f[0]!r} {f[2]!r} no es «Año» y un mes abreviado")

@@ -284,6 +284,7 @@ def _tipo_muestra(texto: str, ruta: Path, n: int) -> Optional[str]:
     raise EfluentesInvalido(f"{ruta.name} fila {n}: tipo de muestra desconocido {texto!r}")
 
 
+@errores.lectura(EfluentesInvalido)
 def leer(ruta: Path) -> dict:
     """Lee un CSV de efluentes (cualquiera de los 86) y devuelve sus muestras, ordenadas por fecha.
 

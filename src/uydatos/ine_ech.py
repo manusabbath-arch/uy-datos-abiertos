@@ -39,7 +39,6 @@ import math
 import re
 import sys
 import unicodedata
-import zipfile
 from collections import Counter
 from pathlib import Path
 from typing import Optional, Sequence
@@ -131,14 +130,20 @@ def _filas(ruta: Path) -> tuple[str, list[list]]:
                 if "DESEMPLEO" not in _norm(nombres[0]):
                     raise EchInvalido(f"{ruta.name}: la hoja se llama {nombres[0]!r}, se esperaba «{HOJA}»")
                 hoja = libro[nombres[0]]
-                filas = [
-                    list(fila) for fila in hoja.iter_rows(min_row=1, min_col=1, max_col=MAX_COLUMNAS, values_only=True)
-                ]
+                filas = hojas.exigir_enteros(
+                    [
+                        list(fila)
+                        for fila in hoja.iter_rows(min_row=1, min_col=1, max_col=MAX_COLUMNAS, values_only=True)
+                    ],
+                    ruta,
+                )
             finally:
                 libro.close()
     except hojas.HojasInvalido as e:
         raise EchInvalido(str(e)) from None
-    except (zipfile.BadZipFile, KeyError, OSError) as e:
+    except EchInvalido:
+        raise
+    except Exception as e:  # según dónde caiga el daño falla el ZIP, zlib o el XML: ver `hojas._abrir_xlsx`
         raise EchInvalido(f"{ruta.name}: el XLSX no se puede leer ({type(e).__name__})") from None
     return nombres[0], filas
 

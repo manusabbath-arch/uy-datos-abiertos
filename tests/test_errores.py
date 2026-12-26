@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import csv
 import importlib
 import inspect
+import io
+import json
 import pkgutil
 
 import pytest
@@ -50,3 +53,36 @@ def test_una_sola_base_atrapa_el_rechazo_de_cualquier_lector(tmp_path):
     ruta.write_text("otra;cosa\n1;2\n", encoding="utf-8")
     with pytest.raises(errores.DatosInvalidos):
         ancap.leer_publicaciones(ruta)
+
+
+@pytest.mark.parametrize("roto", ["NaN", "[Infinity]", '{"a": -Infinity}', "1e400", "[1, " + "9" * 5000 + "]"])
+def test_json_finito_rechaza_lo_que_json_loads_acepta_o_no_sabe_decir(roto):
+    with pytest.raises(json.JSONDecodeError):
+        errores.json_finito(roto)
+
+
+def test_json_finito_lee_igual_que_json_loads_un_json_sano():
+    texto = '{"a": [1, 2.5, -3e2, null, "NaN"], "b": true}'
+    assert errores.json_finito(texto) == json.loads(texto)
+
+
+@pytest.mark.parametrize("contenido", [b"\xff\xfe", b"a" * 200_000, b"9" * 5000])
+def test_lectura_traduce_el_archivo_ilegible_y_nombra_la_ruta(contenido, tmp_path):
+    @errores.lectura(ancap.AncapInvalido)
+    def leer(ruta):
+        return [int(c) for fila in csv.reader(io.StringIO(ruta.read_bytes().decode("utf-8"))) for c in fila]
+
+    ruta = tmp_path / "roto.csv"
+    ruta.write_bytes(contenido)
+    with pytest.raises(ancap.AncapInvalido, match="roto.csv"):
+        leer(ruta)
+
+
+def test_lectura_no_tapa_un_error_de_programacion(tmp_path):
+    @errores.lectura(ancap.AncapInvalido)
+    def leer(ruta):
+        return int("doce")
+
+    with pytest.raises(ValueError) as e:
+        leer(tmp_path)
+    assert not isinstance(e.value, errores.DatosInvalidos)

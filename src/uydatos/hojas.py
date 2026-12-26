@@ -130,6 +130,15 @@ def nombres(ruta: Path) -> list[str]:
     return list(_abrir_xls(modulo, ruta).sheet_names())
 
 
+def exigir_enteros(filas: list[list], ruta: Path) -> list[list]:
+    """Rechaza un entero que no entra en un `float`: Excel guarda 17 dígitos, pero openpyxl devuelve los que haya."""
+    for n, fila in enumerate(filas, 1):
+        for celda in fila:
+            if isinstance(celda, int) and abs(celda) > sys.float_info.max:
+                raise HojasInvalido(f"{ruta}: fila {n}, una celda trae un entero de cientos de dígitos")
+    return filas
+
+
 def leer(ruta: Path, hoja: Optional[str] = None) -> list[list]:
     """Las filas de una hoja, con los valores ya tipados. Por defecto, la primera hoja."""
     clase = firma(ruta)
@@ -138,7 +147,7 @@ def leer(ruta: Path, hoja: Optional[str] = None) -> list[list]:
         libro = _abrir_xlsx(modulo, ruta)
         try:
             elegida = _elegir(list(libro.sheetnames), hoja, ruta)
-            return [list(fila) for fila in libro[elegida].iter_rows(values_only=True)]
+            return exigir_enteros([list(fila) for fila in libro[elegida].iter_rows(values_only=True)], ruta)
         finally:
             libro.close()
     libro = _abrir_xls(modulo, ruta)

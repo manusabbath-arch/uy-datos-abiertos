@@ -83,6 +83,9 @@ mandaba `User-Agent` hasta que se unifico, y nadie lo sabia.
 - Y **uno contra el archivo real**, marcado con el marcador `red` de pytest, con el numero medido
   adentro y el por que de ese numero. Medido: 23 tests de unidad daban verde con un lector que no
   leia ningun archivo real.
+- **Una muestra para romper**: un recorte de la fuente en `tests/fixtures/<lector>_….<ext>`. `tests/test_corrupcion.py`
+  la encuentra sola, la rompe de a un lugar y exige que el lector la rechace con `DatosInvalidos` o la lea sin `NaN` ni
+  infinitos. Sin muestra, la suite falla. Si la lectura pide algo mas que la ruta, se declara en `DECLARADAS`.
 
 ## 8. El registro
 

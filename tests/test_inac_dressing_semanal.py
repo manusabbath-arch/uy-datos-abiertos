@@ -10,6 +10,7 @@ archivo real completo.
 from __future__ import annotations
 
 import datetime
+import random
 import warnings
 from pathlib import Path
 
@@ -361,3 +362,22 @@ def test_archivo_real_semanal(tmp_path):
     assert all(datetime.date.fromisoformat(f["semana"]).weekday() == 5 for f in filas)
     s = resumen(ruta)
     assert s["semanas"] > 680 and s["totales"] > 1300
+
+
+def test_un_xlsx_danado_se_rechaza_caiga_donde_caiga_el_dano(tmp_path):
+    """Escapaban `zlib.error` y `ParseError`: 144 de 300 variantes, medido el 2026-12-26."""
+    pytest.importorskip("openpyxl")
+    sano = (Path(__file__).parent / "fixtures" / "inac_dressing_semanal_recorte.xlsx").read_bytes()
+    azar = random.Random(1)
+    ruta = tmp_path / "danado.xlsx"
+    rechazados = 0
+    for _ in range(40):
+        roto = bytearray(sano)
+        for _ in range(40):
+            roto[azar.randrange(4, len(roto))] = azar.randrange(256)
+        ruta.write_bytes(roto)
+        try:
+            inac_dressing_semanal.leer(ruta)
+        except inac_dressing_semanal.InacDressingInvalido:
+            rechazados += 1
+    assert rechazados > 30

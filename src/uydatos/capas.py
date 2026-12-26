@@ -48,7 +48,6 @@ Uso:
 from __future__ import annotations
 
 import argparse
-import json
 import re
 import sys
 import unicodedata
@@ -259,7 +258,7 @@ def leer(capa: str, ruta: Path) -> list[dict]:
     (lon_min, lat_min, lon_max, lat_max) y, según la capa, `poligonos`, `lineas` o `punto` en (lon, lat)."""
     c, ruta = _exigir_capa(capa), Path(ruta)
     try:
-        crudo = json.loads(ruta.read_text(encoding="utf-8"))
+        crudo = errores.json_finito(ruta.read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
         raise CapasInvalido(f"{ruta.name}: no es GeoJSON (un error del WFS viene en XML con HTTP 200): {e}") from None
     features = crudo.get("features") if isinstance(crudo, dict) else None
