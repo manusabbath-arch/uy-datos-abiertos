@@ -4,7 +4,8 @@
 consume el tablero del BPS: POST con cuerpo JSON, sin clave. Medido el 13/12/2026, hora de Montevideo:
 
 - `menu` (cuerpo `{}`): 91 nodos (16.000 bytes, sha256 `05d008f9…`), con `id`, `id_padre`, `orden`,
-  `nombre` y, en algunos, `path`. Incluye días conmemorativos y nodos de prueba.
+  `nombre` y, en algunos, `path`. Incluye días conmemorativos y nodos de prueba. **El menú crece**: el
+  26/12/2026 eran 92, los mismos más el 92, «Trayectoria laboral migrantes».
 - `panel` (cuerpo `{}`): 12 paneles (4.672 bytes, sha256 `05d466cc…`), con `bloques` (ids enteros) y
   el campo `previsualizaion`, con la errata de la API.
 - `instancia_de_indicador` (cuerpo `{"pagina": N, "bloque": B, "filtro": null}`): una lista con un
