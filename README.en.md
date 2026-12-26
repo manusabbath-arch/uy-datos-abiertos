@@ -225,6 +225,11 @@ Offline, with test files: `pytest`. Against the real sources: `pytest -m red`. O
 This repository publishes **code**, not data. Each source has its own terms of use; data from
 Uruguayan catalogues is published under Uruguay's Open Data Licence.
 
+The docs site has one declared exception: the
+[contract price adjustment calculator](https://manusabbath-arch.github.io/uy-datos-abiertos/ajuste-parametrico/)
+(in Spanish) publishes INE's CPI, wage and construction cost series, cited and with their sha256. They are
+downloaded when the site is built and are not versioned here.
+
 ## License
 
 MIT. Use it, adapt it and share it; just keep the attribution notice.

@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+- **Sitio: calculadora de ajuste paramétrico.** `ajuste-parametrico/` calcula `P1 = P0 × Σ (peso × índice del
+  ajuste / índice base)` con el IPC, el IMS general y el ICCV del INE, o con valores a mano, y arma la nota con
+  fuentes y sha256. La cuenta usa fracciones exactas y rechaza pesos que no suman 100 %. Los índices se bajan al
+  publicar el sitio (`scripts/generar_indices.py`, también los lunes) y no se versionan. El paquete no cambia.
+  [Exploración](docs/2026-12-25-micro-apps.md)
+
 ## 0.22.19 — 2026-12-25
 
 - **`camara_raciones`: alimentos balanceados de la Cámara Mercantil de Productos del País.** Precio por kilo en US$

@@ -72,6 +72,7 @@ validation:
 
 nav:
   - Inicio: index.md
+  - Ajuste paramétrico: ajuste-parametrico.md
   - Guías:
       - Línea de comandos: cli.md
       - Tests: tests.md
@@ -116,6 +117,7 @@ nav:
       - Novillo Tipo INAC: 2026-12-24-inac-novillo-tipo.md
       - INALE poder de compra: 2026-12-24-inale-poder-compra.md
       - INALE precio industria: 2026-12-24-inale_precio_industria.md
+      - Micro apps: 2026-12-25-micro-apps.md
   - Planes:
       - Masterplan: 2026-12-20-masterplan-haiku.md
       - Roadmap: 2026-12-20-roadmap-haiku.md

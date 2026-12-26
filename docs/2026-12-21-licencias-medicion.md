@@ -63,3 +63,11 @@ No son licencias y no van al campo `licencia`, pero hay que tenerlos presentes:
   lunes (`SIN_VERIFICAR`) y su `descargar()` advierte la restricción. Leído en
   el navegador el 2026-12-21. Los datasets de BPS en el catálogo (`odc-uy`) son de jubilaciones y pensiones y
   no se actualizan desde 2019.
+
+## Decisión del 2026-12-25: series del INE en el sitio
+
+La calculadora de [ajuste paramétrico](ajuste-parametrico.md) publica el IPC, el IMS general y el ICCV. El INE **no
+declara licencia** para esas planillas y eso no cambió: el mantenedor decidió publicar las series citando al INE,
+con URL, fecha y sha256, sin versionarlas. El permiso de reproducir mencionando la fuente que trae el Anuario
+Estadístico es del Anuario; no se le atribuye a estas planillas. Si el INE objeta, se quita el paso «Índices del INE»
+de `.github/workflows/docs.yml` y la página sigue funcionando con valores a mano.
