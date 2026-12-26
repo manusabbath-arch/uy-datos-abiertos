@@ -79,7 +79,7 @@ from datetime import date
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import catalogo, procedencia, red, registro
+from uydatos import catalogo, errores, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 DATASETS = {
@@ -145,7 +145,7 @@ def _entero(texto: str, donde: str) -> int:
     t = texto.strip()
     if not t:
         return 0
-    if not t.isdigit():
+    if not (t.isascii() and t.isdigit()):
         raise ParlamentoInvalido(f"{donde}: {texto!r} no es un entero")
     return int(t)
 
@@ -331,7 +331,7 @@ def leer_nomina(ruta: Path) -> list[dict]:
         hoja = f[5].strip()
         try:
             hoja_n = int(float(hoja)) if hoja else None
-        except ValueError:
+        except (ValueError, OverflowError):  # `int(float("inf"))` desborda
             raise ParlamentoInvalido(f"{Path(ruta).name} fila {n}: hoja de votación {hoja!r}") from None
         filas.append({"nombre": nombre, "partido": f[3].strip(), "departamento": f[4].strip(), "hoja": hoja_n})
     return filas
@@ -535,7 +535,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 def _dataset(clave: str) -> str:

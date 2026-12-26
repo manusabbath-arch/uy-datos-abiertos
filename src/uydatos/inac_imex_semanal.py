@@ -81,7 +81,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import hojas, procedencia, red, registro
+from uydatos import errores, hojas, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 PAGINA = "https://www.inac.uy/innovaportal/v/5541/37/innova.bs/precios"
@@ -294,7 +294,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 REGISTRO: registro.Fuente = {

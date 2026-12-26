@@ -93,7 +93,7 @@ def normalizar(valor: object, ancho: int) -> tuple[Optional[str], Optional[str]]
         # notación científica. Solo se clasifica así cuando hay al menos un dígito.
         return None, "notacion_cientifica"
     digitos = _SEPARADORES.sub("", texto)
-    if not digitos.isdigit():
+    if not (digitos.isascii() and digitos.isdigit()):  # «²» es `isdigit()` e `int()` no lo lee
         return None, "no_numerico"
     if len(digitos) < ancho and set(digitos) == {"0"}:
         # E2: 'vacio_o_cero' solo atrapaba el '0' literal; '00', '0.0', '0,0' (y

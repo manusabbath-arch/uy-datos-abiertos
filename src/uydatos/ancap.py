@@ -28,12 +28,13 @@ from __future__ import annotations
 
 import argparse
 import csv
+import math
 import sys
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import catalogo, procedencia, red, registro
-from uydatos.errores import DatosInvalidos
+from uydatos import catalogo, errores, procedencia, red, registro
+from uydatos.errores import DatosInvalidos, legible
 
 DATASET = "ancap-precio-combustible-pe"
 # La URL de respaldo, por si el catálogo no responde. **El id del recurso cambia cada vez que ANCAP
@@ -59,9 +60,10 @@ def numero_europeo(texto: str) -> Optional[float]:
     if not t:
         return None
     try:
-        return float(t)
+        valor = float(t)
     except ValueError:
         return None
+    return valor if math.isfinite(valor) else None  # `float()` acepta «NaN» e «inf»: no son un precio
 
 
 def _limpiar_encabezado(campos: list[str]) -> list[str]:
@@ -77,7 +79,7 @@ def leer_publicaciones(ruta: Path) -> list[dict]:
     ruta = Path(ruta)
     if not ruta.is_file():
         raise AncapInvalido(f"{ruta}: el archivo no está en el disco")
-    with ruta.open(encoding="utf-8-sig", newline="") as f:
+    with legible(AncapInvalido, ruta), ruta.open(encoding="utf-8-sig", newline="") as f:
         lector = csv.reader(f, delimiter=";")
         try:
             encabezado = _limpiar_encabezado(next(lector))
@@ -243,4 +245,4 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))

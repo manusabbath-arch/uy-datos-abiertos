@@ -30,7 +30,7 @@ from pathlib import Path
 from typing import Any, Iterator, Optional
 
 from uydatos import catalogo, procedencia, red
-from uydatos.errores import DatosInvalidos
+from uydatos.errores import DatosInvalidos, legible
 
 ACCIONES = catalogo.ACCIONES
 CODIFICACION = "utf-8"
@@ -208,7 +208,7 @@ def iterar(spec: Especificacion, ruta: Path, cuentas: Optional[dict] = None) -> 
     pendiente: dict[str, dict] = {}
     sentido: dict[str, int] = {}
     coordenadas: dict[str, tuple[float, float]] = {}
-    with ruta.open(encoding=CODIFICACION, newline="") as f:
+    with legible(spec.error, ruta), ruta.open(encoding=CODIFICACION, newline="") as f:
         lector = csv.reader(f)
         try:
             encabezado = [c.replace("﻿", "").strip() for c in next(lector)]

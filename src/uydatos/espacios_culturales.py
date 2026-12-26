@@ -34,11 +34,12 @@ from __future__ import annotations
 
 import argparse
 import csv
+import sys
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import catalogo, procedencia, red, registro
-from uydatos.errores import DatosInvalidos
+from uydatos import catalogo, errores, procedencia, red, registro
+from uydatos.errores import DatosInvalidos, legible
 from uydatos.limites import distancia_km
 
 DATASET = "intendencia-montevideo-espacios-culturales"
@@ -93,7 +94,7 @@ def leer(ruta: Path) -> list[dict]:
     coordenadas y coordenadas fuera de Montevideo, siempre con el numero de fila (la 1 es la
     cabecera)."""
     ruta = Path(ruta)
-    with ruta.open(encoding=CODIFICACION, newline="") as f:
+    with legible(EspaciosInvalido, ruta), ruta.open(encoding=CODIFICACION, newline="") as f:
         lector = csv.reader(f)
         cabecera = next(lector, None)
         if cabecera != COLUMNAS:
@@ -227,4 +228,4 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(errores.correr(main))

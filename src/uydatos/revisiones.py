@@ -16,9 +16,11 @@ import argparse
 import csv
 import json
 import math
+import sys
 from pathlib import Path
 from typing import Optional, Sequence
 
+from uydatos import errores
 from uydatos.errores import DatosInvalidos
 
 
@@ -230,17 +232,25 @@ def desde_json(antes: Path, despues: Path, *, variacion: float = 0.2, minimo: in
     """
 
     def cargar(p: Path) -> dict[str, dict]:
-        datos = json.loads(p.read_text(encoding="utf-8"))
-        return {f["lector"]: f for f in datos["fuentes"]}
+        try:
+            datos = json.loads(p.read_text(encoding="utf-8"))
+            return {f["lector"]: f for f in datos["fuentes"]}
+        except (UnicodeDecodeError, json.JSONDecodeError, KeyError, TypeError) as e:
+            raise RevisionInvalida(f"{p}: no es un informe de `uydatos.verificar` ({type(e).__name__}: {e})") from None
 
     a, d = cargar(antes), cargar(despues)
-    rompieron, columnas, filas = [], [], []
+    rompieron, volvieron, columnas, filas = [], [], [], []
     for lector in sorted(a.keys() & d.keys()):
         fa, fd = a[lector], d[lector]
         if fa["ok"] and not fd["ok"]:
             rompieron.append({"lector": lector, "motivo": fd["motivo"]})
             continue
         if not fd["ok"]:
+            continue
+        if not fa["ok"]:
+            # Antes no se pudo medir, así que no hay columnas ni filas contra las que comparar: todas
+            # parecerían nuevas. Que vuelva es una noticia, no un cambio de forma.
+            volvieron.append(lector)
             continue
         nuevas = sorted(set(fd["columnas"]) - set(fa["columnas"]))
         idas = sorted(set(fa["columnas"]) - set(fd["columnas"]))
@@ -252,15 +262,20 @@ def desde_json(antes: Path, despues: Path, *, variacion: float = 0.2, minimo: in
         if fd["columnas"] != fa["columnas"]:
             columnas.append({"lector": lector, "nuevas": [], "idas": [], "orden": True})
             continue
-        if fa["ok"]:
-            umbral = max(minimo, int(fa["filas"] * variacion))
-            if abs(fd["filas"] - fa["filas"]) > umbral:
-                filas.append({"lector": lector, "antes": fa["filas"], "despues": fd["filas"]})
-    tocados = {r["lector"] for r in rompieron} | {c["lector"] for c in columnas} | {f["lector"] for f in filas}
+        umbral = max(minimo, int(fa["filas"] * variacion))
+        if abs(fd["filas"] - fa["filas"]) > umbral:
+            filas.append({"lector": lector, "antes": fa["filas"], "despues": fd["filas"]})
+    tocados = (
+        set(volvieron)
+        | {r["lector"] for r in rompieron}
+        | {c["lector"] for c in columnas}
+        | {f["lector"] for f in filas}
+    )
     return {
         "aparecen": sorted(set(d) - set(a)),
         "desaparecen": sorted(set(a) - set(d)),
         "rompieron": rompieron,
+        "volvieron": volvieron,
         "columnas": columnas,
         "filas": filas,
         # Sanas son las que se midieron y no cambiaron. Una fuente que pide un parámetro no está sana:
@@ -280,6 +295,8 @@ def markdown(comparacion: dict, titulo: str = "") -> str:
     filas = []
     for r in comparacion["rompieron"]:
         filas.append((r["lector"], "rompió", r["motivo"]))
+    for lector in comparacion.get("volvieron", []):
+        filas.append((lector, "volvió", ""))
     for c in comparacion["columnas"]:
         # Las que se fueron primero: se lee como un diff.
         partes = [f"-{x}" for x in c["idas"]] + [f"+{x}" for x in c["nuevas"]]
@@ -314,7 +331,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 2
     r = desde_json(informes[-2], informes[-1])
     print(f"# {informes[-2].name} → {informes[-1].name}")
-    for clave in ("rompieron", "columnas", "filas", "aparecen", "desaparecen"):
+    for clave in ("rompieron", "volvieron", "columnas", "filas", "aparecen", "desaparecen"):
         for fila in r[clave]:
             print(f"{clave:<12} {fila}")
     print(f"sanos {len(r['sanos'])}: {', '.join(r['sanos']) or 'ninguno'}")
@@ -322,4 +339,4 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(errores.correr(main))

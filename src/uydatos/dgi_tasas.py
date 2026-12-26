@@ -46,7 +46,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import red, registro
+from uydatos import errores, red, registro
 from uydatos.errores import DatosInvalidos
 
 URL = "https://www.gub.uy/direccion-general-impositiva/datos-y-estadisticas/datos"
@@ -176,7 +176,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 REGISTRO: registro.Fuente = {

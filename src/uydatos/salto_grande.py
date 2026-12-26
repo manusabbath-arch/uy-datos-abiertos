@@ -52,7 +52,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import red, registro
+from uydatos import errores, red, registro
 from uydatos.errores import DatosInvalidos
 
 WS = "https://www.saltogrande.org/ws.php"
@@ -81,9 +81,10 @@ def _float(valor: Optional[str]) -> Optional[float]:
     if valor is None:
         return None
     try:
-        return float(valor)
+        numero = float(valor)
     except ValueError:
         return None
+    return numero if math.isfinite(numero) else None  # `float()` acepta «NaN» e «inf»
 
 
 def leer_estaciones(ruta: Path) -> list[dict]:
@@ -201,7 +202,7 @@ def tramos(desde: date, hasta: date) -> list[tuple[date, date]]:
     """Los pedidos para cubrir `desde`..`hasta` **inclusive**: pares `(ini, fin)` con `fin`
     exclusivo (las 00:00 del día siguiente) y a lo sumo 31 días cada uno."""
     if desde > hasta:
-        raise ValueError(f"desde {desde} es posterior a hasta {hasta}")
+        raise SaltoGrandeInvalido(f"desde {desde} es posterior a hasta {hasta}")
     fin_total, out, ini = hasta + timedelta(days=1), [], desde
     while ini < fin_total:
         fin = min(ini + timedelta(days=MAX_DIAS_POR_CONSULTA), fin_total)
@@ -227,9 +228,9 @@ def descargar_datos(estacion: str, desde: date, hasta: date, destino: Path) -> P
     if not isinstance(desde, date) or not isinstance(hasta, date):
         raise TypeError("desde y hasta son `date`: un texto en otro formato devuelve cero lecturas sin error")
     if not 0 < (hasta - desde).days <= MAX_DIAS_POR_CONSULTA:
-        raise ValueError(f"entre {desde} y {hasta}: se piden de 1 a {MAX_DIAS_POR_CONSULTA} días por consulta")
+        raise SaltoGrandeInvalido(f"entre {desde} y {hasta}: se piden de 1 a {MAX_DIAS_POR_CONSULTA} días por consulta")
     if not estacion.isalnum():
-        raise ValueError(f"estación {estacion!r}: se espera un id como A501258E")
+        raise SaltoGrandeInvalido(f"estación {estacion!r}: se espera un id como A501258E")
     destino = Path(destino)
     destino.parent.mkdir(parents=True, exist_ok=True)
     cabeceras = {**CABECERAS_SOAP, "SOAPAction": f"{NS}#DatosHidrometeorologicos"}
@@ -240,7 +241,7 @@ def descargar_datos(estacion: str, desde: date, hasta: date, destino: Path) -> P
 def resumen_diario(lecturas: list[dict], variable: str = "H") -> list[dict]:
     """Por día: mínimo, media y máximo de `variable`, y cuántas lecturas con dato lo forman."""
     if variable not in VARIABLES:
-        raise ValueError(f"variable {variable!r}: P, H o Q")
+        raise SaltoGrandeInvalido(f"variable {variable!r}: P, H o Q")
     por_dia: dict[date, list[float]] = defaultdict(list)
     dias = set()
     for f in lecturas:
@@ -344,7 +345,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 REGISTRO: registro.Fuente = {

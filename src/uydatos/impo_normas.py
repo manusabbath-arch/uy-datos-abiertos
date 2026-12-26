@@ -55,7 +55,7 @@ import sys
 from pathlib import Path
 from typing import Any, Optional, Sequence
 
-from uydatos import red, registro
+from uydatos import errores, red, registro
 from uydatos.errores import DatosInvalidos
 
 URL = "https://www.impo.com.uy/bases"
@@ -88,7 +88,7 @@ def _url(tipo: str, anio: int, nro: str) -> str:
     if isinstance(anio, bool) or not isinstance(anio, int) or not (1830 <= anio <= 2100):
         raise NormaInvalida(f"año {anio!r}: se espera un entero entre 1830 y 2100")
     numero = str(nro).strip()
-    if not numero.isdigit():
+    if not (numero.isascii() and numero.isdigit()):
         raise NormaInvalida(f"número {nro!r}: se espera solo dígitos, sin puntos ni guiones")
     return f"{URL}/{tipo}/{numero}-{anio}?json=true"
 
@@ -134,7 +134,7 @@ def leer(ruta: Path) -> dict[str, Any]:
         raise NormaInvalida(f"{ruta.name}: sin {', '.join(faltan)}; trae {sorted(datos)}")
     try:
         anio = int(datos["anioNorma"])
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         raise NormaInvalida(f"{ruta.name}: `anioNorma` {datos['anioNorma']!r} no es un año") from None
     if not (1830 <= anio <= 2100):
         raise NormaInvalida(f"{ruta.name}: `anioNorma` {anio} está fuera de 1830-2100")
@@ -193,7 +193,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 REGISTRO: registro.Fuente = {
