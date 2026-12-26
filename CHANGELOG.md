@@ -5,6 +5,9 @@
 - **`impo_normas` lee el Código General del Proceso.** IMPO deja un salto sin escapar dentro de una cadena y
   el parser estricto rechazaba los 553 artículos (`codigo-general-proceso/15982-1988`, medido el 26/12/2026). Se
   aceptan saltos y tabulaciones; cualquier otro carácter de control se rechaza.
+
+## 0.22.20 — 2026-12-26
+
 - **Sitio: calculadora de ajuste paramétrico.** `ajuste-parametrico/` calcula `P1 = P0 × Σ (peso × índice del
   ajuste / índice base)` con el IPC, el IMS general y el ICCV del INE, o con valores a mano, y arma la nota con
   fuentes y sha256. La cuenta usa fracciones exactas y rechaza pesos que no suman 100 %. Los índices se bajan al
@@ -12,6 +15,9 @@
   [Exploración](docs/2026-12-25-micro-apps.md)
 - **`hojas`: un XLSX con el ZIP sano y el XML mal formado, o sin hojas, se rechaza con `HojasInvalido`.** Antes
   escapaba el error de la biblioteca de XML, y una sola planilla dañada cortaba la publicación del sitio.
+- **`parlamento.leer_leyes` ya no rechaza el archivo entero por una ley repetida con contenido distinto.** Medido el
+  25/12/2026: el CSV traía la 20559 dos veces (fecha 10/12 y 16/12, asunto 168297 y 170180). Esa ley no entra en
+  `leyes` y sus versiones se informan en la clave nueva `en_conflicto`; el resto se devuelve igual.
 
 ## 0.22.19 — 2026-12-25
 
