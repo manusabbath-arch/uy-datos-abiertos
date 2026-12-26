@@ -9,6 +9,9 @@
   espacio final, `Moneda` con `Unidades Idexadas` y `-`, `Sector` con `Electricidad` y `Combustiles
   líquidos` (typo), 9 duplicadas. [Medición](docs/2026-12-25-ursea-sanciones.md)
 
+- **`hojas`: un XLSX dañado se rechaza siempre con `HojasInvalido`.** Escapaban `zlib.error`, `ValueError`, `TypeError`
+  y otros según dónde cayera el daño: 363 de 1.464 variantes, medido el 26/12/2026. El `.xls` ya se trataba así.
+
 ## 0.22.21 — 2026-12-26
 
 - **`impo_normas` lee el Código General del Proceso.** IMPO deja un salto sin escapar dentro de una cadena y

@@ -31,7 +31,6 @@ from __future__ import annotations
 import argparse
 import importlib
 import sys
-import zipfile
 from pathlib import Path
 from types import ModuleType
 from typing import Optional, Sequence
@@ -71,10 +70,11 @@ def _abrir_xlsx(modulo: ModuleType, ruta: Path):
     with Path(ruta).open("rb") as f:
         try:
             libro = modulo.load_workbook(f, data_only=True)
-        except (zipfile.BadZipFile, KeyError, SyntaxError) as e:
-            # Un OOXML a medias: la firma dice XLSX pero el ZIP no se puede abrir o el XML de adentro está mal
-            # formado. Es una planilla que no se puede leer, no un error del programa. `SyntaxError` es la base
-            # común del `ParseError` de la biblioteca estándar y del de lxml, que openpyxl usa si está instalado.
+        except Exception as e:
+            # La firma dice XLSX pero lo de adentro no se puede leer: es una planilla rota, no un error del programa.
+            # Según dónde caiga el daño salen `BadZipFile`, `zlib.error`, `SyntaxError`, `ValueError`, `TypeError` u
+            # `OSError`: 363 de 1.464 variantes dañadas escapaban a una lista de tres (medido el 2026-12-26). No poder
+            # abrir el archivo es otra cosa y ya salió arriba, en el `open`.
             raise HojasInvalido(f"{ruta}: el XLSX está roto ({type(e).__name__})") from None
     if not libro.sheetnames:  # openpyxl abre sin quejarse un libro que no declara ninguna hoja
         raise HojasInvalido(f"{ruta}: el XLSX está roto (no tiene hojas)")
