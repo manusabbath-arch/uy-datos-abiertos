@@ -25,6 +25,9 @@ Las trampas, y por qué el lector las corta
    van en columnas separadas, no convertidos ni sumados; la unidad es una columna de la salida larga.
 7. **Los cocientes de `% de PIB` los calcula la fuente con numerador y denominador en pesos.** La nota de la hoja
    lo declara; el lector devuelve el cociente publicado y no lo recalcula.
+8. **Los totales tienen que cerrar.** En las tres unidades y los 13 períodos, la deuda neta es la bruta menos los
+   activos, y los activos son la liquidez más los otros (medido el 26/12/2026: la diferencia mayor es 1,5e-14). Si
+   una de las dos cuentas se aparta más de `TOLERANCIA`, se rechaza la planilla entera.
 
 Uso:
     python -m uydatos.mef_deuda bajar datos/deuda.xlsx
@@ -55,6 +58,8 @@ TITULOS = {
 }
 INDICADORES = ("Deuda Bruta", "Activos Financieros", "Liquidez de Tesorería", "Otros Activos", "Deuda Neta")
 COLUMNAS = ["periodo", "unidad", "indicador", "valor", "preliminar"]
+# Por encima del ruido de punto flotante y muy por debajo de cualquier cifra publicada.
+TOLERANCIA = 1e-6
 _ENLACE = re.compile(r'href="([^"]*niveles-de-deuda[^"]*\.xlsx)"')
 _PRELIMINAR = re.compile(r"^(?P<periodo>.+?)\s*\(\*\)$")
 _PERIODO = re.compile(r"^(?P<anio>\d{4})(?: Trim\. (?P<trim>[1-4]))?$")
@@ -103,6 +108,20 @@ def _periodos(fila: list, ruta: Path, n: int) -> tuple[list[str], list[bool]]:
     return periodos, preliminares
 
 
+def _cerrar(valores: dict[str, list[float]], periodos: list[str], unidad: str, ruta: Path) -> None:
+    """Las dos cuentas de la planilla, período por período. Toda cifra entra en al menos una."""
+    for j, periodo in enumerate(periodos):
+        bruta, activos, liquidez, otros, neta = (valores[i][j] for i in INDICADORES)
+        for nombre, valor, cuenta, esperado in (
+            ("Activos Financieros", activos, "Liquidez de Tesorería + Otros Activos", liquidez + otros),
+            ("Deuda Neta", neta, "Deuda Bruta − Activos Financieros", bruta - activos),
+        ):
+            if abs(valor - esperado) > TOLERANCIA:
+                raise MefDeudaInvalido(
+                    f"{ruta.name}: {periodo} ({unidad}), {nombre} {valor!r} no coincide con {cuenta} ({esperado!r})"
+                )
+
+
 def leer(ruta: Path) -> dict:
     """Devuelve las filas largas de la hoja (ver el docstring del módulo).
 
@@ -144,6 +163,7 @@ def leer(ruta: Path) -> dict:
             )
         consumidas.update(range(i, i + 7))
         limite = 2 + len(periodos)
+        valores: dict[str, list[float]] = {indicador: [] for indicador in INDICADORES}
         for k, indicador in enumerate(INDICADORES):
             idx = i + 2 + k
             n = idx + 1
@@ -168,6 +188,7 @@ def leer(ruta: Path) -> dict:
                     raise MefDeudaInvalido(
                         f"{ruta.name} fila {n}: {periodo}, {indicador} ({unidad}) {crudo!r} no es un número positivo"
                     )
+                valores[indicador].append(float(crudo))
                 resultado.append(
                     {
                         "periodo": periodo,
@@ -177,6 +198,7 @@ def leer(ruta: Path) -> dict:
                         "preliminar": preliminar,
                     }
                 )
+        _cerrar(valores, periodos, unidad, ruta)
         i += 7
     faltan = sorted(set(TITULOS.values()) - vistos)
     if faltan:

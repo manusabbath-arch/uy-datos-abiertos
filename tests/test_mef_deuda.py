@@ -332,6 +332,25 @@ class TestRegistroYCli:
         assert capsys.readouterr().out.strip() == str(tmp_path / "deuda.xlsx")
 
 
+class TestLosTotalesCierran:
+    """Medido el 26/12/2026: neta = bruta − activos y activos = liquidez + otros, en los 39 casos de la planilla."""
+
+    @pytest.mark.parametrize("titulo", [3, 12, 21], ids=UNIDADES)
+    @pytest.mark.parametrize("fila", range(5), ids=INDICADORES)
+    def test_una_sola_cifra_cambiada_rechaza_la_planilla(self, tmp_path, titulo, fila):
+        def cambio(ws):
+            ws.cell(titulo + 2 + fila, 15).value += 0.01
+
+        with pytest.raises(MefDeudaInvalido, match=r"2026 Trim\. 3 .*no coincide con"):
+            m.leer(_copia(tmp_path, cambio))
+
+    def test_el_ruido_de_punto_flotante_no_rechaza(self, tmp_path):
+        def cambio(ws):
+            ws.cell(5, 3).value += 1e-9
+
+        assert len(m.leer(_copia(tmp_path, cambio))["filas"]) == 195
+
+
 @pytest.mark.red
 def test_la_pagina_real_sigue_ofreciendo_la_planilla():
     url = m.url_vigente()

@@ -8,6 +8,7 @@
   `CG Debt Stock esp`, 195 filas largas (3 unidades × 5 indicadores × 13 períodos), etiquetas en la columna
   B con espacios iniciales, 207 columnas vacías al final y `2026 Trim. 3 (*)` preliminar en el bloque
   `% de PIB`; el nombre del archivo cambia cada trimestre y se resuelve desde la página de la UGD.
+  Si la deuda neta no es la bruta menos los activos, o los activos no son la suma de sus dos partes, se rechaza.
   `python -m uydatos.mef_deuda`. Cierra #156.
 
 ## 0.22.21 — 2026-12-26
