@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from uydatos import (
+    anep_egresos,
     bps_valores,
     dgi_vencimientos,
     diea_tierra,
@@ -58,6 +59,13 @@ CASOS = [
     (lambda r: inale_leche.sello(r), "inale_remision_a_planta.xls", "INALE", None, None),
     (lambda r: inac_hacienda.sello(r), "inac_serie_mensual_hacienda.xlsx", "INAC", None, None),
     (lambda r: mef_deuda.sello(r), "mef_deuda_niveles_2026_trim3.xlsx", "MEF", None, None),
+    (
+        lambda r: anep_egresos.sello(r, filas=231),
+        "anep_egresos_indi1.xlsx",
+        "ANEP",
+        anep_egresos.URLS["primaria_6to"],
+        231,
+    ),
     (
         lambda r: ose_consumo.sello("consumo", r, filas=41, url=URL_OSE_CONSUMO),
         "ose_consumos_m3_departamento.csv",

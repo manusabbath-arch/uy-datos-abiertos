@@ -9,6 +9,7 @@ No sale a la red.
 | [`aliviaderos`](fichas/aliviaderos.md) | `catalogo` | 2026-12-18 | No son descargas sino tres sensores de nivel; la marea dejó de reportar en 2026, hay instantes con dos valores distin… |
 | [`ancap`](fichas/ancap.md) | `catalogo` | 2026-10-17 | Las columnas Unidad y Valor vienen invertidas, y el archivo apila publicaciones. |
 | [`ancap_ventas`](fichas/ancap_ventas.md) | `catalogo` | 2026-10-17 | La columna Unidad mezcla miles de m³ con toneladas, y el archivo es una ventana móvil de cinco años con huecos en el … |
+| [`anep_egresos`](fichas/anep_egresos.md) | `url` | 2026-12-24 | Primaria trae decimales de Excel, los años 2020 y 2021 vienen como «2020 (b)» y «2021 (b)», MONTEVIDEO está en mayúsc… |
 | [`arce_adjudicaciones`](fichas/arce_adjudicaciones.md) | `url` | 2026-12-14 | El RSS corta en 1.000 publicaciones sin avisar (sin inciso son cuatro días); el monto puede ser una tarifa (1,00 HORA… |
 | [`arce_llamados`](fichas/arce_llamados.md) | `url` | 2026-12-13 | El plazo no es un campo del RSS: va escrito en `description` con entidades HTML; un organismo inexistente contesta un… |
 | [`arroyos_montevideo`](fichas/arroyos_montevideo.md) | `catalogo` | 2026-12-18 | La fuente no declara unidades, trae 32 de los 65 puntos de la ficha, `nombre_arroyo` es el curso de la cuenca, el ISC… |
@@ -84,5 +85,6 @@ No sale a la red.
 | [`senaclaft_pep`](fichas/senaclaft_pep.md) | `catalogo` | 2026-12-13 | La cédula está en solo dígitos: buscada con puntos y guion devuelve cero filas, que se lee como «no es PEP». |
 | [`tanques_im`](fichas/tanques_im.md) | `catalogo` | 2026-12-18 | Un 0 no es tanque vacío (Viera marca 0 en todas sus lecturas), la unidad no está declarada y el semestre pesa 47 MB: … |
 | [`ursea`](fichas/ursea.md) | `catalogo` | 2026-10-17 | Se compara sin impuestos contra sin impuestos; el PPI de una ventana rige el mes siguiente; el archivo ex planta de A… |
+| [`ursea_sanciones`](fichas/ursea_sanciones.md) | `catalogo` | 2026-12-25 | El archivo dice marzo-2025 pero el recurso se actualiza en el lugar (se elige el único CSV del dataset); dos encabeza… |
 
 [← Inicio](index.md)

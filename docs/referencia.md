@@ -19,6 +19,11 @@ esta página no la copia.
       show_source: false
       heading_level: 2
 
+::: uydatos.anep_egresos
+    options:
+      show_source: false
+      heading_level: 2
+
 ::: uydatos.arce_adjudicaciones
     options:
       show_source: false
@@ -378,6 +383,11 @@ esta página no la copia.
       heading_level: 2
 
 ::: uydatos.ursea
+    options:
+      show_source: false
+      heading_level: 2
+
+::: uydatos.ursea_sanciones
     options:
       show_source: false
       heading_level: 2

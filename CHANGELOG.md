@@ -11,6 +11,23 @@
   Si la deuda neta no es la bruta menos los activos, o los activos no son la suma de sus dos partes, se rechaza.
   `python -m uydatos.mef_deuda`. Cierra #156.
 
+- `anep_egresos`: egresados de educación pública por departamento y año del Observatorio de la Educación de la
+  ANEP, en tres XLSX de descarga directa: 6.° de Primaria (2015–2025), Ciclo Básico (2017–2025) y Bachillerato
+  (2018–2025). Medido el 24/12/2026: 588 filas largas (532 sin los agregados `Total` e `Interior`), 19
+  departamentos por año y nivel; Primaria trae **89 decimales de Excel** que se redondean sólo si están a
+  1e-6 de un entero y los años 2020 y 2021 de Ciclo Básico y Bachillerato vienen como «2020 (b)» y «2021 (b)»
+  (el sufijo va a `nota_anio`). Cierra #163.
+
+- **`ursea_sanciones`: sanciones de URSEA a empresas reguladas.** Dataset
+  `ursea-ursea_basesanciones2019` del catálogo nacional, resuelto por el único CSV del dataset (el
+  recurso dice `marzo-2025` pero se actualiza en el lugar). Medido el 2026-12-25: 2.685 filas,
+  285.680 bytes, 4 fechas ilegibles conservadas con su texto crudo, `Importe ` y `Moneda ` con
+  espacio final, `Moneda` con `Unidades Idexadas` y `-`, `Sector` con `Electricidad` y `Combustiles
+  líquidos` (typo), 9 duplicadas. [Medición](docs/2026-12-25-ursea-sanciones.md)
+
+- **`hojas`: un XLSX dañado se rechaza siempre con `HojasInvalido`.** Escapaban `zlib.error`, `ValueError`, `TypeError`
+  y otros según dónde cayera el daño: 363 de 1.464 variantes, medido el 26/12/2026. El `.xls` ya se trataba así.
+
 ## 0.22.21 — 2026-12-26
 
 - **`impo_normas` lee el Código General del Proceso.** IMPO deja un salto sin escapar dentro de una cadena y

@@ -1218,6 +1218,44 @@
       "motivo": ""
     },
     {
+      "lector": "ursea_sanciones",
+      "filas": 2685,
+      "columnas": [
+        "fecha",
+        "fecha_cruda",
+        "empresa",
+        "resolucion",
+        "sancion",
+        "sancion_cruda",
+        "importe",
+        "moneda",
+        "moneda_cruda",
+        "sector",
+        "sector_crudo",
+        "motivo"
+      ],
+      "bytes": 285680,
+      "sha256": "301de4b0c3dd50786e4c9e84452232b7c5251ea892155ca2f15132bd92e2822f",
+      "ok": true,
+      "motivo": ""
+    },
+    {
+      "lector": "anep_egresos",
+      "filas": 588,
+      "columnas": [
+        "nivel",
+        "anio",
+        "departamento",
+        "es_total",
+        "egresados",
+        "nota_anio"
+      ],
+      "bytes": 186472,
+      "sha256": "754a51d0d3cb41836b7e1a84e761cef33995158ec6086e9ca9ebdee7dadc3506",
+      "ok": true,
+      "motivo": ""
+    },
+    {
       "lector": "mef_deuda",
       "filas": 195,
       "columnas": [

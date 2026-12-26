@@ -148,6 +148,50 @@ def test_un_xlsx_con_el_zip_sano_y_el_xml_roto_es_una_planilla_ilegible(tmp_path
         hojas.leer(roto)
 
 
+def _con_parte(destino: Path, parte: str, viejo: bytes, nuevo: bytes) -> Path:
+    sano = destino.with_name("sano.xlsx")
+    openpyxl.Workbook().save(sano)
+    with zipfile.ZipFile(sano) as z, zipfile.ZipFile(destino, "w") as salida:
+        assert viejo in z.read(parte)
+        for nombre in z.namelist():
+            datos = z.read(nombre)
+            salida.writestr(nombre, datos.replace(viejo, nuevo) if nombre == parte else datos)
+    return destino
+
+
+@pytest.mark.parametrize(
+    ("parte", "viejo", "nuevo"),
+    [
+        ("xl/workbook.xml", b'sheetId="1"', b'sheetId="zz"'),
+        ("[Content_Types].xml", b"sheet.main+xml", b"otra+xml"),
+    ],
+    ids=["atributo-ilegible", "sin-libro"],
+)
+def test_un_xlsx_que_hace_fallar_a_openpyxl_por_dentro_es_una_planilla_ilegible(tmp_path, parte, viejo, nuevo):
+    """openpyxl deja escapar `ValueError`, `TypeError`, `OSError` y otros según dónde caiga el daño."""
+    with pytest.raises(HojasInvalido, match="el XLSX está roto"):
+        hojas.leer(_con_parte(tmp_path / "roto.xlsx", parte, viejo, nuevo))
+
+
+def test_un_xlsx_con_los_datos_comprimidos_danados_es_una_planilla_ilegible(tmp_path):
+    """El índice del ZIP está sano y lo comprimido no: sale `zlib.error`, que no es `BadZipFile`."""
+    p = tmp_path / "roto.xlsx"
+    openpyxl.Workbook().save(p)
+    with zipfile.ZipFile(p) as z:
+        info = z.getinfo("xl/workbook.xml")
+    datos = bytearray(p.read_bytes())
+    inicio = info.header_offset + 30 + len(info.filename)
+    datos[inicio : inicio + 8] = b"\xff" * 8
+    p.write_bytes(bytes(datos))
+    with pytest.raises(HojasInvalido, match="el XLSX está roto"):
+        hojas.leer(p)
+
+
+def test_un_xlsx_que_no_esta_sigue_siendo_un_error_del_disco(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        hojas.leer(tmp_path / "no-esta.xlsx")
+
+
 def test_un_xls_roto_es_una_planilla_ilegible(tmp_path):
     pytest.importorskip("xlrd")
     p = tmp_path / "roto.xls"

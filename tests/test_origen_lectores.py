@@ -45,6 +45,7 @@ CASOS = [
     ("compras", ("RUTA",), True, (), None, catalogo.ACCIONES),
     ("inia", ("RUTA",), True, (), None, catalogo.ACCIONES),
     ("sanciones", ("RUTA",), True, (), None, catalogo.ACCIONES),
+    ("ursea_sanciones", ("RUTA",), True, (), None, catalogo.ACCIONES),
     (
         "elecciones",
         ("RUTA", "balotaje-2024"),
