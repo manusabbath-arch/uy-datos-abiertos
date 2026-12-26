@@ -2,6 +2,8 @@
 
 ## Sin publicar
 
+- **Redirigir la salida en Windows ya no corta un comando.** cp1252 no tiene el `→` que imprimen `revisiones`,
+  `fuentes` y `observatorio`: el carácter se escribe escapado (`\u2192`).
 - `mef_deuda`: deuda bruta, activos financieros (liquidez de tesorería y otros activos) y deuda neta del
   Gobierno Central (MEF, Unidad de Gestión de Deuda), 13 períodos de 2016 a `2026 Trim. 3` en millones de
   USD, miles de millones de UYU y % del PIB. Medido el 23/12/2026: el XLSX de 24.005 bytes tiene la hoja
