@@ -146,3 +146,25 @@ class TestComparar:
         assert u.url_de(recursos, "ppi_da_nuevo.csv") == "https://x/b/ppi_da_nuevo.csv"
         with pytest.raises(u.UrseaInvalido):
             u.url_de(recursos, "no_esta.csv")
+
+
+class TestNumerosIlegibles:
+    @pytest.mark.parametrize("valor", ["nan", "inf"])
+    def test_el_ppi_rechaza_un_no_finito(self, tmp_path, valor):
+        p = tmp_path / "ppi.csv"
+        p.write_text(ENCABEZADO_PPI + "\n" + _fila_ppi("2026-06-26", "2026-07-25", valor) + "\n", encoding="utf-8")
+        with pytest.raises(u.UrseaInvalido, match="no es un número"):
+            u.leer_ppi(p)
+
+    @pytest.mark.parametrize("valor", ["37.98", "0.980", "nan"])
+    def test_el_ex_planta_rechaza_lo_que_no_es_coma_decimal(self, tmp_path, valor):
+        """`37.98` se leía como 3798: el punto se borraba siempre."""
+        p = tmp_path / "ex.csv"
+        p.write_text(f"Año-Mes;Producto;Unidad;PrecioExPlantaUYU\n2026-08;GLP;$/kg;{valor}\n", encoding="utf-8")
+        with pytest.raises(u.UrseaInvalido, match="fila 2.*no es un número"):
+            u.leer_ex_planta(p)
+
+    def test_el_ex_planta_lee_el_punto_de_miles(self, tmp_path):
+        p = tmp_path / "ex.csv"
+        p.write_text("Año-Mes;Producto;Unidad;PrecioExPlantaUYU\n2026-08;GLP;$/kg;1.234,50\n", encoding="utf-8")
+        assert u.leer_ex_planta(p)["precios"][("2026-08", "GLP")]["valor"] == 1234.5

@@ -65,6 +65,7 @@ from pathlib import Path
 from typing import Optional, Sequence
 
 from uydatos import catalogo, errores, procedencia, red, registro
+from uydatos.ancap import numero_europeo
 from uydatos.errores import DatosInvalidos, legible
 
 # clave -> (dataset del catálogo, nombre del archivo CSV dentro del dataset). La URL se resuelve
@@ -272,7 +273,9 @@ def leer_ex_planta(ruta: Path) -> dict:
             if len(campos) != 4:
                 raise UrseaInvalido(f"{ruta} fila {n}: {len(campos)} columnas")
             mes = _mes_ancap(campos[0], f"{ruta} fila {n}")
-            valor = _numero(campos[3].replace(".", ""), f"{ruta} fila {n}")
+            valor = numero_europeo(campos[3])
+            if valor is None:
+                raise UrseaInvalido(f"{ruta} fila {n}: {campos[3]!r} no es un número con coma decimal")
             vistos[(mes, campos[1].strip())].add((valor, campos[2].strip()))
             filas += 1
     if not vistos:
