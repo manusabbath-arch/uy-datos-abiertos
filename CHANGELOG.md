@@ -25,6 +25,10 @@
   espacio final, `Moneda` con `Unidades Idexadas` y `-`, `Sector` con `Electricidad` y `Combustiles
   líquidos` (typo), 9 duplicadas. [Medición](docs/2026-12-25-ursea-sanciones.md)
 
+- **La prueba en vivo de `bps_observatorio` deja de correr los lunes.** BPS ya estaba fuera del control semanal, pero
+  `pytest -m red` la incluía. Tiene marcador propio, `red_a_mano`, y se corre solo a mano. El menú del Observatorio
+  pasó de 91 a 92 nodos (medido el 26/12/2026); la lectura no cambia.
+
 - **`hojas`: un XLSX dañado se rechaza siempre con `HojasInvalido`.** Escapaban `zlib.error`, `ValueError`, `TypeError`
   y otros según dónde cayera el daño: 363 de 1.464 variantes, medido el 26/12/2026. El `.xls` ya se trataba así.
 
