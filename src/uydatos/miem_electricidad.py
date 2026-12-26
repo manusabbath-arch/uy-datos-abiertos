@@ -157,6 +157,7 @@ def _validar_limite(valor: Any, nombre: str) -> None:
         raise MiemElectricidadInvalido(f"{nombre} {valor!r}: tiene que ser un año entero")
 
 
+@errores.lectura(MiemElectricidadInvalido)
 def leer(
     ruta: Path,
     desde: Optional[int] = None,

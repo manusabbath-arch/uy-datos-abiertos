@@ -80,6 +80,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import math
 import re
 import sys
 from collections import Counter
@@ -158,7 +159,12 @@ def _numero(crudo: str, ruta: Path, fila: int, parametro: str) -> tuple[float, s
         )
     signo, texto = m.group(1), m.group(2)
     condicion = {"<": "menor_que", ">": "mayor_que"}.get(signo, "exacto")
-    return float(texto.replace(",", ".")), condicion, "." in texto
+    valor = float(texto.replace(",", "."))
+    if not math.isfinite(valor):
+        raise OseInvalido(
+            f"{ruta.name} fila {fila}: {parametro} con un valor que no entra en un número: {crudo[:40]!r}…"
+        )
+    return valor, condicion, "." in texto
 
 
 def recursos_vigentes() -> dict[str, dict]:

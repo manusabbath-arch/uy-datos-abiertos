@@ -97,7 +97,6 @@ import argparse
 import math
 import re
 import sys
-import zipfile
 from datetime import date, datetime
 from pathlib import Path
 from typing import Optional, Sequence
@@ -688,15 +687,22 @@ def leer(ruta: Path) -> dict:
                     raise HaciendaSemanalInvalida(f"{ruta.name}: no tiene la hoja `{faltan[0]}`; tiene {nombres}")
                 for hoja, cfg in HOJAS.items():
                     planilla = libro[hoja]
-                    filas_por_hoja[hoja] = [
-                        list(fila)
-                        for fila in planilla.iter_rows(min_row=1, min_col=1, max_col=cfg["columnas"], values_only=True)
-                    ]
+                    filas_por_hoja[hoja] = hojas.exigir_enteros(
+                        [
+                            list(fila)
+                            for fila in planilla.iter_rows(
+                                min_row=1, min_col=1, max_col=cfg["columnas"], values_only=True
+                            )
+                        ],
+                        ruta,
+                    )
             finally:
                 libro.close()
     except hojas.HojasInvalido as e:
         raise HaciendaSemanalInvalida(str(e)) from None
-    except (zipfile.BadZipFile, KeyError, OSError) as e:
+    except HaciendaSemanalInvalida:
+        raise
+    except Exception as e:  # según dónde caiga el daño falla el ZIP, zlib o el XML: ver `hojas._abrir_xlsx`
         raise HaciendaSemanalInvalida(f"{ruta.name}: el XLSX no se puede leer ({type(e).__name__})") from None
 
     todas: list[dict] = []

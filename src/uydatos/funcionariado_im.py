@@ -290,16 +290,19 @@ def _leer_tabla(ruta: Path, tabla: str) -> dict:
     }
 
 
+@errores.lectura(FuncionariadoInvalido)
 def leer_demograficos(ruta: Path) -> dict:
     """Lee el CSV de datos demográficos del funcionariado. No sale a la red."""
     return _leer_tabla(ruta, "demograficos")
 
 
+@errores.lectura(FuncionariadoInvalido)
 def leer_vinculos(ruta: Path) -> dict:
     """Lee el CSV de vínculos laborales del funcionariado. No sale a la red."""
     return _leer_tabla(ruta, "vinculos")
 
 
+@errores.lectura(FuncionariadoInvalido)
 def leer(ruta: Path, tabla: str) -> dict:
     """Lee una de las dos tablas (`demograficos` o `vinculos`) según `tabla`. No sale a la red."""
     if tabla not in TABLAS:

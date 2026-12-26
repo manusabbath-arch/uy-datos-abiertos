@@ -40,7 +40,8 @@ lector existente de las tablas centrales al registro.
 ## Execution Steps
 
 1. Medir el archivo real y anotar las trampas, cada una con el número que la prueba.
-2. Escribir los tests (fixtures en `tmp_path`, red reemplazada con `monkeypatch`) y verlos en rojo.
+2. Escribir los tests (fixtures en `tmp_path`, red reemplazada con `monkeypatch`) y verlos en rojo. Dejar un recorte de la
+   fuente en `tests/fixtures/<lector>_….<ext>`: `tests/test_corrupcion.py` lo rompe y falla si no está.
 3. Sumar un test contra el archivo real con el marcador `red` y el número medido adentro.
 4. Implementar lo mínimo; llenar el docstring del módulo con los puntos 1 a 5 de la plantilla.
 5. Declarar el lector según la tabla de arriba.

@@ -161,6 +161,7 @@ def _entero_si_se_puede(v: float) -> Any:
     return int(v) if float(v).is_integer() else v
 
 
+@errores.lectura(PolenInvalido)
 def leer_umbrales(ruta: Path) -> dict[str, tuple]:
     """Los umbrales por taxón del metadato oficial (`<Taxón>_nivel: bajo|medio|alto`). No sale a la red.
 
@@ -231,6 +232,7 @@ def _nivel(texto: str, ruta: Path, n: int, columna: str) -> Optional[str]:
     return t
 
 
+@errores.lectura(PolenInvalido)
 def leer(ruta: Path) -> dict:
     """Lee un CSV anual y devuelve `muestreos` y `mediciones`, de la fecha más vieja a la más nueva.
 

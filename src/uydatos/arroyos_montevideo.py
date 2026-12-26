@@ -158,6 +158,7 @@ def _valor(texto: str, campo: str, ruta: Path, n: int) -> Any:
     return int(v) if campo == "isca" else v
 
 
+@errores.lectura(ArroyosInvalido)
 def leer(ruta: Path) -> dict:
     """Lee el CSV y devuelve `filas` de la fecha más vieja a la más nueva (ver el docstring del módulo).
 

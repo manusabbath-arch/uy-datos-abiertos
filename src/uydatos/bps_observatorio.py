@@ -106,7 +106,7 @@ def leer(ruta: Path) -> list[dict[str, Any]]:
     ruta = Path(ruta)
     crudo = ruta.read_bytes()
     try:
-        datos = json.loads(crudo.decode(CHARSET))
+        datos = errores.json_finito(crudo.decode(CHARSET))
     except (UnicodeDecodeError, json.JSONDecodeError):
         raise BpsObservatorioInvalido(
             f"{ruta.name}: no es JSON (empieza con {crudo[:60]!r}); una página de error llega con código 200"

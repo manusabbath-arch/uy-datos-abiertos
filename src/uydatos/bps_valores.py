@@ -43,6 +43,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import math
 import re
 import sys
 import zlib
@@ -117,7 +118,10 @@ def _valor(texto: str, donde: str) -> tuple[float, str]:
     if not m:
         raise BpsInvalido(f"{donde}: el valor {texto!r} no es un número en formato uruguayo")
     entero = m.group(2).replace(".", "")
-    return float(f"{entero}.{m.group(3)}" if m.group(3) else entero), m.group(1)
+    valor = float(f"{entero}.{m.group(3)}" if m.group(3) else entero)
+    if not math.isfinite(valor):
+        raise BpsInvalido(f"{donde}: el valor {texto[:40]!r}… no entra en un número")
+    return valor, m.group(1)
 
 
 def leer(ruta: Path, indicador: int, anio: int = 0) -> dict:

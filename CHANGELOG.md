@@ -28,6 +28,16 @@
 - **`hojas`: un XLSX dañado se rechaza siempre con `HojasInvalido`.** Escapaban `zlib.error`, `ValueError`, `TypeError`
   y otros según dónde cayera el daño: 363 de 1.464 variantes, medido el 26/12/2026. El `.xls` ya se trataba así.
 
+- **La suite rompe un archivo de cada lector y exige que se rechace o se lea sin inventar** (`tests/test_corrupcion.py`).
+  Un lector nuevo entra solo si deja su recorte en `tests/fixtures/`. En la primera corrida, el 26/12/2026, encontró:
+  - `NaN` e infinito leídos como dato en `bps_observatorio` y `compras`; y un número de miles de dígitos leído como
+    infinito en `bps_valores`, `impo_valores` y `ose`. Ahora se rechazan.
+  - Un campo de CSV enorme, o un entero de miles de dígitos, que fallaban con `csv.Error`, `ValueError` u
+    `OverflowError` en vez del error del lector, en 35 lectores. Quien atrapa `DatosInvalidos` ahora los atrapa.
+  - `inac_dressing_semanal`, `inac_hacienda_semanal` e `ine_ech` dejaban escapar el error de un XLSX dañado: 144 de 300
+    variantes en el primero.
+- **`errores.lectura` y `errores.json_finito`**, para que un lector nuevo cumpla lo anterior sin escribirlo de nuevo.
+
 ## 0.22.21 — 2026-12-26
 
 - **`impo_normas` lee el Código General del Proceso.** IMPO deja un salto sin escapar dentro de una cadena y

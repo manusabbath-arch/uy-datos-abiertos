@@ -446,6 +446,7 @@ def _leer(
     return filas
 
 
+@errores.lectura(OseConsumoInvalido)
 def leer_consumo(
     ruta: Path,
     *,
@@ -472,6 +473,7 @@ def leer_consumo(
     )
 
 
+@errores.lectura(OseConsumoInvalido)
 def leer_conexiones(
     ruta: Path,
     *,
@@ -498,6 +500,7 @@ def leer_conexiones(
     )
 
 
+@errores.lectura(OseConsumoInvalido)
 def leer(
     ruta: Path,
     *,
@@ -560,6 +563,8 @@ def leer_metadatos(area: str, ruta: Path) -> dict[str, dict]:
                     "tipo_de_dato": cruda["tipo_de_dato"],
                     "informacion_adicional": cruda.get("informacion_adicional", ""),
                 }
+    except csv.Error as e:
+        raise OseConsumoInvalido(f"{ruta.name}: CSV ilegible ({e})") from None
     except UnicodeDecodeError as e:
         raise OseConsumoInvalido(f"{ruta.name}: no se pudo leer como {CODIFICACION_METADATOS[area]} ({e})") from None
 

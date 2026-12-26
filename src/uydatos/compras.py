@@ -196,7 +196,9 @@ def iterar_adjudicaciones(ruta: Path) -> Iterator[dict]:
             for r in releases:
                 if "award" not in (r.get("tag") or []):
                     continue
-                fecha = datetime.fromisoformat(str(r["date"]).replace("Z", "+00:00")).date()
+                fecha = _fecha_iso(r.get("date"))
+                if fecha is None:
+                    raise ComprasInvalido(f"{nombre} {r.get('ocid')}: fecha de publicación ilegible {r.get('date')!r}")
                 comprador = _comprador(r)
                 for a in r.get("awards") or []:
                     items, importes, sin_moneda = _items(a, f"{nombre} {r.get('ocid')}")
@@ -219,10 +221,13 @@ def iterar_adjudicaciones(ruta: Path) -> Iterator[dict]:
 
 def _releases(z: zipfile.ZipFile, nombre: str, archivo: str) -> list[dict]:
     try:
-        datos = json.loads(z.read(nombre).decode("utf-8"))
+        datos = errores.json_finito(z.read(nombre).decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError, zipfile.BadZipFile, zlib.error) as e:
         raise ComprasInvalido(f"{archivo}/{nombre}: JSON ilegible ({e})") from None
-    return datos.get("releases") or []
+    releases = (datos.get("releases") or []) if isinstance(datos, dict) else None
+    if not isinstance(releases, list) or not all(isinstance(r, dict) for r in releases):
+        raise ComprasInvalido(f"{archivo}/{nombre}: no es un paquete OCDS con su lista `releases`")
+    return releases
 
 
 def _anotar_modalidades(releases: list[dict], vistas: dict[str, tuple[str, str]]) -> None:

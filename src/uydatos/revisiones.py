@@ -53,6 +53,8 @@ def _leer(ruta: Path, delimitador: str, codificacion: str) -> tuple[list[str], l
                     filas.append(campos)
                     numeros.append(inicio)
                 inicio = lector.line_num + 1
+    except csv.Error as e:
+        raise RevisionInvalida(f"{ruta}: CSV ilegible ({e})") from None
     except UnicodeDecodeError as e:
         # La codificación se pide explícita porque no se adivina el dialecto: si no coincide, el
         # rechazo dice qué archivo es y con qué se intentó, en vez de dejar escapar el codec.

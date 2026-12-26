@@ -134,7 +134,7 @@ def leer(ruta: Path) -> dict[str, Any]:
         raise NormaInvalida(f"{ruta.name}: carácter de control {control.group()!r} en la posición {control.start()}")
     try:
         # `strict=False`: la fuente deja saltos sin escapar dentro de las cadenas (trampa 7).
-        datos = json.loads(texto, strict=False)
+        datos = errores.json_finito(texto, strict=False)
     except json.JSONDecodeError as e:
         raise NormaInvalida(f"{ruta.name}: JSON ilegible ({e})") from None
     if not isinstance(datos, dict):

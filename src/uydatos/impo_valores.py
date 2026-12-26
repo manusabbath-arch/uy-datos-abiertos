@@ -45,6 +45,7 @@ Uso:
 from __future__ import annotations
 
 import argparse
+import math
 import re
 import sys
 from html.parser import HTMLParser
@@ -178,8 +179,8 @@ def _numero(texto: str, campo: str, donde: str) -> tuple[Optional[float], Option
     if not _CIFRA.match(cuerpo):
         raise ImpoInvalido(f"{donde}: `{campo}` {texto!r} no es un número en formato uruguayo")
     valor = float(cuerpo.replace(".", "").replace(",", "."))
-    if valor <= 0:
-        raise ImpoInvalido(f"{donde}: `{campo}` {texto!r} no es positivo")
+    if not 0 < valor < math.inf:
+        raise ImpoInvalido(f"{donde}: `{campo}` {texto[:40]!r} no es un número positivo y finito")
     return valor, prefijo or ("$" if campo in _MONEDAS else None)
 
 

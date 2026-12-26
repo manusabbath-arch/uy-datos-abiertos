@@ -198,3 +198,18 @@ def test_un_xls_roto_es_una_planilla_ilegible(tmp_path):
     p.write_bytes(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"basura" * 40)
     with pytest.raises(HojasInvalido, match="el .xls está roto"):
         hojas.leer(p)
+
+
+def test_un_entero_de_cientos_de_digitos_es_una_planilla_ilegible(tmp_path):
+    """openpyxl lo devuelve como `int`, y diecinueve lectores fallaban con `OverflowError` al pasarlo a `float`."""
+    openpyxl = pytest.importorskip("openpyxl")
+    libro = openpyxl.Workbook()
+    libro.active.append([1, 2])
+    libro.active.append([3, 12345])
+    sano, ruta = tmp_path / "sano.xlsx", tmp_path / "enorme.xlsx"
+    libro.save(sano)
+    with zipfile.ZipFile(sano) as z, zipfile.ZipFile(ruta, "w") as salida:
+        for miembro in z.namelist():
+            salida.writestr(miembro, z.read(miembro).replace(b"<v>12345</v>", b"<v>1" + b"0" * 400 + b"</v>"))
+    with pytest.raises(HojasInvalido, match="fila 2"):
+        hojas.leer(ruta)

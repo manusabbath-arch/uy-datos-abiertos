@@ -13,9 +13,14 @@ Hereda de `ValueError` a propósito: el paquete rechazaba con `ValueError` desde
 from __future__ import annotations
 
 import csv
+import functools
+import json
+import math
 import sys
 from contextlib import contextmanager
-from typing import Callable, Iterator, Optional, Sequence
+from typing import Any, Callable, Iterator, Optional, Sequence, TypeVar
+
+_F = TypeVar("_F", bound=Callable[..., Any])
 
 
 class DatosInvalidos(ValueError):
@@ -35,6 +40,51 @@ def legible(error: type[DatosInvalidos], ruta: object) -> Iterator[None]:
         raise error(f"{ruta}: no se puede leer como {e.encoding} ({e.reason})") from None
     except csv.Error as e:  # un NUL en Python 3.10, o un campo más largo que el límite
         raise error(f"{ruta}: CSV ilegible ({e})") from None
+    except DatosInvalidos:
+        raise
+    except ValueError as e:
+        if "integer string conversion" not in str(e):  # cualquier otro `ValueError` es un bug del lector: se ve entero
+            raise
+        raise error(f"{ruta}: trae un número de miles de dígitos") from None
+
+
+def lectura(error: type[DatosInvalidos]) -> Callable[[_F], _F]:
+    """`legible` para una función entera que recibe la ruta primero: `@errores.lectura(AncapInvalido)`.
+
+    No sirve para un generador: el error saldría al recorrerlo, fuera de la función.
+    """
+
+    def decorar(funcion: _F) -> _F:
+        @functools.wraps(funcion)
+        def envuelta(ruta: Any, *args: Any, **kwargs: Any) -> Any:
+            with legible(error, ruta):
+                return funcion(ruta, *args, **kwargs)
+
+        return envuelta  # type: ignore[return-value]
+
+    return decorar
+
+
+def json_finito(texto: str, **opciones: Any) -> Any:
+    """`json.loads` sin `NaN`, `Infinity` ni un `1e400`, que se vuelve infinito: no son JSON, y Python los acepta.
+
+    Los rechaza con `json.JSONDecodeError`, como a cualquier otro JSON roto. También un entero de miles de dígitos.
+    """
+
+    def _constante(nombre: str) -> float:
+        raise json.JSONDecodeError(f"{nombre} no es un número JSON", texto, max(texto.find(nombre), 0))
+
+    def _decimal(numero: str) -> float:
+        valor = float(numero)
+        return valor if math.isfinite(valor) else _constante(numero)
+
+    def _entero(numero: str) -> int:
+        try:
+            return int(numero)
+        except ValueError:
+            raise json.JSONDecodeError("número de miles de dígitos", texto, texto.find(numero)) from None
+
+    return json.loads(texto, parse_constant=_constante, parse_float=_decimal, parse_int=_entero, **opciones)
 
 
 def correr(main: Callable[[Optional[Sequence[str]]], int], argv: Optional[Sequence[str]] = None) -> int:

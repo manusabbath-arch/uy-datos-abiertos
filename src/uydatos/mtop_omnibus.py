@@ -210,6 +210,7 @@ def _recorrido(texto: str, ruta: Path, n: int) -> tuple[str, ...]:
     return tokens
 
 
+@errores.lectura(MtopOmnibusInvalido)
 def leer(ruta: Path) -> dict:
     """Lee el CSV de la DNT y devuelve `filas` en el orden de la fuente (ver el docstring del módulo)."""
     ruta = Path(ruta)
