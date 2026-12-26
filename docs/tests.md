@@ -7,6 +7,7 @@ Cómo correr los tests con y sin red, y cómo avisar cuando una fuente cambia de
 pip install -e ".[test]"
 pytest              # sin red: todo con archivos de prueba
 pytest -m red       # contra las fuentes reales
+pytest -m red_a_mano   # BPS, que prohíbe la consulta automática: nunca en el CI
 pytest tests/test_trampas.py   # las trampas declaradas, reproducidas sobre archivos armados
 ```
 

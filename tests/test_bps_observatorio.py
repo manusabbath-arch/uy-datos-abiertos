@@ -6,12 +6,14 @@ Lo que fijan:
   recortes reales de la API, no de la red.
 - **TestRechazos**: una lista vacía es un bloque sin datos (`None`), no un error; un sobre de error,
   un hit sin `_source` o un `datos` que no es lista se rechazan con el motivo.
-- **TestRed**: marcado `red`, consulta la API real y fija lo medido (91 nodos, «Jubilciones» con 20
-  filas).
+- **TestRed**: marcado `red_a_mano` (los términos de BPS prohíben la consulta automática), consulta la
+  API real y fija lo medido (los 91 nodos, «Jubilciones» con 20 filas).
 """
 
 from __future__ import annotations
 
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -128,11 +130,27 @@ class TestRechazos:
             indicador(hit)
 
 
+@pytest.mark.parametrize("seleccion", [[], ["-m", "red"]], ids=["pytest", "pytest -m red"])
+def test_ninguna_corrida_automatica_consulta_a_bps(seleccion):
+    """Los términos de BPS prohíben la consulta automática, y el CI de los lunes corre `pytest -m red`."""
+    archivos = [str(p) for p in sorted(Path(__file__).parent.glob("test_bps_*.py"))]
+    r = subprocess.run(
+        [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", *seleccion, *archivos],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        cwd=Path(__file__).parent.parent,
+    )
+    assert "deselected" in r.stdout, r.stdout + r.stderr  # la colección anduvo y dejó afuera la prueba en vivo
+    assert "test_contra_la_api_real" not in r.stdout
+
+
 class TestRed:
-    @pytest.mark.red
+    @pytest.mark.red_a_mano
     def test_contra_la_api_real(self, tmp_path):
-        """Medido el 13/12/2026: el menú tiene 91 nodos y el bloque 2 trae «Jubilciones» con 20 filas."""
+        """El menú crece (91 nodos el 13/12/2026, 92 el 26/12/2026): se exige que siga cada nodo medido, no el
+        total. El bloque 2 trae «Jubilciones» con 20 filas."""
         nodos = menu(leer(descargar(tmp_path / "menu.json", "menu")))
-        assert len(nodos) == 91
+        assert [n for n in menu(leer(MENU)) if n not in nodos] == []
         ind = indicador(leer(descargar(tmp_path / "ind.json", "instancia_de_indicador", bloque=2)))
         assert ind is not None and "Jubil" in ind["nombre"] and len(ind["filas"]) == 20
