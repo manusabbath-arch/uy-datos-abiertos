@@ -2,6 +2,8 @@
 
 ## Sin publicar
 
+## 0.22.21 — 2026-12-26
+
 - **`impo_normas` lee el Código General del Proceso.** IMPO deja un salto sin escapar dentro de una cadena y
   el parser estricto rechazaba los 553 artículos (`codigo-general-proceso/15982-1988`, medido el 26/12/2026). Se
   aceptan saltos y tabulaciones; cualquier otro carácter de control se rechaza.
