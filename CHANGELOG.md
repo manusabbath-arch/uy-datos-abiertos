@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- **`impo_normas` lee el Código General del Proceso.** IMPO deja un salto sin escapar dentro de una cadena y
+  el parser estricto rechazaba los 553 artículos (`codigo-general-proceso/15982-1988`, medido el 26/12/2026). Se
+  aceptan saltos y tabulaciones; cualquier otro carácter de control se rechaza.
 - **Sitio: calculadora de ajuste paramétrico.** `ajuste-parametrico/` calcula `P1 = P0 × Σ (peso × índice del
   ajuste / índice base)` con el IPC, el IMS general y el ICCV del INE, o con valores a mano, y arma la nota con
   fuentes y sha256. La cuenta usa fracciones exactas y rechaza pesos que no suman 100 %. Los índices se bajan al
