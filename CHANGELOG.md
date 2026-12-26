@@ -2,6 +2,8 @@
 
 ## Sin publicar
 
+## 0.22.20 — 2026-12-26
+
 - **Sitio: calculadora de ajuste paramétrico.** `ajuste-parametrico/` calcula `P1 = P0 × Σ (peso × índice del
   ajuste / índice base)` con el IPC, el IMS general y el ICCV del INE, o con valores a mano, y arma la nota con
   fuentes y sha256. La cuenta usa fracciones exactas y rechaza pesos que no suman 100 %. Los índices se bajan al
