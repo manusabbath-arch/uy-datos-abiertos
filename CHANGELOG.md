@@ -11,6 +11,11 @@
   Si la deuda neta no es la bruta menos los activos, o los activos no son la suma de sus dos partes, se rechaza.
   `python -m uydatos.mef_deuda`. Cierra #156.
 
+- **`ancap`, `ancap_ventas` y `ursea.leer_ex_planta`: un número con punto decimal se rechaza en vez de leerse sin el
+  punto.** `50.5` daba 505. El punto vale solo como separador de miles. `ancap` rechaza además un precio negativo y un
+  mes fuera de 1 a 12. Medido el 26/12/2026: ninguna fila publicada de los tres archivos trae un punto decimal, y lo
+  leído no cambia.
+
 - `anep_egresos`: egresados de educación pública por departamento y año del Observatorio de la Educación de la
   ANEP, en tres XLSX de descarga directa: 6.° de Primaria (2015–2025), Ciclo Básico (2017–2025) y Bachillerato
   (2018–2025). Medido el 24/12/2026: 588 filas largas (532 sin los agregados `Total` e `Interior`), 19
