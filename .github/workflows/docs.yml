@@ -1,0 +1,51 @@
+name: docs
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Los lunes: los índices del INE de la calculadora se cargan al publicar y sin esto quedan viejos.
+    - cron: "37 10 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Índices del INE para la calculadora
+        # Solo al publicar: un PR no sale a la red y la página ofrece cargar los valores a mano. Una planilla
+        # que no baja no frena el sitio: el script la marca como no disponible y lo dice en el resumen.
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          set -o pipefail
+          uv run --python 3.13 --with-editable ".[hojas]" python scripts/generar_indices.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Construir el sitio
+        run: uv run --python 3.13 --with-editable . --with-requirements requirements-docs.txt mkdocs build --strict
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        # push a main, o un «Run workflow» desde Actions: un dispatch no es push y si no se sube el artefacto el deploy no tiene qué publicar (medido el 24/12/2026).
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')
+        with:
+          path: site
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

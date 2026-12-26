@@ -12,7 +12,7 @@ reviews:
     - "!**/*.lock"
     - "!**/package-lock.json"
     - "!**/uv.lock"
-    - "!**/docs/**"
+    - "!**/docs/**/*.md"
     - "!**/exp/**"
   path_instructions:
     - path: "**/*"

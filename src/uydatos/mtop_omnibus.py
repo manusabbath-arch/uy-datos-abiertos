@@ -103,7 +103,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Optional, Sequence
 
-from uydatos import catalogo, procedencia, red, registro
+from uydatos import catalogo, errores, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 DATASET = "ministerio-de-transporte-y-obras-publicas-horarios-de-omnibus-en-lineas-interdepartamentales"
@@ -477,4 +477,4 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))

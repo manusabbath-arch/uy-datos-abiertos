@@ -39,9 +39,9 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import catalogo, procedencia, red, registro
+from uydatos import catalogo, errores, procedencia, red, registro
 from uydatos.ancap import numero_europeo
-from uydatos.errores import DatosInvalidos
+from uydatos.errores import DatosInvalidos, legible
 
 DATASET = "ancap-cantidad-ventas-combustibles"
 # URL de respaldo, por si el catálogo no responde. **El id del recurso cambia cuando ANCAP republica**
@@ -88,7 +88,7 @@ def leer(ruta: Path) -> list[dict]:
     ruta = Path(ruta)
     if not ruta.is_file():
         raise AncapVentasInvalido(f"{ruta}: el archivo no está en el disco")
-    with ruta.open(encoding="utf-8-sig", newline="") as f:
+    with legible(AncapVentasInvalido, ruta), ruta.open(encoding="utf-8-sig", newline="") as f:
         lector = csv.reader(f, delimiter=";")
         try:
             encabezado = _limpiar_encabezado(next(lector))
@@ -272,7 +272,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 def origen() -> dict:

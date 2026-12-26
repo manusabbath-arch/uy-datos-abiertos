@@ -15,14 +15,26 @@ python -m uydatos.dinagua bajar datos/dinagua && python -m uydatos.dinagua resum
 python -m uydatos.dinagua capturar datos/serie && python -m uydatos.dinagua serie datos/serie "paso de los toros"
 python -m uydatos.inumet_avisos bajar datos/avisos.json && python -m uydatos.inumet_avisos ver datos/avisos.json
 python -m uydatos.diea_tierra bajar arrendamientos datos/arrendamientos.xlsx && python -m uydatos.diea_tierra resumen arrendamientos datos/arrendamientos.xlsx Soriano
+python -m uydatos.diea_anuario_existencias bajar datos/existencias.xlsx && python -m uydatos.diea_anuario_existencias ver datos/existencias.xlsx 2025 Tacuarembó
 python -m uydatos.bps_valores bajar 21 datos/salario_minimo.html && python -m uydatos.bps_valores ver 21 datos/salario_minimo.html
 python -m uydatos.bps_observatorio bajar datos/menu.json menu && python -m uydatos.bps_observatorio leer datos/menu.json
 python -m uydatos.dgi_vencimientos bajar datos/vencimientos.html && python -m uydatos.dgi_vencimientos ver datos/vencimientos.html 3
 python -m uydatos.dgi_tasas bajar datos/mora.html mora && python -m uydatos.dgi_tasas leer datos/mora.html mora
 python -m uydatos.impo_valores bajar datos/valores.html && python -m uydatos.impo_valores ver datos/valores.html 2026
 python -m uydatos.impo_normas bajar datos/ley-19850.json leyes 2019 19850 && python -m uydatos.impo_normas leer datos/ley-19850.json
+python -m uydatos.inac_faena_semanal bajar datos/faena_semanal.xlsx && python -m uydatos.inac_faena_semanal ver datos/faena_semanal.xlsx 2026-12-06 2026-12-19
+python -m uydatos.inac_dressing_semanal bajar datos/dressing.xlsx && python -m uydatos.inac_dressing_semanal ver datos/dressing.xlsx 2026-10-31 2026-12-05
 python -m uydatos.inac_hacienda bajar datos/hacienda.xlsx && python -m uydatos.inac_hacienda ver datos/hacienda.xlsx 2026-01 2026-11
+python -m uydatos.inac_imex_semanal bajar datos/imex.xlsx && python -m uydatos.inac_imex_semanal ver datos/imex.xlsx 2026-11-01 2026-12-31
+python -m uydatos.inac_hacienda_semanal bajar datos/hacienda_semanal.xlsx && python -m uydatos.inac_hacienda_semanal ver datos/hacienda_semanal.xlsx 2026-11-01 2026-12-13
+python -m uydatos.inac_novillo_tipo bajar datos/novillo_tipo.xls && python -m uydatos.inac_novillo_tipo ver datos/novillo_tipo.xls 2007-01 2021-12
+python -m uydatos.inac_rhe bajar datos/rhe.xlsx && python -m uydatos.inac_rhe ver datos/rhe.xlsx 2026-11-01 2026-12-12
+python -m uydatos.inac_novillo_tipo_2 bajar datos/novillo_tipo_2.xls && python -m uydatos.inac_novillo_tipo_2 ver datos/novillo_tipo_2.xls 2022-01 2026-10
 python -m uydatos.inale_leche bajar datos/remision.xls && python -m uydatos.inale_leche ver datos/remision.xls 2025-10 2026-10
+python -m uydatos.camara_granos bajar datos/granos.xlsx && python -m uydatos.camara_granos ver datos/granos.xlsx 2026-12-23
+python -m uydatos.camara_raciones bajar datos/raciones.xlsx && python -m uydatos.camara_raciones ver datos/raciones.xlsx 2026-12-18
+python -m uydatos.inale_poder_compra bajar datos/poder_compra.xlsx && python -m uydatos.inale_poder_compra ver datos/poder_compra.xlsx 2026-01 2026-11
+python -m uydatos.inale_precio_industria bajar datos/precio_industria.xlsx && python -m uydatos.inale_precio_industria ver datos/precio_industria.xlsx 2026-01 2026-10
 python -m uydatos.inia_grilla bajar ibh 2025 datos/ibh_2025.csv && python -m uydatos.inia_grilla ver ibh datos/ibh_2025.csv 2025 -34.9 -56.2
 python -m uydatos.ine_icc bajar datos/icc.xlsx && python -m uydatos.ine_icc ver datos/icc.xlsx iccv_pu 2025-10 2026-10
 python -m uydatos.ine_ims bajar datos/ims.xls && python -m uydatos.ine_ims ver datos/ims.xls 2025-10 2026-10
@@ -51,6 +63,7 @@ python -m uydatos.tanques_im bajar datos/tanques && python -m uydatos.tanques_im
 python -m uydatos.limnigrafos bajar datos/limnigrafos && python -m uydatos.limnigrafos cambio datos/limnigrafos/ultimas_24h.csv 4
 python -m uydatos.aliviaderos bajar datos/aliviaderos && python -m uydatos.aliviaderos resumen datos/aliviaderos/ultimas_24h.csv
 python -m uydatos.efluentes_im bajar datos/efluentes 2026-01 2026-11 && python -m uydatos.efluentes_im resumen datos/efluentes/efluentes_2026-11.csv
+python -m uydatos.espacios_culturales bajar datos/espacios.csv && python -m uydatos.espacios_culturales cerca datos/espacios.csv -34.9 -56.17 --tipo Biblioteca
 python -m uydatos.arce_llamados bajar datos/llamados.xml && python -m uydatos.arce_llamados ver datos/llamados.xml
 python -m uydatos.sanciones bajar datos/sanciones.csv
 python -m uydatos.sanciones resumen datos/sanciones.csv

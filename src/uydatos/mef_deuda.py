@@ -41,7 +41,7 @@ from pathlib import Path
 from typing import Any, Optional, Sequence
 from urllib.parse import urljoin
 
-from uydatos import hojas, procedencia, red, registro
+from uydatos import errores, hojas, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 PAGINA = "https://deuda.mef.gub.uy/29612/14/areas/niveles-de-deuda.html"
@@ -300,4 +300,4 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))

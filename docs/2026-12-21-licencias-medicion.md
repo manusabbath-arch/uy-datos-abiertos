@@ -32,7 +32,9 @@ Quedan en `None`. Para cada fuente se indica qué declara, si declara algo.
   condiciones de uso». Dice que la información es «de carácter público», pero no nombra ninguna licencia.
 - **WFS de MTOP, MIDES y Ambiente (`capas`):** `AccessConstraints: NONE`, `Fees: NONE`.
 - **INUMET:** su página de políticas solo habla de las marcas.
-- **INAC, INALE, OBH de DINAGUA, API de direcciones de IDEuy, INA (Argentina):** no se encontró ningún texto de términos.
+- **INAC:** sus términos de uso prohíben la distribución sin permiso previo por escrito; ver
+  `docs/2026-12-24-licencias-inac.md`.
+- **INALE, OBH de DINAGUA, API de direcciones de IDEuy, INA (Argentina):** no se encontró ningún texto de términos.
 - **Salto Grande:** solo tiene «© 2013 Comisión Técnica Mixta de Salto Grande».
 - **IBGE:** la URL de términos que dio la primera búsqueda devuelve 404, y la página de datos abiertos
   (`ibge.gov.br/acesso-informacao/dados-abertos.html`, leída en el navegador) no nombra ninguna licencia.
@@ -61,3 +63,11 @@ No son licencias y no van al campo `licencia`, pero hay que tenerlos presentes:
   lunes (`SIN_VERIFICAR`) y su `descargar()` advierte la restricción. Leído en
   el navegador el 2026-12-21. Los datasets de BPS en el catálogo (`odc-uy`) son de jubilaciones y pensiones y
   no se actualizan desde 2019.
+
+## Decisión del 2026-12-25: series del INE en el sitio
+
+La calculadora de [ajuste paramétrico](ajuste-parametrico.md) publica el IPC, el IMS general y el ICCV. El INE **no
+declara licencia** para esas planillas y eso no cambió: el mantenedor decidió publicar las series citando al INE,
+con URL, fecha y sha256, sin versionarlas. El permiso de reproducir mencionando la fuente que trae el Anuario
+Estadístico es del Anuario; no se le atribuye a estas planillas. Si el INE objeta, se quita el paso «Índices del INE»
+de `.github/workflows/docs.yml` y la página sigue funcionando con valores a mano.

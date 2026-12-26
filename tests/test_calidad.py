@@ -37,6 +37,19 @@ class TestMarcar:
         marcas = calidad.marcar([1.0, None, 1.05], minimo=0, maximo=10, max_salto=0.5)
         assert marcas == [calidad.OK, calidad.SIN_DATO, calidad.OK]
 
+    def test_volver_de_un_valor_imposible_no_es_un_salto(self):
+        """La lectura fuera de rango no es valida: comparar contra ella marcaba la primera lectura buena."""
+        marcas = calidad.marcar([3.0, 90.0, 3.1], minimo=0, maximo=10, max_salto=0.5)
+        assert marcas == [calidad.OK, calidad.RANGO, calidad.OK]
+
+    def test_un_salto_a_traves_de_un_valor_imposible_se_marca(self):
+        marcas = calidad.marcar([3.0, 90.0, 9.0], minimo=0, maximo=10, max_salto=0.5)
+        assert marcas == [calidad.OK, calidad.RANGO, calidad.SALTO]
+
+    def test_un_valor_imposible_corta_la_racha(self):
+        marcas = calidad.marcar([2.0, 2.0, 90.0, 2.0, 2.0], minimo=0, maximo=10, repeticiones=3)
+        assert marcas == [calidad.OK, calidad.OK, calidad.RANGO, calidad.OK, calidad.OK]
+
     def test_sin_max_salto_no_se_prueba_el_salto(self):
         assert calidad.marcar([1.0, 90.0], minimo=0, maximo=10, max_salto=None)[1] == calidad.RANGO
         assert calidad.marcar([1.0, 9.0], minimo=0, maximo=10, max_salto=None) == [calidad.OK, calidad.OK]

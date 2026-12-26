@@ -41,12 +41,13 @@ from __future__ import annotations
 
 import argparse
 import csv
+import math
 import sys
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import catalogo, procedencia, red, registro
-from uydatos.errores import DatosInvalidos
+from uydatos import catalogo, errores, procedencia, red, registro
+from uydatos.errores import DatosInvalidos, legible
 
 PREFIJO = "mides-indicador-"
 ORGANIZACION = "mides"
@@ -111,7 +112,7 @@ def descargar(entrada: str, destino: Path) -> Path:
 
 def encabezado(ruta: Path) -> list[str]:
     """Las columnas del archivo, tal cual vienen. **No sale a la red.**"""
-    with ruta.open(encoding="cp1252", newline="") as f:
+    with legible(MidesInvalido, ruta), ruta.open(encoding="cp1252", newline="") as f:
         return next(csv.reader(f), [])
 
 
@@ -126,7 +127,7 @@ def filas_en_blanco(ruta: Path) -> int:
     La familia no tiene ninguna (medido: 2.215 filas, cero vacias), pero una linea suelta al final
     de un archivo exportado no es raro. Se saltean y **se cuentan**, como en INUMET.
     """
-    with ruta.open(encoding="cp1252", newline="") as f:
+    with legible(MidesInvalido, ruta), ruta.open(encoding="cp1252", newline="") as f:
         lector = csv.reader(f)
         next(lector, None)  # el encabezado, que no es una fila de dato
         return sum(1 for fila in lector if not any(c.strip() for c in fila))
@@ -140,7 +141,7 @@ def leer_archivo(ruta: Path) -> list[dict]:
     una, y aplanarlas contra `año` y `valor` seria inventar un contrato que la familia no tiene. Un
     archivo con solo `año, valor` devuelve `dimensiones` vacio, y eso es una fila valida.
     """
-    with ruta.open(encoding="cp1252", newline="") as f:
+    with legible(MidesInvalido, ruta), ruta.open(encoding="cp1252", newline="") as f:
         lector = csv.reader(f)
         columnas = next(lector, None)
         if not columnas:
@@ -174,7 +175,9 @@ def leer_archivo(ruta: Path) -> list[dict]:
             try:
                 valor = float(valor_texto)
             except ValueError:
-                raise MidesInvalido(f"{ruta}:{numero}: el valor {valor_texto!r} no es un numero") from None
+                valor = math.nan
+            if not math.isfinite(valor):  # `float()` acepta «NaN» e «inf»
+                raise MidesInvalido(f"{ruta}:{numero}: el valor {valor_texto!r} no es un numero")
             filas.append(
                 {
                     "dimensiones": {n: v.strip() for n, v in zip(nombres, fila[:-2])},
@@ -243,7 +246,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 def origen(entrada: str) -> dict:

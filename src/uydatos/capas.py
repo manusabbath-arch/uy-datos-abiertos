@@ -55,7 +55,7 @@ import unicodedata
 from pathlib import Path
 from typing import Any, Callable, Optional, Sequence
 
-from uydatos import limites, red, registro
+from uydatos import errores, limites, red, registro
 from uydatos.errores import DatosInvalidos
 
 _WFS = "service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&srsName=EPSG:4326"
@@ -352,7 +352,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 REGISTRO: registro.Fuente = {

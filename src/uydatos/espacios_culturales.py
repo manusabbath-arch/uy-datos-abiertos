@@ -5,7 +5,8 @@ Fuente: dataset `intendencia-montevideo-espacios-culturales` del catalogo nacion
 lo enlaza, y su URL cambia cuando el organismo vuelve a subir el archivo, asi que se le pregunta al
 catalogo cual es la vigente (`catalogo.recursos`).
 
-Medido el 2026-12-10 sobre el recurso modificado el 2026-12-08 (47.063 bytes):
+Medido el 2026-12-10 y otra vez el 2026-12-23, sobre el recurso modificado el 2026-12-08 (47.063 bytes,
+sha256 b3de2ea3...; detalle en docs/2026-12-23-espacios-culturales.md):
 
 - UTF-8 sin BOM, delimitador `,`, fin de linea CRLF, 11 columnas, **249 filas**, todas del mismo ancho.
 - Latitud y Longitud nativas en grados decimales con punto, **sin un solo vacio** ni fila fuera de
@@ -18,6 +19,7 @@ Medido el 2026-12-10 sobre el recurso modificado el 2026-12-08 (47.063 bytes):
 - **No hay agenda ni horarios**: es donde esta cada espacio, no que pasa hoy. `Informacion` es texto
   libre y a veces una URL.
 - No trae fecha de actualizacion por fila: la fecha del dato es la del recurso en el catalogo.
+- **No declara licencia**, ni en el catalogo nacional ni en el de la Intendencia: `origen()` la devuelve `None`.
 
 Contrato: las 11 columnas exactas, ancho constante, nombre y coordenadas presentes, y el punto dentro
 de la caja de Montevideo. Una fila fuera de contrato **se rechaza con su numero**: una coordenada de
@@ -32,15 +34,17 @@ from __future__ import annotations
 
 import argparse
 import csv
+import sys
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import catalogo, procedencia, red
-from uydatos.errores import DatosInvalidos
+from uydatos import catalogo, errores, procedencia, red, registro
+from uydatos.errores import DatosInvalidos, legible
 from uydatos.limites import distancia_km
 
 DATASET = "intendencia-montevideo-espacios-culturales"
 NOMBRE_RECURSO = "Espacios Culturales"
+NOMBRE_CSV = "espacios_culturales.csv"
 CODIFICACION = "utf-8"
 
 COLUMNAS = [
@@ -90,7 +94,7 @@ def leer(ruta: Path) -> list[dict]:
     coordenadas y coordenadas fuera de Montevideo, siempre con el numero de fila (la 1 es la
     cabecera)."""
     ruta = Path(ruta)
-    with ruta.open(encoding=CODIFICACION, newline="") as f:
+    with legible(EspaciosInvalido, ruta), ruta.open(encoding=CODIFICACION, newline="") as f:
         lector = csv.reader(f)
         cabecera = next(lector, None)
         if cabecera != COLUMNAS:
@@ -184,6 +188,25 @@ def sello(ruta: Path, filas: Optional[list[dict]] = None, *, origen: Optional[di
     )
 
 
+REGISTRO: registro.Fuente = {
+    "lector": "espacios_culturales",
+    "tipo": "catalogo",
+    "datasets": (DATASET,),
+    "recurso": NOMBRE_CSV,
+    "medido": "2026-12-23",
+    "trampa": (
+        "183 de las 249 filas son espacios descentralizados: sin filtrar por tipo, lo más cercano casi nunca es una "
+        "biblioteca o un museo; no trae agenda ni horarios y la fuente no declara licencia."
+    ),
+}
+
+
+def verificar_fuente(d: Path) -> dict:
+    """El adaptador del informe semanal (`uydatos.verificar`): baja el CSV vigente y lo valida entero."""
+    ruta = descargar(Path(d) / NOMBRE_CSV)
+    return {"ruta": ruta, **registro.forma(leer(ruta))}
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m uydatos.espacios_culturales", description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="orden", required=True)
@@ -205,4 +228,4 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(errores.correr(main))

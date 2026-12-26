@@ -36,7 +36,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import __version__, red, registro
+from uydatos import __version__, errores, red, registro
 from uydatos.errores import DatosInvalidos
 
 URL = "https://www.comprasestatales.gub.uy/consultas/rss"
@@ -137,7 +137,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 REGISTRO: registro.Fuente = {

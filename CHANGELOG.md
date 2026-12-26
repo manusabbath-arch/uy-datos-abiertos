@@ -9,6 +9,178 @@
   B con espacios iniciales, 207 columnas vacías al final y `2026 Trim. 3 (*)` preliminar en el bloque
   `% de PIB`; el nombre del archivo cambia cada trimestre y se resuelve desde la página de la UGD.
   `python -m uydatos.mef_deuda`. Cierra #156.
+
+## 0.22.21 — 2026-12-26
+
+- **`impo_normas` lee el Código General del Proceso.** IMPO deja un salto sin escapar dentro de una cadena y
+  el parser estricto rechazaba los 553 artículos (`codigo-general-proceso/15982-1988`, medido el 26/12/2026). Se
+  aceptan saltos y tabulaciones; cualquier otro carácter de control se rechaza.
+- **`NaN` e infinito ya no pasan por dato.** `float()` los acepta, y entraban como cifra en `ancap`, `ancap_ventas`,
+  `ursea`, `mides`, `ibge`, `indec` y `salto_grande`. En `ursea` además anulaban la guarda que compara el total en
+  pesos con el total en dólares. Medido el 26/12/2026 con 24.339 variantes corruptas de los archivos de los tests.
+- **Un archivo ilegible se rechaza siempre con el error del lector.** En 21 módulos escapaba `UnicodeDecodeError`, que
+  no es `DatosInvalidos`; también `BadZipFile` en `compras` y los errores internos de xlrd con un `.xls` cortado.
+- **`verificar`: un lector que se cae no corta el informe semanal.** Prometía no levantar nunca y solo atrapaba
+  `DatosInvalidos` y `OSError`.
+- **`revisiones.desde_json`: una fuente que se recupera figura en `volvieron`.** Antes se informaba como cambio de
+  columnas y ponía en rojo `--falla-si-cambio`.
+- **La línea de comandos muestra el motivo y sale con código 1, sin traceback**, tanto con `python -m uydatos <lector>`
+  como con `python -m uydatos.<lector>`. Un error de programación se sigue mostrando entero.
+- **`calidad.marcar`: volver de un valor fuera de rango ya no se marca como salto.** La referencia es la última lectura
+  válida, como decía la documentación.
+- **`rut`: un dígito que no es ASCII («²») da `no_numerico`** en vez de levantar `ValueError`. Lo mismo en los enteros
+  de `arroyos_montevideo`, `parlamento`, `residuos_playas_im`, `ursea` e `impo_normas`.
+- **`rut`: un RUT en texto con decimales (`"12345678919.0"`) da `no_entero`.** Es el `float` de una planilla pasado a
+  texto; se leía como `123456789190`, con los dígitos corridos. En una cédula no cambia nada, porque es ambiguo.
+- **`red.bajar`: una bajada lenta que llegó entera se publica.** Se descartaba, y el reintento terminaba en un 416.
+
+## 0.22.20 — 2026-12-26
+
+- **Sitio: calculadora de ajuste paramétrico.** `ajuste-parametrico/` calcula `P1 = P0 × Σ (peso × índice del
+  ajuste / índice base)` con el IPC, el IMS general y el ICCV del INE, o con valores a mano, y arma la nota con
+  fuentes y sha256. La cuenta usa fracciones exactas y rechaza pesos que no suman 100 %. Los índices se bajan al
+  publicar el sitio (`scripts/generar_indices.py`, también los lunes) y no se versionan.
+  [Exploración](docs/2026-12-25-micro-apps.md)
+- **`hojas`: un XLSX con el ZIP sano y el XML mal formado, o sin hojas, se rechaza con `HojasInvalido`.** Antes
+  escapaba el error de la biblioteca de XML, y una sola planilla dañada cortaba la publicación del sitio.
+- **`parlamento.leer_leyes` ya no rechaza el archivo entero por una ley repetida con contenido distinto.** Medido el
+  25/12/2026: el CSV traía la 20559 dos veces (fecha 10/12 y 16/12, asunto 168297 y 170180). Esa ley no entra en
+  `leyes` y sus versiones se informan en la clave nueva `en_conflicto`; el resto se devuelve igual.
+
+## 0.22.19 — 2026-12-25
+
+- **`camara_raciones`: alimentos balanceados de la Cámara Mercantil de Productos del País.** Precio por kilo en US$
+  de 20 raciones (aves, cerdos, terneros, lecheras, carneros, equinos), a retirar de planta. Medido el 24/12/2026:
+  el GET del XLSX (`2026.12.18.xlsx`) devolvió WAF HTML (~12 KB, «One moment, please…»); el scraper sí leyó la hoja
+  `ESPAÑOL`. Las celdas son texto `USD 0.492` (a veces coma decimal); `USD 0.000` es cero publicado; `2026-09-25`
+  está duplicada y se queda la columna de la derecha; la hoja `ENGLISH` no se lee. La Cámara no declara licencia.
+  El control semanal no la baja (`SIN_VERIFICAR`) hasta que un runner obtenga el ZIP real.
+  `python -m uydatos.camara_raciones`. [Medición](docs/2026-12-24-camara-raciones.md)
+
+## 0.22.18 — 2026-12-24
+
+- **Spike CONEAT en `descargas.mgap.gub.uy`:** la carpeta `DGRN/Comunicaciones/CONEAT_17_8_2026` (302 a
+  SharePoint, archivos por 119.700.884 bytes; `.shp` de 116.790.136 y `.dbf` de 2.248.714) trae 33.560
+  polígonos y un DBF de 5 campos (`AREA`, `PERIMETER`, `SUE_UTM_AJ`, `SUE_UTM__1`, `SC`) con 188 códigos
+  de **grupo de suelos** y ningún padrón, departamento ni índice CONEAT por padrón. Un lector de DBF
+  puro es viable (~60–100 líneas), pero no responde el `coneat_padron` bloqueado; no-go para ese
+  objetivo. [Medición](docs/2026-12-24-coneat-spike.md)
+- **`inac_rhe`: la Relación Hacienda/Exportación semanal de INAC.** El RHE de novillo y vaca (promedio móvil de
+  3 semanas de hacienda en 4ta balanza sobre el ingreso promedio de exportación, en USD/kg canal), 1.145 semanas
+  seguidas de 2005-01-02 a 2026-12-12. Medido el 24/12/2026 sobre `serie-rhe-12-12-2026.xlsx` (119.449 bytes,
+  sha256 `04a1debd…6702`, hoja `Serie RHE`): la URL fechada `DD-MM-AAAA` cambia cada semana y la fecha del nombre
+  es el fin de semana (el archivo está en la página de precios, no en la de RHE bovinos, que solo tiene PowerBI
+  y PDF); la cabecera ocupa dos filas con celdas combinadas; el RHE no es el ACG spot ni el `inac_hacienda`
+  mensual. Los términos de INAC restringen distribución y publicación sin permiso escrito: el lector queda de
+  uso local, fuera de la URL pública del MCP. `python -m uydatos.inac_rhe`.
+  [Medición](docs/2026-12-24-inac-rhe.md)
+- **Términos de INAC: prohibición de redistribución.** Leído el 24/12/2026 en la página de términos del
+  portal de INAC: «Cualquier distribución, publicación o explotación comercial o promocional del sitio
+  web de INAC, o de cualquiera de sus contenidos, códigos, datos o materiales, está estrictamente
+  prohibida, a menos de que el Usuario haya recibido el previo permiso expreso por escrito…». Alcanza
+  al sitio, sus contenidos, códigos, datos y materiales. Los lectores `inac_hacienda` e
+  `inac_novillo_tipo` quedan en `docs/licencias.json` con `licencia: null` y la URL de los términos en
+  `licencia_url`; se mantienen en `uydatos` para instalación local y verificación, pero no se
+  redistribuyen desde la URL pública del MCP hasta tener permiso escrito, y `precio_hacienda` se retira
+  de `AGUA_AGRO` en `mcp-uruguay`. [Medición](docs/2026-12-24-licencias-inac.md)
+- `inac_faena_semanal`: la faena semanal de bovinos y ovinos de INAC en cabezas por semana, 1146 semanas de
+  2005-01-08 a 2026-12-19. Medido el 24/12/2026: el XLSX de 300.663 bytes trae dos hojas (`Bovinos` y `Ovinos`,
+  sin porcinos) y 26 columnas de las que solo 8 tienen datos; cinco filas tienen fechas incoherentes (una termina el
+  02/01/2015), cuatro celdas traen media cabeza, hay 32 vacíos en Ovinos y cuatro totales de Bovinos que no suman sus
+  categorías. `python -m uydatos.inac_faena_semanal`. [Medición](docs/2026-12-24-inac-faena-semanal.md)
+- **`inac_imex_semanal`: la evolución semanal de las exportaciones del sector cárnico de INAC (IMEx), denominador
+  del RHE.** Exportaciones de carne bovina, ovina y otros productos en millones de USD, miles de toneladas peso
+  carcasa y USD/tonelada, con su media móvil de 30 días. Medido el 24/12/2026 sobre el XLSX de 281.329 bytes (sha256
+  `5a546d65…`, hoja `INAC`, 1.330 filas x 23 columnas): 1.303 semanas, todos sábados corridos de 2002-01-05 a
+  2026-12-19, con años de 53 semanas (2005, 2011, 2016 y 2022). Trampas que corta: dos filas de cabecera y tres
+  columnas vacías bajo OTROS PRODUCTOS; «Ton PC» está en miles de toneladas (M USD × 1e6 / (Ton PC × 1000) da el
+  USD/Ton PC en las 1.303 filas); la «Fecha de actualización» de la hoja (16/12) es anterior a la última semana
+  (19/12); 3 filas traen la ovina vacía (`None`, no 0) y la media móvil de 30 días viene publicada desde la primera
+  fila. Los términos de INAC prohíben publicar o distribuir los contenidos sin permiso: el lector es local, la
+  licencia queda `null` y `licencia_url` apunta a los términos. `python -m uydatos.inac_imex_semanal`.
+  [Medición](docs/2026-12-24-inac-imex-semanal.md)
+- **`inac_hacienda_semanal`: los precios semanales de la hacienda de INAC.** Cinco hojas (novillo, vaca,
+  vaquillona, cordero y oveja) con 5.788 filas semana a semana; medido el 24/12/2026 sobre el XLSX de 1.151.501
+  bytes (sha256 `f355b2f1…`): tres layouts distintos y hojas que declaran hasta 16.384 columnas (se leen
+  acotadas; 2,35 s), una fecha en texto `31/02/2021` en NOVILLO se saltea y se cuenta (`sin_fecha = 1`),
+  `Sem_Fin` no siempre son seis días, `Año`/`Mes`/`Sem` están a medio llenar y «en pie» y «en 4ta balanza» no
+  son comparables (el novillo en 4ta cuesta 1,77 a 1,95 veces el en pie). INAC no declara licencia abierta: queda
+  en `null` con sus términos de uso. `python -m uydatos.inac_hacienda_semanal`.
+  [Medición](docs/2026-12-24-inac-hacienda-semanal.md)
+- **`diea_anuario_existencias`: existencias de vacunos y ovinos por departamento del Anuario Estadístico
+  Agropecuario 2026 (DIEA-MGAP).** 304 observaciones (19 departamentos x 2 especies x 8 años agrícolas,
+  2018–2025) en miles de cabezas, al 30 de junio. Medido el 24/12/2026 sobre el Cuadro 10
+  (`https://descargas.mgap.gub.uy/DIEA/Anuarios/Anuario2026/Descargas/CAPII/226_2_010.xlsx`, 22.650 bytes,
+  sha256 `1e60c62c…`, hoja `226_2_010`, 54 filas x 11 columnas): el XLSX está formateado para imprimir, con
+  título combinado y cabecera de años en la fila 5; los bloques vacunos y ovinos traen los departamentos en
+  orden distinto; los totales de 2018 no suman los departamentos por 1; la nota define el corte al 30 de
+  junio y la ficha del MGAP no declara licencia (`null`). `python -m uydatos.diea_anuario_existencias`.
+  [Medición](docs/2026-12-24-diea-anuario-mapa.md)
+- **`camara_raciones`: alimentos balanceados de la Cámara Mercantil de Productos del País.** Precio por kilo en US$
+  de 20 raciones (aves, cerdos, terneros, lecheras, carneros, equinos), a retirar de planta. Medido el 24/12/2026:
+  el GET del XLSX (`2026.12.18.xlsx`) devolvió WAF HTML (~12 KB, «One moment, please…»); el scraper sí leyó la hoja
+  `ESPAÑOL`. Las celdas son texto `USD 0.492` (a veces coma decimal); `USD 0.000` es cero publicado; `2026-09-25`
+  está duplicada y se queda la columna de la derecha; la hoja `ENGLISH` no se lee. La Cámara no declara licencia.
+  El control semanal no la baja (`SIN_VERIFICAR`) hasta que un runner obtenga el ZIP real.
+  `python -m uydatos.camara_raciones`. [Medición](docs/2026-12-24-camara-raciones.md)
+- **`camara_granos`: la pizarra de granos de la Cámara Mercantil de Productos del País.** Precio por tonelada en US$
+  de 34 productos (trigo, maíz, sorgo, avena, cebada, girasol, soja, canola y derivados) en 95 fechas, dos veces por
+  semana. Medido el 24/12/2026 sobre el XLSX del 23/12/2026 (49.254 bytes, sha256 `3c66c74f…`, hoja `ESPAÑOL`, 45
+  filas x 96 columnas): 3.230 celdas de precio —587 números, 642 rangos `180/190`, 1.561 «Nominal» y 440 asteriscos
+  de 5 y 6— con un **180190** en U6 (trigo exportación, 2026-03-18) que se informa tal cual; la URL fechada
+  (`2026.12.23_MIERCOLES.xlsx`) se resuelve en la página eligiendo la fecha más reciente, y el día del nombre no es
+  el de la semana (2026-02-17 es martes y dice Miércoles). La Cámara no declara licencia. `python -m
+  uydatos.camara_granos`. [Medición](docs/2026-12-24-camara-granos.md)
+- **`inac_dressing_semanal`: la serie semanal de pesos, rendimiento y dressing de la faena de INAC.** 32.024 filas
+  únicas (32.026 publicadas), 689 semanas seguidas de 2013-09-28 a 2026-12-05, dos categorías (novillos y vacas) y
+  31 establecimientos más `TOTAL`. Medido el 24/12/2026 sobre el XLSX de 3.449.100 bytes (sha256 `85ae5002…`, dos
+  hojas: `Grafico` es un pivote truncado solo de Novillos y `DCP3 BDD` es la tabla, 32.033 x 15): `Dressing` es
+  `rendimiento_4ta / rendimiento_3ra - 1` (brecha negativa, no el porcentaje), las columnas `Semana`, `Año`,
+  `Trimestre` y `Mes` no coinciden con la fecha en miles de filas, conviven `TOTAL` y `Total`, hay dos pares de
+  filas idénticas y ocho claves repetidas con valores distintos; los rendimientos tienen 26 filas imposibles y
+  quedan sin rango. INAC no declara licencia abierta. `python -m uydatos.inac_dressing_semanal`.
+  [Medición](docs/2026-12-24-inac-dressing-semanal.md)
+- `inac_novillo_tipo`: el Valor del Novillo Tipo de INAC (total, valor de la hacienda y valor agregado industrial) en
+  USD por cabeza, 180 meses seguidos de 2007-01 a 2021-12. Medido el 24/12/2026: el `.xls` OLE/BIFF de 90.112 bytes
+  trae las fechas como seriales de Excel y una cabecera de ocho filas; el total difiere ±1 USD de la suma de sus dos
+  partes en 22 de 180 meses, y la serie tabular termina en 2021 (la página «Novillo Tipo 2.0» solo publica un PDF).
+  `python -m uydatos.inac_novillo_tipo`. Las páginas de RHE bovinos y ovinos no tienen planilla: solo un iframe de
+  PowerBI y un PDF.
+- `inac_novillo_tipo_2`: el Valor del Novillo Tipo 2.0 de INAC (total, valor de la hacienda y valor agregado
+  industrial) en USD por cabeza, 58 meses seguidos de 2022-01 a 2026-10. Medido el 24/12/2026: el `.xls` OLE/BIFF de
+  83.456 bytes (sha256 `7edee755…`) trae las fechas como seriales de Excel y una cabecera de ocho filas; en 3 de los
+  58 meses el total no cierra al centavo con sus dos partes por decimales de la fuente (−0,885 en 2022-05, +0,195 en
+  2024-01 y −0,44 en 2025-07) y no se recalcula. El informe PDF actualizado el 15/12/2026 ya publica noviembre de 2026
+  (2.207 USD/cabeza, hacienda 81 %, valor agregado industrial 19 %), pero la planilla medida llega hasta octubre
+  (2.212). Los términos de INAC restringen la redistribución: el lector es local y no publica una URL con los datos;
+  su licencia queda en `docs/licencias.json` como `null`. `python -m uydatos.inac_novillo_tipo_2`.
+  [Medición](docs/2026-12-24-inac-novillo-tipo-2.md)
+- `inale_precio_industria`: precio de venta de la industria láctea por leche equivalente (promedio, mercado
+  interno y exportación) con el tipo de cambio, mes por mes de 2016-01 a 2026-10 (130 meses). Medido el
+  24/12/2026: el archivo enlazado desde la página «precio en tambo» es el de precio de la industria
+  (`Precios-por-litro-LE-Industria-revision-2018.xlsx`, 113.881 bytes, sha256 85cb7ae8…); la tabla está en la
+  hoja `Listado Datos` con la cabecera en la fila 13 y la fecha en la columna B; hay celdas en pesos escritas a
+  mano que no cierran con US$ × tipo de cambio (2021-04 interno: 22,76 en vez de 28,10) y no se corrigen.
+  `python -m uydatos.inale_precio_industria`.
+- `inale_poder_compra`: el índice de poder de compra de la leche de INALE (XLSX del sitio), en pesos y en dólares,
+  con base marzo 2014 y marzo 2024. Medido el 24/12/2026: la hoja `Poder de Compra` trae 153 meses seguidos de
+  2014-03 a 2026-11, cabecera en la fila 11, dos bloques lado a lado (columnas B–D en pesos y G–I en dólares) con
+  cabecera idéntica y dos bases; los bloques difieren en solo 10 meses (máximo 0,0124). La URL cambia con el año y
+  el mes de subida y se resuelve en la página; las hojas `ModelRiskDSN` y `ModelRiskSYS1` no se leen.
+  `python -m uydatos.inale_poder_compra`.
+- `catalogo.recursos` y `catalogo.origen`: una respuesta que no es un objeto JSON da `CatalogoInvalido` en vez de un
+  `JSONDecodeError` suelto, que dejaba a `uydatos.verificar` sin escribir el informe de ninguna fuente.
+
+## 0.22.17 — 2026-12-23
+
+- `inia_grilla`: el último mes a medio publicar ya no hace rechazar el año entero. Los meses cerrados se leen
+  como antes y el incompleto se declara en `meses_parciales`, sin completarlo ni interpolarlo; un mes
+  incompleto que no es el último se sigue rechazando. Cierra #140.
+- `sanciones.leer`: un archivo que no decodifica en cp1252 da `SancionesInvalido` en vez de un
+  `UnicodeDecodeError`. Cierra #132.
+- `espacios_culturales` entra al manifiesto: figura en los README y en `docs/cli.md`, y el control semanal lo baja y
+  lo valida. Medido el 23/12/2026: 249 filas, el mismo archivo del 8/12. La Intendencia **no declara licencia** para
+  este dataset, así que en `docs/licencias.json` queda en `null`. Cierra #127.
 - `ose.ph_fuera_de_escala(filas)` identifica las filas de pH fuera de la escala 0–14, sin corregirlas ni
   rechazar el archivo: `leer()` y `resumen()` no cambian. Medido el 23/12/2026 sobre las 531.679 filas de
   `fisicoquimico.csv`: hay una sola, el **251,0 de Melo** del segundo trimestre de 2017. Cierra #141.

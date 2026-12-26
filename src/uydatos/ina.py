@@ -68,7 +68,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import procedencia, red, registro
+from uydatos import errores, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
 BASE = "https://alerta.ina.gob.ar/a5/obs/puntual"
@@ -439,7 +439,7 @@ def _completar_metadata(m: dict) -> str:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(errores.correr(main))
 
 
 REGISTRO: registro.Fuente = {
