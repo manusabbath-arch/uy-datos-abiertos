@@ -293,6 +293,18 @@ def test_sin_salida_estandar_la_cli_no_explota(monkeypatch):
     assert errores.correr(lambda argv: 0) == 0
 
 
+def test_ancap_serie_con_un_producto_que_no_esta_no_sale_con_cero(tmp_path, capsys):
+    ruta = tmp_path / "ancap.csv"
+    ruta.write_text("Año;Mes;Producto;Unidad;Valor\n2026;7;GASOIL;58,68;$/lt\n", encoding="utf-8")
+    assert main(["ancap", "serie", str(ruta), "NAFTA"]) == 1
+    salida = capsys.readouterr()
+    assert salida.out == "" and salida.err.startswith("error: ") and "NAFTA" in salida.err
+    assert main(["ancap", "serie", str(ruta), "GASOIL"]) == 0
+    assert capsys.readouterr().out == (
+        "1 publicaciones, 1 meses distintos (producto x año x mes)\nanio;mes;precio;unidad\n2026;07;58.68;$/lt\n"
+    )
+
+
 def test_todo_modulo_con_linea_de_comandos_sale_por_correr():
     """Un lector nuevo que llame a `main()` a secas vuelve a mostrar el traceback."""
     fuente = Path(errores.__file__).parent
