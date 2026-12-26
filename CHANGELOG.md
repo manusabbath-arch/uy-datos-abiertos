@@ -2,6 +2,15 @@
 
 ## Sin publicar
 
+- `mef_deuda`: deuda bruta, activos financieros (liquidez de tesorería y otros activos) y deuda neta del
+  Gobierno Central (MEF, Unidad de Gestión de Deuda), 13 períodos de 2016 a `2026 Trim. 3` en millones de
+  USD, miles de millones de UYU y % del PIB. Medido el 23/12/2026: el XLSX de 24.005 bytes tiene la hoja
+  `CG Debt Stock esp`, 195 filas largas (3 unidades × 5 indicadores × 13 períodos), etiquetas en la columna
+  B con espacios iniciales, 207 columnas vacías al final y `2026 Trim. 3 (*)` preliminar en el bloque
+  `% de PIB`; el nombre del archivo cambia cada trimestre y se resuelve desde la página de la UGD.
+  Si la deuda neta no es la bruta menos los activos, o los activos no son la suma de sus dos partes, se rechaza.
+  `python -m uydatos.mef_deuda`. Cierra #156.
+
 - `anep_egresos`: egresados de educación pública por departamento y año del Observatorio de la Educación de la
   ANEP, en tres XLSX de descarga directa: 6.° de Primaria (2015–2025), Ciclo Básico (2017–2025) y Bachillerato
   (2018–2025). Medido el 24/12/2026: 588 filas largas (532 sin los agregados `Total` e `Interior`), 19

@@ -62,6 +62,7 @@ No sale a la red.
 | [`limites`](fichas/limites.md) | `url` | 2026-10-17 | Hay 20 polígonos de departamentos: uno es el límite contestado con Brasil, con el código de Artigas. Sin srsName=EPSG… |
 | [`limnigrafos`](fichas/limnigrafos.md) | `catalogo` | 2026-12-18 | El cero de cada estación es un piso (el de Ejido y La Paz cambió en 2025), hay años enteros con una línea plana y hue… |
 | [`lluvia_montevideo`](fichas/lluvia_montevideo.md) | `catalogo` | 2026-12-18 | El valor es un acumulado diario que se reinicia a las 00:00 (no se suma), la unidad no está declarada y los años 2019… |
+| [`mef_deuda`](fichas/mef_deuda.md) | `url` | 2026-12-23 | El nombre del XLSX cambia cada trimestre y se resuelve en la página de la UGD; las etiquetas están en la columna B co… |
 | [`mides`](fichas/mides.md) | `catalogo` | 2026-10-17 | El CSV viene en cp1252, no en UTF-8: leerlo mal convierte la ñ en basura y no falla. |
 | [`miem_electricidad`](fichas/miem_electricidad.md) | `catalogo` | 2026-12-20 | El CSV está en latin-1 (`AÑO`), las celdas vacías de biomasa, eólica y solar son `None` y no cero, y XLSX, CSV y XML … |
 | [`mtop_omnibus`](fichas/mtop_omnibus.md) | `catalogo` | 2026-12-19 | El CSV viene en cp1252 (`Bº. LAS FLORES`, `EL NORTEÑO`), `Id.Turno` se repite en cada parada (1.203 turnos en 8.300 f… |

@@ -1254,6 +1254,21 @@
       "sha256": "754a51d0d3cb41836b7e1a84e761cef33995158ec6086e9ca9ebdee7dadc3506",
       "ok": true,
       "motivo": ""
+    },
+    {
+      "lector": "mef_deuda",
+      "filas": 195,
+      "columnas": [
+        "periodo",
+        "unidad",
+        "indicador",
+        "valor",
+        "preliminar"
+      ],
+      "bytes": 24005,
+      "sha256": "9fef6472aa292854c31d11d28eeba9100352b0f09eb021734a7278a3c8203eb0",
+      "ok": true,
+      "motivo": ""
     }
   ]
 }
