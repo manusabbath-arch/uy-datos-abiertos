@@ -2,13 +2,6 @@
 
 ## Sin publicar
 
-- **Sitio: calculadora de ajuste paramétrico.** `ajuste-parametrico/` calcula `P1 = P0 × Σ (peso × índice del
-  ajuste / índice base)` con el IPC, el IMS general y el ICCV del INE, o con valores a mano, y arma la nota con
-  fuentes y sha256. La cuenta usa fracciones exactas y rechaza pesos que no suman 100 %. Los índices se bajan al
-  publicar el sitio (`scripts/generar_indices.py`, también los lunes) y no se versionan.
-  [Exploración](docs/2026-12-25-micro-apps.md)
-- **`hojas`: un XLSX con el ZIP sano y el XML mal formado, o sin hojas, se rechaza con `HojasInvalido`.** Antes
-  escapaba el error de la biblioteca de XML, y una sola planilla dañada cortaba la publicación del sitio.
 - **`NaN` e infinito ya no pasan por dato.** `float()` los acepta, y entraban como cifra en `ancap`, `ancap_ventas`,
   `ursea`, `mides`, `ibge`, `indec` y `salto_grande`. En `ursea` además anulaban la guarda que compara el total en
   pesos con el total en dólares. Medido el 26/12/2026 con 24.339 variantes corruptas de los archivos de los tests.
@@ -27,6 +20,19 @@
 - **`rut`: un RUT en texto con decimales (`"12345678919.0"`) da `no_entero`.** Es el `float` de una planilla pasado a
   texto; se leía como `123456789190`, con los dígitos corridos. En una cédula no cambia nada, porque es ambiguo.
 - **`red.bajar`: una bajada lenta que llegó entera se publica.** Se descartaba, y el reintento terminaba en un 416.
+
+## 0.22.20 — 2026-12-26
+
+- **Sitio: calculadora de ajuste paramétrico.** `ajuste-parametrico/` calcula `P1 = P0 × Σ (peso × índice del
+  ajuste / índice base)` con el IPC, el IMS general y el ICCV del INE, o con valores a mano, y arma la nota con
+  fuentes y sha256. La cuenta usa fracciones exactas y rechaza pesos que no suman 100 %. Los índices se bajan al
+  publicar el sitio (`scripts/generar_indices.py`, también los lunes) y no se versionan.
+  [Exploración](docs/2026-12-25-micro-apps.md)
+- **`hojas`: un XLSX con el ZIP sano y el XML mal formado, o sin hojas, se rechaza con `HojasInvalido`.** Antes
+  escapaba el error de la biblioteca de XML, y una sola planilla dañada cortaba la publicación del sitio.
+- **`parlamento.leer_leyes` ya no rechaza el archivo entero por una ley repetida con contenido distinto.** Medido el
+  25/12/2026: el CSV traía la 20559 dos veces (fecha 10/12 y 16/12, asunto 168297 y 170180). Esa ley no entra en
+  `leyes` y sus versiones se informan en la clave nueva `en_conflicto`; el resto se devuelve igual.
 
 ## 0.22.19 — 2026-12-25
 

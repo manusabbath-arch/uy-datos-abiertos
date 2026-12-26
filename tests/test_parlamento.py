@@ -169,10 +169,23 @@ class TestLeyes:
         filas = ["2009-09-11,100,u,v,A.,1,0,0", "2009-09-12,103,u,v,B.,2,0,0"]
         assert leer_leyes(self._p(tmp_path, filas))["faltantes"] == [101, 102]
 
-    def test_un_mismo_numero_con_dos_contenidos_se_rechaza(self, tmp_path):
-        filas = ["2009-09-11,100,u,v,A.,1,0,0", "2009-09-11,100,u,v,B.,2,0,0"]
-        with pytest.raises(ParlamentoInvalido, match="100"):
-            leer_leyes(self._p(tmp_path, filas))
+    def test_un_mismo_numero_con_dos_contenidos_se_aparta_sin_elegir(self, tmp_path):
+        """Medido el 25/12/2026: la 20559 venía dos veces, con distinta fecha y asunto."""
+        filas = [
+            "2026-12-16,101,u,v,DIA DEL RETIRADO.,170180,0,0",
+            "2026-12-10,101,u,v,DIA DEL RETIRADO.,168297,0,0",
+            "2026-12-10,101,u,v,DIA DEL RETIRADO.,168297,0,0",
+            "2009-09-11,100,u,v,A.,1,0,0",
+            "2009-09-12,102,u,v,B.,2,0,0",
+        ]
+        r = leer_leyes(self._p(tmp_path, filas))
+        assert [x["numero"] for x in r["leyes"]] == [100, 102]
+        assert [(x["numero"], x["asunto"]) for x in r["en_conflicto"]] == [(101, "168297"), (101, "170180")]
+        assert r["duplicadas"] == 1
+        assert r["faltantes"] == []  # está en el archivo: no es un hueco
+
+    def test_sin_conflictos_la_lista_va_vacia(self, tmp_path):
+        assert leer_leyes(self._p(tmp_path, ["2009-09-11,100,u,v,A.,1,0,0"]))["en_conflicto"] == []
 
 
 class TestTitulos:
