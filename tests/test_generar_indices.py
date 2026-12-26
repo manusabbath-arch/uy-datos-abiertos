@@ -9,6 +9,7 @@ import importlib.util
 import json
 import shutil
 import subprocess
+import zipfile
 from decimal import Decimal
 from pathlib import Path
 
@@ -89,6 +90,21 @@ def test_una_fuente_que_falla_no_se_lleva_las_otras(generar, monkeypatch, tmp_pa
     assert series["ims"]["motivo"] == str(falla)
     assert "valores" not in series["ims"]
     assert all(series[c]["disponible"] for c in SERIES - {"ims"})
+
+
+def test_una_planilla_con_el_xml_roto_no_corta_la_publicacion(generar, monkeypatch, tmp_path):
+    def baja_rota(destino):
+        with zipfile.ZipFile(PLANILLAS[ine_ipc]) as z, zipfile.ZipFile(destino, "w") as salida:
+            for nombre in z.namelist():
+                es_hoja = nombre.startswith("xl/worksheets/sheet")
+                salida.writestr(nombre, b"<worksheet><sheetData>" if es_hoja else z.read(nombre))
+        return Path(destino)
+
+    monkeypatch.setattr(ine_ipc, "descargar", baja_rota)
+    series = generar.generar(tmp_path)["series"]
+    assert series["ipc"]["disponible"] is False
+    assert "roto" in series["ipc"]["motivo"]
+    assert all(series[c]["disponible"] for c in SERIES - {"ipc"})
 
 
 def test_main_escribe_el_json_y_avisa_lo_que_falto(generar, monkeypatch, tmp_path, capsys):

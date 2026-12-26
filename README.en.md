@@ -227,8 +227,10 @@ Uruguayan catalogues is published under Uruguay's Open Data Licence.
 
 The docs site has one declared exception: the
 [contract price adjustment calculator](https://manusabbath-arch.github.io/uy-datos-abiertos/ajuste-parametrico/)
-(in Spanish) publishes INE's CPI, wage and construction cost series, cited and with their sha256. They are
-downloaded when the site is built and are not versioned here.
+(in Spanish) publishes INE's CPI, wage and construction cost series, cited and with their sha256. The
+`docs` workflow downloads them when it publishes the site and they are not versioned here: a local `mkdocs build`
+does not fetch them, and the calculator asks for the values by hand. To have them locally, run
+`python scripts/generar_indices.py` first.
 
 ## License
 

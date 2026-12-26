@@ -231,7 +231,9 @@ los datos de los catálogos de Uruguay se publican bajo la Licencia de Datos Abi
 
 El sitio tiene una excepción declarada: la calculadora de
 [ajuste paramétrico](https://manusabbath-arch.github.io/uy-datos-abiertos/ajuste-parametrico/) publica las series
-del IPC, el IMS y el ICCV del INE, citadas y con su sha256. Se bajan al construir el sitio y no se versionan acá.
+del IPC, el IMS y el ICCV del INE, citadas y con su sha256. Las baja el workflow `docs` al publicar y no se versionan acá: un `mkdocs build` local
+no las trae, y la calculadora pide los valores a mano. Para tenerlas en local, corré antes
+`python scripts/generar_indices.py`.
 
 ## Licencia
 
