@@ -207,6 +207,19 @@ def test_rut_y_cedula_solo_aceptan_digitos_ascii(valor):
     assert rut.validar_ci(valor) == ("no_numerico", None)
 
 
+@pytest.mark.parametrize("valor", ["12345678919.0", "12345678919,0", " 12345678919.00 ", "211234560018.0"])
+def test_un_rut_con_decimales_en_texto_se_rechaza(valor):
+    """El float de Excel ya pasado a texto: borrar el punto corría los dígitos e inventaba un cero al final."""
+    assert rut.validar_rut(valor) == ("no_entero", None)
+
+
+def test_los_separadores_de_presentacion_se_siguen_leyendo():
+    assert rut.validar_rut("012.345.678.919")[1] == "012345678919"
+    assert rut.validar_rut("12.345.678.919")[1] == "012345678919"
+    assert rut.validar_rut("0.0") == ("vacio_o_cero", None)
+    assert rut.validar_ci("1234567.0")[1] == "12345670"  # en una cédula puede ser el dígito verificador
+
+
 def test_un_superindice_no_es_un_entero_para_los_lectores(tmp_path):
     with pytest.raises(arroyos_montevideo.ArroyosInvalido, match="isca"):
         arroyos_montevideo._valor("²", "isca", tmp_path / "a.csv", 2)

@@ -39,6 +39,8 @@ PESOS_CI = (2, 9, 8, 7, 6, 3, 4)
 
 # Separadores de presentación. La coma está a propósito: separador de miles, no decimal.
 _SEPARADORES = re.compile(r"[.,\-/\s]")
+# Un float de planilla ya pasado a texto. Uno o dos ceros: con tres, el punto es separador de miles.
+_FLOAT_EN_TEXTO = re.compile(r"[0-9]*[1-9][0-9]*[.,]0{1,2}")
 
 
 def dv_rut(primeros_once: str) -> int:
@@ -112,6 +114,10 @@ def validar_rut(valor: object) -> tuple[str, Optional[str]]:
     """`(estado, digitos)`. Estados: `valido`, `dv_ok_estructura_rara`, `dv_no_valida` o el
     motivo de `normalizar()` (`vacio_o_cero`, `notacion_cientifica`, `no_numerico`, `no_entero`,
     `negativo`, `mas_de_12_digitos`)."""
+    if isinstance(valor, str) and _FLOAT_EN_TEXTO.fullmatch(valor.strip()):
+        # '12345678919.0': borrar el punto daría '123456789190'. Solo en el RUT: en una cédula, '1234567.0'
+        # puede ser el dígito verificador escrito con punto.
+        return "no_entero", None
     digitos, motivo = normalizar(valor, 12)
     if motivo or digitos is None:
         return motivo or "vacio_o_cero", None

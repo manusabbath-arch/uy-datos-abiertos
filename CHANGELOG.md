@@ -24,6 +24,8 @@
   válida, como decía la documentación.
 - **`rut`: un dígito que no es ASCII («²») da `no_numerico`** en vez de levantar `ValueError`. Lo mismo en los enteros
   de `arroyos_montevideo`, `parlamento`, `residuos_playas_im`, `ursea` e `impo_normas`.
+- **`rut`: un RUT en texto con decimales (`"12345678919.0"`) da `no_entero`.** Es el `float` de una planilla pasado a
+  texto; se leía como `123456789190`, con los dígitos corridos. En una cédula no cambia nada, porque es ambiguo.
 - **`red.bajar`: una bajada lenta que llegó entera se publica.** Se descartaba, y el reintento terminaba en un 416.
 
 ## 0.22.19 — 2026-12-25
