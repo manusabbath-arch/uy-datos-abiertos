@@ -55,7 +55,9 @@ def test_una_sola_base_atrapa_el_rechazo_de_cualquier_lector(tmp_path):
         ancap.leer_publicaciones(ruta)
 
 
-@pytest.mark.parametrize("roto", ["NaN", "[Infinity]", '{"a": -Infinity}', "1e400", "[1, " + "9" * 5000 + "]"])
+@pytest.mark.parametrize(
+    "roto", ["NaN", "[Infinity]", '{"a": -Infinity}', "1e400", pytest.param("9" * 5000, id="entero")]
+)
 def test_json_finito_rechaza_lo_que_json_loads_acepta_o_no_sabe_decir(roto):
     with pytest.raises(json.JSONDecodeError):
         errores.json_finito(roto)
@@ -66,7 +68,7 @@ def test_json_finito_lee_igual_que_json_loads_un_json_sano():
     assert errores.json_finito(texto) == json.loads(texto)
 
 
-@pytest.mark.parametrize("contenido", [b"\xff\xfe", b"a" * 200_000, b"9" * 5000])
+@pytest.mark.parametrize("contenido", [b"\xff\xfe", b"a" * 200_000, b"9" * 5000], ids=["bytes", "campo", "entero"])
 def test_lectura_traduce_el_archivo_ilegible_y_nombra_la_ruta(contenido, tmp_path):
     @errores.lectura(ancap.AncapInvalido)
     def leer(ruta):
