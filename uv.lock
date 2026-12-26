@@ -389,7 +389,7 @@ wheels = [
 
 [[package]]
 name = "uydatos"
-version = "0.22.20"
+version = "0.22.21"
 source = { editable = "." }
 
 [package.optional-dependencies]
