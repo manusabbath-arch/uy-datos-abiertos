@@ -16,6 +16,13 @@
       "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
     },
     {
+      "lector": "ancap_gas",
+      "dataset": "ancap-ventas-gas-natural-por-zona",
+      "proveedor": "ANCAP",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
       "lector": "ancap_ventas",
       "dataset": "ancap-cantidad-ventas-combustibles",
       "proveedor": "ANCAP",

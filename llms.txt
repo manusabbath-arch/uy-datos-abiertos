@@ -1,6 +1,6 @@
 # uydatos
 
-> Lectores estrictos de datos públicos de Uruguay y la región, en Python puro y sin dependencias: 82 lectores que rechazan en vez de arreglar.
+> Lectores estrictos de datos públicos de Uruguay y la región, en Python puro y sin dependencias: 83 lectores que rechazan en vez de arreglar.
 
 uydatos lee fuentes públicas de Uruguay y la región (BCU, INE, INUMET, OSE, Parlamento, compras del Estado, Intendencia de Montevideo, entre otras) y documenta las trampas de cada una: si el dato no cumple el contrato, levanta una excepción con el motivo en vez de devolver una serie creíble pero falsa. Un vacío es nulo, nunca cero.
 
@@ -8,7 +8,7 @@ Los datos no son del paquete: cada fuente tiene su proveedor, su licencia y sus 
 
 ## Documentación
 
-- [README (español)](https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/README.md): la idea, instalación, uso y la tabla de los 82 módulos con su trampa principal.
+- [README (español)](https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/README.md): la idea, instalación, uso y la tabla de los 83 módulos con su trampa principal.
 - [README (English)](https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/README.en.md): the same overview in English.
 - [Índice de documentos](https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/docs/README.md): todas las mediciones (con fecha), guías, corpus de fallos, líneas de base y planes.
 - [Línea de comandos](https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/docs/cli.md): `python -m uydatos.<modulo>` con `bajar` y una orden de lectura o resumen; `python -m uydatos` lista los subcomandos.
@@ -25,6 +25,7 @@ Los datos no son del paquete: cada fuente tiene su proveedor, su licencia y sus 
 
 - `uydatos.aliviaderos` — Intendencia de Montevideo: Sensores de nivel de los aliviaderos de Punta Carretas, Montevideo. **Trampa:** No son descargas sino tres sensores de nivel; la marea dejó de reportar en 2026, hay instantes con dos valores distintos y la URL de la vista de 24 h está mal escrita en el catálogo (devuelve JSON).
 - `uydatos.ancap` — ANCAP, catálogo de datos abiertos: Precio máximo al público de combustibles. **Trampa:** Las columnas `Unidad` y `Valor` vienen invertidas, y el archivo apila publicaciones.
+- `uydatos.ancap_gas` — ANCAP, catálogo de datos abiertos: Ventas mensuales de gas natural por zona geográfica (LITORAL y SUR) en m³: transporte firme, transporte interrumpible y gas consumido. **Trampa:** Dos filas (2023-02 y 2023-03, LITORAL) vienen con 5 campos: falta `TransporteInterrumpible` y el 5.º es `GasConsumido` (se lee como `None`); un `"0"` en `TransporteInterrumpible` es un cero real.
 - `uydatos.ancap_ventas` — ANCAP, catálogo de datos abiertos: Cantidad de ventas de combustibles por mercado, producto y mes: el denominador de mercado. **Trampa:** La columna `Unidad` **mezcla miles de m³ con toneladas**, y el archivo es una ventana móvil de cinco años con huecos en el medio, no sólo al final.
 - `uydatos.anep_egresos` — ANEP, Observatorio de la Educación (XLSX): Egresados de educación pública por departamento y año: 6.° de Primaria (2015–2025), Ciclo Básico (2017–2025) y Bachillerato (2018–2025). **Trampa:** Primaria trae decimales de Excel (se redondean sólo si están a 1e-6 de un entero), los años 2020 y 2021 vienen como «2020 (b)» y «2021 (b)», `MONTEVIDEO` está en mayúsculas y los totales se mezclan con los 19 departamentos. [Medición](docs/2026-12-24-anep-egresos.md)
 - `uydatos.arce_adjudicaciones` — ARCE, RSS y página de detalle: Adjudicaciones de compras del Estado del año en curso. **Trampa:** El RSS corta en 1.000 publicaciones sin avisar (sin inciso son cuatro días); el monto puede ser una tarifa (1,00 HORA) y no el contrato; un proveedor extranjero no trae RUT.

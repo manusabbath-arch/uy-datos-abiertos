@@ -13,7 +13,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**82 readers** · [Modules](#modules) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**83 readers** · [Modules](#modules) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 [Español](README.md) · **English**
 
@@ -75,6 +75,7 @@ claude mcp add uruguay -- uvx mcp-uruguay
 | `uydatos.bcu` | Central Bank of Uruguay (SOAP web service) | Dollar, Indexed Unit, Argentine peso, real | An error response is stored anyway and looks like a month with no quote. |
 | `uydatos.ancap` | ANCAP, open data catalogue | Maximum retail fuel price | The `Unidad` and `Valor` columns are swapped, and the file stacks publications. |
 | `uydatos.ancap_ventas` | ANCAP, open data catalogue | Fuel sales volume by market, product and month: the market denominator | The `Unidad` column **mixes thousands of m³ with tonnes**, and the file is a rolling five-year window with gaps in the middle, not only at the end. |
+| `uydatos.ancap_gas` | ANCAP, open data catalogue | Monthly natural gas sales by geographic zone (LITORAL and SUR) in m³: firm transport, interruptible transport and gas consumed | Two rows (2023-02 and 2023-03, LITORAL) arrive with 5 fields: `TransporteInterrumpible` is missing and the 5th is `GasConsumido` (read as `None`); a `"0"` in `TransporteInterrumpible` is a real zero. |
 | `uydatos.inia` | INIA-GRAS, five stations: Salto Grande (default), Las Brujas, La Estanzuela, Tacuarembó and Treinta y Tres | Daily rain and temperatures, normals and anomalies; each series starts between 1965 and 1978 depending on the station | The day runs 9:00 to 9:00; a gap is null, not zero. Tacuarembó has no temperatures until October 1986 |
 | `uydatos.inumet` | INUMET, national network | Hourly observations of temperature, rain, humidity, wind and pressure at seven national stations | The `estacion_id` column carries the name and **can carry a server error message**; the time is UTC, not local. |
 | `uydatos.ina` | INA (Argentina), INFORM alert system (`alerta.ina.gob.ar`) | Level and flow of the Uruguay River on the Prefecture scales (Salto Grande upstream/downstream and Concordia, since 1931), with upload date | The id is the **series**, not the station: by name you can read station 283 "CONCORDIA (DNCPVN-61…)", which is in Brazil. The API does not validate the range (200 with an empty body) and does not declare the unit; Concordia's flow (928) runs 3.5 months late and the cache chain serves old versions on the first query of the day. |

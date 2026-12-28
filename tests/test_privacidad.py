@@ -113,6 +113,9 @@ CIS_PERMITIDAS = {
     "54141074",
     "32059938",
     "65739983",
+    # Los m³ de gas consumidos en la zona SUR en 2026-08, de `fixtures/ancap_gas_muestra.csv`, copiados tal cual del
+    # CSV de ANCAP (sha256 `1a40253b…`, comparado el 28/12/2026). Cierra el DV por azar y no es de nadie.
+    "11279812",
 }
 
 # Ni pegado a otros dígitos ni metido dentro de un hash hexadecimal: una corrida de 8 dígitos

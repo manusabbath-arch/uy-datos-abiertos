@@ -72,6 +72,8 @@ python -m uydatos.sanciones bajar datos/sanciones.csv
 python -m uydatos.sanciones resumen datos/sanciones.csv
 python -m uydatos.ursea_sanciones bajar datos/ursea_sanciones.csv
 python -m uydatos.ursea_sanciones resumen datos/ursea_sanciones.csv
+python -m uydatos.ancap_gas bajar datos/ancap_gas.csv
+python -m uydatos.ancap_gas resumen datos/ancap_gas.csv
 ```
 
 ## CSV y JSON

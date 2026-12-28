@@ -32,6 +32,22 @@
       "motivo": ""
     },
     {
+      "lector": "ancap_gas",
+      "filas": 186,
+      "columnas": [
+        "anio",
+        "mes",
+        "zona",
+        "transporte_firme_m3",
+        "transporte_interrumpible_m3",
+        "gas_consumido_m3"
+      ],
+      "bytes": 8745,
+      "sha256": "1a40253b23891528b6283a087ae998e41ea3f4caa16f9d0a101b837e5ddcbf20",
+      "ok": true,
+      "motivo": ""
+    },
+    {
       "lector": "ancap_ventas",
       "filas": 1223,
       "columnas": [

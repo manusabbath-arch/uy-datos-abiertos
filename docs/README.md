@@ -55,6 +55,7 @@ fecha no se cita.
 | `2026-12-24-inale_precio_industria.md` | el precio de la leche a la industria de INALE |
 | `2026-12-24-licencias-inac.md` | términos de INAC contra la redistribución: cita, alcance, comparación con DICOSE e INALE y política de los lectores |
 | `2026-12-25-ursea-sanciones.md` | las sanciones de URSEA: 2.685 filas, encabezados con espacio, 4 fechas ilegibles, variantes de `Moneda`/`Sector`/`Sancion aplicada` y 9 duplicadas |
+| `2026-12-28-ancap-gas.md` | las ventas de gas natural de ANCAP por zona: 186 filas (93 meses × 2 zonas), 2 filas de 5 campos (2023-02 y 2023-03 LITORAL), ceros reales en interrumpible y sin duplicados |
 
 ## Guías y referencia
 
