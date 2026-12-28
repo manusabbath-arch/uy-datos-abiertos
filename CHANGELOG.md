@@ -13,6 +13,9 @@
   orden `bps`, con `--formato`. Medido el 28/12/2026: 6.362 mesas en tres órdenes; en todas, anulados + en blanco +
   hojas = no observados, y la que no cierre se rechaza. Los habilitados no se suman entre órdenes. El plan circuital
   de esa elección trae `orden`. No se lee la nómina de candidatos, que trae la credencial cívica.
+- **`ose_metropolitano`: conductividad medida, y cloruros y sodio estimados, del Sistema Metropolitano de OSE.** Diario
+  desde 2023. Medido el 28/12/2026: 1.437 días. Los 9 sodios negativos publicados salen como `None`, y las 379
+  estimaciones de enero a abril de 2026 que no salen de la fórmula de la ficha se listan sin corregirlas.
 - `docs/cli.md` explica `--formato` y `--sello`, y la plantilla de lector los pide para uno nuevo.
 - **Redirigir la salida en Windows ya no corta un comando.** cp1252 no tiene el `→` que imprimen `revisiones`,
   `fuentes` y `observatorio`: el carácter se escribe escapado (`\u2192`).
