@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- **`salida`: una tabla con columnas declaradas, en CSV (RFC 4180) y JSON.** Una fila que no cumple se rechaza. Las
+  series salen siempre como `fecha`, `serie`, `valor`; un `None` es vacío o `null`, nunca cero. Todavía ningún
+  lector la usa.
 - **Redirigir la salida en Windows ya no corta un comando.** cp1252 no tiene el `→` que imprimen `revisiones`,
   `fuentes` y `observatorio`: el carácter se escribe escapado (`\u2192`).
 - **`ancap serie` con un producto que no está en el archivo sale con código 1 y el motivo.** Antes imprimía solo el
