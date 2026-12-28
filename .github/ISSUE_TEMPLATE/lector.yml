@@ -1,0 +1,27 @@
+name: Proponer un lector nuevo
+description: Una fuente pública de Uruguay o la región que todavía no se lee.
+title: "[lector] "
+labels: ["lector-nuevo"]
+body:
+  - type: input
+    id: fuente
+    attributes:
+      label: La fuente
+      description: "¿Quién publica el dato y con qué URL?"
+    validations:
+      required: true
+  - type: textarea
+    id: que_trae
+    attributes:
+      label: Qué trae
+      description: "¿Qué serie o dato se leería? (frecuencia, cobertura temporal, unidades)"
+  - type: textarea
+    id: trampa
+    attributes:
+      label: La trampa medida
+      description: "La trampa que **no da error** y produce una serie creíble pero falsa, con lo que mediste. Sin una trampa medida no se escribe un lector: ver `docs/plantilla-lector.md`."
+  - type: textarea
+    id: forma
+    attributes:
+      label: Formato y forma
+      description: "¿CSV, XLSX, API, HTML...? ¿Columnas conocidas?"

@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- Documentación: `llms.txt` y `docs/fallos.md` generados con `scripts/generar_docs.py`, `CITATION.cff`,
+  `docs/principios.md`, plantillas de issue y PR, y el índice de `docs/` completo, con un test que falla si falta
+  un documento.
 - **`camara_granos` distingue el cortafuegos del sitio de un cambio de la fuente.** Si llega la página «One moment,
   please…» con HTTP 200, levanta `red.ErrorDeRed`. Si la página no trae enlaces fechados, el error dice qué título y
   cuántos bytes llegaron.
