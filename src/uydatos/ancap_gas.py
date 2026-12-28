@@ -21,7 +21,7 @@ Las trampas (medidas el 2026-12-28)
 1. **Dos filas traen 5 campos en vez de 6** (2023-02 y 2023-03, `LITORAL`): falta
    `TransporteInterrumpible` —la clave no existe en el JSON del dataset—, así que el 5.º campo es
    `GasConsumido`. El lector las reconoce explícitamente y deja `transporte_interrumpible_m3` en
-   `None`; cualquier otra cantidad de campos es un error, nunca un corrimiento silencioso.
+   `None`. Cualquier otra fila de 5 campos es un error: no se sabe qué campo falta.
 2. **Un `"0"` en `TransporteInterrumpible` es un cero real**, no un nulo: se conserva como `0`
    (ocurre 78 veces, frecuentemente en `LITORAL`). Sólo la ausencia del campo produce `None`.
 3. **El id del recurso puede cambiar cuando ANCAP republica** (pasó con `ancap` y `ancap_ventas`
@@ -37,7 +37,7 @@ Cada fila es un diccionario con estas claves, en este orden:
   `gas_consumido_m3` (int).
 
 Se rechaza el archivo entero si el encabezado no es exactamente el esperado, si una fila no
-tiene 6 campos (o 5 en el caso documentado), si un mes está fuera de 1 a 12, si un número no es
+tiene 6 campos (o 5 en las dos filas documentadas), si un mes está fuera de 1 a 12, si un número no es
 un entero ASCII no negativo, si hay una clave `anio`+`mes`+`zona` duplicada, si no se puede leer
 como UTF-8 o si no tiene filas de datos. El rechazo es `AncapGasInvalido`, que hereda de
 `uydatos.errores.DatosInvalidos`.
@@ -84,6 +84,10 @@ CAMPOS = [
     "gas_consumido_m3",
 ]
 
+# (año, mes, zona) de las únicas filas de 5 campos medidas: en el JSON del dataset les falta
+# `TransporteInterrumpible`. En cualquier otra no se sabe qué campo falta, y se rechaza.
+SIN_INTERRUMPIBLE = {("2023", "2", "LITORAL"), ("2023", "3", "LITORAL")}
+
 _ENTERO = re.compile(r"[0-9]{1,18}")  # ASCII y con tope: `int()` se cae con miles de dígitos
 
 
@@ -128,8 +132,9 @@ def leer(ruta: Path) -> list[dict]:
     """Las ventas mensuales por zona, una fila por registro, en el orden del archivo.
 
     Devuelve diccionarios con `anio`, `mes`, `zona`, `transporte_firme_m3`,
-    `transporte_interrumpible_m3` y `gas_consumido_m3`. Las filas de 5 campos (medidas: 2023-02 y
-    2023-03, `LITORAL`) traen el gas consumido en el 5.º campo y dejan el interrumpible en `None`.
+    `transporte_interrumpible_m3` y `gas_consumido_m3`. Las dos filas de 5 campos medidas (2023-02
+    y 2023-03, `LITORAL`) traen el gas consumido en el 5.º campo y dejan el interrumpible en `None`; otra
+    fila de 5 campos se rechaza.
     Rechaza duplicados de `anio`+`mes`+`zona` y todo valor que no sea un entero no negativo.
     """
     ruta = Path(ruta)
@@ -152,12 +157,12 @@ def leer(ruta: Path) -> list[dict]:
             if len(campos) == 6:
                 mes_crudo, anio_crudo, zona, firme_crudo, interrumpible_crudo, gas_crudo = campos
                 interrumpible = _entero(interrumpible_crudo, "TransporteInterrumpible", ruta, n)
-            elif len(campos) == 5:
+            elif len(campos) == 5 and (campos[1], campos[0], campos[2]) in SIN_INTERRUMPIBLE:
                 mes_crudo, anio_crudo, zona, firme_crudo, gas_crudo = campos
                 interrumpible = None
             else:
                 raise AncapGasInvalido(
-                    f"{ruta} fila {n}: {len(campos)} columnas; se esperaban 6, o 5 si falta TransporteInterrumpible"
+                    f"{ruta} fila {n}: {len(campos)} columnas, se esperaban 6 (5 sólo en 2023-02 y 2023-03, LITORAL)"
                 )
             mes = _entero(mes_crudo, "Mes", ruta, n)
             if not 1 <= mes <= 12:
