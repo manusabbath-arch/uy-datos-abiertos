@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Cómo contribuir y reglas del paquete
+    url: https://github.com/manusabbath-arch/uy-datos-abiertos/blob/main/CONTRIBUTING.md
+    about: Antes de abrir un issue o un PR, mirá las reglas, las plantillas y el índice de docs/.
+  - name: Avisar una vulnerabilidad (en privado)
+    url: https://github.com/manusabbath-arch/uy-datos-abiertos/security/advisories/new
+    about: No abras un issue público para un problema de seguridad; usá el aviso privado de GitHub.
