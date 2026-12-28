@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from uydatos import bcu, compras, feriados, ine_ipc, inumet
+from uydatos import bcu, compras, elecciones, feriados, ine_ipc, inumet
 
 FIXTURES = Path(__file__).parent / "fixtures"
 SERIE = {"fecha": "mes", "serie": "str", "valor": "float"}
@@ -62,6 +62,10 @@ def _compras(d: Path) -> list[str]:
         z.writestr("2025/a-03-2025.json", json.dumps({"version": "1.1", "releases": releases}))
         z.writestr("2025/l-03-2025.json", json.dumps({"version": "1.1", "releases": []}))
     return ["resumen", str(ruta)]
+
+
+def _elecciones_bps(d: Path) -> list[str]:
+    return ["bps", str(FIXTURES / "elecciones_bps_pasivos_recorte.csv"), "pasivos"]
 
 
 def _lluvia(d: Path) -> Path:
@@ -116,6 +120,13 @@ MIGRADOS = [
             "primera": "datetime",
             "ultima": "datetime",
         },
+        True,
+    ),
+    (
+        "elecciones bps",
+        elecciones,
+        _elecciones_bps,
+        {"orden": "str", "departamento": "str", "hoja": "str", "votos": "int"},
         True,
     ),
 ]
@@ -184,7 +195,7 @@ def test_sin_formato_sale_el_texto_de_siempre(tmp_path, capsys, nombre, modulo, 
     args = preparar(tmp_path)
     assert modulo.main(args) == 0
     sin = capsys.readouterr().out
-    assert sin == TEXTO.get(nombre, sin)  # `feriados` no tenía línea de comandos: no hay un texto anterior
+    assert sin == TEXTO.get(nombre, sin)  # una orden nueva no tiene un texto anterior
     assert sin
     assert modulo.main([*args, "--formato", "texto"]) == 0
     assert capsys.readouterr().out == sin

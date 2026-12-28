@@ -73,6 +73,13 @@
     },
     {
       "lector": "elecciones",
+      "dataset": "corte-electoral-elecciones-bps-2026",
+      "proveedor": "Corte Electoral",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "elecciones",
       "dataset": "corte-electoral-elecciones-nacionales-2024",
       "proveedor": "Corte Electoral",
       "licencia": "odc-uy",
