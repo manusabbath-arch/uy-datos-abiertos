@@ -89,6 +89,18 @@ fecha no se cita.
 | `fuentes.json` | el último informe completo de `uydatos.verificar`: filas, columnas, bytes y sha256 de cada fuente; con él compara el trabajo de los lunes |
 | `licencias.json` | proveedor y licencia que declara cada dataset del catálogo, para que `uydatos.fuentes licencias` avise qué cambió |
 
+## Investigación
+
+Propuestas fechadas del 26/11/2026, no compromisos.
+
+| Archivo | Para qué |
+|---|---|
+| `research/2026-11-plan-maestro.md` | el plan general: observatorio, evidencia recuperable, ARCE y skills, con sus condiciones |
+| `research/2026-11-observatory.md` | un informe periódico sobre la salud de las fuentes, y el hallazgo UDO-001 (resuelto) |
+| `research/2026-11-evidence-vintages.md` | cómo guardar qué versión de un dato se conocía en cada fecha |
+| `research/2026-11-cas-pilot.md` | piloto de almacenamiento por sha256 para recuperar el archivo exacto |
+| `research/2026-11-arce-cardinal.md` | qué indicadores de riesgo en compras se podrían calcular, y qué falta para cada uno |
+
 ## Planes y seguimiento
 
 No son mediciones: son órdenes de trabajo y su avance. El estado vive en `roadmap-haiku-estado.md`.
