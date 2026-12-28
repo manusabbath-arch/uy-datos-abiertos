@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- **`camara_granos` distingue el cortafuegos del sitio de un cambio de la fuente.** Si llega la página «One moment,
+  please…» con HTTP 200, levanta `red.ErrorDeRed`. Si la página no trae enlaces fechados, el error dice qué título y
+  cuántos bytes llegaron.
 - **`opp_fdi` dice cuándo el tablero rechaza el pedido** (401, 403 o 451) con `FdiSinAcceso`, que hereda de
   `red.ErrorDeRed` y trae el código en `codigo`, en vez de un error de red genérico. Medido el 15/12/2026: la
   consulta y la raíz `/dashboard_fdi/` respondieron 403 desde servidores fuera de Uruguay, cuando el 14/12
