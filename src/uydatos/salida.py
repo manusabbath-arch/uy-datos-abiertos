@@ -14,12 +14,15 @@ día, y ponerle el 1 sería inventarlo.
 
 from __future__ import annotations
 
+import argparse
 import csv
 import io
 import json
 import math
 import re
+import sys
 from datetime import date, datetime
+from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, NamedTuple, Optional
 
 from uydatos.errores import DatosInvalidos
@@ -108,3 +111,32 @@ def a_json(t: Tabla, sello: Optional[Mapping[str, Any]] = None) -> str:
         "sello": dict(sello) if sello is not None else None,
     }
     return json.dumps(cuerpo, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
+
+
+def opciones(ap: argparse.ArgumentParser) -> None:
+    """Suma `--formato` y `--sello` a una orden de lectura. Por omisión sale el texto de siempre."""
+    ap.add_argument("--formato", choices=("texto", "csv", "json"), default="texto", help="por omisión, texto")
+    ap.add_argument("--sello", type=Path, metavar="ARCHIVO", help="con csv o json: el sello de procedencia, aparte")
+
+
+def pide_tabla(ap: argparse.ArgumentParser, args: argparse.Namespace) -> bool:
+    """Si hay que llamar a `emitir()` en vez de imprimir el texto. `--sello` con texto es un error de uso."""
+    if args.formato == "texto" and args.sello is not None:
+        ap.error("--sello necesita --formato csv o json")
+    return args.formato != "texto"
+
+
+def emitir(args: argparse.Namespace, t: Tabla, sello: Optional[Mapping[str, Any]], *, lector: str) -> None:
+    """Escribe la tabla en la salida estándar y, con `--sello`, el sello en su archivo.
+
+    Va en bytes: en Windows la salida redirigida es cp1252 y traduce los saltos de línea, y el formato promete
+    UTF-8. Un lector sin sello lo dice por la salida de error."""
+    if sello is None and (args.formato == "json" or args.sello is not None):
+        print(f"{lector} no tiene sello de procedencia: sale null", file=sys.stderr)
+    if args.sello is not None:
+        cuerpo = json.dumps(sello, ensure_ascii=False, indent=2) + "\n"
+        args.sello.write_text(cuerpo, encoding="utf-8", newline="\n")
+    texto = a_csv(t) if args.formato == "csv" else a_json(t, sello)
+    sys.stdout.flush()
+    sys.stdout.buffer.write(texto.encode("utf-8"))
+    sys.stdout.buffer.flush()

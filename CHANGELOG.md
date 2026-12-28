@@ -3,8 +3,9 @@
 ## Sin publicar
 
 - **`salida`: una tabla con columnas declaradas, en CSV (RFC 4180) y JSON.** Una fila que no cumple se rechaza. Las
-  series salen siempre como `fecha`, `serie`, `valor`; un `None` es vacío o `null`, nunca cero. Todavía ningún
-  lector la usa.
+  series salen siempre como `fecha`, `serie`, `valor`; un `None` es vacío o `null`, nunca cero.
+- **`bcu serie --formato csv|json`.** El promedio mensual y los días que lo forman, como dos series. `--sello ARCHIVO`
+  escribe la procedencia aparte; `bcu` todavía no tiene sello y sale `null`. Sin `--formato`, el texto de siempre.
 - **Redirigir la salida en Windows ya no corta un comando.** cp1252 no tiene el `→` que imprimen `revisiones`,
   `fuentes` y `observatorio`: el carácter se escribe escapado (`\u2192`).
 - **`ancap serie` con un producto que no está en el archivo sale con código 1 y el motivo.** Antes imprimía solo el
