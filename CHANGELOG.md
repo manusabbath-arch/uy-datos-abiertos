@@ -3,8 +3,9 @@
 ## Sin publicar
 
 - **`salida`: una tabla con columnas declaradas, en CSV (RFC 4180) y JSON.** Una fila que no cumple se rechaza. Las
-  series salen siempre como `fecha`, `serie`, `valor`; un `None` es vacío o `null`, nunca cero. Todavía ningún
-  lector la usa.
+  series salen siempre como `fecha`, `serie`, `valor`; un `None` es vacío o `null`, nunca cero.
+- **`bcu serie --formato csv|json`.** El promedio mensual y los días que lo forman, como dos series. `--sello ARCHIVO`
+  escribe la procedencia aparte; `bcu` todavía no tiene sello y sale `null`. Sin `--formato`, el texto de siempre.
 - Documentación: `llms.txt` y `docs/fallos.md` generados con `scripts/generar_docs.py`, `CITATION.cff`,
   `docs/principios.md`, plantillas de issue y PR, y el índice de `docs/` completo, con un test que falla si falta
   un documento.

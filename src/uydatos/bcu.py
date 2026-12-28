@@ -32,6 +32,7 @@ venta) **no lo decide este lector**. `TCC` y `TCV` vienen iguales en todo lo obs
 Uso:
     python -m uydatos.bcu bajar DIRECTORIO 9800 2024-01 2026-09
     python -m uydatos.bcu serie DIRECTORIO 9800
+    python -m uydatos.bcu serie DIRECTORIO 9800 --formato csv
 """
 
 from __future__ import annotations
@@ -46,7 +47,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import errores, red, registro
+from uydatos import errores, red, registro, salida
 from uydatos.errores import DatosInvalidos
 
 URL = "https://cotizaciones.bcu.gub.uy/wscotizaciones/servlet/awsbcucotizaciones"
@@ -252,13 +253,24 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     s = sub.add_parser("serie", help="promedio mensual de lo bajado")
     s.add_argument("directorio", type=Path)
     s.add_argument("moneda", type=int, choices=sorted(MONEDAS))
+    salida.opciones(s)
     args = ap.parse_args(argv)
 
     if args.orden == "bajar":
         for p in descargar(args.moneda, args.desde, args.hasta, args.directorio):
             print(f"bajado {p.name}")
         return 0
+    en_tabla = salida.pide_tabla(s, args)
     serie = leer_serie(args.directorio, args.moneda)
+    if en_tabla:
+        meses, nombre = promedio_mensual(serie), MONEDAS[args.moneda]
+        # Los días van como otra serie: un mes en curso promedia menos, y sin ese número no se nota.
+        t = salida.series(
+            {nombre: {f["mes"]: f["promedio"] for f in meses}, f"{nombre}: días": {f["mes"]: f["dias"] for f in meses}},
+            fecha="mes",
+        )
+        salida.emitir(args, t, None, lector="bcu")
+        return 0
     print(f"# {MONEDAS[args.moneda]} ({args.moneda}): {len(serie)} días, {min(serie)} a {max(serie)}")
     print("mes;promedio;dias")
     for fila in promedio_mensual(serie):

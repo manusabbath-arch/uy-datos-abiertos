@@ -12,7 +12,7 @@ Plan y specs (S1 a S6): `docs/2026-12-21-plan-salida-uniforme.md`. Entrega: un P
 ## Tasks
 
 - [x] T1 (S1, S2) — `uydatos/salida.py`. RED: el módulo no existía; GREEN: 28 tests.
-- [ ] T2 (S3, S4) — `--formato` y `--sello` en `bcu`.
+- [x] T2 (S3, S4) — `--formato` y `--sello` en `bcu`, con los días del promedio como segunda serie. RED: 8 fallando; GREEN: 8.
 - [ ] T3 (S5) — `ine_ipc`, `feriados`, `compras` e `inumet`, y el test que lista los migrados.
 - [ ] T4 (S6) — `docs/cli.md`, README y `CHANGELOG.md`.
 - [ ] T5 — `docs/plantilla-lector.md` y un issue por la skill `nuevo-lector`.
