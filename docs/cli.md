@@ -1,6 +1,6 @@
 # Línea de comandos
 
-Cada lector trae su `python -m uydatos.<modulo>` con `bajar` y una orden de lectura o resumen. Los archivos que genera `bajar` son los mismos que lee Python: sirven para revisar la copia al día siguiente. `python -m uydatos` (sin módulo) lista todos los subcomandos; `feriados`, `rut` y `semanas` son sólo biblioteca y no tienen CLI.
+Cada lector trae su `python -m uydatos.<modulo>` con `bajar` y una orden de lectura o resumen. Los archivos que genera `bajar` son los mismos que lee Python: sirven para revisar la copia al día siguiente. `python -m uydatos` (sin módulo) lista todos los subcomandos; el que no figura ahí es sólo biblioteca.
 
 Desde la línea de comandos:
 
