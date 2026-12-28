@@ -38,6 +38,7 @@ Uso:
     python -m uydatos.inumet bajar precipitacion datos/inumet_precip.csv
     python -m uydatos.inumet resumen datos/inumet_precip.csv precipitacion
     python -m uydatos.inumet diaria datos/inumet_precip.csv precip_horario "Salto G3" suma
+    python -m uydatos.inumet diaria datos/inumet_precip.csv precip_horario "Salto G3" suma --formato csv
 """
 
 from __future__ import annotations
@@ -51,7 +52,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import catalogo, errores, procedencia, registro
+from uydatos import catalogo, errores, procedencia, registro, salida
 from uydatos.errores import DatosInvalidos, legible
 
 # Nombre corto -> (dataset del catálogo, columnas de valor medidas en el encabezado, si es horaria)
@@ -373,6 +374,42 @@ def descargar(nombre: str, destino: Path) -> Path:
     return bajar_recurso(candidatos[0]["url"], Path(destino))
 
 
+def _emitir_resumen(args: argparse.Namespace, r: dict, sin_dato: int) -> int:
+    """Una fila por estación y columna medida."""
+    filas = [
+        {
+            "estacion": estacion,
+            "columna": columna,
+            "filas": d["filas"],
+            "nulos": d["nulos"][columna],
+            "minimo": e["min"],
+            "maximo": e["max"],
+            "dias": d["dias"],
+            "dias_completos": d["dias_completos"],
+            "primera": d["primera"],
+            "ultima": d["ultima"],
+        }
+        for estacion, d in r["estaciones"].items()
+        for columna, e in d["extremos"].items()
+    ]
+    columnas = {
+        "estacion": "str",
+        "columna": "str",
+        "filas": "int",
+        "nulos": "int",
+        "minimo": "float",
+        "maximo": "float",
+        "dias": "int",
+        "dias_completos": "int",
+        "primera": "datetime",
+        "ultima": "datetime",
+    }
+    print(f"{r['filas']} filas de dato y {sin_dato} líneas sin dato; las horas son UTC", file=sys.stderr)
+    s = procedencia.transformado(sello(args.archivo, args.nombre, filas=r["filas"]), "resumen por estación y columna")
+    salida.emitir(args, salida.tabla(filas, columnas), s, lector="inumet")
+    return 0
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m uydatos.inumet", description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="orden", required=True)
@@ -387,17 +424,22 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     diaria.add_argument("columna")
     diaria.add_argument("estacion")
     diaria.add_argument("agregacion", choices=AGREGACIONES)
+    for orden in (leer, diaria):
+        salida.opciones(orden)
     args = ap.parse_args(argv)
 
     if args.orden == "bajar":
         print(descargar(args.nombre, args.destino))
         return 0
+    en_tabla = salida.pide_tabla(leer if args.orden == "resumen" else diaria, args)
     if args.orden == "resumen":
         # Se lee con las columnas declaradas del dataset, no con `valor_por_estacion()`: el resumen
         # vale también para la insolación, que es diaria y es la que trae el valor imposible.
         columnas = DATASETS[args.nombre][1]
         r = resumen(leer_archivo(args.archivo, columnas))
         sin_dato = filas_sin_dato(args.archivo)
+        if en_tabla:
+            return _emitir_resumen(args, r, sin_dato)
         print(f"{r['filas']} filas de dato y {sin_dato} líneas sin dato, {r['primera']} a {r['ultima']}")
         for estacion, d in r["estaciones"].items():
             print(
@@ -409,6 +451,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 0
     serie = leer_archivo(args.archivo, _columnas_de(args.columna))
     diaria = serie_diaria(serie, args.estacion, args.columna, args.agregacion)
+    if en_tabla:
+        nombre = f"{args.estacion}: {args.columna}, {args.agregacion}"
+        t = salida.series({nombre: {d["fecha"]: d["valor"] for d in diaria}})
+        clave = next(k for k, v in DATASETS.items() if args.columna in v[1])
+        copia = sello(args.archivo, clave, filas=len(serie))
+        como = f"{args.agregacion} por día local (UTC{DESFASE_LOCAL}); un día incompleto queda sin valor"
+        salida.emitir(args, t, procedencia.transformado(copia, como), lector="inumet")
+        return 0
     completos = [d for d in diaria if d["valor"] is not None]
     print(f"{args.estacion}: {len(completos)} de {len(diaria)} días con {args.agregacion} calculable")
     for d in completos[-5:]:
