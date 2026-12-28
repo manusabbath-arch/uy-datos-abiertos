@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- Documentación: `llms.txt` y `docs/fallos.md` generados con `scripts/generar_docs.py`, `CITATION.cff`,
+  `docs/principios.md`, plantillas de issue y PR, y el índice de `docs/` completo, con un test que falla si falta
+  un documento.
 - **Redirigir la salida en Windows ya no corta un comando.** cp1252 no tiene el `→` que imprimen `revisiones`,
   `fuentes` y `observatorio`: el carácter se escribe escapado (`\u2192`).
 - **`ancap serie` con un producto que no está en el archivo sale con código 1 y el motivo.** Antes imprimía solo el
