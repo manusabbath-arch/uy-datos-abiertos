@@ -11,7 +11,7 @@ import pytest
 
 openpyxl = pytest.importorskip("openpyxl")
 
-from uydatos import camara_granos  # noqa: E402
+from uydatos import camara_granos, red  # noqa: E402
 from uydatos.camara_granos import CamaraInvalido, leer, main, url_vigente  # noqa: E402
 
 PLANILLA = Path(__file__).parent / "fixtures" / "camara_granos.xlsx"
@@ -383,6 +383,36 @@ def test_descargar_pasa_por_red_y_usa_la_url_vigente(monkeypatch, tmp_path):
     monkeypatch.setattr(camara_granos.red, "bajar", bajar)
     assert camara_granos.descargar(tmp_path / "granos.xlsx") == tmp_path / "granos.xlsx"
     assert pedidas == [("https://x/2026/12/2026.12.23_MIERCOLES.xlsx", tmp_path / "granos.xlsx")]
+
+
+CORTAFUEGOS = b"<!DOCTYPE html><html><head><title>One moment, please...</title></head><body></body></html>"
+
+
+def test_la_pagina_del_cortafuegos_es_falta_de_respuesta_y_no_una_fuente_cambiada(monkeypatch):
+    """No cae en `URL_RESPALDO`: devolver una planilla vieja como la vigente escondería el problema."""
+    monkeypatch.setattr(camara_granos.red, "pedir", lambda url: CORTAFUEGOS)
+    with pytest.raises(red.ErrorDeRed, match="cortafuegos") as e:
+        url_vigente()
+    assert e.value.codigo is None
+
+
+def test_el_cortafuegos_en_lugar_de_la_planilla_no_deja_el_archivo(monkeypatch, tmp_path):
+    def bajar(url, destino, **kw):
+        destino.write_bytes(CORTAFUEGOS)
+        return destino
+
+    monkeypatch.setattr(camara_granos.red, "bajar", bajar)
+    with pytest.raises(red.ErrorDeRed, match="cortafuegos"):
+        camara_granos.descargar(tmp_path / "granos.xlsx", "https://x/2026.12.23_MIERCOLES.xlsx")
+    assert not (tmp_path / "granos.xlsx").exists()
+
+
+def test_una_pagina_sin_enlaces_dice_que_llego(monkeypatch):
+    """Sin la marca del cortafuegos sigue siendo un cambio de la fuente, con el título y el tamaño a la vista."""
+    html = "<title>Sitio\n renovado</title>"
+    monkeypatch.setattr(camara_granos.red, "pedir", lambda url: html.encode())
+    with pytest.raises(CamaraInvalido, match=rf"0 enlaces.*'Sitio renovado'.*{len(html)} bytes"):
+        url_vigente()
 
 
 def test_el_sello_cita_archivo_url_y_filas():

@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- **`camara_granos` distingue el cortafuegos del sitio de un cambio de la fuente.** Si llega la página «One moment,
+  please…» con HTTP 200, levanta `red.ErrorDeRed`. Si la página no trae enlaces fechados, el error dice qué título y
+  cuántos bytes llegaron.
 - **Redirigir la salida en Windows ya no corta un comando.** cp1252 no tiene el `→` que imprimen `revisiones`,
   `fuentes` y `observatorio`: el carácter se escribe escapado (`\u2192`).
 - **`ancap serie` con un producto que no está en el archivo sale con código 1 y el motivo.** Antes imprimía solo el
