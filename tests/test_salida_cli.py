@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from uydatos import bcu, compras, elecciones, feriados, ine_ipc, inumet, ose_metropolitano
+from uydatos import bcu, ciclovia, compras, elecciones, feriados, ine_ipc, inumet, ose_metropolitano
 
 FIXTURES = Path(__file__).parent / "fixtures"
 SERIE = {"fecha": "mes", "serie": "str", "valor": "float"}
@@ -70,6 +70,10 @@ def _elecciones_bps(d: Path) -> list[str]:
 
 def _ose_metropolitano(d: Path) -> list[str]:
     return ["ver", str(FIXTURES / "ose_metropolitano_recorte.csv")]
+
+
+def _ciclovia(d: Path) -> list[str]:
+    return ["dias", str(FIXTURES / "ciclovia_recorte.csv")]
 
 
 def _lluvia(d: Path) -> Path:
@@ -133,6 +137,7 @@ MIGRADOS = [
         {"orden": "str", "departamento": "str", "hoja": "str", "votos": "int"},
         True,
     ),
+    ("ciclovia dias", ciclovia, _ciclovia, {**SERIE, "fecha": "date"}, True),
     ("ose_metropolitano ver", ose_metropolitano, _ose_metropolitano, {**SERIE, "fecha": "date"}, True),
 ]
 

@@ -28,6 +28,7 @@ su fecha no se cita.
 | `2026-12-24-camara-raciones.md` | raciones de la Cámara Mercantil: 20 productos, celdas `USD 0.492`, cero publicado, fecha duplicada y WAF HTML |
 | `2026-12-28-elecciones-bps.md` | Elecciones BPS 2026: un archivo ancho por orden, 97 mesas de observados, 6.362 filas que cierran |
 | `2026-12-28-ose-metropolitano.md` | salinidad del agua del Sistema Metropolitano: lo medido y lo estimado, nueve sodios negativos y cuatro meses de 2026 que no salen de la fórmula publicada |
+| `2026-12-28-ciclovia.md` | conteo de bicicletas en un punto de Montevideo: cobertura por año, días que faltan y 217 horas de día en cero |
 | `2026-12-24-inac-novillo-tipo.md` | el Novillo Tipo de INAC 2007-2021 en `.xls` y los spikes de RHE bovinos/ovinos, que solo publican PowerBI y PDF |
 | `2026-12-24-inac-rhe.md` | la Relación Hacienda/Exportación semanal de INAC: 1.145 semanas (2005-2026), promedio móvil de 3 semanas y los términos que la dejan de uso local |
 | `2026-12-24-inac-novillo-tipo-2.md` | el Valor Novillo Tipo 2.0 de INAC (XLS desde 2022-01): 58 meses, las tres series y el centavo que no cierra en 3 meses |

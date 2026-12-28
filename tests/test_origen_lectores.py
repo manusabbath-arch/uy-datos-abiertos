@@ -68,6 +68,7 @@ CASOS = [
     # T2c: dos lectores de la Intendencia que entraron desde main después de T2.
     ("polen", ("RUTA",), True, (), None, catalogo.ACCIONES),
     ("arroyos_montevideo", ("RUTA",), True, (), None, catalogo.ACCIONES),
+    ("ciclovia", ("RUTA",), True, (), None, catalogo.ACCIONES),
     ("ose_metropolitano", ("RUTA",), True, (), None, catalogo.ACCIONES),
 ]
 IDS = [c[0] for c in CASOS]
