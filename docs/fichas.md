@@ -21,6 +21,7 @@ No sale a la red.
 | [`capas`](fichas/capas.md) | `url` | 2026-12-13 | La capa «balnearios» son 1.110 planos de fraccionamiento de 206 balnearios, con nombres de propietarios que no se pid… |
 | [`catalogo`](fichas/catalogo.md) | `url` | 2026-10-17 | Las URLs de descarga cambian cuando el organismo resube un archivo. |
 | [`censo`](fichas/censo.md) | `url` | 2026-11-21 | Datos ponderados: la capa de localidades trae otra cifra para la misma localidad (Salto 112.527 acá, 114.043 en la ca… |
+| [`ciclovia`](fichas/ciclovia.md) | `catalogo` | 2026-12-28 | Es un solo punto de conteo. Un día sin filas no es un día sin bicicletas, y hay horas de día en cero que parecen cort… |
 | [`compras`](fichas/compras.md) | `catalogo` | 2026-10-17 | Un solo ítem es el 77% de lo adjudicado en pesos en 2024 (y otro el 53% en 2025), con cantidad × precio imposible. El… |
 | [`dgi_tasas`](fichas/dgi_tasas.md) | `url` | 2026-12-13 | La tabla HTML trae el año en curso completo (diciembre incluido por adelantado), el período sale de la vigencia «01 a… |
 | [`dgi_vencimientos`](fichas/dgi_vencimientos.md) | `url` | 2026-12-09 | Las celdas dicen «22» y el mes está en la columna; el `data-title` de CEDE y NO CEDE está corrido una columna; el ast… |

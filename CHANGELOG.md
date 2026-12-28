@@ -16,6 +16,9 @@
 - **`ose_metropolitano`: conductividad medida, y cloruros y sodio estimados, del Sistema Metropolitano de OSE.** Diario
   desde 2023. Medido el 28/12/2026: 1.437 días. Los 9 sodios negativos publicados salen como `None`, y las 379
   estimaciones de enero a abril de 2026 que no salen de la fórmula de la ficha se listan sin corregirlas.
+- **`ciclovia`: bicicletas por hora y por sentido en una ciclovía de Montevideo, desde agosto de 2024.** Es un solo punto.
+  Medido el 28/12/2026: en 2025 faltan 51 días enteros, que salen como `None` y no como cero; un día incompleto no tiene
+  total. Las 217 horas de día en cero en los dos sentidos se listan en `horas_dudosas`.
 - `docs/cli.md` explica `--formato` y `--sello`, y la plantilla de lector los pide para uno nuevo.
 - Documentación: `llms.txt` y `docs/fallos.md` generados con `scripts/generar_docs.py`, `CITATION.cff`,
   `docs/principios.md`, plantillas de issue y PR, y el índice de `docs/` completo, con un test que falla si falta

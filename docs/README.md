@@ -41,6 +41,7 @@ fecha no se cita.
 | `2026-12-24-camara-raciones.md` | raciones de la Cámara Mercantil: 20 productos, celdas `USD 0.492`, cero publicado, fecha duplicada y WAF HTML |
 | `2026-12-28-elecciones-bps.md` | Elecciones BPS 2026: un archivo ancho por orden, 97 mesas de observados, 6.362 filas que cierran |
 | `2026-12-28-ose-metropolitano.md` | salinidad del agua del Sistema Metropolitano: lo medido y lo estimado, nueve sodios negativos y cuatro meses de 2026 que no salen de la fórmula publicada |
+| `2026-12-28-ciclovia.md` | conteo de bicicletas en un punto de Montevideo: cobertura por año, días que faltan y 217 horas de día en cero |
 | `2026-12-24-coneat-spike.md` | el shapefile CONEAT de `descargas.mgap.gub.uy`: 7 archivos, 119.700.884 bytes, 33.560 polígonos y un DBF de 5 campos con solo grupos de suelo (`SC`), sin padrón ni índice CONEAT |
 | `2026-12-24-diea-anuario-mapa.md` | el Anuario Estadístico Agropecuario 2026 de DIEA-MGAP: capítulos, el Cuadro 10 de existencias por departamento y las trampas del XLSX (bloques en orden distinto, totales de 2018 por 1, año al 30 de junio) |
 | `2026-12-24-inac-dressing-semanal.md` | la serie semanal de faena de INAC: 32.024 filas, 689 semanas, el pivote truncado, las columnas derivadas que no coinciden y el dressing que no es el porcentaje |
