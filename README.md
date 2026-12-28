@@ -202,6 +202,7 @@ validar_ci("1.234.567-3")    # ('dv_no_valida', '12345673')
 ```
 
 Desde la línea de comandos, cada lector trae `bajar` y una orden de lectura o resumen: [la lista completa](docs/cli.md).
+Algunas salen en CSV o JSON con `--formato`: [cuáles y cómo](docs/cli.md#csv-y-json).
 
 ## Lo que estos lectores se niegan a hacer
 

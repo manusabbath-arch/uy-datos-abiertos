@@ -9,6 +9,7 @@
 - **`--formato` y `--sello` también en `ine_ipc ver`, `compras resumen`, `inumet diaria` e `inumet resumen`.** El sello
   de una cifra calculada dice qué se hizo con la copia.
 - **`feriados anio AAAA`:** los feriados de un año desde la línea de comandos, que antes no tenía.
+- `docs/cli.md` explica `--formato` y `--sello`, y la plantilla de lector los pide para uno nuevo.
 - **Redirigir la salida en Windows ya no corta un comando.** cp1252 no tiene el `→` que imprimen `revisiones`,
   `fuentes` y `observatorio`: el carácter se escribe escapado (`\u2192`).
 - **`ancap serie` con un producto que no está en el archivo sale con código 1 y el motivo.** Antes imprimía solo el

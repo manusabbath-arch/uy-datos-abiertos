@@ -72,6 +72,35 @@ python -m uydatos.ursea_sanciones bajar datos/ursea_sanciones.csv
 python -m uydatos.ursea_sanciones resumen datos/ursea_sanciones.csv
 ```
 
+## CSV y JSON
+
+Algunas órdenes aceptan `--formato csv` o `--formato json`. Sin la opción sale el texto de siempre.
+
+```sh
+python -m uydatos.bcu serie datos/bcu 2225 --formato csv > dolar.csv
+python -m uydatos.ine_ipc ver datos/ipc.xlsx 2025-10 2026-10 --formato json > ipc.json
+python -m uydatos.inumet diaria datos/inumet_precip.csv precip_horario "Salto G3" suma --formato csv --sello sello.json > lluvia.csv
+python -m uydatos.inumet resumen datos/inumet_precip.csv precipitacion --formato csv
+python -m uydatos.compras bajar 2025 datos/compras2025.zip && python -m uydatos.compras resumen datos/compras2025.zip --formato csv
+python -m uydatos.feriados anio 2027 --formato csv
+```
+
+- **Series:** siempre las mismas tres columnas, `fecha`, `serie` y `valor`. Una serie mensual lleva `AAAA-MM`, sin día.
+  `bcu serie` trae dos: el promedio y los días que lo forman. `ine_ipc ver` trae todos los meses del rango.
+- **CSV:** coma, UTF-8, un encabezado y ninguna línea de comentario. Un dato que falta es una celda vacía, nunca cero.
+- **JSON:** `{"columnas": [{"nombre", "tipo"}], "filas": [...], "sello": {...}}`.
+- **Procedencia:** en JSON va en `sello`. En CSV, `--sello ARCHIVO` la escribe aparte. `bcu` todavía no tiene sello: sale
+  `null` y lo avisa.
+- **En `compras resumen`** hay una fila por comprador y moneda: `adjudicaciones` se repite, no la sumes entre filas.
+
+```python
+import pandas as pd
+
+dolar = pd.read_csv("dolar.csv").pivot(index="fecha", columns="serie", values="valor")
+```
+
+## El balance de Montevideo
+
 Para el balance de Montevideo, `verificar` guarda cada copia oficial en un subdirectorio nuevo. `resumen` lee una copia sin red ni suma importes:
 
 ```sh
