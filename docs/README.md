@@ -57,7 +57,7 @@ fecha no se cita.
 
 | Archivo | Para qué |
 |---|---|
-| `cli.md` | la línea de comandos de cada lector, `origen` para citar la fuente, y la advertencia de los tres módulos que son sólo biblioteca |
+| `cli.md` | la línea de comandos de cada lector y `origen` para citar la fuente |
 | `tests.md` | cómo correr los tests con y sin red, y qué hace el monitoreo semanal |
 | `plantilla-lector.md` | la lista de control de un lector nuevo, cada punto con su motivo medido |
 | `principios.md` | los principios de diseño del paquete, con el motivo medido detrás de cada uno y dónde se hace cumplir |
