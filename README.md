@@ -203,13 +203,12 @@ validar_ci("1.234.567-3")    # ('dv_no_valida', '12345673')
 
 Desde la línea de comandos, cada lector trae `bajar` y una orden de lectura o resumen: [la lista completa](docs/cli.md).
 
-## Lo que estos lectores se niegan a hacer
+## Principios
 
-- **Rellenar huecos.** Un fin de semana sin cotización devuelve `None`, salvo que se pida
-  explícitamente el último día hábil (`hacia_atras=True`), y aun así no salta más de una semana.
-- **Convertir un índice en inflación.** Eso es una decisión de análisis, no una lectura.
-- **Inventar unidades** que la fuente no declara.
-- **Elegir por vos** qué cotización corresponde a un fin fiscal.
+Un lector **rechaza en vez de arreglar**: si el dato no cumple el contrato, levanta con el motivo;
+un vacío es nulo y nunca cero; toda cifra se puede citar. Lo que estos lectores se niegan a hacer
+—rellenar huecos, convertir un índice en inflación, inventar unidades, elegir por vos— y el resto
+de las reglas están en [principios de diseño](docs/principios.md).
 
 ## Demos
 
@@ -237,6 +236,30 @@ El sitio tiene una excepción declarada: la calculadora de
 del IPC, el IMS y el ICCV del INE, citadas y con su sha256. Las baja el workflow `docs` al publicar y no se versionan acá: un `mkdocs build` local
 no las trae, y la calculadora pide los valores a mano. Para tenerlas en local, corré antes
 `python scripts/generar_indices.py`.
+
+## Cómo citar
+
+Si usás `uydatos` en un trabajo, citá el paquete con la información de [`CITATION.cff`](CITATION.cff)
+(GitHub lo muestra en **Cite this repository**). Los datos no son del paquete: cada fuente tiene su
+proveedor y su licencia, y `uydatos.origen` los lee de la fuente para citar el dato:
+
+```sh
+python -m uydatos origen ursea ex_planta
+```
+
+Lo medido por lector está en [2026-12-21-licencias-medicion.md](docs/2026-12-21-licencias-medicion.md).
+
+## Contribuir
+
+Hay [una guía](CONTRIBUTING.md) con las reglas del paquete y [una plantilla](docs/plantilla-lector.md)
+para escribir un lector nuevo, punto por punto. Los issues y los PR tienen plantillas para reportar
+un bug o proponer una fuente. Todas las mediciones, guías y planes están en el
+[índice de documentos](docs/README.md).
+
+## Seguridad
+
+Para reportar una vulnerabilidad, [mirá la política](SECURITY.md). Solo la última versión publicada
+recibe arreglos.
 
 ## Licencia
 
