@@ -47,7 +47,8 @@ def test_el_indice_de_docs_lista_todos_los_archivos():
     indice = (RAIZ / "docs" / "README.md").read_text(encoding="utf-8")
     archivos = [
         p.name
-        for p in sorted((RAIZ / "docs").iterdir())
+        for carpeta in ("docs", "docs/research")
+        for p in sorted((RAIZ / carpeta).iterdir())
         if p.is_file() and p.name != "README.md" and p.suffix in (".md", ".json")
     ]
     faltan = [nombre for nombre in archivos if nombre not in indice]
