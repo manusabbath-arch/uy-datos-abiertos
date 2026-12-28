@@ -20,6 +20,17 @@
   Medido el 28/12/2026: en 2025 faltan 51 días enteros, que salen como `None` y no como cero; un día incompleto no tiene
   total. Las 217 horas de día en cero en los dos sentidos se listan en `horas_dudosas`.
 - `docs/cli.md` explica `--formato` y `--sello`, y la plantilla de lector los pide para uno nuevo.
+- Documentación: `llms.txt` y `docs/fallos.md` generados con `scripts/generar_docs.py`, `CITATION.cff`,
+  `docs/principios.md`, plantillas de issue y PR, y el índice de `docs/` completo, con un test que falla si falta
+  un documento.
+- `AGENTS.md`: punto de entrada para agentes, con enlaces a las reglas y qué hacer al trabajar en bucle.
+- **`camara_granos` distingue el cortafuegos del sitio de un cambio de la fuente.** Si llega la página «One moment,
+  please…» con HTTP 200, levanta `red.ErrorDeRed`. Si la página no trae enlaces fechados, el error dice qué título y
+  cuántos bytes llegaron.
+- **`opp_fdi` dice cuándo el tablero rechaza el pedido** (401, 403 o 451) con `FdiSinAcceso`, que hereda de
+  `red.ErrorDeRed` y trae el código en `codigo`, en vez de un error de red genérico. Medido el 15/12/2026: la
+  consulta y la raíz `/dashboard_fdi/` respondieron 403 desde servidores fuera de Uruguay, cuando el 14/12
+  respondían 200; puede ser un bloqueo a pedidos del exterior, sin confirmar.
 - **Redirigir la salida en Windows ya no corta un comando.** cp1252 no tiene el `→` que imprimen `revisiones`,
   `fuentes` y `observatorio`: el carácter se escribe escapado (`\u2192`).
 - **`ancap serie` con un producto que no está en el archivo sale con código 1 y el motivo.** Antes imprimía solo el
