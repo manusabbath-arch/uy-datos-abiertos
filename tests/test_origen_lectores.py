@@ -42,6 +42,7 @@ CASOS = [
     # T2b: lectores del catálogo nacional que no tenían `sello()` propio.
     ("ancap", ("RUTA",), True, (), None, catalogo.ACCIONES),
     ("ancap_ventas", ("RUTA",), True, (), None, catalogo.ACCIONES),
+    ("ancap_gas", ("RUTA",), True, (), None, catalogo.ACCIONES),
     ("compras", ("RUTA",), True, (), None, catalogo.ACCIONES),
     ("inia", ("RUTA",), True, (), None, catalogo.ACCIONES),
     ("sanciones", ("RUTA",), True, (), None, catalogo.ACCIONES),

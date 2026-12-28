@@ -19,6 +19,11 @@ esta página no la copia.
       show_source: false
       heading_level: 2
 
+::: uydatos.ancap_gas
+    options:
+      show_source: false
+      heading_level: 2
+
 ::: uydatos.anep_egresos
     options:
       show_source: false

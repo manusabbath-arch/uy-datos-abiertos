@@ -13,7 +13,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
-**80 lectores** · [Módulos](#módulos) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**81 lectores** · [Módulos](#módulos) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 **Español** · [English](https://github.com/manusabbath-arch/uy-datos-abiertos/blob/main/README.en.md)
 
@@ -82,6 +82,7 @@ claude mcp add uruguay -- uvx mcp-uruguay
 | `uydatos.bcu` | Banco Central del Uruguay (web service SOAP) | Dólar, Unidad Indexada, peso argentino, real | Una respuesta de error se guarda igual y parece un mes sin cotización. |
 | `uydatos.ancap` | ANCAP, catálogo de datos abiertos | Precio máximo al público de combustibles | Las columnas `Unidad` y `Valor` vienen invertidas, y el archivo apila publicaciones. |
 | `uydatos.ancap_ventas` | ANCAP, catálogo de datos abiertos | Cantidad de ventas de combustibles por mercado, producto y mes: el denominador de mercado | La columna `Unidad` **mezcla miles de m³ con toneladas**, y el archivo es una ventana móvil de cinco años con huecos en el medio, no sólo al final. |
+| `uydatos.ancap_gas` | ANCAP, catálogo de datos abiertos | Ventas mensuales de gas natural por zona geográfica (LITORAL y SUR) en m³: transporte firme, transporte interrumpible y gas consumido | Dos filas (2023-02 y 2023-03, LITORAL) vienen con 5 campos: falta `TransporteInterrumpible` y el 5.º es `GasConsumido` (se lee como `None`); un `"0"` en `TransporteInterrumpible` es un cero real. |
 | `uydatos.inia` | INIA-GRAS, cinco estaciones: Salto Grande (por defecto), Las Brujas, La Estanzuela, Tacuarembó y Treinta y Tres | Lluvia y temperaturas diarias, normales y anomalías; la serie arranca entre 1965 y 1978 según la estación | El día va de 9:00 a 9:00; un vacío es nulo, no cero. Tacuarembó no tiene temperaturas hasta octubre de 1986 |
 | `uydatos.inumet` | INUMET, red nacional | Observaciones horarias de temperatura, lluvia, humedad, viento y presión en siete estaciones del país | La columna `estacion_id` trae el nombre y **puede traer el texto de un error del servidor**; la hora es UTC, no local. |
 | `uydatos.ina` | INA (Argentina), sistema de alerta del INFORM (`alerta.ina.gob.ar`) | Nivel y caudal del río Uruguay en las escalas de Prefectura (Salto Grande Arriba/Abajo y Concordia, desde 1931), con fecha de carga | El id es de **serie**, no de estación: por nombre se puede leer la estación 283 «CONCORDIA (DNCPVN-61…)», que es de Brasil. El API no valida el rango (200 con cuerpo vacío) ni declara la unidad; el caudal de Concordia (928) trae 3,5 meses de atraso y la cadena de cache sirve versiones viejas a la primera consulta del día. |

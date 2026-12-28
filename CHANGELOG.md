@@ -2,6 +2,13 @@
 
 ## Sin publicar
 
+- **`ancap_gas`: ventas mensuales de gas natural por zona geográfica.** Dataset
+  `ancap-ventas-gas-natural-por-zona` del catálogo nacional, resuelto por `package_show` con la URL
+  conocida como respaldo. Medido el 2026-12-28: 8.745 bytes, 186 filas (93 meses × 2 zonas, de
+  2019-01 a 2026-09), 2 filas con 5 campos (2023-02 y 2023-03, LITORAL) donde falta
+  `TransporteInterrumpible` y el 5.º es `GasConsumido`, y 78 ceros reales en interrumpible.
+  [Medición](docs/2026-12-28-ancap-gas.md)
+
 - **Redirigir la salida en Windows ya no corta un comando.** cp1252 no tiene el `→` que imprimen `revisiones`,
   `fuentes` y `observatorio`: el carácter se escribe escapado (`\u2192`).
 - **`ancap serie` con un producto que no está en el archivo sale con código 1 y el motivo.** Antes imprimía solo el

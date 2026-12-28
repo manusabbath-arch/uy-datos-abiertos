@@ -12,6 +12,7 @@ Módulos:
 - `bcu`          — cotizaciones del Banco Central del Uruguay (dólar, UI, peso argentino, real).
 - `ancap`        — precios máximos de combustibles fijados por el Poder Ejecutivo.
 - `ancap_ventas` — cantidad de ventas de combustibles por mercado, producto y mes.
+- `ancap_gas` — ventas mensuales de gas natural por zona geográfica (LITORAL y SUR).
 - `inia`         — clima diario de cinco estaciones de INIA, con normales y anomalías.
 - `salto_grande` — estaciones hidrometeorológicas de la CTM de Salto Grande.
 - `miem_electricidad` — generación de electricidad por fuente del Balance Energético Nacional (MIEM), 1965–2025.
