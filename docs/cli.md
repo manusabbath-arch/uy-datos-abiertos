@@ -139,6 +139,7 @@ python -m uydatos.capas bajar playas datos/capas
 python -m uydatos.censo bajar departamentos datos/censo
 python -m uydatos.compras bajar 2025 datos/compras
 python -m uydatos.elecciones bajar balotaje-2024 totales datos/balotaje.csv
+python -m uydatos.elecciones bajar bps-2026 pasivos datos/bps_pasivos.csv && python -m uydatos.elecciones bps datos/bps_pasivos.csv pasivos --departamento Salto
 python -m uydatos.hojas ver datos/hoja.xlsx
 python -m uydatos.ina resumen datos/ina
 python -m uydatos.limites bajar departamentos datos/limites

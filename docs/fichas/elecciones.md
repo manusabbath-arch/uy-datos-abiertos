@@ -3,8 +3,8 @@
 - **Tipo:** `catalogo`
 - **Medido:** 2026-10-17
 - **Fuente:** Corte Electoral
-- **Qué trae:** Resultados por mesa (totales, votos por partido, plan circuital) de las nacionales 2024, el balotaje 2024 y las departamentales 2025
-- **Datasets:** `corte-electoral-elecciones-nacionales-2024`, `corte-electoral-balotaje_2024`, `corte-electoral-elecciones_departamentales_y_municipales_2025`
+- **Qué trae:** Resultados por mesa (totales, votos por partido, plan circuital) de las nacionales 2024, el balotaje 2024 y las departamentales 2025, y las Elecciones BPS 2026 por orden y hoja
+- **Datasets:** `corte-electoral-elecciones-nacionales-2024`, `corte-electoral-balotaje_2024`, `corte-electoral-elecciones_departamentales_y_municipales_2025`, `corte-electoral-elecciones-bps-2026`
 
 ## Trampa principal
 
@@ -21,6 +21,7 @@ Columnas: `opciones`, `codigo_departamento`, `departamento`, `crv`, `serie`, `ha
 | Dataset | Proveedor | Licencia |
 |---|---|---|
 | `corte-electoral-balotaje_2024` | Corte Electoral | odc-uy |
+| `corte-electoral-elecciones-bps-2026` | Corte Electoral | odc-uy |
 | `corte-electoral-elecciones-nacionales-2024` | Corte Electoral | odc-uy |
 | `corte-electoral-elecciones_departamentales_y_municipales_2025` | Corte Electoral | odc-uy |
 

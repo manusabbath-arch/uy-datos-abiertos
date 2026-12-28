@@ -9,6 +9,10 @@
 - **`--formato` y `--sello` también en `ine_ipc ver`, `compras resumen`, `inumet diaria` e `inumet resumen`.** El sello
   de una cifra calculada dice qué se hizo con la copia.
 - **`feriados anio AAAA`:** los feriados de un año desde la línea de comandos, que antes no tenía.
+- **`elecciones` lee las Elecciones BPS del 22/11/2026.** `leer_mesas_bps()`, `leer_orden_bps()` y `resumen_bps()`, y la
+  orden `bps`, con `--formato`. Medido el 28/12/2026: 6.362 mesas en tres órdenes; en todas, anulados + en blanco +
+  hojas = no observados, y la que no cierre se rechaza. Los habilitados no se suman entre órdenes. El plan circuital
+  de esa elección trae `orden`. No se lee la nómina de candidatos, que trae la credencial cívica.
 - `docs/cli.md` explica `--formato` y `--sello`, y la plantilla de lector los pide para uno nuevo.
 - Documentación: `llms.txt` y `docs/fallos.md` generados con `scripts/generar_docs.py`, `CITATION.cff`,
   `docs/principios.md`, plantillas de issue y PR, y el índice de `docs/` completo, con un test que falla si falta

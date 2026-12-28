@@ -39,6 +39,7 @@ fecha no se cita.
 | `2026-12-24-anep-egresos.md` | egresados de educación pública por departamento (ANEP): tres XLSX, decimales de Excel que se redondean solo a 1e-6 de un entero y años marcados «(b)» |
 | `2026-12-24-camara-granos.md` | la pizarra de granos de la Cámara Mercantil: 34 productos por 95 fechas, 3.230 celdas de precio y las trampas del XLSX (el día que miente, «Nominal», asteriscos y rangos) |
 | `2026-12-24-camara-raciones.md` | raciones de la Cámara Mercantil: 20 productos, celdas `USD 0.492`, cero publicado, fecha duplicada y WAF HTML |
+| `2026-12-28-elecciones-bps.md` | Elecciones BPS 2026: un archivo ancho por orden, 97 mesas de observados, 6.362 filas que cierran |
 | `2026-12-24-coneat-spike.md` | el shapefile CONEAT de `descargas.mgap.gub.uy`: 7 archivos, 119.700.884 bytes, 33.560 polígonos y un DBF de 5 campos con solo grupos de suelo (`SC`), sin padrón ni índice CONEAT |
 | `2026-12-24-diea-anuario-mapa.md` | el Anuario Estadístico Agropecuario 2026 de DIEA-MGAP: capítulos, el Cuadro 10 de existencias por departamento y las trampas del XLSX (bloques en orden distinto, totales de 2018 por 1, año al 30 de junio) |
 | `2026-12-24-inac-dressing-semanal.md` | la serie semanal de faena de INAC: 32.024 filas, 689 semanas, el pivote truncado, las columnas derivadas que no coinciden y el dressing que no es el porcentaje |

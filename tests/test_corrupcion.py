@@ -189,6 +189,7 @@ DECLARADAS: dict[str, list[Muestra]] = {
                 'SA,12,BAA,1,300,SALTO,"ESCUELA 1 - URUGUAY 100",S,U\n'
             ),
         ),
+        Muestra(lambda p: elecciones.leer_mesas_bps(p, "pasivos"), "elecciones_bps_pasivos_recorte.csv"),
     ],
     "espacios_culturales": [
         Muestra(
