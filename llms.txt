@@ -1,6 +1,6 @@
 # uydatos
 
-> Lectores estrictos de datos públicos de Uruguay y la región, en Python puro y sin dependencias: 80 lectores que rechazan en vez de arreglar.
+> Lectores estrictos de datos públicos de Uruguay y la región, en Python puro y sin dependencias: 81 lectores que rechazan en vez de arreglar.
 
 uydatos lee fuentes públicas de Uruguay y la región (BCU, INE, INUMET, OSE, Parlamento, compras del Estado, Intendencia de Montevideo, entre otras) y documenta las trampas de cada una: si el dato no cumple el contrato, levanta una excepción con el motivo en vez de devolver una serie creíble pero falsa. Un vacío es nulo, nunca cero.
 
@@ -8,7 +8,7 @@ Los datos no son del paquete: cada fuente tiene su proveedor, su licencia y sus 
 
 ## Documentación
 
-- [README (español)](https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/README.md): la idea, instalación, uso y la tabla de los 80 módulos con su trampa principal.
+- [README (español)](https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/README.md): la idea, instalación, uso y la tabla de los 81 módulos con su trampa principal.
 - [README (English)](https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/README.en.md): the same overview in English.
 - [Índice de documentos](https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/docs/README.md): todas las mediciones (con fecha), guías, corpus de fallos, líneas de base y planes.
 - [Línea de comandos](https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/docs/cli.md): `python -m uydatos.<modulo>` con `bajar` y una orden de lectura o resumen; `python -m uydatos` lista los subcomandos.
@@ -87,6 +87,7 @@ Los datos no son del paquete: cada fuente tiene su proveedor, su licencia y sus 
 - `uydatos.opp_fdi` — OPP, tablero de ejecución del FDI: Cartera de proyectos del Fondo de Desarrollo del Interior (FDI) por departamento. **Trampa:** Un departamento o año sin datos devuelve una página válida con todo en 0; un mes que no terminó viene en 0 y no vacío; el financiamiento OPP no es el costo de la obra.
 - `uydatos.ose` — OSE, su propio CKAN (`datos.ose.com.uy`): Calidad del agua potable por localidad y trimestre: coliformes, E. coli, pH, turbidez, color y olor, 2017-T1 a 2025-T4 completos. **Trampa:** **El separador decimal se parte por localidad**: 35.062 de los 35.070 valores de pH con punto son de Montevideo, y un lector que asuma uno solo pierde el 26% sin dar error. El 93,7% de los valores de color son límites de detección (`<5`), cuatro filas traen el signo al revés (`>0,2`) y el pH llega a **251,0** en una escala de 0 a 14.
 - `uydatos.ose_consumo` — OSE: Consumo de agua y conexiones de agua y saneamiento por departamento y tarifa. **Trampa:** Siete consumos negativos y dos ceros; las conexiones traen una quinta tarifa «Otros»; saneamiento no publica Montevideo; faltan combinaciones mes × departamento × tarifa y «fecha_foto» es el día de extracción, no el mes.
+- `uydatos.ose_metropolitano` — OSE: Conductividad medida, y cloruros y sodio estimados, del agua del Sistema Metropolitano, por día desde 2023. **Trampa:** La conductividad se mide; los **cloruros y el sodio se estiman** con ella. Hay sodios negativos publicados, y entre enero y abril de 2026 las estimaciones no salen de la fórmula de la ficha.
 - `uydatos.ose_reservas` — OSE: Reservas de agua diarias del Sistema Metropolitano (Paso Severino y Canelón Grande). **Trampa:** `-1` es sin dato (no cero ni número), Canelón Grande y el total metropolitano no existen antes de 2022 y el nombre del archivo de datos cambió entre el 15 y el 17/12.
 - `uydatos.parlamento` — Parlamento del Uruguay: Asistencias del Senado y Diputados por legislatura (desde 2005), proyectos entrados (desde 1985), leyes promulgadas, **pedidos de informes de Diputados** (uno por uno, con su estado) y la nómina. **Trampa:** Hay 3 a 4 veces más personas que bancas (los suplentes): un ranking sin un mínimo de citaciones no dice nada. No hay identificador de persona, así que los homónimos no se pueden separar. Todos los recursos se llaman `csv`.
 - `uydatos.parlamento_comisiones` — Parlamento, datos abiertos y páginas de comisión: Cuándo se reúne cada comisión y con qué orden del día, qué tiene a estudio, su correo y qué quedó asentado en cada acta. **Trampa:** A quién recibió no está en el export: está en el HTML, en texto libre. Una citación anulada sigue en la lista

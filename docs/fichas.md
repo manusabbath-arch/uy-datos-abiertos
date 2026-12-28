@@ -70,6 +70,7 @@ No sale a la red.
 | [`opp_fdi`](fichas/opp_fdi.md) | `url` | 2026-12-14 | Un departamento o año sin datos devuelve una página válida con todo en 0; un mes que no terminó viene en 0 y no vacío… |
 | [`ose`](fichas/ose.md) | `catalogo` | 2026-10-25 | El separador decimal se parte por localidad (35.062 de los 35.070 pH con punto son de Montevideo), el 93,7% de los va… |
 | [`ose_consumo`](fichas/ose_consumo.md) | `catalogo` | 2026-12-17 | Siete consumos negativos y dos ceros; las conexiones traen una quinta tarifa «Otros»; saneamiento no publica Montevid… |
+| [`ose_metropolitano`](fichas/ose_metropolitano.md) | `catalogo` | 2026-12-28 | La conductividad se mide; los cloruros y el sodio se estiman con ella. Hay sodios negativos publicados, y entre enero… |
 | [`ose_reservas`](fichas/ose_reservas.md) | `catalogo` | 2026-12-17 | `-1` es sin dato (no cero ni número), Canelón Grande y el total metropolitano no existen antes de 2022 y el nombre de… |
 | [`parlamento`](fichas/parlamento.md) | `catalogo` | 2026-10-17 | Hay 3 a 4 veces más personas que bancas (los suplentes): un ranking sin un mínimo de citaciones no dice nada. No hay … |
 | [`parlamento_comisiones`](fichas/parlamento_comisiones.md) | `url` | 2026-12-13 | A quién recibió una comisión no está en el export: está en el HTML, en texto libre. Una citación anulada sigue en la … |

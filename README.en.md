@@ -13,7 +13,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**80 readers** · [Modules](#modules) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**81 readers** · [Modules](#modules) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 [Español](README.md) · **English**
 
@@ -140,6 +140,7 @@ claude mcp add uruguay -- uvx mcp-uruguay
 | `uydatos.opp_fdi` | OPP, FDI execution dashboard | Project portfolio of the Interior Development Fund (FDI) by department | A department or year with no data returns a valid page with everything at 0; a month not yet finished comes as 0 rather than empty; OPP funding is not the cost of the work. |
 | `uydatos.ose_consumo` | OSE | Water and sewerage consumption and connections by department and tariff | Seven negative consumptions and two zeros; connections come with a fifth tariff «Otros»; sanitation does not publish Montevideo; month × department × tariff combinations are missing, and «fecha_foto» is the extraction day, not the month. |
 | `uydatos.ose_reservas` | OSE | Daily water reserves of the Metropolitan System (Paso Severino and Canelón Grande) | `-1` is no data (neither zero nor a number), Canelón Grande and the metropolitan total do not exist before 2022, and the data file name changed between 15 and 17/12. |
+| `uydatos.ose_metropolitano` | OSE | Measured conductivity, and estimated chlorides and sodium, of the Metropolitan System water, daily since 2023 | Conductivity is measured; **chlorides and sodium are estimated** from it. Some published sodium values are negative, and between January and April 2026 the estimates do not follow the published formula. |
 | `uydatos.playas_montevideo` | Montevideo city council, SECCA | Water monitoring at Montevideo's beaches | Pocitos has two points, an empty cell is not measured, cyanobacteria is text, and enterococci are not useful for control: the source does not publish each beach's authorisation. |
 | `uydatos.polen` | Montevideo city council and Facultad de Ciencias, Udelar | Pollen and fungal spores in Montevideo's air | An empty cell is not zero, each date covers a 24 to 144 h window with gaps of months, the `otras` column changes meaning, and the row's level is not always the maximum of its groups. |
 | `uydatos.residuos_playas_im` | Montevideo city council | Waste removed from Montevideo's beaches, in kg per month | Three repeated (month, beach) pairs that must not be added (one copies the previous month), kg estimated from bags, and 8 of 25 names that do not match the water monitoring. |

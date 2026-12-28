@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from uydatos import bcu, compras, elecciones, feriados, ine_ipc, inumet
+from uydatos import bcu, compras, elecciones, feriados, ine_ipc, inumet, ose_metropolitano
 
 FIXTURES = Path(__file__).parent / "fixtures"
 SERIE = {"fecha": "mes", "serie": "str", "valor": "float"}
@@ -66,6 +66,10 @@ def _compras(d: Path) -> list[str]:
 
 def _elecciones_bps(d: Path) -> list[str]:
     return ["bps", str(FIXTURES / "elecciones_bps_pasivos_recorte.csv"), "pasivos"]
+
+
+def _ose_metropolitano(d: Path) -> list[str]:
+    return ["ver", str(FIXTURES / "ose_metropolitano_recorte.csv")]
 
 
 def _lluvia(d: Path) -> Path:
@@ -129,6 +133,7 @@ MIGRADOS = [
         {"orden": "str", "departamento": "str", "hoja": "str", "votos": "int"},
         True,
     ),
+    ("ose_metropolitano ver", ose_metropolitano, _ose_metropolitano, {**SERIE, "fecha": "date"}, True),
 ]
 
 # La salida de antes de `--formato`, copiada de una corrida del 28/12/2026 sobre las mismas fixtures.

@@ -13,7 +13,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
-**80 lectores** · [Módulos](#módulos) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**81 lectores** · [Módulos](#módulos) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 **Español** · [English](https://github.com/manusabbath-arch/uy-datos-abiertos/blob/main/README.en.md)
 
@@ -147,6 +147,7 @@ claude mcp add uruguay -- uvx mcp-uruguay
 | `uydatos.opp_fdi` | OPP, tablero de ejecución del FDI | Cartera de proyectos del Fondo de Desarrollo del Interior (FDI) por departamento | Un departamento o año sin datos devuelve una página válida con todo en 0; un mes que no terminó viene en 0 y no vacío; el financiamiento OPP no es el costo de la obra. |
 | `uydatos.ose_consumo` | OSE | Consumo de agua y conexiones de agua y saneamiento por departamento y tarifa | Siete consumos negativos y dos ceros; las conexiones traen una quinta tarifa «Otros»; saneamiento no publica Montevideo; faltan combinaciones mes × departamento × tarifa y «fecha_foto» es el día de extracción, no el mes. |
 | `uydatos.ose_reservas` | OSE | Reservas de agua diarias del Sistema Metropolitano (Paso Severino y Canelón Grande) | `-1` es sin dato (no cero ni número), Canelón Grande y el total metropolitano no existen antes de 2022 y el nombre del archivo de datos cambió entre el 15 y el 17/12. |
+| `uydatos.ose_metropolitano` | OSE | Conductividad medida, y cloruros y sodio estimados, del agua del Sistema Metropolitano, por día desde 2023 | La conductividad se mide; los **cloruros y el sodio se estiman** con ella. Hay sodios negativos publicados, y entre enero y abril de 2026 las estimaciones no salen de la fórmula de la ficha. |
 | `uydatos.playas_montevideo` | Intendencia de Montevideo, SECCA | Monitoreo del agua de las playas de Montevideo | Pocitos tiene dos puntos, una celda vacía es no medido, cianobacterias es texto y los enterococos no sirven para contralor: la fuente no publica la habilitación de cada playa. |
 | `uydatos.polen` | Intendencia de Montevideo y Facultad de Ciencias, Udelar | Polen y esporas de hongos en el aire de Montevideo | Una celda vacía no es cero, cada fecha cubre una ventana de 24 a 144 h con huecos de meses, la columna `otras` cambia de significado y el nivel de la fila no siempre es el máximo de sus grupos. |
 | `uydatos.residuos_playas_im` | Intendencia de Montevideo | Residuos retirados de las playas de Montevideo, en kg por mes | Tres (mes, playa) repetidos que no se suman (uno copia el mes anterior), kg estimado por bolsas y 8 de 25 nombres que no coinciden con el monitoreo de agua. |
