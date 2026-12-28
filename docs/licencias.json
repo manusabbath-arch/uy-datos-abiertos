@@ -37,6 +37,13 @@
       "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
     },
     {
+      "lector": "ciclovia",
+      "dataset": "intendencia-montevideo-conteo-ciclovia",
+      "proveedor": "Intendencia de Montevideo",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
       "lector": "compras",
       "dataset": "arce-datos-historicos-de-compras",
       "proveedor": "ARCE",
@@ -74,6 +81,13 @@
     {
       "lector": "elecciones",
       "dataset": "corte-electoral-balotaje_2024",
+      "proveedor": "Corte Electoral",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "elecciones",
+      "dataset": "corte-electoral-elecciones-bps-2026",
       "proveedor": "Corte Electoral",
       "licencia": "odc-uy",
       "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
@@ -271,6 +285,13 @@
       "lector": "miem_electricidad",
       "dataset": "miem-generacion-de-electricidad-por-fuente",
       "proveedor": "Ministerio de Industria, Energía y Minería",
+      "licencia": "odc-uy",
+      "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
+    },
+    {
+      "lector": "ose_metropolitano",
+      "dataset": "ose-cloruros-y-sodio-en-agua-potable-sistema-metropolitano",
+      "proveedor": "OSE",
       "licencia": "odc-uy",
       "licencia_url": "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf"
     },

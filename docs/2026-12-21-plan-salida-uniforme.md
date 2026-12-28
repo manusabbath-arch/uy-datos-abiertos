@@ -54,15 +54,15 @@ este plan, y un PR por tarea. Rama base nueva desde `main`: `feat/salida-uniform
 
 ## Tasks
 
-- [ ] T1 (S1, S2) — `uydatos/salida.py` con el esquema, la validación y los dos escritores. RED
+- [x] T1 (S1, S2) — `uydatos/salida.py` con el esquema, la validación y los dos escritores. RED
   primero: tests sin red para una serie, una lista de filas, un `None`, un tipo que no cumple el
   esquema (se rechaza) y una fecha. Sin dependencias nuevas: el paquete base no tiene ninguna.
-- [ ] T2 (S3, S4) — `--formato` y `--sello` en `bcu` como patrón. Un test que compara la salida
+- [x] T2 (S3, S4) — `--formato` y `--sello` en `bcu` como patrón. Un test que compara la salida
   `texto` contra la de antes del cambio (igual byte a byte) y otro que lee el CSV y el JSON.
-- [ ] T3 (S5) — Los otros cuatro lectores del primer tramo, siguiendo el patrón de `bcu`, y el
+- [x] T3 (S5) — Los otros cuatro lectores del primer tramo, siguiendo el patrón de `bcu`, y el
   test que lista los migrados.
-- [ ] T4 (S6) — `docs/cli.md`, la línea del README y la entrada del `CHANGELOG.md`.
-- [ ] T5 — Una plantilla en `docs/plantilla-lector.md` para que un lector nuevo nazca con
+- [x] T4 (S6) — `docs/cli.md`, la línea del README y la entrada del `CHANGELOG.md`.
+- [x] T5 — Una plantilla en `docs/plantilla-lector.md` para que un lector nuevo nazca con
   `--formato`, y la skill `nuevo-lector` al tanto (sin editarla sin pedido: abrir un issue).
 
 ## Qué no hacer
@@ -77,3 +77,4 @@ este plan, y un PR por tarea. Rama base nueva desde `main`: `feat/salida-uniform
 - L1 (2026-12-21): plan escrito a partir de la auditoría de oportunidades. Leídos
   `src/uydatos/__main__.py`, `src/uydatos/registro.py`, `src/uydatos/bcu.py` (CLI) y
   `docs/2026-12-09-onboarding.md`.
+- L2 (2026-12-28): T1 a T5 hechas; el dueño eligió la forma larga. Seguimiento en `odd/tasks/salida-uniforme.md`.

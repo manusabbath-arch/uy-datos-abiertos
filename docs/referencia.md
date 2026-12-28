@@ -129,6 +129,11 @@ esta página no la copia.
       show_source: false
       heading_level: 2
 
+::: uydatos.ciclovia
+    options:
+      show_source: false
+      heading_level: 2
+
 ::: uydatos.feriados
     options:
       show_source: false
@@ -318,6 +323,11 @@ esta página no la copia.
       heading_level: 2
 
 ::: uydatos.ose_reservas
+    options:
+      show_source: false
+      heading_level: 2
+
+::: uydatos.ose_metropolitano
     options:
       show_source: false
       heading_level: 2

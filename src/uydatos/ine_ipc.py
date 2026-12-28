@@ -23,6 +23,7 @@ Las trampas, y por qué el lector las corta
 Uso:
     python -m uydatos.ine_ipc bajar ipc.xlsx
     python -m uydatos.ine_ipc ver ipc.xlsx 2026-01 2026-11
+    python -m uydatos.ine_ipc ver ipc.xlsx 2026-01 2026-11 --formato csv  # todos los meses del rango
 """
 
 from __future__ import annotations
@@ -35,7 +36,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import errores, hojas, procedencia, red, registro
+from uydatos import errores, hojas, procedencia, red, registro, salida
 from uydatos.errores import DatosInvalidos
 
 URL = (
@@ -136,16 +137,24 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     v.add_argument("archivo", type=Path)
     v.add_argument("desde")
     v.add_argument("hasta")
+    salida.opciones(v)
     args = ap.parse_args(argv)
     if args.orden == "bajar":
         print(descargar(args.destino))
         return 0
+    en_tabla = salida.pide_tabla(v, args)
     try:
         d = leer(args.archivo)
         c = cociente(d["indice"], args.hasta, args.desde)
     except IpcInvalido as e:
         print(f"rechazado: {e}", file=sys.stderr)
         return 1
+    if en_tabla:
+        desde, hasta = sorted((args.desde, args.hasta))
+        rango = {m: x for m, x in d["indice"].items() if desde <= m <= hasta}
+        t = salida.series({f"IPC, {d['base']}": rango}, fecha="mes")
+        salida.emitir(args, t, sello(args.archivo, filas=len(d["indice"])), lector="ine_ipc")
+        return 0
     meses = sorted(d["indice"])
     print(f"# base {d['base']}, {len(meses)} meses, {meses[0]} a {meses[-1]}")
     print(f"{args.desde}: {d['indice'][args.desde]}  {args.hasta}: {d['indice'][args.hasta]}  cociente {c:.4f}")

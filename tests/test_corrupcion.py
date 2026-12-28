@@ -189,6 +189,7 @@ DECLARADAS: dict[str, list[Muestra]] = {
                 'SA,12,BAA,1,300,SALTO,"ESCUELA 1 - URUGUAY 100",S,U\n'
             ),
         ),
+        Muestra(lambda p: elecciones.leer_mesas_bps(p, "pasivos"), "elecciones_bps_pasivos_recorte.csv"),
     ],
     "espacios_culturales": [
         Muestra(
@@ -339,6 +340,7 @@ SIN_MUESTRA = {
     "capas": "lee una capa geográfica; sin muestra en el repo",
     "catalogo": "no lee un archivo: interpreta la respuesta de CKAN",
     "censo": "su planilla la arma su propio test",
+    "feriados": "no lee un archivo: calcula los feriados desde las leyes",
     "hojas": "no es una fuente: los XLSX y XLS dañados los prueba test_hojas.py",
     "ideuy": "no lee un archivo: interpreta la respuesta del geocodificador",
     "ina": "lee series de la API; sin muestra en el repo",

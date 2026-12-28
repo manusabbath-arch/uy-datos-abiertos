@@ -13,7 +13,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**81 readers** · [Modules](#modules) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**83 readers** · [Modules](#modules) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 [Español](README.md) · **English**
 
@@ -113,7 +113,7 @@ claude mcp add uruguay -- uvx mcp-uruguay
 | `uydatos.ursea` | URSEA and ANCAP, open data catalogue | Fuel import parity price (PPI), its breakdown from FOB, and ANCAP's ex-plant price, compared month by month | It compares **tax-free against tax-free**; a window's PPI applies the following month; ANCAP's ex-plant file is an accumulated log with three date formats and 93 contradictory pairs (all gases); one PPI window ends before it starts; the "PPI to final consumer" resource was overwritten with another file. |
 | `uydatos.ursea_sanciones` | URSEA, open data catalogue | Sanctions applied by URSEA to regulated companies in fuels, electricity, steam generators, energy efficiency and water and sanitation | The CSV resource says `marzo-2025` but is updated in place and shares its name with the XLSX and XML; two headers carry a trailing space, 4 dates arrive unreadable (`None` with the raw text alongside), `Moneda` mixes `Unidades Idexadas`, `-` and blanks, and `Sector` alternates `Electricidad` and `Combustibles Líquidos`. |
 | `uydatos.parlamento` | Parliament of Uruguay | Senate and Chamber attendance by legislature (since 2005), bills introduced (since 1985), enacted laws, **information requests from the Chamber** (one by one, with their status) and the roster | There are 3 to 4 times more people than seats (the substitutes): a ranking without a minimum number of citations says nothing. There is no person identifier, so homonyms cannot be told apart. Every resource is called `csv`. |
-| `uydatos.elecciones` | Electoral Court | Results by polling station (totals, votes by party, circuit plan) for the 2024 national election, the 2024 runoff and the 2025 departmental elections | Observed votes are not in each station: they are counted in **special stations** with no registered voters or locality. Adding everything gives the final figure; a map by locality never matches the total. |
+| `uydatos.elecciones` | Electoral Court | Results by polling station (totals, votes by party, circuit plan) for the 2024 national election, the 2024 runoff and the 2025 departmental elections, and the 2026 BPS (social security board) elections by constituency and list | Observed votes are not in each station: they are counted in **special stations** with no registered voters or locality. Adding everything gives the final figure; a map by locality never matches the total. |
 | `uydatos.ose` | OSE, its own CKAN (`datos.ose.com.uy`) | Drinking-water quality by locality and quarter: coliforms, E. coli, pH, turbidity, colour and odour, 2017-Q1 to 2025-Q4 complete | **The decimal separator splits by locality**: 35,062 of the 35,070 pH values with a dot are from Montevideo, and a reader that assumes only one loses 26% with no error. 93.7% of colour values are detection limits (`<5`), four rows carry the sign the wrong way round (`>0.2`) and pH reaches **251.0** on a 0 to 14 scale. |
 | `uydatos.parlamento_comisiones` | Parliament, open data and committee pages | When each committee meets and with what agenda, what it has under study, its email and what was recorded in each minute | Who was received is not in the export: it is in the HTML, as free text. A cancelled hearing stays in the list |
 | `uydatos.arce_llamados` | ARCE, government purchasing RSS | Current tenders with their deadline, the one closing first at the top, for the whole State or one office | The deadline is written inside the description, with HTML entities; a non-existent office answers with an empty RSS |
@@ -136,11 +136,13 @@ claude mcp add uruguay -- uvx mcp-uruguay
 | `uydatos.arroyos_montevideo` | Montevideo city council, monitoring | Water quality in Montevideo's streams | The source does not declare units, carries 32 of the 65 points of the sheet, `nombre_arroyo` is the name of the basin's watercourse, ISCA is missing in 380 of 1,146 rows, and its last datum is from July 2026. |
 | `uydatos.efluentes_im` | Montevideo city council, SECCA | Monitoring of industrial effluents in Montevideo | A number is sometimes the detection limit and a 0 in a metal means «not detectable» (the metadata says so), the schema changed 12 times, and there are files in cp1252, in UTF-8 and with broken text at the source. |
 | `uydatos.espacios_culturales` | Montevideo city council | Libraries, museums, theatres and other cultural venues in Montevideo, and the nearest ones to a point | 183 of the 249 rows are decentralized venues: without filtering by type, the nearest one is rarely a library or a museum. There is no schedule or opening hours, and the source declares no licence. [Source measurements](docs/2026-12-23-espacios-culturales.md) |
+| `uydatos.ciclovia` | Montevideo city council | Bicycles per hour and direction on one Montevideo bike lane, since August 2024 | It is **a single** counting point. A day with no rows is not a day with no bicycles (51 in 2025), and 217 daytime hours at zero look like camera outages. |
 | `uydatos.limnigrafos` | Montevideo city council | Water level at two stations, measured by limnigraphs | Each station's zero is a floor (the one at Ejido y La Paz changed in 2025), there are whole years with a flat line and gaps of weeks; the unit is not declared. |
 | `uydatos.lluvia_montevideo` | Montevideo city council, Montevideo Meteorological Network | Rain gauge network of the Montevideo city council | The value is a daily accumulation that resets at 00:00 (do not add it up), the unit is not declared, and the years 2019 to 2023 are .rar. |
 | `uydatos.opp_fdi` | OPP, FDI execution dashboard | Project portfolio of the Interior Development Fund (FDI) by department | A department or year with no data returns a valid page with everything at 0; a month not yet finished comes as 0 rather than empty; OPP funding is not the cost of the work. |
 | `uydatos.ose_consumo` | OSE | Water and sewerage consumption and connections by department and tariff | Seven negative consumptions and two zeros; connections come with a fifth tariff «Otros»; sanitation does not publish Montevideo; month × department × tariff combinations are missing, and «fecha_foto» is the extraction day, not the month. |
 | `uydatos.ose_reservas` | OSE | Daily water reserves of the Metropolitan System (Paso Severino and Canelón Grande) | `-1` is no data (neither zero nor a number), Canelón Grande and the metropolitan total do not exist before 2022, and the data file name changed between 15 and 17/12. |
+| `uydatos.ose_metropolitano` | OSE | Measured conductivity, and estimated chlorides and sodium, of the Metropolitan System water, daily since 2023 | Conductivity is measured; **chlorides and sodium are estimated** from it. Some published sodium values are negative, and between January and April 2026 the estimates do not follow the published formula. |
 | `uydatos.playas_montevideo` | Montevideo city council, SECCA | Water monitoring at Montevideo's beaches | Pocitos has two points, an empty cell is not measured, cyanobacteria is text, and enterococci are not useful for control: the source does not publish each beach's authorisation. |
 | `uydatos.polen` | Montevideo city council and Facultad de Ciencias, Udelar | Pollen and fungal spores in Montevideo's air | An empty cell is not zero, each date covers a 24 to 144 h window with gaps of months, the `otras` column changes meaning, and the row's level is not always the maximum of its groups. |
 | `uydatos.residuos_playas_im` | Montevideo city council | Waste removed from Montevideo's beaches, in kg per month | Three repeated (month, beach) pairs that must not be added (one copies the previous month), kg estimated from bags, and 8 of 25 names that do not match the water monitoring. |
@@ -196,15 +198,15 @@ validar_ci("1.234.567-3")    # ('dv_no_valida', '12345673')
 ```
 
 From the command line, every reader ships `bajar` plus a read or summary command: [the full
-list](docs/cli.md) (in Spanish).
+list](docs/cli.md) (in Spanish). Some also write CSV or JSON with `--formato`:
+[which ones and how](docs/cli.md#csv-y-json) (in Spanish).
 
-## What these readers refuse to do
+## Principles
 
-- **Fill gaps.** A weekend with no quote returns `None`, unless the last business day is explicitly
-  requested (`hacia_atras=True`), and even then it does not jump more than a week.
-- **Turn an index into inflation.** That is an analysis decision, not a reading.
-- **Invent units** the source does not declare.
-- **Choose for you** which quote applies to a fiscal weekend.
+A reader **rejects instead of fixing**: if the data breaks the contract it raises with the reason;
+a gap is null and never zero; every figure can be cited. What these readers refuse to do —fill
+gaps, turn an index into inflation, invent units, choose for you— and the rest of the rules are in
+[design principles](docs/principios.md) (in Spanish).
 
 ## Demos
 
@@ -235,6 +237,32 @@ The docs site has one declared exception: the
 `docs` workflow downloads them when it publishes the site and they are not versioned here: a local `mkdocs build`
 does not fetch them, and the calculator asks for the values by hand. To have them locally, run
 `python scripts/generar_indices.py` first.
+
+## How to cite
+
+If you use `uydatos` in a work, cite the package with the information in
+[`CITATION.cff`](CITATION.cff) (GitHub shows it under **Cite this repository**). The data is not
+ours: each source has its own provider and licence, and `uydatos.origen` reads them from the source
+so you can cite the data:
+
+```sh
+python -m uydatos origen ursea ex_planta
+```
+
+What was measured for each reader is in
+[2026-12-21-licencias-medicion.md](docs/2026-12-21-licencias-medicion.md) (in Spanish).
+
+## Contributing
+
+There is [a guide](CONTRIBUTING.md) (in Spanish) with the package's rules and
+[a template](docs/plantilla-lector.md) for writing a new reader, step by step. Issue and PR
+templates cover reporting a bug or proposing a source. Every measurement, guide and plan is listed
+in the [documents index](docs/README.md) (in Spanish).
+
+## Security
+
+To report a vulnerability, [see the policy](SECURITY.md). Only the latest published version
+receives fixes.
 
 ## License
 

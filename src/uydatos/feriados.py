@@ -31,14 +31,21 @@ Lo que no se calcula
 
 Antes de 2002 rige la redacción anterior del art. 2 de la Ley 16.805, que no se modela: esos años se
 rechazan.
+
+Uso:
+    python -m uydatos.feriados anio 2027
+    python -m uydatos.feriados anio 2027 --formato csv
 """
 
 from __future__ import annotations
 
+import argparse
+import sys
 from dataclasses import dataclass
 from datetime import date, timedelta
+from typing import Optional, Sequence
 
-from uydatos import registro
+from uydatos import errores, procedencia, registro, salida
 
 ANIO_MINIMO = 2002  # el art. 2 de la Ley 16.805 vigente es el de la Ley 17.414, de noviembre de 2001
 
@@ -172,6 +179,34 @@ def dias_habiles(desde: date, hasta: date) -> DiasHabiles:
                 sin_pagos += 1
         d += timedelta(days=1)
     return DiasHabiles(desde, hasta, (hasta - desde).days + 1, semana, ningun, sin_pagos, en_semana)
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    ap = argparse.ArgumentParser(prog="python -m uydatos.feriados", description=__doc__.splitlines()[0])
+    sub = ap.add_subparsers(dest="orden", required=True)
+    a = sub.add_parser("anio", help="los feriados nacionales de un año, por el día en que se observan")
+    a.add_argument("anio", type=int)
+    salida.opciones(a)
+    args = ap.parse_args(argv)
+    en_tabla = salida.pide_tabla(a, args)
+    try:
+        lista = del_anio(args.anio)
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    if en_tabla:
+        columnas = {"fecha": "date", "nombre": "str", "tipo": "str", "fecha_original": "date", "trasladado": "bool"}
+        t = salida.tabla(({c: getattr(f, c) for c in columnas} for f in lista), columnas)
+        salida.emitir(args, t, procedencia.sello(FUENTE, filas=len(lista)), lector="feriados")
+        return 0
+    for f in lista:
+        corrido = f"  (cae el {f.fecha_original})" if f.trasladado else ""
+        print(f"{f.fecha}  {f.tipo:12} {f.nombre}{corrido}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(errores.correr(main))
 
 
 REGISTRO: registro.Fuente = {

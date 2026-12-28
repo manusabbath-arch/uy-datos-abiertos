@@ -8,7 +8,35 @@
   2019-01 a 2026-09), 2 filas con 5 campos (2023-02 y 2023-03, LITORAL) donde falta
   `TransporteInterrumpible` y el 5.º es `GasConsumido`, y 78 ceros reales en interrumpible.
   [Medición](docs/2026-12-28-ancap-gas.md)
-
+- **`salida`: una tabla con columnas declaradas, en CSV (RFC 4180) y JSON.** Una fila que no cumple se rechaza. Las
+  series salen siempre como `fecha`, `serie`, `valor`; un `None` es vacío o `null`, nunca cero.
+- **`bcu serie --formato csv|json`.** El promedio mensual y los días que lo forman, como dos series. `--sello ARCHIVO`
+  escribe la procedencia aparte; `bcu` todavía no tiene sello y sale `null`. Sin `--formato`, el texto de siempre.
+- **`--formato` y `--sello` también en `ine_ipc ver`, `compras resumen`, `inumet diaria` e `inumet resumen`.** El sello
+  de una cifra calculada dice qué se hizo con la copia.
+- **`feriados anio AAAA`:** los feriados de un año desde la línea de comandos, que antes no tenía.
+- **`elecciones` lee las Elecciones BPS del 22/11/2026.** `leer_mesas_bps()`, `leer_orden_bps()` y `resumen_bps()`, y la
+  orden `bps`, con `--formato`. Medido el 28/12/2026: 6.362 mesas en tres órdenes; en todas, anulados + en blanco +
+  hojas = no observados, y la que no cierre se rechaza. Los habilitados no se suman entre órdenes. El plan circuital
+  de esa elección trae `orden`. No se lee la nómina de candidatos, que trae la credencial cívica.
+- **`ose_metropolitano`: conductividad medida, y cloruros y sodio estimados, del Sistema Metropolitano de OSE.** Diario
+  desde 2023. Medido el 28/12/2026: 1.437 días. Los 9 sodios negativos publicados salen como `None`, y las 379
+  estimaciones de enero a abril de 2026 que no salen de la fórmula de la ficha se listan sin corregirlas.
+- **`ciclovia`: bicicletas por hora y por sentido en una ciclovía de Montevideo, desde agosto de 2024.** Es un solo punto.
+  Medido el 28/12/2026: en 2025 faltan 51 días enteros, que salen como `None` y no como cero; un día incompleto no tiene
+  total. Las 217 horas de día en cero en los dos sentidos se listan en `horas_dudosas`.
+- `docs/cli.md` explica `--formato` y `--sello`, y la plantilla de lector los pide para uno nuevo.
+- Documentación: `llms.txt` y `docs/fallos.md` generados con `scripts/generar_docs.py`, `CITATION.cff`,
+  `docs/principios.md`, plantillas de issue y PR, y el índice de `docs/` completo, con un test que falla si falta
+  un documento.
+- `AGENTS.md`: punto de entrada para agentes, con enlaces a las reglas y qué hacer al trabajar en bucle.
+- **`camara_granos` distingue el cortafuegos del sitio de un cambio de la fuente.** Si llega la página «One moment,
+  please…» con HTTP 200, levanta `red.ErrorDeRed`. Si la página no trae enlaces fechados, el error dice qué título y
+  cuántos bytes llegaron.
+- **`opp_fdi` dice cuándo el tablero rechaza el pedido** (401, 403 o 451) con `FdiSinAcceso`, que hereda de
+  `red.ErrorDeRed` y trae el código en `codigo`, en vez de un error de red genérico. Medido el 15/12/2026: la
+  consulta y la raíz `/dashboard_fdi/` respondieron 403 desde servidores fuera de Uruguay, cuando el 14/12
+  respondían 200; puede ser un bloqueo a pedidos del exterior, sin confirmar.
 - **Redirigir la salida en Windows ya no corta un comando.** cp1252 no tiene el `→` que imprimen `revisiones`,
   `fuentes` y `observatorio`: el carácter se escribe escapado (`\u2192`).
 - **`ancap serie` con un producto que no está en el archivo sale con código 1 y el motivo.** Antes imprimía solo el

@@ -29,24 +29,44 @@ Las trampas, medidas el 10/10/2026
    observado.
 
 **Este módulo no lee la integración de las hojas de votación**, que trae la credencial cívica de
-cada candidato (ver el documento, §3).
+cada candidato (ver el documento, §3). Vale también para la de las Elecciones BPS.
+
+Las Elecciones BPS del 22/11/2026, medidas el 28/12/2026
+-------------------------------------------------------
+Representantes sociales de activos, pasivos y empresas. La medición está en
+`docs/2026-12-28-elecciones-bps.md`.
+
+1. **Cada orden es una tabla ancha, con una columna por hoja** (`HOJA_11`, `HOJA_15`…), sin lema ni
+   votos emitidos. Las hojas cambian por orden, así que no son parte del contrato: una columna que no
+   es común ni `HOJA_<n>` rechaza el archivo.
+2. **La misma mesa aparece en más de un orden con otro padrón** (217 en activos y pasivos): sumar
+   habilitados entre órdenes no da un padrón. `resumen_bps()` rechaza la mezcla.
+3. **Los observados se reconocen por el número**: las 97 mesas con CRV de 9000 o más son las 97 sin
+   habilitados y las 97 con serie `OBSERVADOS`. Si las señales no coinciden, se rechaza.
+4. **Las series vienen con coma** (414 filas) y el metadato dice que con espacio (0 filas): se aceptan
+   las dos. `CI` marca los circuitos de extranjeros.
+5. **Cada fila cierra**: anulados + en blanco + hojas = no observados, en las 6.362. La que no cierra
+   se rechaza, y un vacío también: no hay ninguno.
 
 Uso:
     python -m uydatos.elecciones bajar balotaje-2024 totales datos/balotaje.csv
     python -m uydatos.elecciones resumen datos/balotaje.csv --departamento Salto
+    python -m uydatos.elecciones bajar bps-2026 pasivos datos/bps_pasivos.csv
+    python -m uydatos.elecciones bps datos/bps_pasivos.csv pasivos --departamento Salto
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
+import re
 import sys
 import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Optional, Sequence
 
-from uydatos import catalogo, errores, procedencia, red, registro
+from uydatos import catalogo, errores, procedencia, red, registro, salida
 from uydatos.errores import DatosInvalidos
 
 ELECCIONES: dict[str, dict] = {
@@ -62,6 +82,23 @@ ELECCIONES: dict[str, dict] = {
         "dataset": "corte-electoral-elecciones_departamentales_y_municipales_2025",
         "archivos": {"totales": "totales", "desglose": "desglose", "plan": "plan-circuital"},
     },
+    "bps-2026": {
+        "dataset": "corte-electoral-elecciones-bps-2026",
+        "archivos": {
+            "activos": "resultado-sobre-activos",
+            "pasivos": "resultado-sobre-pasivos",
+            "empresas": "resultado-sobre-empresas",
+            "plan": "plan-circuital",
+        },
+    },
+}
+
+# Los órdenes de las Elecciones BPS y las hojas que se presentaron en 2026. No son un contrato: sirven para
+# rechazar el archivo de un orden leído como si fuera otro, porque el archivo no dice cuál es.
+ORDENES_BPS: dict[str, frozenset[str]] = {
+    "activos": frozenset({"11", "15"}),
+    "pasivos": frozenset({"1", "2", "5"}),
+    "empresas": frozenset({"21", "25", "27", "30"}),
 }
 
 DEPARTAMENTOS = {
@@ -110,6 +147,19 @@ _FIJAS_TOTALES = {
     "totalanulados": "anulados",
     "totalenblanco": "en_blanco",
 }
+_FIJAS_BPS = (
+    "departamento",
+    "crv",
+    "series",
+    "totalhabilitados",
+    "totalvotosnoobservados",
+    "totalanulados",
+    "totalenblanco",
+)
+_HOJA_BPS = re.compile(r"hoja([0-9]+)")
+PRIMERA_CRV_DE_OBSERVADOS = 9000
+SERIE_OBSERVADOS = "OBSERVADOS"
+
 _NUMERICAS = ("habilitados", "emitidos", "no_observados", "observados", "anulados", "en_blanco")
 
 
@@ -301,6 +351,144 @@ def leer_desglose(ruta: Path) -> list[dict]:
     return out
 
 
+def _cuenta(texto: str, donde: str, columna: str) -> int:
+    """Un conteo que tiene que estar: acá un vacío no es cero, y sin él la fila no se puede comprobar."""
+    if not texto.strip():
+        raise EleccionesInvalido(f"{donde}: {columna} vacío")
+    n = _entero(texto, donde)
+    if n < 0:
+        raise EleccionesInvalido(f"{donde}: {columna} negativo ({n})")
+    return n
+
+
+def _columnas_bps(columnas: list[str], originales: list[str], orden: str, nombre: str) -> dict[str, int]:
+    """Las hojas y su posición; rechaza una columna desconocida o el archivo de otro orden."""
+    if orden not in ORDENES_BPS:
+        raise EleccionesInvalido(f"orden {orden!r}: {', '.join(ORDENES_BPS)}")
+    if len(set(columnas)) != len(columnas):
+        raise EleccionesInvalido(f"{nombre}: columnas repetidas en {originales}")
+    hojas = {m[1]: i for i, c in enumerate(columnas) if (m := _HOJA_BPS.fullmatch(c))}
+    faltan = [c for c in _FIJAS_BPS if c not in columnas]
+    sobran = [o for c, o in zip(columnas, originales) if c not in _FIJAS_BPS and not _HOJA_BPS.fullmatch(c)]
+    if faltan or sobran or not hojas:
+        raise EleccionesInvalido(
+            f"{nombre}: columnas que no son las de un orden BPS: faltan {faltan}, sobran {sobran}, hojas {list(hojas)}"
+        )
+    otro = next((o for o, h in ORDENES_BPS.items() if o != orden and h == set(hojas)), None)
+    if otro:
+        raise EleccionesInvalido(f"{nombre}: las hojas {list(hojas)} son las del orden {otro}, no {orden}")
+    return hojas
+
+
+@errores.lectura(EleccionesInvalido)
+def leer_mesas_bps(ruta: Path, orden: str) -> list[dict]:
+    """Una mesa por fila de un orden (`activos`, `pasivos` o `empresas`) de las Elecciones BPS.
+
+    Trae `orden`, departamento, crv, `series` (lista; vacía en las de observados), `tipo` (`comun` u
+    `observados`), habilitados, no_observados, anulados, en_blanco y `hojas` (`{número: votos}`). La fuente
+    no publica emitidos ni observados por mesa, así que no hay columna para ellos."""
+    ruta = Path(ruta)
+    columnas, filas, originales = _leer_csv(ruta)
+    hojas = _columnas_bps(columnas, originales, orden, ruta.name)
+    i = {c: columnas.index(c) for c in _FIJAS_BPS}
+    mesas, vistas = [], set()
+    for n, fila in enumerate(filas, start=2):
+        donde = f"{ruta.name} fila {n}"
+        codigo, nombre = _departamento(fila[i["departamento"]], donde)
+        crv = _cuenta(fila[i["crv"]], donde, "CRV")
+        if (codigo, crv) in vistas:
+            raise EleccionesInvalido(f"{donde}: mesa repetida {(codigo, crv)}")
+        vistas.add((codigo, crv))
+        habilitados, no_observados, anulados, en_blanco = (
+            _cuenta(fila[i[c]], donde, originales[i[c]]) for c in _FIJAS_BPS[3:]
+        )
+        votos = {h: _cuenta(fila[j], donde, originales[j]) for h, j in hojas.items()}
+        suma = anulados + en_blanco + sum(votos.values())
+        if suma != no_observados:
+            raise EleccionesInvalido(
+                f"{donde}: no cierra: anulados + en blanco + hojas = {suma}, y no observados = {no_observados}"
+            )
+        series = fila[i["series"]].strip()
+        especial = crv >= PRIMERA_CRV_DE_OBSERVADOS
+        if especial != (series == SERIE_OBSERVADOS):
+            raise EleccionesInvalido(f"{donde}: CRV {crv} con serie {series!r}: no se sabe si es de observados")
+        if especial and habilitados:
+            raise EleccionesInvalido(f"{donde}: la mesa de observados {crv} trae {habilitados} habilitados")
+        mesas.append(
+            {
+                "orden": orden,
+                "codigo_departamento": codigo,
+                "departamento": nombre,
+                "crv": crv,
+                "series": [] if especial else [s for s in re.split(r"[,\s]+", series) if s],
+                "tipo": "observados" if especial else "comun",
+                "habilitados": habilitados,
+                "no_observados": no_observados,
+                "anulados": anulados,
+                "en_blanco": en_blanco,
+                "hojas": votos,
+            }
+        )
+    return mesas
+
+
+def leer_orden_bps(ruta: Path, orden: str) -> list[dict]:
+    """Una fila por (mesa, hoja) de un orden de las Elecciones BPS, con las claves de `leer_desglose`.
+
+    `nivel` es `bps-activos`, `bps-pasivos` o `bps-empresas`; no hay lema (`""`) ni municipio (`None`)."""
+    return [
+        {
+            "codigo_departamento": m["codigo_departamento"],
+            "departamento": m["departamento"],
+            "crv": m["crv"],
+            "nivel": f"bps-{orden}",
+            "clase": "hoja",
+            "lema": "",
+            "hoja": hoja,
+            "municipio": None,
+            "votos": votos,
+        }
+        for m in leer_mesas_bps(ruta, orden)
+        for hoja, votos in m["hojas"].items()
+    ]
+
+
+def resumen_bps(mesas: list[dict], departamento: str = "") -> dict:
+    """Totales de un orden, en todo el país o en un departamento (por nombre o código).
+
+    `hojas`, `anulados` y `en_blanco` suman todas las mesas: es el escrutinio definitivo.
+    `participacion_sin_observados_pct` es no observados sobre habilitados en las mesas comunes: queda por
+    debajo de la participación real, porque a quien votó observado la fuente no lo cuenta en su mesa."""
+    ordenes = sorted({m["orden"] for m in mesas})
+    if len(ordenes) > 1:
+        raise EleccionesInvalido(f"las mesas son de {ordenes}: se resume un solo orden, el padrón no se suma")
+    if departamento:
+        d = _sin_tildes(departamento)
+        mesas = [m for m in mesas if d in (m["departamento"], m["codigo_departamento"])]
+    if not mesas:
+        raise EleccionesInvalido(
+            f"departamento {departamento!r}: sin mesas. Los nombres son {sorted(DEPARTAMENTOS.values())}"
+        )
+    comunes = [m for m in mesas if m["tipo"] == "comun"]
+    habilitados = sum(m["habilitados"] for m in comunes)
+    no_observados = sum(m["no_observados"] for m in comunes)
+    hojas: Counter = Counter()
+    for m in mesas:
+        hojas.update(m["hojas"])
+    return {
+        "orden": ordenes[0],
+        "mesas": len(mesas),
+        "mesas_de_observados": len(mesas) - len(comunes),
+        "habilitados": habilitados,
+        "no_observados_en_mesas_comunes": no_observados,
+        "escrutados_en_mesas_de_observados": sum(m["no_observados"] for m in mesas) - no_observados,
+        "participacion_sin_observados_pct": round(100 * no_observados / habilitados, 2) if habilitados else None,
+        "anulados": sum(m["anulados"] for m in mesas),
+        "en_blanco": sum(m["en_blanco"] for m in mesas),
+        "hojas": dict(hojas),
+    }
+
+
 def votos_por_lema(
     desglose: list[dict], nivel: str, departamento: str = "", excluir: Optional[set[tuple[str, int]]] = None
 ) -> list[dict]:
@@ -333,13 +521,14 @@ def normalizar_lema(nombre: str) -> str:
 @errores.lectura(EleccionesInvalido)
 def leer_plan(ruta: Path) -> list[dict]:
     """Un circuito por fila: departamento, circuito, serie, municipio, localidad, local, tipo
-    (urbano o rural) y accesible."""
+    (urbano o rural) y accesible. El de las Elecciones BPS agrega `orden`, porque el mismo circuito
+    está en más de uno."""
     ruta = Path(ruta)
     columnas, filas, _ = _leer_csv(ruta)
     req = ("departamento", "nrocircuito", "localidad", "local", "accesibilidad", "tipocircuito")
     if any(c not in columnas for c in req):
         raise EleccionesInvalido(f"{ruta.name}: no parece un plan circuital (columnas {columnas})")
-    i = {c: columnas.index(c) for c in (*req, "serie", "municipio") if c in columnas}
+    i = {c: columnas.index(c) for c in (*req, "serie", "municipio", "orden") if c in columnas}
     out = []
     for n, fila in enumerate(filas, start=2):
         donde = f"{ruta.name} fila {n}"
@@ -363,11 +552,17 @@ def leer_plan(ruta: Path) -> list[dict]:
                 "accesible": acc == "S",
             }
         )
+        if "orden" in i:
+            orden = fila[i["orden"]].strip().lower()
+            if orden not in ORDENES_BPS:
+                raise EleccionesInvalido(f"{donde}: orden {orden!r} desconocido; hay {list(ORDENES_BPS)}")
+            out[-1]["orden"] = orden
     return out
 
 
 def descargar(eleccion: str, archivo: str, destino: Path) -> Path:
-    """Baja un archivo (`totales`, `desglose` o `plan`) de una elección. **Sale a la red.**
+    """Baja un archivo de una elección (`totales`, `desglose` o `plan`; en `bps-2026`, `activos`, `pasivos`,
+    `empresas` o `plan`). **Sale a la red.**
 
     El recurso se elige por el nombre del archivo en su URL, no por su título (los títulos cambian
     de una elección a otra y alguno empieza con un espacio). Más de un candidato se rechaza.
@@ -376,7 +571,7 @@ def descargar(eleccion: str, archivo: str, destino: Path) -> Path:
         raise EleccionesInvalido(f"elección {eleccion!r}: {', '.join(ELECCIONES)}")
     e = ELECCIONES[eleccion]
     if archivo not in e["archivos"]:
-        raise EleccionesInvalido(f"{eleccion} no publica {archivo!r}: {', '.join(e['archivos'])}")
+        raise EleccionesInvalido(f"{eleccion}: {archivo!r} no se lee; hay {', '.join(e['archivos'])}")
     prefijo = e["archivos"][archivo]
     candidatos = [
         r for r in catalogo.recursos(e["dataset"])
@@ -389,19 +584,53 @@ def descargar(eleccion: str, archivo: str, destino: Path) -> Path:
     return red.bajar(candidatos[0]["url"], Path(destino))
 
 
+def _emitir_bps(args: argparse.Namespace, mesas: list[dict]) -> None:
+    """Una fila por departamento y hoja, con todas las mesas: es el escrutinio definitivo."""
+    votos: Counter = Counter()
+    for m in mesas:
+        for hoja, n in m["hojas"].items():
+            votos[(m["departamento"], hoja)] += n
+    filas = [{"orden": args.orden_bps, "departamento": d, "hoja": h, "votos": n} for (d, h), n in votos.items()]
+    columnas = {"orden": "str", "departamento": "str", "hoja": "str", "votos": "int"}
+    copia = sello(args.archivo, "bps-2026", filas=len(mesas))
+    como = "votos por departamento y hoja, con las mesas de observados"
+    if args.departamento:
+        como += f"; departamento {args.departamento!r}"
+    salida.emitir(args, salida.tabla(filas, columnas), procedencia.transformado(copia, como), lector="elecciones")
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m uydatos.elecciones", description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="orden", required=True)
     b = sub.add_parser("bajar")
     b.add_argument("eleccion", choices=sorted(ELECCIONES))
-    b.add_argument("archivo", choices=["totales", "desglose", "plan"])
+    b.add_argument("archivo", choices=["totales", "desglose", "plan", *ORDENES_BPS])
     b.add_argument("destino", type=Path)
     r = sub.add_parser("resumen", help="totales de un archivo de totales por mesa")
     r.add_argument("archivo", type=Path)
     r.add_argument("--departamento", default="")
+    o = sub.add_parser("bps", help="totales de un orden de las Elecciones BPS 2026")
+    o.add_argument("archivo", type=Path)
+    o.add_argument("orden_bps", metavar="orden", choices=list(ORDENES_BPS))
+    o.add_argument("--departamento", default="")
+    salida.opciones(o)
     args = ap.parse_args(argv)
     if args.orden == "bajar":
         print(f"bajado {descargar(args.eleccion, args.archivo, args.destino)}")
+        return 0
+    if args.orden == "bps":
+        en_tabla = salida.pide_tabla(o, args)
+        mesas = leer_mesas_bps(args.archivo, args.orden_bps)
+        s = resumen_bps(mesas, args.departamento)
+        if en_tabla:
+            d = _sin_tildes(args.departamento)
+            _emitir_bps(args, [m for m in mesas if not d or d in (m["departamento"], m["codigo_departamento"])])
+            return 0
+        for k, v in s.items():
+            if k != "hojas":
+                print(f"{k}: {v}")
+        for hoja, v in sorted(s["hojas"].items(), key=lambda x: -x[1]):
+            print(f"hoja {hoja}: {v}")
         return 0
     s = resumen(leer_totales(args.archivo), args.departamento)
     for k, v in s.items():

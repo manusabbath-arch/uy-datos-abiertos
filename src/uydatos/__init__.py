@@ -56,6 +56,7 @@ Módulos:
 - `ideuy`        — geocodificación de direcciones uruguayas con IDE.uy, directa e inversa.
 - `limites`      — departamentos y localidades del INE (con población 2023), y en cuál cae un punto.
 - `espacios_culturales` — bibliotecas, museos y teatros de Montevideo, y los más cercanos a un punto.
+- `ciclovia` — bicicletas por hora y sentido en un punto de una ciclovía de Montevideo, desde agosto de 2024.
 - `anep_egresos` — egresados de educación pública por departamento (ANEP): Primaria, Ciclo Básico y Bachillerato.
 - `capas`        — cuencas, áreas protegidas, playas, aguas navegables y asentamientos, en GeoJSON.
 - `rut`          — dígito verificador de RUT y cédula uruguaya.
@@ -79,6 +80,7 @@ Módulos:
 - `aliviaderos` — tres sensores de nivel de los aliviaderos de Punta Carretas (no son descargas), desde 2022.
 - `efluentes_im` — muestras de efluentes industriales de Montevideo desde 2013 (Intendencia): 18 mediciones por muestra.
 - `ose_reservas` — reservas diarias de OSE del Sistema Metropolitano (Paso Severino y Canelón Grande) desde 2012.
+- `ose_metropolitano` — agua del Sistema Metropolitano de OSE: conductividad medida, cloruros y sodio estimados.
 - `arroyos_montevideo` — calidad de agua en los arroyos de Montevideo (monitoreo de la Intendencia de Montevideo).
 - `censo`       — población del Censo 2023: los tabulados oficiales del INE, por departamento y por localidad.
 - `feriados`    — feriados nacionales de Uruguay y días hábiles, calculados sin red a partir de la ley.
@@ -90,6 +92,7 @@ Módulos:
 - `camara_raciones` — raciones de la Cámara Mercantil: USD/kg a retirar de planta (aves, cerdos, terneros, lecheras).
 - `registro`     — cada lector se declara en su módulo y las tablas se arman solas.
 - `fuentes`      — el manifiesto de las fuentes y si alguna se movió desde la última medición.
+- `salida`       — una tabla con columnas declaradas, en CSV y JSON: lo que hay detrás de `--formato`.
 - `revisiones`   — qué cambió entre dos copias de una fuente, y si el cambio es de dominio.
 - `verificar`    — el contrato de forma de las fuentes: filas, columnas y sha256, semana a semana.
 - `errores`      — la base común de los rechazos: `DatosInvalidos`, que atrapa a los diecinueve.

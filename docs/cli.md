@@ -1,6 +1,6 @@
 # Línea de comandos
 
-Cada lector trae su `python -m uydatos.<modulo>` con `bajar` y una orden de lectura o resumen. Los archivos que genera `bajar` son los mismos que lee Python: sirven para revisar la copia al día siguiente.
+Cada lector trae su `python -m uydatos.<modulo>` con `bajar` y una orden de lectura o resumen. Los archivos que genera `bajar` son los mismos que lee Python: sirven para revisar la copia al día siguiente. `python -m uydatos` (sin módulo) lista todos los subcomandos; el que no figura ahí es sólo biblioteca.
 
 Desde la línea de comandos:
 
@@ -54,6 +54,7 @@ python -m uydatos.ideuy "Avenida 18 de Julio 1360" --localidad Montevideo --depa
 python -m uydatos.ose recursos
 python -m uydatos.ose_consumo bajar datos/ose_consumo && python -m uydatos.ose_consumo resumen datos/ose_consumo/consumos_m3_departamento.csv
 python -m uydatos.ose_reservas bajar datos/ose_reservas && python -m uydatos.ose_reservas resumen datos/ose_reservas/datos.csv
+python -m uydatos.ose_metropolitano bajar datos/ose_metropolitano.csv && python -m uydatos.ose_metropolitano ultimo datos/ose_metropolitano.csv
 python -m uydatos.playas_montevideo bajar datos/playas && python -m uydatos.playas_montevideo ultimo datos/playas/datos.csv
 python -m uydatos.mtop_omnibus bajar datos/mtop_omnibus && python -m uydatos.mtop_omnibus filas datos/mtop_omnibus/horarios_largadistancia_dnt.csv --empresa COPSA --dia Fe
 python -m uydatos.residuos_playas_im bajar datos/residuos && python -m uydatos.residuos_playas_im resumen datos/residuos/datos.csv
@@ -64,6 +65,7 @@ python -m uydatos.limnigrafos bajar datos/limnigrafos && python -m uydatos.limni
 python -m uydatos.aliviaderos bajar datos/aliviaderos && python -m uydatos.aliviaderos resumen datos/aliviaderos/ultimas_24h.csv
 python -m uydatos.efluentes_im bajar datos/efluentes 2026-01 2026-11 && python -m uydatos.efluentes_im resumen datos/efluentes/efluentes_2026-11.csv
 python -m uydatos.espacios_culturales bajar datos/espacios.csv && python -m uydatos.espacios_culturales cerca datos/espacios.csv -34.9 -56.17 --tipo Biblioteca
+python -m uydatos.ciclovia bajar datos/ciclovia.csv && python -m uydatos.ciclovia dias datos/ciclovia.csv --formato csv
 python -m uydatos.anep_egresos bajar datos/anep_egresos && python -m uydatos.anep_egresos resumen datos/anep_egresos --totales
 python -m uydatos.arce_llamados bajar datos/llamados.xml && python -m uydatos.arce_llamados ver datos/llamados.xml
 python -m uydatos.sanciones bajar datos/sanciones.csv
@@ -73,6 +75,35 @@ python -m uydatos.ursea_sanciones resumen datos/ursea_sanciones.csv
 python -m uydatos.ancap_gas bajar datos/ancap_gas.csv
 python -m uydatos.ancap_gas resumen datos/ancap_gas.csv
 ```
+
+## CSV y JSON
+
+Algunas órdenes aceptan `--formato csv` o `--formato json`. Sin la opción sale el texto de siempre.
+
+```sh
+python -m uydatos.bcu serie datos/bcu 2225 --formato csv > dolar.csv
+python -m uydatos.ine_ipc ver datos/ipc.xlsx 2025-10 2026-10 --formato json > ipc.json
+python -m uydatos.inumet diaria datos/inumet_precip.csv precip_horario "Salto G3" suma --formato csv --sello sello.json > lluvia.csv
+python -m uydatos.inumet resumen datos/inumet_precip.csv precipitacion --formato csv
+python -m uydatos.compras bajar 2025 datos/compras2025.zip && python -m uydatos.compras resumen datos/compras2025.zip --formato csv
+python -m uydatos.feriados anio 2027 --formato csv
+```
+
+- **Series:** siempre las mismas tres columnas, `fecha`, `serie` y `valor`. Una serie mensual lleva `AAAA-MM`, sin día.
+  `bcu serie` trae dos: el promedio y los días que lo forman. `ine_ipc ver` trae todos los meses del rango.
+- **CSV:** coma, UTF-8, un encabezado y ninguna línea de comentario. Un dato que falta es una celda vacía, nunca cero.
+- **JSON:** `{"columnas": [{"nombre", "tipo"}], "filas": [...], "sello": {...}}`.
+- **Procedencia:** en JSON va en `sello`. En CSV, `--sello ARCHIVO` la escribe aparte. `bcu` todavía no tiene sello: sale
+  `null` y lo avisa.
+- **En `compras resumen`** hay una fila por comprador y moneda: `adjudicaciones` se repite, no la sumes entre filas.
+
+```python
+import pandas as pd
+
+dolar = pd.read_csv("dolar.csv").pivot(index="fecha", columns="serie", values="valor")
+```
+
+## El balance de Montevideo
 
 Para el balance de Montevideo, `verificar` guarda cada copia oficial en un subdirectorio nuevo. `resumen` lee una copia sin red ni suma importes:
 
@@ -100,11 +131,9 @@ su licencia de la fuente; lo medido para cada uno está en
 [2026-12-21-licencias-medicion.md](2026-12-21-licencias-medicion.md). Sale con 2 si el lector no existe, no
 lee su licencia o los argumentos no sirven, y con 1 si la fuente no respondió.
 
-[← Volver al README](../README.md)
-
 ## Más lectores
 
-Estos lectores no tenían ejemplo en esta guía. Cada orden se verificó contra el `argparse` de su módulo y, donde el módulo trae ejemplos en su docstring, se copió de ahí.
+Las órdenes de los lectores que no están arriba, verificadas contra el `argparse` de cada módulo (y copiadas de su docstring cuando trae ejemplos):
 
 ```sh
 python -m uydatos.ancap_ventas resumen datos/ancap_ventas.csv
@@ -114,6 +143,7 @@ python -m uydatos.capas bajar playas datos/capas
 python -m uydatos.censo bajar departamentos datos/censo
 python -m uydatos.compras bajar 2025 datos/compras
 python -m uydatos.elecciones bajar balotaje-2024 totales datos/balotaje.csv
+python -m uydatos.elecciones bajar bps-2026 pasivos datos/bps_pasivos.csv && python -m uydatos.elecciones bps datos/bps_pasivos.csv pasivos --departamento Salto
 python -m uydatos.hojas ver datos/hoja.xlsx
 python -m uydatos.ina resumen datos/ina
 python -m uydatos.limites bajar departamentos datos/limites
@@ -128,3 +158,5 @@ python -m uydatos.rupe 12345678
 python -m uydatos.senaclaft_pep 12345678
 python -m uydatos.ursea comparar datos/ "Gasoil 50-S"
 ```
+
+[← Volver al README](../README.md)

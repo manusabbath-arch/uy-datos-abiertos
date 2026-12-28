@@ -71,6 +71,24 @@ La regla de fondo: **rechazar el archivo entero solo cuando el defecto cambia el
 - El resumen declara los **extremos por columna**: es lo que deja ver el valor imposible sin romper
   la lectura.
 
+- Una orden que devuelve filas o una serie nace con `--formato` y `--sello`, y se suma a `MIGRADOS` en
+  `tests/test_salida_cli.py`. El texto sigue siendo la salida por omision:
+
+```python
+from uydatos import salida
+
+salida.opciones(ver)                      # ver = sub.add_parser("ver")
+args = ap.parse_args(argv)
+if salida.pide_tabla(ver, args):
+    t = salida.series({"nombre de la serie": leer(args.archivo)})      # {fecha: valor}
+    # o salida.tabla(filas, {"departamento": "str", "vacunos": "int"})  # una lista de filas
+    salida.emitir(args, t, sello(args.archivo, filas=len(t.filas)), lector="mi_lector")
+    return 0
+```
+
+  Los tipos se declaran y una fila que no cumple se rechaza: no conviertas para que pase. Lo que el texto dice y
+  la tabla no puede llevar (filas excluidas, importes sin moneda) sale por `sys.stderr`.
+
 ## 6. La red
 
 Se sale **solo** por `uydatos.red` (`pedir`, `bajar`). Nada de `urllib` suelto: el encabezado

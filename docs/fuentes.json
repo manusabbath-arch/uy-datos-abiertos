@@ -1285,6 +1285,40 @@
       "sha256": "9fef6472aa292854c31d11d28eeba9100352b0f09eb021734a7278a3c8203eb0",
       "ok": true,
       "motivo": ""
+    },
+    {
+      "lector": "ose_metropolitano",
+      "filas": 1437,
+      "columnas": [
+        "fecha",
+        "conductividad_medida_4lb",
+        "conductividad_medida_5lb",
+        "conductividad_medida_6lb",
+        "cloruros_estimados_4lb",
+        "sodio_estimado_4lb",
+        "cloruros_estimados_5lb",
+        "sodio_estimado_5lb",
+        "cloruros_estimados_6lb",
+        "sodio_estimado_6lb"
+      ],
+      "bytes": 61876,
+      "sha256": "8a32b58ab4b034998499f5f059380627e8acd2405adfb841804f825d44e31679",
+      "ok": true,
+      "motivo": ""
+    },
+    {
+      "lector": "ciclovia",
+      "filas": 8338,
+      "columnas": [
+        "fecha",
+        "hora",
+        "hacia_ciudad_vieja",
+        "hacia_tres_cruces"
+      ],
+      "bytes": 164339,
+      "sha256": "9a4f0dbe1992efd9aff7201b826b186ed34806ea76dc3ed95c3cbd10e99a5916",
+      "ok": true,
+      "motivo": ""
     }
   ]
 }

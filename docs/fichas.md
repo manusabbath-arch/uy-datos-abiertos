@@ -22,6 +22,7 @@ No sale a la red.
 | [`capas`](fichas/capas.md) | `url` | 2026-12-13 | La capa «balnearios» son 1.110 planos de fraccionamiento de 206 balnearios, con nombres de propietarios que no se pid… |
 | [`catalogo`](fichas/catalogo.md) | `url` | 2026-10-17 | Las URLs de descarga cambian cuando el organismo resube un archivo. |
 | [`censo`](fichas/censo.md) | `url` | 2026-11-21 | Datos ponderados: la capa de localidades trae otra cifra para la misma localidad (Salto 112.527 acá, 114.043 en la ca… |
+| [`ciclovia`](fichas/ciclovia.md) | `catalogo` | 2026-12-28 | Es un solo punto de conteo. Un día sin filas no es un día sin bicicletas, y hay horas de día en cero que parecen cort… |
 | [`compras`](fichas/compras.md) | `catalogo` | 2026-10-17 | Un solo ítem es el 77% de lo adjudicado en pesos en 2024 (y otro el 53% en 2025), con cantidad × precio imposible. El… |
 | [`dgi_tasas`](fichas/dgi_tasas.md) | `url` | 2026-12-13 | La tabla HTML trae el año en curso completo (diciembre incluido por adelantado), el período sale de la vigencia «01 a… |
 | [`dgi_vencimientos`](fichas/dgi_vencimientos.md) | `url` | 2026-12-09 | Las celdas dicen «22» y el mes está en la columna; el `data-title` de CEDE y NO CEDE está corrido una columna; el ast… |
@@ -71,6 +72,7 @@ No sale a la red.
 | [`opp_fdi`](fichas/opp_fdi.md) | `url` | 2026-12-14 | Un departamento o año sin datos devuelve una página válida con todo en 0; un mes que no terminó viene en 0 y no vacío… |
 | [`ose`](fichas/ose.md) | `catalogo` | 2026-10-25 | El separador decimal se parte por localidad (35.062 de los 35.070 pH con punto son de Montevideo), el 93,7% de los va… |
 | [`ose_consumo`](fichas/ose_consumo.md) | `catalogo` | 2026-12-17 | Siete consumos negativos y dos ceros; las conexiones traen una quinta tarifa «Otros»; saneamiento no publica Montevid… |
+| [`ose_metropolitano`](fichas/ose_metropolitano.md) | `catalogo` | 2026-12-28 | La conductividad se mide; los cloruros y el sodio se estiman con ella. Hay sodios negativos publicados, y entre enero… |
 | [`ose_reservas`](fichas/ose_reservas.md) | `catalogo` | 2026-12-17 | `-1` es sin dato (no cero ni número), Canelón Grande y el total metropolitano no existen antes de 2022 y el nombre de… |
 | [`parlamento`](fichas/parlamento.md) | `catalogo` | 2026-10-17 | Hay 3 a 4 veces más personas que bancas (los suplentes): un ranking sin un mínimo de citaciones no dice nada. No hay … |
 | [`parlamento_comisiones`](fichas/parlamento_comisiones.md) | `url` | 2026-12-13 | A quién recibió una comisión no está en el export: está en el HTML, en texto libre. Una citación anulada sigue en la … |

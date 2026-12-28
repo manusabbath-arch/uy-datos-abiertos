@@ -13,7 +13,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
-**81 lectores** · [Módulos](#módulos) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**83 lectores** · [Módulos](#módulos) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 **Español** · [English](https://github.com/manusabbath-arch/uy-datos-abiertos/blob/main/README.en.md)
 
@@ -120,7 +120,7 @@ claude mcp add uruguay -- uvx mcp-uruguay
 | `uydatos.ursea` | URSEA y ANCAP, catálogo de datos abiertos | Precio de paridad de importación (PPI) de los combustibles, su desglose desde el FOB, y el precio ex planta de ANCAP, comparados mes a mes | Se compara **sin impuestos contra sin impuestos**; el PPI de una ventana rige el mes siguiente; el archivo ex planta de ANCAP es un registro acumulado con tres formatos de fecha y 93 pares contradictorios (todos de gases); una ventana del PPI termina antes de empezar; el recurso «PPI al consumidor final» fue pisado con otro archivo. |
 | `uydatos.ursea_sanciones` | URSEA, catálogo de datos abiertos | Sanciones aplicadas por URSEA a empresas reguladas de combustibles, electricidad, generadores de vapor, eficiencia energética y agua y saneamiento | El recurso CSV dice `marzo-2025` pero se actualiza en el lugar y comparte nombre con el XLSX y el XML; dos encabezados traen espacio final, 4 fechas vienen ilegibles (`None` con el crudo aparte), `Moneda` mezcla `Unidades Idexadas`, `-` y vacíos, y `Sector` alterna `Electricidad` y `Combustibles Líquidos`. |
 | `uydatos.parlamento` | Parlamento del Uruguay | Asistencias del Senado y Diputados por legislatura (desde 2005), proyectos entrados (desde 1985), leyes promulgadas, **pedidos de informes de Diputados** (uno por uno, con su estado) y la nómina | Hay 3 a 4 veces más personas que bancas (los suplentes): un ranking sin un mínimo de citaciones no dice nada. No hay identificador de persona, así que los homónimos no se pueden separar. Todos los recursos se llaman `csv`. |
-| `uydatos.elecciones` | Corte Electoral | Resultados por mesa (totales, votos por partido, plan circuital) de las nacionales 2024, el balotaje 2024 y las departamentales 2025 | Los observados no están en cada mesa: se escrutan en **mesas especiales** sin habilitados ni localidad. Sumar todo da el definitivo; un mapa por localidad nunca cierra con el total. |
+| `uydatos.elecciones` | Corte Electoral | Resultados por mesa (totales, votos por partido, plan circuital) de las nacionales 2024, el balotaje 2024 y las departamentales 2025, y las Elecciones BPS 2026 por orden y hoja | Los observados no están en cada mesa: se escrutan en **mesas especiales** sin habilitados ni localidad. Sumar todo da el definitivo; un mapa por localidad nunca cierra con el total. |
 | `uydatos.ose` | OSE, su propio CKAN (`datos.ose.com.uy`) | Calidad del agua potable por localidad y trimestre: coliformes, E. coli, pH, turbidez, color y olor, 2017-T1 a 2025-T4 completos | **El separador decimal se parte por localidad**: 35.062 de los 35.070 valores de pH con punto son de Montevideo, y un lector que asuma uno solo pierde el 26% sin dar error. El 93,7% de los valores de color son límites de detección (`<5`), cuatro filas traen el signo al revés (`>0,2`) y el pH llega a **251,0** en una escala de 0 a 14. |
 | `uydatos.parlamento_comisiones` | Parlamento, datos abiertos y páginas de comisión | Cuándo se reúne cada comisión y con qué orden del día, qué tiene a estudio, su correo y qué quedó asentado en cada acta | A quién recibió no está en el export: está en el HTML, en texto libre. Una citación anulada sigue en la lista |
 | `uydatos.arce_llamados` | ARCE, RSS de compras estatales | Los llamados vigentes con su plazo, el que cierra primero adelante, de todo el Estado o de un inciso | El plazo va escrito dentro de la descripción, con entidades HTML; un inciso inexistente contesta un RSS vacío |
@@ -143,11 +143,13 @@ claude mcp add uruguay -- uvx mcp-uruguay
 | `uydatos.arroyos_montevideo` | Intendencia de Montevideo, monitoreo | Calidad de agua en los arroyos de Montevideo | La fuente no declara unidades, trae 32 de los 65 puntos de la ficha, `nombre_arroyo` es el curso de la cuenca, el ISCA falta en 380 de 1.146 filas y su último dato es de julio de 2026. |
 | `uydatos.efluentes_im` | Intendencia de Montevideo, SECCA | Monitoreo de efluentes industriales de Montevideo | Un número es a veces el límite de detección y un 0 en un metal es «no detectable» (lo dice el metadato), el esquema cambió 12 veces y hay archivos en cp1252, en UTF-8 y con texto roto en la fuente. |
 | `uydatos.espacios_culturales` | Intendencia de Montevideo | Bibliotecas, museos, teatros y otros espacios culturales de Montevideo, y los más cercanos a un punto | 183 de las 249 filas son espacios descentralizados: sin filtrar por tipo, lo más cercano casi nunca es una biblioteca o un museo. No trae agenda ni horarios y la fuente no declara licencia. [Medición](docs/2026-12-23-espacios-culturales.md) |
+| `uydatos.ciclovia` | Intendencia de Montevideo | Bicicletas por hora y por sentido en una ciclovía de Montevideo, desde agosto de 2024 | Es **un solo punto** de conteo. Un día sin filas no es un día sin bicicletas (51 en 2025), y 217 horas de día en cero parecen cortes de la cámara. |
 | `uydatos.limnigrafos` | Intendencia de Montevideo | Nivel de agua de dos estaciones, medido por limnígrafos | El cero de cada estación es un piso (el de Ejido y La Paz cambió en 2025), hay años enteros con una línea plana y huecos de semanas; la unidad no está declarada. |
 | `uydatos.lluvia_montevideo` | Intendencia de Montevideo, Red Meteorológica de Montevideo | Red de pluviómetros de la Intendencia de Montevideo | El valor es un acumulado diario que se reinicia a las 00:00 (no se suma), la unidad no está declarada y los años 2019 a 2023 son .rar. |
 | `uydatos.opp_fdi` | OPP, tablero de ejecución del FDI | Cartera de proyectos del Fondo de Desarrollo del Interior (FDI) por departamento | Un departamento o año sin datos devuelve una página válida con todo en 0; un mes que no terminó viene en 0 y no vacío; el financiamiento OPP no es el costo de la obra. |
 | `uydatos.ose_consumo` | OSE | Consumo de agua y conexiones de agua y saneamiento por departamento y tarifa | Siete consumos negativos y dos ceros; las conexiones traen una quinta tarifa «Otros»; saneamiento no publica Montevideo; faltan combinaciones mes × departamento × tarifa y «fecha_foto» es el día de extracción, no el mes. |
 | `uydatos.ose_reservas` | OSE | Reservas de agua diarias del Sistema Metropolitano (Paso Severino y Canelón Grande) | `-1` es sin dato (no cero ni número), Canelón Grande y el total metropolitano no existen antes de 2022 y el nombre del archivo de datos cambió entre el 15 y el 17/12. |
+| `uydatos.ose_metropolitano` | OSE | Conductividad medida, y cloruros y sodio estimados, del agua del Sistema Metropolitano, por día desde 2023 | La conductividad se mide; los **cloruros y el sodio se estiman** con ella. Hay sodios negativos publicados, y entre enero y abril de 2026 las estimaciones no salen de la fórmula de la ficha. |
 | `uydatos.playas_montevideo` | Intendencia de Montevideo, SECCA | Monitoreo del agua de las playas de Montevideo | Pocitos tiene dos puntos, una celda vacía es no medido, cianobacterias es texto y los enterococos no sirven para contralor: la fuente no publica la habilitación de cada playa. |
 | `uydatos.polen` | Intendencia de Montevideo y Facultad de Ciencias, Udelar | Polen y esporas de hongos en el aire de Montevideo | Una celda vacía no es cero, cada fecha cubre una ventana de 24 a 144 h con huecos de meses, la columna `otras` cambia de significado y el nivel de la fila no siempre es el máximo de sus grupos. |
 | `uydatos.residuos_playas_im` | Intendencia de Montevideo | Residuos retirados de las playas de Montevideo, en kg por mes | Tres (mes, playa) repetidos que no se suman (uno copia el mes anterior), kg estimado por bolsas y 8 de 25 nombres que no coinciden con el monitoreo de agua. |
@@ -203,14 +205,14 @@ validar_ci("1.234.567-3")    # ('dv_no_valida', '12345673')
 ```
 
 Desde la línea de comandos, cada lector trae `bajar` y una orden de lectura o resumen: [la lista completa](docs/cli.md).
+Algunas salen en CSV o JSON con `--formato`: [cuáles y cómo](docs/cli.md#csv-y-json).
 
-## Lo que estos lectores se niegan a hacer
+## Principios
 
-- **Rellenar huecos.** Un fin de semana sin cotización devuelve `None`, salvo que se pida
-  explícitamente el último día hábil (`hacia_atras=True`), y aun así no salta más de una semana.
-- **Convertir un índice en inflación.** Eso es una decisión de análisis, no una lectura.
-- **Inventar unidades** que la fuente no declara.
-- **Elegir por vos** qué cotización corresponde a un fin fiscal.
+Un lector **rechaza en vez de arreglar**: si el dato no cumple el contrato, levanta con el motivo;
+un vacío es nulo y nunca cero; toda cifra se puede citar. Lo que estos lectores se niegan a hacer
+—rellenar huecos, convertir un índice en inflación, inventar unidades, elegir por vos— y el resto
+de las reglas están en [principios de diseño](docs/principios.md).
 
 ## Demos
 
@@ -238,6 +240,30 @@ El sitio tiene una excepción declarada: la calculadora de
 del IPC, el IMS y el ICCV del INE, citadas y con su sha256. Las baja el workflow `docs` al publicar y no se versionan acá: un `mkdocs build` local
 no las trae, y la calculadora pide los valores a mano. Para tenerlas en local, corré antes
 `python scripts/generar_indices.py`.
+
+## Cómo citar
+
+Si usás `uydatos` en un trabajo, citá el paquete con la información de [`CITATION.cff`](CITATION.cff)
+(GitHub lo muestra en **Cite this repository**). Los datos no son del paquete: cada fuente tiene su
+proveedor y su licencia, y `uydatos.origen` los lee de la fuente para citar el dato:
+
+```sh
+python -m uydatos origen ursea ex_planta
+```
+
+Lo medido por lector está en [2026-12-21-licencias-medicion.md](docs/2026-12-21-licencias-medicion.md).
+
+## Contribuir
+
+Hay [una guía](CONTRIBUTING.md) con las reglas del paquete y [una plantilla](docs/plantilla-lector.md)
+para escribir un lector nuevo, punto por punto. Los issues y los PR tienen plantillas para reportar
+un bug o proponer una fuente. Todas las mediciones, guías y planes están en el
+[índice de documentos](docs/README.md).
+
+## Seguridad
+
+Para reportar una vulnerabilidad, [mirá la política](SECURITY.md). Solo la última versión publicada
+recibe arreglos.
 
 ## Licencia
 
