@@ -25,7 +25,7 @@ Columnas: `ocid`, `fecha`, `fecha_adjudicacion`, `comprador`, `proveedor`, `esta
 ## CLI
 
 ```sh
-python -m uydatos.compras bajar 2025 datos/compras
+python -m uydatos.compras bajar 2025 datos/compras2025.zip && python -m uydatos.compras resumen datos/compras2025.zip --formato csv
 ```
 
 [Referencia de la API](../referencia.md)

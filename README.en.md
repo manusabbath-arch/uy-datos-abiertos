@@ -195,7 +195,8 @@ validar_ci("1.234.567-3")    # ('dv_no_valida', '12345673')
 ```
 
 From the command line, every reader ships `bajar` plus a read or summary command: [the full
-list](docs/cli.md) (in Spanish).
+list](docs/cli.md) (in Spanish). Some also write CSV or JSON with `--formato`:
+[which ones and how](docs/cli.md#csv-y-json) (in Spanish).
 
 ## Principles
 

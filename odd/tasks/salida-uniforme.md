@@ -15,5 +15,10 @@ Plan y specs (S1 a S6): `docs/2026-12-21-plan-salida-uniforme.md`. Entrega: un P
 - [x] T2 (S3, S4) — `--formato` y `--sello` en `bcu`, con los días del promedio como segunda serie. RED: 8 fallando; GREEN: 8.
 - [x] T3 (S5) — `ine_ipc`, `feriados`, `compras` e `inumet`; `MIGRADOS` en `tests/test_salida_cli.py`. `feriados` no tenía
   línea de comandos: se agrega `anio`. RED: 38 fallando; GREEN: 46.
-- [ ] T4 (S6) — `docs/cli.md`, README y `CHANGELOG.md`.
-- [ ] T5 — `docs/plantilla-lector.md` y un issue por la skill `nuevo-lector`.
+- [x] T4 (S6) — `docs/cli.md`, README (es/en) y `CHANGELOG.md`.
+- [x] T5 — `docs/plantilla-lector.md`, y un issue por la skill `nuevo-lector`.
+
+## Lo que sigue
+
+Los demás lectores con línea de comandos, de a tandas. `bcu` no tiene `sello()`: lee un directorio con un archivo por
+mes, y el sello es de un archivo.

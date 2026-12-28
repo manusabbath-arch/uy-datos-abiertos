@@ -30,7 +30,7 @@ FILA = re.compile(
 )
 CLI_LINEA = re.compile(r"python -m uydatos\.([a-z0-9_]+)\b.*")
 
-SOLO_BIBLIOTECA = frozenset({"feriados", "rut", "semanas"})
+SOLO_BIBLIOTECA = frozenset({"rut", "semanas"})
 
 
 def _readme() -> dict[str, tuple[str, str]]:

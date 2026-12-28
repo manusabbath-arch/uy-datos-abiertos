@@ -9,6 +9,7 @@
 - **`--formato` y `--sello` también en `ine_ipc ver`, `compras resumen`, `inumet diaria` e `inumet resumen`.** El sello
   de una cifra calculada dice qué se hizo con la copia.
 - **`feriados anio AAAA`:** los feriados de un año desde la línea de comandos, que antes no tenía.
+- `docs/cli.md` explica `--formato` y `--sello`, y la plantilla de lector los pide para uno nuevo.
 - Documentación: `llms.txt` y `docs/fallos.md` generados con `scripts/generar_docs.py`, `CITATION.cff`,
   `docs/principios.md`, plantillas de issue y PR, y el índice de `docs/` completo, con un test que falla si falta
   un documento.

@@ -19,7 +19,9 @@ No figura en `docs/licencias.json`: la fuente no pasa por el catálogo nacional,
 
 ## CLI
 
-No tiene CLI: es un módulo de biblioteca (`python -m uydatos` no lo lista).
+```sh
+python -m uydatos.feriados anio 2027 --formato csv
+```
 
 [Referencia de la API](../referencia.md)
 
