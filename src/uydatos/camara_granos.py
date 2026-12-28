@@ -19,7 +19,8 @@ Las trampas, y por qué el lector las corta
    (`WEB-CEREALES-2024-7.xlsx`, `Cereales-y-Oleaginosas-2021-1.xlsx`, `.xls` de 2014 a 2019). Una URL fija se
    rompe el miércoles siguiente: `url_vigente` los saca de la página y elige **el más reciente por la fecha del
    nombre**, no por el orden del HTML; rechaza si no hay ninguno, si la fecha del nombre no existe (2026.13.40) o si
-   dos enlaces traen la misma fecha. Si la página no responde, queda la última URL medida.
+   dos enlaces traen la misma fecha. Si la página no responde, queda la última URL medida. Si responde el
+   cortafuegos del sitio («One moment, please…», con HTTP 200), levanta `red.ErrorDeRed`: no es la fuente.
 2. **El día de la semana del nombre (y de la fila 1) no es el día real.** Medido en el archivo del 23/12/2026:
    2026-02-17 (martes) está rotulado «Miércoles», 2026-07-16 (jueves) «Viernes» y 2026-09-15 (martes)
    «Miércoles». La fecha es la de la **fila 2**; la etiqueta de la fila 1 se valida (`viernes`/`miércoles`, con
@@ -116,6 +117,9 @@ _DIA = re.compile(r"(?P<anio>\d{4})\.(?P<mes>\d{2})\.(?P<dia>\d{2})_(?P<dia_sema
 _ENLACE = re.compile(
     r'href="(?P<url>(?:https?://[^"]+)?/wp-content/uploads/\d{4}/\d{2}/\d{4}\.\d{2}\.\d{2}_(?:MIERCOLES|VIERNES)\.xlsx)"'
 )
+# La página de espera del cortafuegos del sitio, medida el 24/12/2026 en `camara_raciones`: HTTP 200 y HTML.
+_CORTAFUEGOS = b"one moment, please"
+_TITULO = re.compile(r"<title[^>]*>(.*?)</title>", re.S | re.I)
 _RANGO = re.compile(r"(\d+)/(\d+)")
 
 
@@ -286,15 +290,28 @@ def _enlaces(html: str, pagina: str) -> list[tuple[date, str]]:
     return candidatos
 
 
+def _exigir_respuesta(cuerpo: bytes, url: str) -> None:
+    """Levanta `red.ErrorDeRed` si `cuerpo` es la página de espera del cortafuegos, que llega con HTTP 200."""
+    if _CORTAFUEGOS in cuerpo.lower():
+        raise red.ErrorDeRed(f"{url}: respondio el cortafuegos («One moment, please…»), no la Cámara")
+
+
 def url_vigente() -> str:
     """La URL del `.xlsx` fechado más reciente que publica la Cámara, sacada de su página. **Sale a la red.**"""
     try:
-        html = red.pedir(PAGINA).decode("utf-8", "replace")
+        cuerpo = red.pedir(PAGINA)
     except OSError:
         return URL_RESPALDO
+    _exigir_respuesta(cuerpo, PAGINA)
+    html = cuerpo.decode("utf-8", "replace")
     candidatos = _enlaces(html, PAGINA)
     if not candidatos:
-        raise CamaraInvalido(f"{PAGINA}: 0 enlaces a un .xlsx fechado (AAAA.MM.DD_MIERCOLES|VIERNES.xlsx)")
+        titulo = _TITULO.search(html)
+        llego = " ".join(titulo[1].split())[:80] if titulo else "sin título"
+        raise CamaraInvalido(
+            f"{PAGINA}: 0 enlaces a un .xlsx fechado (AAAA.MM.DD_MIERCOLES|VIERNES.xlsx); "
+            f"llegó {llego!r}, {len(cuerpo)} bytes"
+        )
     ultima = max(fecha for fecha, _ in candidatos)
     elegidos = sorted({url for fecha, url in candidatos if fecha == ultima})
     if len(elegidos) != 1:
@@ -303,8 +320,19 @@ def url_vigente() -> str:
 
 
 def descargar(destino: Path, url: Optional[str] = None) -> Path:
-    """Baja la pizarra a `destino`. **Sale a la red.**"""
-    return red.bajar(url or url_vigente(), destino)
+    """Baja la pizarra a `destino`. Si llega la página del cortafuegos, la borra y avisa. **Sale a la red.**"""
+    url = url or url_vigente()
+    ruta = red.bajar(url, destino)
+    if ruta.exists():
+        with ruta.open("rb") as f:
+            inicio = f.read(20_000)
+        if not inicio.startswith(b"PK"):
+            try:
+                _exigir_respuesta(inicio, url)
+            except red.ErrorDeRed:
+                ruta.unlink()
+                raise
+    return ruta
 
 
 def sello(ruta: Path, *, url: Optional[str] = None, filas: Optional[int] = None) -> procedencia.Sello:
