@@ -52,6 +52,7 @@ persona física es una decisión de quien los use.
 Uso:
     python -m uydatos.compras bajar 2025 datos/compras2025.zip
     python -m uydatos.compras resumen datos/compras2025.zip --buscar ambulancia
+    python -m uydatos.compras resumen datos/compras2025.zip --formato csv
 """
 
 from __future__ import annotations
@@ -69,7 +70,7 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Callable, Iterable, Iterator, Optional, Sequence
 
-from uydatos import catalogo, errores, procedencia, red, registro
+from uydatos import catalogo, errores, procedencia, red, registro, salida
 from uydatos.errores import DatosInvalidos
 
 DATASET = "arce-datos-historicos-de-compras"
@@ -487,6 +488,36 @@ def descargar(anio: int, destino: Path) -> Path:
     return p
 
 
+def _emitir_por_comprador(args: argparse.Namespace, s: dict) -> int:
+    """Una fila por comprador y moneda: `adjudicaciones` es del comprador y se repite, no se suma entre filas."""
+    filas = [
+        {
+            "comprador_id": c["id"],
+            "comprador": c["nombre"],
+            "adjudicaciones": c["adjudicaciones"],
+            "moneda": moneda,
+            "importe": importe,
+        }
+        for c in s["por_comprador"]
+        for moneda, importe in (c["importes"] or {None: None}).items()
+    ]
+    columnas = {
+        "comprador_id": "str",
+        "comprador": "str",
+        "adjudicaciones": "int",
+        "moneda": "str",
+        "importe": "float",
+    }
+    # La tabla no tiene dónde decirlo: son importes que nadie puede sumar a una moneda.
+    print(f"excluidas: {s['excluidas_por_estado']}; sin moneda: {s['sin_moneda']}", file=sys.stderr)
+    como = "importes (cantidad por precio) de las adjudicaciones activas, sumados por comprador y moneda"
+    if args.organismo or args.buscar:
+        como += f"; organismo {args.organismo!r}, búsqueda {args.buscar!r}"
+    copia = sello(args.archivo, filas=s["adjudicaciones"])
+    salida.emitir(args, salida.tabla(filas, columnas), procedencia.transformado(copia, como), lector="compras")
+    return 0
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m uydatos.compras", description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="orden", required=True)
@@ -497,11 +528,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     r.add_argument("archivo", type=Path)
     r.add_argument("--organismo", default="")
     r.add_argument("--buscar", default="")
+    salida.opciones(r)
     args = ap.parse_args(argv)
     if args.orden == "bajar":
         print(f"bajado {descargar(args.anio, args.destino)}")
         return 0
+    en_tabla = salida.pide_tabla(r, args)
     s = resumen(leer_adjudicaciones(args.archivo), args.organismo, args.buscar)
+    if en_tabla:
+        return _emitir_por_comprador(args, s)
     print(f"{s['adjudicaciones']} adjudicaciones activas, {s['items']} ítems; excluidas: {s['excluidas_por_estado']}")
     print(f"importes por moneda: {s['importes']}; sin moneda: {s['sin_moneda']}")
     for c in s["por_comprador"][:10]:
