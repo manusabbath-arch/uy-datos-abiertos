@@ -199,8 +199,8 @@
         "bbox",
         "punto"
       ],
-      "bytes": 54779,
-      "sha256": "b17704ef1d5307e890d441a61234ae2950e3916cbd30203f6fd2dde769cc9184",
+      "bytes": 54740,
+      "sha256": "ba773ff29ee6ebe5beef250007eb0ded37d676ec0762bcb18db9c8c485e1da40",
       "ok": true,
       "motivo": ""
     },
@@ -304,13 +304,13 @@
     },
     {
       "lector": "dinagua",
-      "filas": 109,
+      "filas": 111,
       "columnas": [
         "nombre",
         "proveedor"
       ],
-      "bytes": 4570243,
-      "sha256": "ea79780b8dd7255dd3385301af1577434397da96b02c14e2ac32bd4aadd988b1",
+      "bytes": 3689917,
+      "sha256": "75fdbd46d280aa54c15ee7953ed0366738c6a08735bd4ae692df387e864b4e53",
       "ok": true,
       "motivo": ""
     },
@@ -652,7 +652,7 @@
     },
     {
       "lector": "inale_leche",
-      "filas": 298,
+      "filas": 299,
       "columnas": [
         "mes",
         "litros",
@@ -660,8 +660,8 @@
         "grasa",
         "proteina"
       ],
-      "bytes": 165376,
-      "sha256": "b6a6341e6c0bd5af3396b4b2f73f380f9f280906f83875fe0f819de155e6463e",
+      "bytes": 165888,
+      "sha256": "05531a0142b8a51c4fd72fe5ba3f21c38b976d0286a64fed5228590b990abb3d",
       "ok": true,
       "motivo": ""
     },
@@ -720,8 +720,8 @@
         "puntos",
         "sin_dato"
       ],
-      "bytes": 3550161,
-      "sha256": "12778e5d7e5aea916941b1302171f5bacf7111ec871e93a073a3ccc855b81d4a",
+      "bytes": 3544134,
+      "sha256": "1c9bb2658cd51ebd1de4a95126fd47786e039b57e036fdb705b4133575f5ddea",
       "ok": true,
       "motivo": ""
     },
@@ -834,8 +834,8 @@
         "bbox",
         "poligonos"
       ],
-      "bytes": 4709102,
-      "sha256": "d2908d43c24366a8f5e6693a8a941100ab980199bc3c676a41a22fad9dbb2ba5",
+      "bytes": 4709063,
+      "sha256": "6fd42b161d192eb20687f8005d736c997d20cda46c396ae3b100940971536f57",
       "ok": true,
       "motivo": ""
     },
@@ -989,7 +989,7 @@
     },
     {
       "lector": "parlamento",
-      "filas": 569,
+      "filas": 577,
       "columnas": [
         "fecha",
         "asunto",
@@ -997,8 +997,8 @@
         "titulo",
         "tipo"
       ],
-      "bytes": 93774,
-      "sha256": "230146bb4125f21f649ed538ec08b5fbd4b73d58be933b8d2fe93436b0fcf3dc",
+      "bytes": 95129,
+      "sha256": "dac513ea5f57fccc8eb42967f999036d83e6cd9aa8b402ad0ba34a1126ff5c36",
       "ok": true,
       "motivo": ""
     },

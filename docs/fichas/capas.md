@@ -11,7 +11,7 @@ La capa «balnearios» son 1.110 planos de fraccionamiento de 206 balnearios, co
 
 ## Línea de base (informe del 2026-12-14)
 
-237 filas · 54779 bytes · `sha256:b17704ef1d5307e890d441a61234ae2950e3916cbd30203f6fd2dde769cc9184`
+237 filas · 54740 bytes · `sha256:ba773ff29ee6ebe5beef250007eb0ded37d676ec0762bcb18db9c8c485e1da40`
 
 Columnas: `codigo`, `nombre`, `departamento`, `datos`, `bbox`, `punto`
 

@@ -12,7 +12,7 @@ Hay 3 a 4 veces más personas que bancas (los suplentes): un ranking sin un mín
 
 ## Línea de base (informe del 2026-12-14)
 
-569 filas · 93774 bytes · `sha256:230146bb4125f21f649ed538ec08b5fbd4b73d58be933b8d2fe93436b0fcf3dc`
+577 filas · 95129 bytes · `sha256:dac513ea5f57fccc8eb42967f999036d83e6cd9aa8b402ad0ba34a1126ff5c36`
 
 Columnas: `fecha`, `asunto`, `carpetas`, `titulo`, `tipo`
 

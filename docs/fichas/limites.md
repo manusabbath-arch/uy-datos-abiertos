@@ -11,7 +11,7 @@ Hay 20 polígonos de departamentos: uno es el límite contestado con Brasil, con
 
 ## Línea de base (informe del 2026-12-14)
 
-20 filas · 4709102 bytes · `sha256:d2908d43c24366a8f5e6693a8a941100ab980199bc3c676a41a22fad9dbb2ba5`
+20 filas · 4709063 bytes · `sha256:6fd42b161d192eb20687f8005d736c997d20cda46c396ae3b100940971536f57`
 
 Columnas: `codigo`, `nombre`, `departamento`, `tipo`, `datos`, `bbox`, `poligonos`
 

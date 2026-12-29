@@ -11,7 +11,7 @@ La URL del .xls lleva el año y mes de subida y cambia cada mes; los sólidos so
 
 ## Línea de base (informe del 2026-12-14)
 
-298 filas · 165376 bytes · `sha256:b6a6341e6c0bd5af3396b4b2f73f380f9f280906f83875fe0f819de155e6463e`
+299 filas · 165888 bytes · `sha256:05531a0142b8a51c4fd72fe5ba3f21c38b976d0286a64fed5228590b990abb3d`
 
 Columnas: `mes`, `litros`, `solidos_kg`, `grasa`, `proteina`
 

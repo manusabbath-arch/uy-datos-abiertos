@@ -11,7 +11,7 @@ La hoja declara 16.384 columnas y leerla sin tope pide 1,8 GB; las tres frecuenc
 
 ## Línea de base (informe del 2026-12-14)
 
-15 filas · 3550161 bytes · `sha256:12778e5d7e5aea916941b1302171f5bacf7111ec871e93a073a3ccc855b81d4a`
+15 filas · 3544134 bytes · `sha256:1c9bb2658cd51ebd1de4a95126fd47786e039b57e036fdb705b4133575f5ddea`
 
 Columnas: `zona`, `zona_etiqueta`, `frecuencia`, `puntos`, `sin_dato`
 

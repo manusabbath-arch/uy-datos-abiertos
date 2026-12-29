@@ -11,7 +11,7 @@ Cada estación llega partida en trozos de un día que se repiten (3 de 803 lectu
 
 ## Línea de base (informe del 2026-12-14)
 
-109 filas · 4570243 bytes · `sha256:ea79780b8dd7255dd3385301af1577434397da96b02c14e2ac32bd4aadd988b1`
+111 filas · 3689917 bytes · `sha256:75fdbd46d280aa54c15ee7953ed0366738c6a08735bd4ae692df387e864b4e53`
 
 Columnas: `nombre`, `proveedor`
 
