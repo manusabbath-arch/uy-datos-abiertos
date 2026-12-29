@@ -54,6 +54,12 @@ feat(inumet): observaciones horarias de INUMET, con la trampa del error del serv
 fix(catalogo): el 0 del filtro por etiqueta no es "no hay datos"
 ```
 
+## Asistentes de IA
+
+Se pueden usar, con la misma regla que todo lo demás: **quien abre el PR responde por cada número**. Una cifra que puso
+un asistente se mide igual que una propia, con el comando al lado, y un cambio que no se puede explicar sin el asistente
+no entra. Un PR, una cosa. Lo que tiene que leer el asistente está en [`AGENTS.md`](AGENTS.md).
+
 ## Documentación
 
 El índice está en [`docs/README.md`](docs/README.md): cada medición con fecha entra ahí y en su

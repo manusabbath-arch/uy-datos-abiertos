@@ -29,6 +29,11 @@ body:
       description: El comando o snippet mínimo, y el archivo o la fuente que usaste.
     validations:
       required: true
+  - type: input
+    id: sello
+    attributes:
+      label: El archivo bajado (opcional)
+      description: "Fecha de la descarga y sha256 del archivo, por ejemplo con `uydatos.procedencia.sello(...)`. Sirve para saber si cambió la fuente o falló el lector."
   - type: textarea
     id: traza
     attributes:

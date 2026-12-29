@@ -8,6 +8,9 @@ la referencia de cada módulo; **no reemplaza** el README ni copia su tabla de 6
 La idea es una sola: **rechazar en vez de arreglar**. Si el dato no cumple el contrato, el lector
 levanta una excepción con el motivo. Un vacío es nulo, nunca cero. Toda cifra se puede citar.
 
+Es un proyecto independiente: no es de Agesic ni de ningún organismo. Si una cifra no coincide con la que publica el
+organismo, manda la del organismo.
+
 ## Instalar
 
 ```sh

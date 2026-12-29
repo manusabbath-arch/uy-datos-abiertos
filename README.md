@@ -230,6 +230,13 @@ se cruza no lo decide el lector**. El repositorio no publica esos datos.
 
 Sin red, con archivos de prueba: `pytest`. Contra las fuentes reales: `pytest -m red`. Una vez por semana, `uydatos.verificar` avisa qué fuente dejó de leerse o cambió de columnas. [Cómo correrlos y qué mide cada uno](docs/tests.md).
 
+## No es oficial
+
+`uydatos` es un proyecto independiente: **no es de Agesic ni de ningún organismo**, y no habla en nombre de las
+fuentes que lee. Si una cifra no coincide con la que publica el organismo, manda la del organismo. Mirá primero la fecha
+de tu copia, porque algunas fuentes corrigen datos ya publicados; si con el archivo de hoy la diferencia sigue,
+[abrí un issue](https://github.com/manusabbath-arch/uy-datos-abiertos/issues/new/choose).
+
 ## Datos
 
 Este repositorio publica **código**, no datos. Cada fuente tiene sus propias condiciones de uso;

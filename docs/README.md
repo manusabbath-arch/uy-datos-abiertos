@@ -17,6 +17,7 @@ fecha no se cita.
 | `2026-10-19-informe-de-fuentes.md` | qué compara el informe semanal, qué no mide, y cómo se actualiza la línea de base |
 | `2026-10-25-ose-medicion.md` | medición previa al lector `ose`: calidad del agua potable, separador decimal partido por localidad, pH fuera de escala y color como límite de detección |
 | `2026-10-27-ina-a5-medicion.md` | medición previa al lector `ina` (INFORM): nivel y caudal del río Uruguay, id de serie y no de estación, caudal de Concordia atrasado y la cadena de cache |
+| `2026-11-04-mcp-francia.md` | el MCP oficial de data.gouv.fr leído en su código: qué se toma, qué se rechaza y cómo quedó cada punto al 29/12/2026 |
 | `2026-11-17-purga-datos-de-terceros.md` | qué datos de terceros quedaron expuestos en `tests/`, `docs/` y la historia, y qué los elimina |
 | `2026-12-09-onboarding.md` | de cero al primer número en un entorno limpio: 52,3 s y cinco tropiezos, con lo que no se midió |
 | `2026-12-13-capas-geograficas.md` | las once capas WFS de `capas`, sus trampas, y las capas candidatas que están caídas |
