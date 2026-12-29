@@ -49,6 +49,18 @@ class ErrorDeRed(OSError):
         self.codigo = codigo
 
 
+# Los 4xx que dicen «a vos no» o «ahora no». Medidos en el CI: 403 (Ambiente, OPP) y 405 (Parlamento).
+_BLOQUEO = frozenset({403, 405, 408, 429})
+
+
+def no_contesto(error: ErrorDeRed) -> bool:
+    """Si la fuente no respondio: sin estado HTTP (DNS, corte), un 5xx o un bloqueo.
+
+    Un 404 o un 410 no cuentan: son una respuesta, la direccion cambio.
+    """
+    return error.codigo is None or error.codigo >= 500 or error.codigo in _BLOQUEO
+
+
 def _abrir(pedido: urllib.request.Request, timeout: int):
     """La unica llamada de red del paquete. Los tests la reemplazan con `monkeypatch`."""
     return urllib.request.urlopen(pedido, timeout=timeout)  # noqa: S310 - la URL la fija el lector

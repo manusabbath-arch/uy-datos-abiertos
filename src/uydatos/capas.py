@@ -370,4 +370,5 @@ REGISTRO: registro.Fuente = {
 def verificar_fuente(d: Path) -> dict:
     """Una sola de las once, la más liviana: las demás las miden los tests `red` de `test_capas.py`."""
     ruta = descargar("playas", d / "playas.json")
-    return {"ruta": ruta, **registro.forma(leer("playas", ruta))}
+    # `timeStamp` es la hora del servidor: sin sacarla, el mismo dato cambia de sello en cada bajada.
+    return {"ruta": ruta, "ignorar": ("timeStamp",), **registro.forma(leer("playas", ruta))}

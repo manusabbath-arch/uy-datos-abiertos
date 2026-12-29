@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from uydatos import errores, fuentes, verificar
+from uydatos import capas, errores, fuentes, limites, red, verificar
 
 CONTENIDO = "a;b\n1;2\n"
 
@@ -50,6 +50,46 @@ def test_verificar_sella_un_conjunto_de_archivos(monkeypatch, tmp_path):
     assert r1["sha256"] == r2["sha256"], "el mismo conjunto tiene que dar el mismo sha256"
 
 
+def _respuesta_wfs(hora: str, elementos: list[int]):
+    def descargar(_capa, destino):
+        cuerpo = {"type": "FeatureCollection", "timeStamp": hora, "features": elementos}
+        destino.write_text(json.dumps(cuerpo), encoding="utf-8")
+        return destino
+
+    return descargar
+
+
+@pytest.mark.parametrize("modulo", [limites, capas])
+def test_la_hora_del_servidor_no_cambia_el_sello_y_un_dato_si(monkeypatch, tmp_path, modulo):
+    """El WFS escribe su hora en `timeStamp`. Medido el 21 y el 28/12/2026: `limites` dio dos sha256
+    distintos con los mismos 4.709.102 bytes y las mismas 20 filas."""
+    monkeypatch.setattr(modulo, "leer", lambda capa, ruta: [{"a": 1}])
+    lector = modulo.REGISTRO["lector"]
+
+    def sello(hora, elementos):
+        monkeypatch.setattr(modulo, "descargar", _respuesta_wfs(hora, elementos))
+        r = verificar.verificar(lector, tmp_path)
+        assert r["ok"] is True, r["motivo"]
+        assert "ignorar" not in r
+        return r["bytes"], r["sha256"]
+
+    antes = sello("2026-12-21T09:20:00Z", [1, 2])
+    assert sello("2026-12-28T09:25:31Z", [1, 2]) == antes
+    assert sello("2026-12-21T09:20:00Z", [1, 3]) != antes
+
+
+def test_un_lector_que_no_declara_ruido_se_sella_por_sus_bytes(monkeypatch, tmp_path):
+    contenido = b'{"timeStamp": "2026-12-21T09:20:00Z", "b": 1, "a": 2}'
+
+    def adaptador(d):
+        (d / "x.json").write_bytes(contenido)
+        return {"ruta": d / "x.json", "filas": 1, "columnas": ["a"]}
+
+    monkeypatch.setitem(verificar.VERIFICAR, "ancap", adaptador)
+    r = verificar.verificar("ancap", tmp_path)
+    assert (r["bytes"], r["sha256"]) == (len(contenido), hashlib.sha256(contenido).hexdigest())
+
+
 def test_verificar_dice_que_falta_un_parametro():
     r = verificar.verificar("ideuy")
     assert r["ok"] is False
@@ -73,6 +113,27 @@ def test_verificar_nunca_levanta(monkeypatch, tmp_path, falla):
     r = verificar.verificar("ancap", tmp_path)
     assert r["ok"] is False
     assert r["motivo"].startswith(type(falla).__name__)
+
+
+@pytest.mark.parametrize("codigo", [None, 403, 405, 503])
+def test_verificar_anota_que_la_fuente_no_contesto(monkeypatch, tmp_path, codigo):
+    falla = red.ErrorDeRed("https://x.uy/a: sin respuesta", codigo=codigo)
+    monkeypatch.setitem(verificar.VERIFICAR, "ancap", _escritor([], 0, falla))
+    r = verificar.verificar("ancap", tmp_path)
+    assert r["ok"] is False and r["estado"] == "no contestó"
+
+
+@pytest.mark.parametrize(
+    "falla", [red.ErrorDeRed("https://x.uy/a: 404", codigo=404), errores.DatosInvalidos("faltan columnas")]
+)
+def test_una_direccion_que_ya_no_existe_o_un_contrato_roto_no_es_falta_de_respuesta(monkeypatch, tmp_path, falla):
+    monkeypatch.setitem(verificar.VERIFICAR, "ancap", _escritor([], 0, falla))
+    r = verificar.verificar("ancap", tmp_path)
+    assert r["ok"] is False and "estado" not in r
+
+
+def test_verificar_anota_lo_que_no_se_verifica_a_proposito():
+    assert verificar.verificar("bps_valores")["estado"] == "no se verifica"
 
 
 def test_verificar_no_deja_pasar_una_fuente_vacia(monkeypatch, tmp_path):
@@ -145,6 +206,16 @@ def test_falla_si_cambio_solo_cuenta_rompieron_y_columnas(monkeypatch, tmp_path)
     base = _linea_de_base(tmp_path / "base.json", 100, ["a", "b"])
     salida = tmp_path / "hoy.json"
     assert verificar.main(["--salida", str(salida), "--baseline", str(base), "--falla-si-cambio", "ancap"]) == 1
+
+
+def test_una_fuente_que_no_contesta_no_figura_como_rota_pero_la_corrida_no_sale_bien(monkeypatch, tmp_path, capsys):
+    """No se midió, así que el código de salida sigue siendo 1; lo que cambia es lo que dice la tabla."""
+    falla = red.ErrorDeRed("https://x.uy/a: el servidor respondio 403 Forbidden", codigo=403)
+    monkeypatch.setitem(verificar.VERIFICAR, "ancap", _escritor([], 0, falla))
+    base = _linea_de_base(tmp_path / "base.json", 100, ["a", "b"])
+    assert verificar.main(["--salida", str(tmp_path / "hoy.json"), "--baseline", str(base), "ancap"]) == 1
+    texto = capsys.readouterr().out
+    assert "| `ancap` | no contestó |" in texto and "rompió" not in texto
 
 
 def test_el_cambio_de_orden_de_columnas_llega_al_codigo_de_salida(monkeypatch, tmp_path, capsys):
