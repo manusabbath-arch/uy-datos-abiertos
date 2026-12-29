@@ -8,8 +8,11 @@ La forma se mide sobre lo que el lector **devuelve**, no sobre el archivo: si el
 columnas, el informe habla de los datos, no del nombre del CSV.
 
 Medido el 2026-10-19: `limites` da un sha256 distinto en dos bajadas seguidas, con los mismos bytes
-(4.709.102) y las mismas 20 filas —el WFS no serializa igual dos veces—. Ahí el sello no se compara
-entre semanas; la forma sí.
+(4.709.102) y las mismas 20 filas. La causa es que el WFS escribe su hora en `timeStamp`. Un adaptador
+declara esos campos en `"ignorar"` y el sello se calcula sin ellos.
+
+Una fuente sin medir lleva `estado`: `no contestó` (`red.no_contesto`) o `no se verifica` (`PENDIENTES`).
+Las dos son `ok: False`, pero no dicen que la fuente se haya roto.
 
     python -m uydatos.verificar                      # las que se verifican sin parámetros
     python -m uydatos.verificar ancap sanciones      # solo esas
@@ -31,6 +34,7 @@ from typing import Callable, Optional, Sequence
 from uydatos import (
     errores,
     fuentes,
+    red,
     registro,
     revisiones,
 )
@@ -59,6 +63,21 @@ def _sha(ruta: Path) -> tuple[int, str]:
                 h.update(hashlib.sha256(b).digest())
         return total, h.hexdigest()
     raise OSError(f"el adaptador no dejó nada en {ruta}")
+
+
+def _sello(ruta: Path, ignorar: Sequence[str]) -> tuple[int, str]:
+    """Bytes y sha256; con `ignorar`, los del objeto JSON sin esos campos de primer nivel.
+
+    Los bytes son los del JSON normalizado (claves ordenadas, sin espacios), no los del archivo: así
+    el par dice lo mismo de dos bajadas del mismo dato.
+    """
+    if not ignorar:
+        return _sha(ruta)
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    for campo in ignorar:
+        datos.pop(campo, None)
+    normalizado = json.dumps(datos, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    return len(normalizado), hashlib.sha256(normalizado).hexdigest()
 
 
 # Un adaptador por fuente, con la API que esa fuente tiene. No se inventa una interfaz común: lo que
@@ -92,7 +111,7 @@ def verificar(lector: str, destino: Optional[Path] = None) -> dict:
         raise KeyError(f"{lector}: no está en el manifiesto")
     base = {"lector": lector, "filas": 0, "columnas": [], "bytes": 0, "sha256": ""}
     if lector in PENDIENTES:
-        return {**base, "ok": False, "motivo": PENDIENTES[lector]}
+        return {**base, "ok": False, "motivo": PENDIENTES[lector], "estado": "no se verifica"}
     if destino is not None:
         destino.mkdir(parents=True, exist_ok=True)
         # Cada adquisición tiene su propio directorio, incluso al repetir un lector.
@@ -108,9 +127,12 @@ def _en(lector: str, directorio: Path, base: dict) -> dict:
         if forma.get("filas", 0) <= 0:
             raise errores.DatosInvalidos("leyó cero filas: una fuente vacía no es una fuente sana")
         ruta = forma.pop("ruta")
-        bytes_, sha = _sha(ruta)
+        bytes_, sha = _sello(ruta, forma.pop("ignorar", ()))
     except Exception as e:  # no solo `DatosInvalidos`: un lector con un bug no se lleva el informe de los demás
-        return {**base, "ok": False, "motivo": f"{type(e).__name__}: {e}"}
+        roto = {**base, "ok": False, "motivo": f"{type(e).__name__}: {e}"}
+        if isinstance(e, red.ErrorDeRed) and red.no_contesto(e):
+            roto["estado"] = "no contestó"
+        return roto
     return {**base, **forma, "ok": True, "motivo": "", "bytes": bytes_, "sha256": sha}
 
 

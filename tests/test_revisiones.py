@@ -313,6 +313,34 @@ def test_una_fuente_sin_medir_no_cuenta_como_sana(tmp_path):
     assert r["sanos"] == ["ancap"]
 
 
+def test_lo_que_no_se_midio_no_es_una_fuente_rota(tmp_path):
+    """Medido el 28/12/2026: el informe dijo «rompió» en seis fuentes y cinco no estaban rotas: tres no
+    contestaron y dos no se verifican por los términos de BPS."""
+    nombres = ["ancap", "bps_valores", "capas"]
+    antes = _informe(tmp_path / "fuentes-1.json", [_fuente(n) for n in nombres] + [_fuente("ideuy", ok=False)])
+    no_ok = {"ok": False, "filas": 0, "columnas": []}
+    despues = _informe(
+        tmp_path / "fuentes-2.json",
+        [
+            _fuente("ancap", **no_ok, motivo="faltan columnas"),
+            {**_fuente("bps_valores", **no_ok, motivo="los términos"), "estado": "no se verifica"},
+            {**_fuente("capas", **no_ok, motivo="403"), "estado": "no contestó"},
+            {**_fuente("ideuy", **no_ok, motivo="necesita una dirección"), "estado": "no se verifica"},
+        ],
+    )
+    r = revisiones.desde_json(antes, despues)
+    assert [x["lector"] for x in r["rompieron"]] == ["ancap"]
+    assert r["sin_medir"] == [
+        {"lector": "bps_valores", "estado": "no se verifica", "motivo": "los términos"},
+        {"lector": "capas", "estado": "no contestó", "motivo": "403"},
+    ], "`ideuy` tampoco se medía antes: no es noticia"
+    assert r["sanos"] == []
+    texto = revisiones.markdown(r)
+    assert "| `ancap` | rompió | faltan columnas |" in texto
+    assert "| `capas` | no contestó | 403 |" in texto
+    assert "| `bps_valores` | no se verifica | los términos |" in texto
+
+
 def test_una_fuente_que_vuelve_no_es_un_cambio_de_columnas(tmp_path):
     """La línea de base la midió caída, sin columnas: contra eso, todas parecen «nuevas» y el CI se ponía rojo
     justo cuando la fuente se recuperó."""

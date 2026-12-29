@@ -2,6 +2,13 @@
 
 ## Sin publicar
 
+- **`verificar`: el informe semanal separa «rompió» de «no contestó» y «no se verifica».** El 28/12/2026 dijo «rompió» en
+  seis fuentes y cinco no estaban rotas. Un 404 o un 410 sigue siendo «rompió», y una fuente que no contesta sigue
+  dando código 1. La regla es `red.no_contesto()`, la misma de los tests contra las fuentes reales.
+- **`verificar`: el sello de `limites` y `capas` ya no cambia con la hora del servidor.** El WFS la escribe en `timeStamp`,
+  y el mismo dato daba un sha256 distinto en cada bajada. Un adaptador declara esos campos en `ignorar`.
+- Línea de base de `inale_leche`, `ine_ech`, `dinagua`, `parlamento`, `limites` y `capas`, al día con lo medido en diciembre
+  de 2026.
 - **`ancap_gas`: ventas mensuales de gas natural por zona geográfica.** Dataset
   `ancap-ventas-gas-natural-por-zona` del catálogo nacional, resuelto por `package_show` con la URL
   conocida como respaldo. Medido el 2026-12-28: 8.745 bytes, 186 filas (93 meses × 2 zonas, de

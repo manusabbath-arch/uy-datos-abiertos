@@ -302,4 +302,5 @@ REGISTRO: registro.Fuente = {
 
 def verificar_fuente(d: Path) -> dict:
     ruta = descargar("departamentos", d / "deptos.json")
-    return {"ruta": ruta, **registro.forma(leer("departamentos", ruta))}
+    # `timeStamp` es la hora del servidor: sin sacarla, el mismo dato cambia de sello en cada bajada.
+    return {"ruta": ruta, "ignorar": ("timeStamp",), **registro.forma(leer("departamentos", ruta))}

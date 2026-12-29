@@ -241,9 +241,13 @@ def desde_json(antes: Path, despues: Path, *, variacion: float = 0.2, minimo: in
             raise RevisionInvalida(f"{p}: no es un informe de `uydatos.verificar` ({type(e).__name__}: {e})") from None
 
     a, d = cargar(antes), cargar(despues)
-    rompieron, volvieron, columnas, filas = [], [], [], []
+    rompieron, sin_medir, volvieron, columnas, filas = [], [], [], [], []
     for lector in sorted(a.keys() & d.keys()):
         fa, fd = a[lector], d[lector]
+        if fa["ok"] and fd.get("estado"):
+            # No contestó, o ya no se verifica: no se midió, y eso no dice que se haya roto.
+            sin_medir.append({"lector": lector, "estado": fd["estado"], "motivo": fd["motivo"]})
+            continue
         if fa["ok"] and not fd["ok"]:
             rompieron.append({"lector": lector, "motivo": fd["motivo"]})
             continue
@@ -277,6 +281,7 @@ def desde_json(antes: Path, despues: Path, *, variacion: float = 0.2, minimo: in
         "aparecen": sorted(set(d) - set(a)),
         "desaparecen": sorted(set(a) - set(d)),
         "rompieron": rompieron,
+        "sin_medir": sin_medir,
         "volvieron": volvieron,
         "columnas": columnas,
         "filas": filas,
@@ -297,6 +302,8 @@ def markdown(comparacion: dict, titulo: str = "") -> str:
     filas = []
     for r in comparacion["rompieron"]:
         filas.append((r["lector"], "rompió", r["motivo"]))
+    for s in comparacion.get("sin_medir", []):
+        filas.append((s["lector"], s["estado"], s["motivo"]))
     for lector in comparacion.get("volvieron", []):
         filas.append((lector, "volvió", ""))
     for c in comparacion["columnas"]:

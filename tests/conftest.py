@@ -11,19 +11,11 @@ import re
 import pytest
 
 from uydatos import verificar
-from uydatos.red import ErrorDeRed
+from uydatos.red import ErrorDeRed, no_contesto
 
 _URL = re.compile(r"https?://\S+?(?=:(?:\s|$)|\s|$)")
 _CODIGO = re.compile(r"(?:respondio|HTTP Error) (\d{3})\b")
 _NO_CONTESTA = pytest.StashKey[list]()
-
-# 4xx codes that mean "not to you" or "not now". Measured on the runner: 403 (Ambiente, OPP) and 405 (Parlamento).
-_BLOQUEO = frozenset({403, 405, 408, 429})
-
-
-def _no_contesto(error):
-    """No HTTP status (DNS, timeout, cut), a server error, or a block."""
-    return error.codigo is None or error.codigo >= 500 or error.codigo in _BLOQUEO
 
 
 @pytest.fixture
@@ -56,7 +48,7 @@ def pytest_runtest_makereport(item, call):
     if call.excinfo is None or not call.excinfo.errisinstance(ErrorDeRed):
         return
     error = call.excinfo.value
-    if not _no_contesto(error):
+    if not no_contesto(error):
         return
     url = _URL.search(str(error))
     casos.append(

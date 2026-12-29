@@ -35,7 +35,7 @@ que el contrato se haya movido. El aviso semanal las distingue para no gritar en
 | `bps_valores` | no se verifica | 59 | `39dc57525c70` |
 | `camara_granos` | ok | 3230 | `3c66c74f33fa` |
 | `camara_raciones` | no se verifica | — | `—` |
-| `capas` | ok | 237 | `b17704ef1d53` |
+| `capas` | ok | 237 | `ba773ff29ee6` |
 | `catalogo` | no se verifica | — | `—` |
 | `censo` | ok | 660 | `220933b37201` |
 | `ciclovia` | ok | 8338 | `9a4f0dbe1992` |
@@ -44,7 +44,7 @@ que el contrato se haya movido. El aviso semanal las distingue para no gritar en
 | `dgi_vencimientos` | ok | 28 | `4224861fb644` |
 | `diea_anuario_existencias` | ok | 304 | `1e60c62c6e88` |
 | `diea_tierra` | ok | 817 | `6d4a9aee6b69` |
-| `dinagua` | ok | 109 | `ea79780b8dd7` |
+| `dinagua` | ok | 111 | `75fdbd46d280` |
 | `efluentes_im` | ok | 33 | `897254afe8ea` |
 | `elecciones` | ok | 7352 | `a50cf3173b15` |
 | `espacios_culturales` | ok | 249 | `b3de2ea3c9a7` |
@@ -64,11 +64,11 @@ que el contrato se haya movido. El aviso semanal las distingue para no gritar en
 | `inac_novillo_tipo` | ok | 180 | `0dec4e424076` |
 | `inac_novillo_tipo_2` | ok | 58 | `7edee755f6fe` |
 | `inac_rhe` | ok | 1145 | `04a1debd4680` |
-| `inale_leche` | ok | 298 | `b6a6341e6c0b` |
+| `inale_leche` | ok | 299 | `05531a0142b8` |
 | `inale_poder_compra` | ok | 153 | `536cadd23412` |
 | `inale_precio_industria` | ok | 130 | `85cb7ae841fd` |
 | `indec` | ok | 119 | `68bd3e1b148e` |
-| `ine_ech` | ok | 15 | `12778e5d7e5a` |
+| `ine_ech` | ok | 15 | `1c9bb2658cd5` |
 | `ine_icc` | ok | 610 | `d918b37e3386` |
 | `ine_ims` | ok | 706 | `4c9392c8b001` |
 | `ine_ipc` | ok | 1073 | `74c22b61a0ec` |
@@ -77,7 +77,7 @@ que el contrato se haya movido. El aviso semanal las distingue para no gritar en
 | `inia_grilla` | ok | 179 | `03a903e0e17e` |
 | `inumet` | ok | 402948 | `9905595c5a56` |
 | `inumet_avisos` | no se verifica | — | `—` |
-| `limites` | ok | 20 | `d2908d43c243` |
+| `limites` | ok | 20 | `6fd42b161d19` |
 | `limnigrafos` | ok | 2 | `6c4051e2e35e` |
 | `lluvia_montevideo` | ok | 16 | `575a006e13aa` |
 | `mef_deuda` | ok | 195 | `9fef6472aa29` |
@@ -90,7 +90,7 @@ que el contrato se haya movido. El aviso semanal las distingue para no gritar en
 | `ose_consumo` | ok | 9044 | `7a6b969071b2` |
 | `ose_metropolitano` | ok | 1437 | `8a32b58ab4b0` |
 | `ose_reservas` | ok | 5157 | `52cbfcc56171` |
-| `parlamento` | ok | 569 | `230146bb4125` |
+| `parlamento` | ok | 577 | `dac513ea5f57` |
 | `parlamento_comisiones` | ok | 10 | `70102ff5d951` |
 | `playas_montevideo` | ok | 27738 | `ac31810c04f9` |
 | `polen` | ok | 508 | `2bb7e38cc110` |
