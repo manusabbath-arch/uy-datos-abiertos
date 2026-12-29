@@ -3,7 +3,7 @@
 Sitio de los **lectores estrictos** de datos públicos de Uruguay y la región. El paquete vive en
 [GitHub](https://github.com/manusabbath-arch/uy-datos-abiertos) y en
 [PyPI](https://pypi.org/project/uydatos/). Este sitio publica las guías, las mediciones fechadas y
-la referencia de cada módulo; **no reemplaza** el README ni copia su tabla de 65 lectores.
+la referencia de cada módulo; **no reemplaza** el README ni copia su tabla de lectores.
 
 La idea es una sola: **rechazar en vez de arreglar**. Si el dato no cumple el contrato, el lector
 levanta una excepción con el motivo. Un vacío es nulo, nunca cero. Toda cifra se puede citar.
