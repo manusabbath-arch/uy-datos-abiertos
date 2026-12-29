@@ -2,6 +2,15 @@
 
 ## Sin publicar
 
+## 0.22.22 — 2026-12-29
+
+Seis lectores nuevos (`ancap_gas`, `anep_egresos`, `ciclovia`, `mef_deuda`, `ose_metropolitano` y `ursea_sanciones`), las
+Elecciones BPS 2026 en `elecciones`, y salida en CSV y JSON desde la línea de comandos.
+
+**Al actualizar:** no se quitó ninguna función pública ni cambió su firma, pero hay archivos que antes se leían mal y ahora se
+rechazan: un número con punto decimal en `ancap`, `ancap_ventas` y `ursea.leer_ex_planta`, y `NaN` o infinito en
+`bps_observatorio` y `compras`. `inale_precio_industria` no funciona en la 0.22.21.
+
 - README y sitio: **«No es oficial»**, y qué hacer si una cifra no coincide con la del organismo. `CONTRIBUTING.md`: la regla
   para quien usa asistentes de IA. La plantilla de bug pide, opcional, la fecha y el sha256 del archivo.
 - `docs/2026-11-04-mcp-francia.md`: el MCP de data.gouv.fr leído en su código, con lo que se tomó y lo que se rechazó.
