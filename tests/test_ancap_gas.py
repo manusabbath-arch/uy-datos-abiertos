@@ -186,6 +186,24 @@ def test_una_fila_de_cinco_campos_se_lee_como_falta_de_interrumpible(tmp_path):
 
 
 @pytest.mark.parametrize(
+    "mes,anio,zona",
+    [("4", "2023", "LITORAL"), ("2", "2022", "LITORAL"), ("2", "2023", "SUR"), ("3", "2023", "SUR")],
+)
+def test_una_fila_de_cinco_campos_fuera_de_las_dos_medidas_se_rechaza(tmp_path, mes, anio, zona):
+    """Sin medirla no se sabe qué campo falta: suponer que es el interrumpible correría las columnas."""
+    ruta = _escribir(tmp_path / "gas.csv", _fila(mes=mes, anio=anio, zona=zona, interrumpible=None))
+    with pytest.raises(AncapGasInvalido, match="fila 2: 5 columnas"):
+        ancap_gas.leer(ruta)
+
+
+@pytest.mark.parametrize("mes", ["2", "3"])
+def test_las_dos_filas_medidas_se_aceptan_si_ancap_las_completa(tmp_path, mes):
+    ruta = _escribir(tmp_path / "gas.csv", _fila(mes=mes, anio="2023", interrumpible="7", gas="50"))
+    (f,) = ancap_gas.leer(ruta)
+    assert (f["transporte_interrumpible_m3"], f["gas_consumido_m3"]) == (7, 50)
+
+
+@pytest.mark.parametrize(
     "fila",
     [
         '"1";"2019";"LITORAL";"100"',

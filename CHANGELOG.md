@@ -6,7 +6,8 @@
   `ancap-ventas-gas-natural-por-zona` del catálogo nacional, resuelto por `package_show` con la URL
   conocida como respaldo. Medido el 2026-12-28: 8.745 bytes, 186 filas (93 meses × 2 zonas, de
   2019-01 a 2026-09), 2 filas con 5 campos (2023-02 y 2023-03, LITORAL) donde falta
-  `TransporteInterrumpible` y el 5.º es `GasConsumido`, y 78 ceros reales en interrumpible.
+  `TransporteInterrumpible` y el 5.º es `GasConsumido`, y 78 ceros reales en interrumpible. Otra fila de
+  5 campos se rechaza.
   [Medición](docs/2026-12-28-ancap-gas.md)
 - **`salida`: una tabla con columnas declaradas, en CSV (RFC 4180) y JSON.** Una fila que no cumple se rechaza. Las
   series salen siempre como `fecha`, `serie`, `valor`; un `None` es vacío o `null`, nunca cero.
