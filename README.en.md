@@ -226,6 +226,13 @@ Offline, with test files: `pytest`. Against the real sources: `pytest -m red`. O
 `uydatos.verificar` reports which source stopped reading or changed columns.
 [How to run them and what each one measures](docs/tests.md) (in Spanish).
 
+## Not official
+
+`uydatos` is an independent project: **it does not belong to Agesic or to any public body**, and it does not speak for
+the sources it reads. If a figure differs from the one the public body publishes, theirs prevails. Check the date of your
+copy first, because some sources correct data they have already published; if the difference remains with today's file,
+[open an issue](https://github.com/manusabbath-arch/uy-datos-abiertos/issues/new/choose).
+
 ## Data
 
 This repository publishes **code**, not data. Each source has its own terms of use; data from

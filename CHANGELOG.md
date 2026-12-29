@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- README y sitio: **«No es oficial»**, y qué hacer si una cifra no coincide con la del organismo. `CONTRIBUTING.md`: la regla
+  para quien usa asistentes de IA. La plantilla de bug pide, opcional, la fecha y el sha256 del archivo.
+- `docs/2026-11-04-mcp-francia.md`: el MCP de data.gouv.fr leído en su código, con lo que se tomó y lo que se rechazó.
 - **`inale_precio_industria` vuelve a bajar el archivo.** Lo buscaba en la página del precio en tambo, que lo enlazaba por
   error y el 29/12/2026 dejó de hacerlo. Ahora usa la página de la industria, que publica hasta 2026-09: un mes menos
   que la copia anterior, con los demás idénticos.
