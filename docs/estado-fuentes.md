@@ -66,7 +66,7 @@ que el contrato se haya movido. El aviso semanal las distingue para no gritar en
 | `inac_rhe` | ok | 1145 | `04a1debd4680` |
 | `inale_leche` | ok | 299 | `05531a0142b8` |
 | `inale_poder_compra` | ok | 153 | `536cadd23412` |
-| `inale_precio_industria` | ok | 130 | `85cb7ae841fd` |
+| `inale_precio_industria` | ok | 129 | `3ad00ec752d1` |
 | `indec` | ok | 119 | `68bd3e1b148e` |
 | `ine_ech` | ok | 15 | `1c9bb2658cd5` |
 | `ine_icc` | ok | 610 | `d918b37e3386` |

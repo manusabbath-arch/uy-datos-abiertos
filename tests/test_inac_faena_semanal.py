@@ -342,14 +342,33 @@ def test_el_registro_del_lector():
 
 
 @pytest.mark.red
-def test_la_fuente_real_conserva_la_forma_y_la_semana_del_19_de_diciembre_de_2026(tmp_path):
+def test_la_fuente_real_conserva_la_forma_y_una_semana_ya_asentada(tmp_path):
     """Medido el 2026-12-24: 1146 semanas (300.663 bytes); el archivo se reescribe cada semana,
-    así que se fija la forma y la fecha mínima, nunca el sha256."""
+    así que se fija la forma y la fecha mínima, nunca el sha256. INAC corrige las últimas semanas (el
+    29/12/2026 había cambiado los ovinos de las tres anteriores): la cifra fija es de un año antes."""
     ruta = inac_faena_semanal.descargar(tmp_path / "faena.xlsx")
     semanas = leer(ruta)
     assert len(semanas) >= 1146
     assert list(semanas[0]) == ["semana", "inicio", "bovinos", "ovinos"]
     por = {s["semana"]: s for s in semanas}
     assert max(por) >= "2026-12-19"
-    assert por["2026-12-19"]["bovinos"]["total"] == 50313
-    assert por["2026-12-19"]["ovinos"]["total"] == 28221
+    assert por["2025-12-20"] == {
+        "semana": "2025-12-20",
+        "inicio": "2025-12-14",
+        "bovinos": {
+            "novillos": 18664,
+            "vacas": 18628,
+            "vaquillonas": 7225,
+            "terneros": 184,
+            "toros": 799,
+            "total": 45500,
+        },
+        "ovinos": {
+            "borregos": 839,
+            "capones": 1654,
+            "carneros": 243,
+            "corderos": 30186,
+            "ovejas": 8054,
+            "total": 40976,
+        },
+    }

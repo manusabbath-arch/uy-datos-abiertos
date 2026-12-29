@@ -1,17 +1,16 @@
 """Precio de venta de la industria láctea por destino de INALE: leche equivalente, mes por mes desde 2016.
 
-INALE publica, bajo la página «Precio de la leche en tambo y composición», un `.xlsx` que en realidad se llama
-«Precios por litro LE Industria, revisión 2018»: el **precio de venta de la industria por litro de leche
-equivalente** (promedio, mercado interno y exportación), y no el precio pagado al tambo. Medido el 24/12/2026:
-la hoja `Listado Datos` trae 130 meses seguidos, de 2016-01 a 2026-10, con el tipo de cambio y el precio en
-US$ y en pesos para los tres destinos.
+INALE publica, en la página «Precios recibidos por la industria por leche comercializada», el **precio de venta
+de la industria por litro de leche equivalente** (promedio, mercado interno y exportación), y no el precio pagado
+al tambo. Medido el 29/12/2026: la hoja `Listado Datos` trae 129 meses seguidos, de 2016-01 a 2026-09, con el tipo
+de cambio y el precio en US$ y en pesos para los tres destinos.
 
 Las trampas, y por qué el lector las corta
 -----------------------------------------
-1. **La página no habla de lo mismo que el archivo.** El título dice «Precio de la leche en tambo y composición»,
-   pero «Descargar estadística» apunta a `Precios-por-litro-LE-Industria-revision-2018.xlsx`, cuyo encabezado es
-   «Precio promedio de venta de la Industria (US$/lt de leche equivalente)». Es precio de la industria; el lector
-   no lo presenta como precio al productor.
+1. **Otra página enlazó este archivo por error.** Medido el 24/12/2026: «Precio de la leche en tambo y composición»
+   apuntaba a una subida de diciembre, con 130 meses (hasta 2026-10). El 29/12/2026 ya enlazaba el archivo del
+   tambo. La página de la industria enlaza la subida de octubre, con 129 meses, idénticos a los de la otra copia. El
+   lector usa la que publica su página: 2026-10 no está hasta que INALE la actualice ahí.
 2. **La URL cambia con el año y el mes de subida** (`wp-content/uploads/AAAA/MM/...`). Una URL fija se rompe en
    silencio; `url_vigente` la saca de la página y rechaza si hay cero o más de un enlace.
 3. **La tabla no está al principio ni en la primera hoja.** El libro trae cinco hojas (`Promedio`, `Mercado
@@ -48,10 +47,10 @@ from typing import Optional, Sequence
 from uydatos import errores, hojas, procedencia, red, registro
 from uydatos.errores import DatosInvalidos
 
-PAGINA = "https://www.inale.org/estadisticas/precio-al-productor-y-composicion-de-la-leche/"
+PAGINA = "https://www.inale.org/estadisticas/precios-recibidos-por-la-industria-por-leche-comercializada/"
 NOMBRE = "Precios-por-litro-LE-Industria-revision-2018.xlsx"
 # La última URL conocida, por si la página no responde. Cambia cada vez que INALE republica.
-URL_RESPALDO = "https://www.inale.org/wp-content/uploads/2026/12/" + NOMBRE
+URL_RESPALDO = "https://www.inale.org/wp-content/uploads/2026/10/" + NOMBRE
 HOJA = "Listado Datos"
 # La cabecera publicada trae espacios dobles en dos celdas («interno  en», «exportación  en»): se normaliza.
 CABECERA = [
@@ -198,16 +197,17 @@ REGISTRO: registro.Fuente = {
     "tipo": "url",
     "datasets": (),
     "recurso": None,
-    "medido": "2026-12-24",
+    "medido": "2026-12-29",
     "trampa": (
-        "La página «precio en tambo» enlaza el precio de venta de la industria por destino; la tabla está en la "
-        "hoja Listado Datos con la cabecera en la fila 13 y la fecha en la columna B; el precio en $ no siempre "
+        "La página «precio en tambo» enlazó este archivo por error hasta diciembre de 2026, con un mes más que la "
+        "página de la industria; la tabla está en la hoja Listado Datos con la cabecera en la fila 13 y la "
+        "fecha en la columna B; el precio en $ no siempre "
         "es el de US$ por el tipo de cambio (2021-04 interno: 22,76 en vez de 28,10)."
     ),
 }
 
 
 def verificar_fuente(d: Path) -> dict:
-    """Los meses de precio de venta de la industria: 130 desde 2016-01; la URL cambia y se resuelve en la página."""
+    """Los meses de precio de venta de la industria: 129 desde 2016-01; la URL cambia y se resuelve en la página."""
     ruta = descargar(d / "precio_industria.xlsx")
     return {"ruta": ruta, **registro.forma(leer(ruta))}
