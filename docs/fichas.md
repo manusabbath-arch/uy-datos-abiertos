@@ -50,7 +50,7 @@ No sale a la red.
 | [`inac_rhe`](fichas/inac_rhe.md) | `url` | 2026-12-24 | La URL fechada serie-rhe-DD-MM-AAAA.xlsx cambia cada semana (la fecha del nombre es el fin de semana, no el inicio); … |
 | [`inale_leche`](fichas/inale_leche.md) | `url` | 2026-12-09 | La URL del .xls lleva el año y mes de subida y cambia cada mes; los sólidos son una cuenta (litros x 1,03 x (grasa + … |
 | [`inale_poder_compra`](fichas/inale_poder_compra.md) | `url` | 2026-12-24 | La URL del .xlsx cambia con el año y mes de subida; la hoja Poder de Compra tiene dos bloques lado a lado (pesos y dó… |
-| [`inale_precio_industria`](fichas/inale_precio_industria.md) | `url` | 2026-12-24 | La página «precio en tambo» enlaza el precio de venta de la industria por destino; la tabla está en la hoja Listado D… |
+| [`inale_precio_industria`](fichas/inale_precio_industria.md) | `url` | 2026-12-29 | La página «precio en tambo» enlazó este archivo por error hasta diciembre de 2026, con un mes más que la página de la… |
 | [`indec`](fichas/indec.md) | `url` | 2026-10-17 | La API sigue sirviendo las bases 2003 y 2008, discontinuadas. |
 | [`ine_ech`](fichas/ine_ech.md) | `url` | 2026-12-13 | La hoja declara 16.384 columnas y leerla sin tope pide 1,8 GB; las tres frecuencias están apiladas y el trimestre no … |
 | [`ine_icc`](fichas/ine_icc.md) | `url` | 2026-12-09 | La serie desde 1976 es la de participación pública, no el índice general (nace en 2023); hay una serie oficial y otra… |

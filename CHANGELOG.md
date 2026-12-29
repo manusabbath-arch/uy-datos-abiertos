@@ -2,6 +2,11 @@
 
 ## Sin publicar
 
+- **`inale_precio_industria` vuelve a bajar el archivo.** Lo buscaba en la página del precio en tambo, que lo enlazaba por
+  error y el 29/12/2026 dejó de hacerlo. Ahora usa la página de la industria, que publica hasta 2026-09: un mes menos
+  que la copia anterior, con los demás idénticos.
+- `inac_faena_semanal`: documentado que INAC corrige semanas ya publicadas. El test contra la fuente real fija una semana
+  de 2025 en vez de la última.
 - **`verificar`: el informe semanal separa «rompió» de «no contestó» y «no se verifica».** El 28/12/2026 dijo «rompió» en
   seis fuentes y cinco no estaban rotas. Un 404 o un 410 sigue siendo «rompió», y una fuente que no contesta sigue
   dando código 1. La regla es `red.no_contesto()`, la misma de los tests contra las fuentes reales.

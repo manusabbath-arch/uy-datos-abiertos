@@ -162,6 +162,21 @@ def test_la_url_vigente_sale_de_la_pagina_de_inale(monkeypatch):
     assert url_vigente().endswith("/2027/01/Precios-por-litro-LE-Industria-revision-2018.xlsx")
 
 
+def test_el_enlace_se_busca_en_la_pagina_de_la_industria(monkeypatch):
+    """Hasta el 28/12/2026 se leía la página del precio en tambo, que enlazaba este archivo por error."""
+    pedidas = []
+
+    def pedir(url):
+        pedidas.append(url)
+        return f'<a href="{inale_precio_industria.URL_RESPALDO}">x</a>'.encode()
+
+    monkeypatch.setattr(inale_precio_industria.red, "pedir", pedir)
+    url_vigente()
+    assert pedidas == [
+        "https://www.inale.org/estadisticas/precios-recibidos-por-la-industria-por-leche-comercializada/"
+    ]
+
+
 def test_sin_pagina_se_usa_la_ultima_url_conocida(monkeypatch):
     def cae(url):
         raise OSError("sin red")
@@ -196,7 +211,7 @@ def test_la_linea_de_comandos(capsys):
 
 @pytest.mark.red
 def test_la_fuente_real_conserva_la_forma_medida(verificar_real):
-    """Contra el archivo que publica INALE: 130 meses desde 2016-01 aunque el último cambie cada mes."""
+    """Contra el archivo que publica INALE: 129 meses desde 2016-01, medido el 29/12/2026; crece cada mes."""
     r = verificar_real("inale_precio_industria")
-    assert r["filas"] >= 130
+    assert r["filas"] >= 129
     assert r["columnas"] == ["mes", "tipo_cambio", *inale_precio_industria.CAMPOS]

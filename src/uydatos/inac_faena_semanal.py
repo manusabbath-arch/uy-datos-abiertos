@@ -50,6 +50,9 @@ Las trampas, y por qué el lector las corta
 6. **Las hojas tienen que estar alineadas.** Medido: `Bovinos` y `Ovinos` traen las mismas 1146 semanas
    con idénticas fechas de inicio y cierre. Si una hoja cambia una fecha o pierde una semana, la
    lectura rechaza en lugar de emparejar semanas distintas.
+7. **INAC corrige semanas ya publicadas.** Medido el 29/12/2026 contra la copia del 24/12: cambiaron los ovinos de las
+   semanas al 05/12, 12/12 y 19/12/2026 (el total de la última, de 28.221 a 28.069) y ningún otro dato. Una cifra de
+   las últimas semanas se cita con la fecha de la copia.
 
 El contrato
 -----------

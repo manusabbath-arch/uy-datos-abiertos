@@ -116,6 +116,19 @@ La página también enlaza `serie-semanal-de-dressing.xlsx` (otro lector) y seri
 porcinos, aves y pesos (`c5398`, `c7714`, `c20159`, `c21972`, `c1274`). Ninguna se incluyó en este
 lote.
 
+## Revisiones de INAC
+
+Medido el 29/12/2026 (1147 semanas, 300.697 bytes) contra la copia del 24/12. En las 1146 semanas comunes cambiaron
+solo los ovinos de tres:
+
+| semana al | categorías | total |
+|---|---|---|
+| 05/12/2026 | capones 1.027 → 1.117 · corderos 17.122 → 17.028 | 26.190 → 26.186 |
+| 12/12/2026 | corderos 17.636 → 18.005 | 24.905 → 25.274 |
+| 19/12/2026 | capones 1.521 → 1.510 · carneros 190 → 238 · corderos 22.847 → 22.687 · ovejas 3.277 → 3.248 | 28.221 → 28.069 |
+
+Hasta el 28/12 el test `red` fijaba la semana al 19/12/2026, que es de las que INAC todavía corrige.
+
 ## Verificación
 
 - 38 tests sin red y 1 test `red` contra la fuente real.
@@ -124,5 +137,5 @@ lote.
   `d936d2a37646b0accb7416117c18660f37f0143b6c4ec369d7a69f4c6b0d2fdd`).
 - Línea de base del 24/12/2026: 1146 filas, 4 columnas (`semana`, `inicio`, `bovinos`, `ovinos`),
   300.663 bytes.
-- El test `red` fija la forma, la semana al 19/12/2026 (50.313 bovinos, 28.221 ovinos) y el mínimo de
+- El test `red` fija la forma, la semana al 20/12/2025 (45.500 bovinos, 40.976 ovinos) y el mínimo de
   1146 semanas; no fija el sha256 porque el archivo se reescribe cada semana en la misma URL.
