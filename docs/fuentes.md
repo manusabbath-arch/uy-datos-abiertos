@@ -9,6 +9,7 @@ bps_valores         59 filas  vigencia, valor, moneda
 capas              237 filas  codigo, nombre, departamento, datos, bbox, punto
 catalogo            --       no es una fuente: se mide con `python -m uydatos.catalogo --faltantes`
 censo              660 filas  codigo, departamento, localidad, poblacion
+comap              951 filas  proyecto, tramite, fecha, razon_social, rut, rut_estado, sector, ministerio, decreto, inversion_total_ui, inversion_total_usd, inversion_promovida_usd, actividad
 compras         140144 filas  ocid, fecha, fecha_adjudicacion, comprador, proveedor, estado, modalidad, items, importes, sin_moneda
 dgi_tasas           12 filas  periodo, tasa
 dgi_vencimientos      28 filas  ordinal, titulo

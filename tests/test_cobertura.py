@@ -38,6 +38,7 @@ CON_COBERTURA = {
     "bcu",
     "bps_valores",
     "censo",
+    "comap",
     "dgi_vencimientos",
     "diea_tierra",
     "ibge",

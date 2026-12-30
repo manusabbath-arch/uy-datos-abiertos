@@ -33,7 +33,7 @@ import importlib
 import sys
 from pathlib import Path
 from types import ModuleType
-from typing import Optional, Sequence
+from typing import BinaryIO, Iterator, Optional, Sequence
 
 from uydatos import errores, procedencia, registro
 from uydatos.errores import DatosInvalidos
@@ -122,11 +122,12 @@ def nombres(ruta: Path) -> list[str]:
     """Los nombres de las hojas, en el orden del libro."""
     modulo = _motor(ruta)
     if firma(ruta) == "xlsx":
-        libro = _abrir_xlsx(modulo, ruta)
-        try:
-            return list(libro.sheetnames)
-        finally:
-            libro.close()
+        with Path(ruta).open("rb") as f:
+            libro = _abrir_por_filas(ruta, f)
+            try:
+                return list(libro.sheetnames)
+            finally:
+                libro.close()
     return list(_abrir_xls(modulo, ruta).sheet_names())
 
 
@@ -154,6 +155,48 @@ def leer(ruta: Path, hoja: Optional[str] = None) -> list[list]:
     elegida = _elegir(list(libro.sheet_names()), hoja, ruta)
     planilla = libro.sheet_by_name(elegida)
     return [planilla.row_values(i) for i in range(planilla.nrows)]
+
+
+def _abrir_por_filas(ruta: Path, f: BinaryIO):
+    """El XLSX abierto sin cargar sus hojas. `f` tiene que seguir abierto mientras se lee."""
+    modulo = _motor(ruta)
+    try:
+        libro = modulo.load_workbook(f, data_only=True, read_only=True)
+    except Exception as e:  # lo mismo que en `_abrir_xlsx`
+        raise HojasInvalido(f"{ruta}: el XLSX está roto ({type(e).__name__})") from None
+    if not libro.sheetnames:
+        raise HojasInvalido(f"{ruta}: el XLSX está roto (no tiene hojas)")
+    return libro
+
+
+def iterar(ruta: Path, hoja: Optional[str] = None) -> Iterator[list]:
+    """Como `leer`, pero de a una fila y sin cargar la hoja entera: quien la usa puede cortar donde termina la tabla.
+
+    Es para una planilla que declara muchas más filas que las que tiene. Medido el 2026-12-30 con la de la COMAP de
+    2025 (1.207 proyectos, 1.048.576 filas): `leer` tarda 58 segundos y usa 4,8 GB. Las filas pueden venir más cortas
+    que el encabezado: las celdas vacías del final no están en el archivo."""
+    if firma(ruta) != "xlsx":
+        yield from leer(ruta, hoja)
+        return
+    with Path(ruta).open("rb") as f:
+        libro = _abrir_por_filas(ruta, f)
+        try:
+            planilla = libro[_elegir(list(libro.sheetnames), hoja, ruta)]
+            try:
+                planilla.reset_dimensions()  # si no, corta en el tamaño que declara el archivo
+                filas = planilla.iter_rows(values_only=True)
+            except Exception as e:
+                raise HojasInvalido(f"{ruta}: el XLSX está roto ({type(e).__name__})") from None
+            while True:
+                try:
+                    fila = next(filas, None)
+                except Exception as e:
+                    raise HojasInvalido(f"{ruta}: el XLSX está roto ({type(e).__name__})") from None
+                if fila is None:
+                    return
+                yield exigir_enteros([list(fila)], ruta)[0]
+        finally:
+            libro.close()
 
 
 def resumen(ruta: Path) -> dict:

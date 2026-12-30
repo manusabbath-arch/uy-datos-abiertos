@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from uydatos import bcu, ciclovia, compras, elecciones, feriados, ine_ipc, inumet, ose_metropolitano
+from uydatos import bcu, ciclovia, comap, compras, elecciones, feriados, ine_ipc, inumet, ose_metropolitano
 
 FIXTURES = Path(__file__).parent / "fixtures"
 SERIE = {"fecha": "mes", "serie": "str", "valor": "float"}
@@ -70,6 +70,11 @@ def _elecciones_bps(d: Path) -> list[str]:
 
 def _ose_metropolitano(d: Path) -> list[str]:
     return ["ver", str(FIXTURES / "ose_metropolitano_recorte.csv")]
+
+
+def _comap(d: Path) -> list[str]:
+    pytest.importorskip("openpyxl")
+    return ["ver", str(FIXTURES / "comap_inventado.xlsx")]
 
 
 def _ciclovia(d: Path) -> list[str]:
@@ -138,6 +143,7 @@ MIGRADOS = [
         True,
     ),
     ("ciclovia dias", ciclovia, _ciclovia, {**SERIE, "fecha": "date"}, True),
+    ("comap ver", comap, _comap, comap.COLUMNAS, True),
     ("ose_metropolitano ver", ose_metropolitano, _ose_metropolitano, {**SERIE, "fecha": "date"}, True),
 ]
 

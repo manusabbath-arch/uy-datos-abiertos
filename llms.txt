@@ -1,6 +1,6 @@
 # uydatos
 
-> Lectores estrictos de datos públicos de Uruguay y la región, en Python puro y sin dependencias: 83 lectores que rechazan en vez de arreglar.
+> Lectores estrictos de datos públicos de Uruguay y la región, en Python puro y sin dependencias: 84 lectores que rechazan en vez de arreglar.
 
 uydatos lee fuentes públicas de Uruguay y la región (BCU, INE, INUMET, OSE, Parlamento, compras del Estado, Intendencia de Montevideo, entre otras) y documenta las trampas de cada una: si el dato no cumple el contrato, levanta una excepción con el motivo en vez de devolver una serie creíble pero falsa. Un vacío es nulo, nunca cero.
 
@@ -8,7 +8,7 @@ Los datos no son del paquete: cada fuente tiene su proveedor, su licencia y sus 
 
 ## Documentación
 
-- [README (español)](https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/README.md): la idea, instalación, uso y la tabla de los 83 módulos con su trampa principal.
+- [README (español)](https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/README.md): la idea, instalación, uso y la tabla de los 84 módulos con su trampa principal.
 - [README (English)](https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/README.en.md): the same overview in English.
 - [Índice de documentos](https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/docs/README.md): todas las mediciones (con fecha), guías, corpus de fallos, líneas de base y planes.
 - [Línea de comandos](https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/docs/cli.md): `python -m uydatos.<modulo>` con `bajar` y una orden de lectura o resumen; `python -m uydatos` lista los subcomandos.
@@ -40,6 +40,7 @@ Los datos no son del paquete: cada fuente tiene su proveedor, su licencia y sus 
 - `uydatos.catalogo` — catalogodatos.gub.uy (CKAN): URLs vigentes de los recursos de un dataset. **Trampa:** Las URLs de descarga cambian cuando el organismo resube un archivo.
 - `uydatos.censo` — INE, tabulados del Censo 2023 (XLSX): Población oficial por departamento (cuadro 12) y por localidad (cuadro 13), datos ponderados. **Trampa:** La capa cartográfica trae otra cifra para la misma localidad (Salto: 112.527 acá, 114.043 en la capa), y las localidades de un departamento no suman su fila del cuadro 12.
 - `uydatos.ciclovia` — Intendencia de Montevideo: Bicicletas por hora y por sentido en una ciclovía de Montevideo, desde agosto de 2024. **Trampa:** Es **un solo punto** de conteo. Un día sin filas no es un día sin bicicletas (51 en 2025), y 217 horas de día en cero parecen cortes de la cámara.
+- `uydatos.comap` — MEF, COMAP (XLSX del sitio): Proyectos de inversión que la COMAP recomendó aprobar, uno por fila: empresa, RUT, sector, ministerio, decreto e inversión, desde 2025. **Trampa:** Es la recomendación, no la aprobación ni lo exonerado; un solo proyecto es el 78 % de la inversión de 2025; esa hoja declara 1.048.576 filas y trae 1.207; de 2024 para atrás solo hay PDF. [Medición](docs/2026-12-30-comap.md)
 - `uydatos.compras` — ARCE (OCDS 1.1): Adjudicaciones del Estado desde 2002: organismo, ítems, cantidad, precio, unidad, moneda, modalidad; precios de referencia por producto. **Trampa:** **Un solo ítem es el 77% de lo adjudicado en pesos en 2024** (y otro el 53% en 2025), con cantidad × precio imposible. El total es cantidad × precio; hay llamados y anulaciones mezclados; el ZIP cambia de estructura entre años. **Dos de cada tres adjudicaciones no traen modalidad**, y el mismo producto se declara en unidades distintas (una «caja» de guantes a $0,14). Cinco intendencias no figuran como compradoras en 2025.
 - `uydatos.dgi_tasas` — DGI, tasas de interés mensuales (`gub.uy/direccion-general-impositiva`): Mora (Art. 94), facilidades (Art. 33) y reducida, mes a mes del año en curso. **Trampa:** La tabla trae el año completo por adelantado; el período sale de la vigencia «01 al 31.01.2026»; el valor es un porcentaje con coma; la historia solo está en los `.ods`
 - `uydatos.dgi_vencimientos` — DGI, calendario general de vencimientos (`gub.uy/direccion-general-impositiva`): Las fechas de cada obligación del año (CEDE, NO CEDE y por impuesto) con la resolución de cada prórroga. **Trampa:** El mes está en la columna y el `data-title` está corrido; el asterisco se reinicia en cada ordinal; sin fecha de actualización

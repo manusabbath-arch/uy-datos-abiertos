@@ -2,6 +2,11 @@
 
 ## Sin publicar
 
+- **Lector nuevo `comap`:** los proyectos de inversión que la COMAP recomendó aprobar en 2025 y en el primer semestre de
+  2026, con el RUT de la empresa. Rechaza la planilla si un mes no cierra con su hoja `Resumen`.
+- `hojas.iterar` lee una hoja de a una fila. La de la COMAP de 2025 declara 1.048.576 filas: con `leer` tarda 58 segundos y
+  usa 4,8 GB; con `iterar`, menos de uno. `hojas.nombres` ya no carga el libro entero.
+
 ## 0.22.23 — 2026-12-30
 
 Arregla un error de la 0.22.22 al buscar precios de referencia en `compras`, y catorce lectores dicen hasta qué período llega

@@ -36,6 +36,7 @@ ine_ipc.cobertura_temporal(ine_ipc.leer("datos/ipc.xlsx"))
 | `bcu` | Días de lo bajado | La UR se publica por adelantado: `hasta` puede ser un día futuro |
 | `bps_valores` | Meses en que cambió el valor | `hasta` es la última vigencia, no el último mes comprobado |
 | `censo` | No aplica | Es una sola foto, 2023 |
+| `comap` | Fechas de las actas | |
 | `dgi_vencimientos` | Vencimientos con fecha | Prospectivo |
 | `diea_tierra` | Años | `parcial` si al último le falta un semestre |
 | `ibge`, `indec` | Meses del índice | |

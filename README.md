@@ -13,7 +13,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
-**83 lectores** · [Módulos](#módulos) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**84 lectores** · [Módulos](#módulos) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 **Español** · [English](https://github.com/manusabbath-arch/uy-datos-abiertos/blob/main/README.en.md)
 
@@ -162,6 +162,7 @@ claude mcp add uruguay -- uvx mcp-uruguay
 | `uydatos.tanques_im` | Intendencia de Montevideo | Nivel de los tanques de la red de saneamiento de Montevideo | Un 0 no es tanque vacío (Viera marca 0 en todas sus lecturas), la unidad no está declarada y el semestre pesa 47 MB: se lee en streaming. |
 | `uydatos.anep_egresos` | ANEP, Observatorio de la Educación (XLSX) | Egresados de educación pública por departamento y año: 6.° de Primaria (2015–2025), Ciclo Básico (2017–2025) y Bachillerato (2018–2025) | Primaria trae decimales de Excel (se redondean sólo si están a 1e-6 de un entero), los años 2020 y 2021 vienen como «2020 (b)» y «2021 (b)», `MONTEVIDEO` está en mayúsculas y los totales se mezclan con los 19 departamentos. [Medición](docs/2026-12-24-anep-egresos.md) |
 | `uydatos.mef_deuda` | MEF, Unidad de Gestión de Deuda (sitio de la UGD) | Deuda bruta, activos financieros (liquidez de tesorería y otros activos) y deuda neta del Gobierno Central, por período, en millones de USD, miles de millones de UYU y % del PIB | El nombre del XLSX cambia cada trimestre y se resuelve en la página; las etiquetas están en la columna B con espacios iniciales, hay 207 columnas vacías al final y el último período de `% de PIB` trae ` (*)` preliminar |
+| `uydatos.comap` | MEF, COMAP (XLSX del sitio) | Proyectos de inversión que la COMAP recomendó aprobar, uno por fila: empresa, RUT, sector, ministerio, decreto e inversión, desde 2025 | Es la recomendación, no la aprobación ni lo exonerado; un solo proyecto es el 78 % de la inversión de 2025; esa hoja declara 1.048.576 filas y trae 1.207; de 2024 para atrás solo hay PDF. [Medición](docs/2026-12-30-comap.md) |
 
 ## Instalación
 
