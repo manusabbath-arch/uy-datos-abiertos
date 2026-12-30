@@ -5,6 +5,9 @@
 - **`compras.precios_de_referencia` ya no se corta con un precio ínfimo.** La proporción con la mediana se redondeaba a 0 y
   al ordenar los atípicos dividía por cero. En el archivo de 2025 pasaba al buscar «limpieza» o «vigilancia». El precio
   se señala como los demás, con `veces_la_mediana` en cifras significativas.
+- **Hasta qué período llega cada copia.** El módulo nuevo `cobertura` y una función `cobertura_temporal()` en catorce lectores dan
+  `desde`, `hasta`, si es un dato o un vencimiento, y el motivo cuando no se sabe. `bcu serie` e `ine_ipc ver` lo agregan
+  al JSON. Los que faltan están listados en `docs/cobertura.md`.
 
 ## 0.22.22 — 2026-12-29
 

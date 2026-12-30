@@ -75,6 +75,7 @@ nav:
   - Ajuste paramétrico: ajuste-parametrico.md
   - Guías:
       - Línea de comandos: cli.md
+      - Hasta qué período llega: cobertura.md
       - Tests: tests.md
       - Plantilla de lector: plantilla-lector.md
       - Contrato observado: fuentes.md

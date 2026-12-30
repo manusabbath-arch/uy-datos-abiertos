@@ -37,6 +37,7 @@ from pathlib import Path
 from typing import Optional, Sequence
 
 from uydatos import errores, hojas, procedencia, red, registro, salida
+from uydatos.cobertura import Cobertura, calcular
 from uydatos.errores import DatosInvalidos
 
 URL = (
@@ -123,9 +124,17 @@ def descargar(destino: Path) -> Path:
     return red.bajar(URL, destino)
 
 
+_FUENTE = "INE, IPC del total del país"
+
+
 def sello(ruta: Path, *, filas: Optional[int] = None) -> procedencia.Sello:
     """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
-    return procedencia.sello("INE, IPC del total del país", ruta=Path(ruta), url=URL, filas=filas)
+    return procedencia.sello(_FUENTE, ruta=Path(ruta), url=URL, filas=filas)
+
+
+def cobertura_temporal(datos: dict) -> Cobertura:
+    """Hasta qué mes llega el índice de `leer()`."""
+    return calcular(_FUENTE, "mensual", datos["indice"].items())
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -153,7 +162,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         desde, hasta = sorted((args.desde, args.hasta))
         rango = {m: x for m, x in d["indice"].items() if desde <= m <= hasta}
         t = salida.series({f"IPC, {d['base']}": rango}, fecha="mes")
-        salida.emitir(args, t, sello(args.archivo, filas=len(d["indice"])), lector="ine_ipc")
+        salida.emitir(
+            args, t, sello(args.archivo, filas=len(d["indice"])), lector="ine_ipc", cobertura=cobertura_temporal(d)
+        )
         return 0
     meses = sorted(d["indice"])
     print(f"# base {d['base']}, {len(meses)} meses, {meses[0]} a {meses[-1]}")

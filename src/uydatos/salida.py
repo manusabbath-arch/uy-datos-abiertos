@@ -6,7 +6,8 @@ nombre y tipo, y una fila que no cumple se rechaza con el motivo: acá no se con
 - **Series**: siempre las mismas tres columnas, `fecha`, `serie` y `valor`, tenga una serie o veinte.
 - **`None` es vacío** en CSV y `null` en JSON, nunca cero.
 - **CSV**: RFC 4180, coma, un encabezado y ninguna línea de comentario. La procedencia va aparte.
-- **JSON**: `{"columnas": [...], "filas": [...], "sello": {...}}`. Sin sello, `null`.
+- **JSON**: `{"columnas": [...], "filas": [...], "sello": {...}}`. Sin sello, `null`. Un lector que sabe
+  hasta qué período llega la copia agrega `cobertura`.
 
 Los tipos son `str`, `int`, `float`, `bool`, `date`, `datetime` y `mes` (`AAAA-MM`): una serie mensual no tiene
 día, y ponerle el 1 sería inventarlo.
@@ -103,13 +104,16 @@ def a_csv(t: Tabla) -> str:
     return texto.getvalue()
 
 
-def a_json(t: Tabla, sello: Optional[Mapping[str, Any]] = None) -> str:
-    """La tabla en JSON, con sus columnas y el sello de procedencia (`null` si no hay)."""
+def a_json(t: Tabla, sello: Optional[Mapping[str, Any]] = None, cobertura: Optional[Mapping[str, Any]] = None) -> str:
+    """La tabla en JSON, con sus columnas y el sello de procedencia (`null` si no hay). La `cobertura`
+    (`uydatos.cobertura`) se agrega solo si llega: sin ella la salida es la de siempre."""
     cuerpo = {
         "columnas": [{"nombre": c, "tipo": tipo} for c, tipo in t.columnas.items()],
         "filas": [{c: _iso(v) for c, v in fila.items()} for fila in t.filas],
         "sello": dict(sello) if sello is not None else None,
     }
+    if cobertura is not None:
+        cuerpo["cobertura"] = dict(cobertura)
     return json.dumps(cuerpo, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
 
 
@@ -126,7 +130,14 @@ def pide_tabla(ap: argparse.ArgumentParser, args: argparse.Namespace) -> bool:
     return args.formato != "texto"
 
 
-def emitir(args: argparse.Namespace, t: Tabla, sello: Optional[Mapping[str, Any]], *, lector: str) -> None:
+def emitir(
+    args: argparse.Namespace,
+    t: Tabla,
+    sello: Optional[Mapping[str, Any]],
+    *,
+    lector: str,
+    cobertura: Optional[Mapping[str, Any]] = None,
+) -> None:
     """Escribe la tabla en la salida estándar y, con `--sello`, el sello en su archivo.
 
     Va en bytes: en Windows la salida redirigida es cp1252 y traduce los saltos de línea, y el formato promete
@@ -136,7 +147,7 @@ def emitir(args: argparse.Namespace, t: Tabla, sello: Optional[Mapping[str, Any]
     if args.sello is not None:
         cuerpo = json.dumps(sello, ensure_ascii=False, indent=2) + "\n"
         args.sello.write_text(cuerpo, encoding="utf-8", newline="\n")
-    texto = a_csv(t) if args.formato == "csv" else a_json(t, sello)
+    texto = a_csv(t) if args.formato == "csv" else a_json(t, sello, cobertura)
     sys.stdout.flush()
     sys.stdout.buffer.write(texto.encode("utf-8"))
     sys.stdout.buffer.flush()

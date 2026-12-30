@@ -64,6 +64,7 @@ fecha no se cita.
 |---|---|
 | `cli.md` | la línea de comandos de cada lector y `origen` para citar la fuente |
 | `tests.md` | cómo correr los tests con y sin red, y qué hace el monitoreo semanal |
+| `cobertura.md` | hasta qué período llega una copia: los campos, qué lectores lo informan y cuáles faltan |
 | `plantilla-lector.md` | la lista de control de un lector nuevo, cada punto con su motivo medido |
 | `principios.md` | los principios de diseño del paquete, con el motivo medido detrás de cada uno y dónde se hace cumplir |
 | `fuentes.md` | el diccionario de `fuentes.json` en texto: filas y columnas observadas de cada fuente |

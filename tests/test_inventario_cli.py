@@ -12,7 +12,7 @@ from uydatos import fuentes
 RAIZ = Path(__file__).resolve().parent.parent
 
 # Infraestructura: figura en la lista de `__init__`, pero no es una fuente.
-NO_LECTORES = {"errores", "fuentes", "registro", "revisiones", "salida", "verificar"}
+NO_LECTORES = {"cobertura", "errores", "fuentes", "registro", "revisiones", "salida", "verificar"}
 
 # Lector sin línea de comandos: no tiene `main()`, así que no hay `python -m` que ejemplificar.
 SIN_CLI = {

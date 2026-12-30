@@ -37,6 +37,7 @@ from pathlib import Path
 from typing import Any, Optional, Sequence
 
 from uydatos import errores, procedencia, red, registro
+from uydatos.cobertura import Cobertura, calcular
 from uydatos.errores import DatosInvalidos
 
 URL = "https://www.inumet.gub.uy/tiempo/avisos"
@@ -127,6 +128,18 @@ def descargar(destino: Path) -> Path:
 def sello(ruta: Path, *, filas: Optional[int] = None) -> procedencia.Sello:
     """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
     return procedencia.sello("INUMET, avisos meteorológicos vigentes", ruta=Path(ruta), url=URL, filas=filas)
+
+
+def cobertura_temporal(avisos: Sequence[dict]) -> Cobertura:
+    """De la primera emisión al último vencimiento de los avisos de `leer()`. Es prospectivo: no es un último dato."""
+    return calcular(
+        "INUMET, avisos meteorológicos vigentes",
+        "diaria",
+        ((a[campo], True) for a in avisos for campo in ("emitido", "vence")),
+        tipo="prospectivo",
+        motivo="de la primera emisión al último vencimiento, activos o no",
+        si_vacia="el archivo no trae avisos",
+    )
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

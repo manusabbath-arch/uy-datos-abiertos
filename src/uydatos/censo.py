@@ -63,6 +63,7 @@ from pathlib import Path
 from typing import Optional, Sequence
 
 from uydatos import errores, hojas, red, registro
+from uydatos.cobertura import Cobertura, no_aplica
 from uydatos.errores import DatosInvalidos
 
 BASE = "https://www5.ine.gub.uy/documents/CENSO%202023/Tabulados/Personas/"
@@ -169,6 +170,11 @@ def descargar(cuadro: str, destino: Path) -> Path:
     if cuadro not in URLS:
         raise ValueError(f"cuadro {cuadro!r}: hay {', '.join(URLS)}")
     return red.bajar(URLS[cuadro], Path(destino))
+
+
+def cobertura_temporal() -> Cobertura:
+    """No es una serie: es la foto del Censo 2023."""
+    return no_aplica(FUENTE, "es una sola foto, el Censo 2023; no tiene un último período")
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

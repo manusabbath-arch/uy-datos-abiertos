@@ -77,9 +77,10 @@ import unicodedata
 from collections import Counter
 from datetime import date
 from pathlib import Path
-from typing import Optional, Sequence
+from typing import Any, Optional, Sequence
 
 from uydatos import catalogo, errores, procedencia, red, registro
+from uydatos.cobertura import Cobertura, calcular, desconocida, no_aplica
 from uydatos.errores import DatosInvalidos
 
 DATASETS = {
@@ -504,6 +505,18 @@ def descargar(clave: str, destino: Path, legislatura: Optional[int] = None) -> P
     if legislatura not in urls:
         raise ParlamentoInvalido(f"{clave}: no hay legislatura {legislatura}; hay {sorted(urls)}")
     return red.bajar(urls[legislatura], Path(destino))
+
+
+def cobertura_temporal(datos: Any, clave: str) -> Cobertura:
+    """Entre qué fechas van los proyectos, las leyes o los pedidos, con lo que devuelve su lectura."""
+    _dataset(clave)
+    fuente = f"Parlamento del Uruguay, {clave}"
+    if clave.startswith("asistencias"):
+        return desconocida(fuente, "el archivo trae totales por legislatura, sin decir hasta qué día")
+    if clave == "nomina":
+        return no_aplica(fuente, "es la nómina de una legislatura, no una serie")
+    filas = [*datos["leyes"], *datos["en_conflicto"]] if clave == "leyes" else datos
+    return calcular(fuente, "diaria", ((f["fecha"], True) for f in filas))
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

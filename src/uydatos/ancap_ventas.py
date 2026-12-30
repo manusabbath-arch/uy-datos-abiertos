@@ -41,6 +41,7 @@ from typing import Optional, Sequence
 
 from uydatos import catalogo, errores, procedencia, red, registro
 from uydatos.ancap import numero_europeo
+from uydatos.cobertura import Cobertura, calcular
 from uydatos.errores import DatosInvalidos, legible
 
 DATASET = "ancap-cantidad-ventas-combustibles"
@@ -230,6 +231,12 @@ def descargar(destino: Path, url: Optional[str] = None) -> Path:
     return red.bajar(url or url_vigente(), destino)
 
 
+def cobertura_temporal(registros: list[dict]) -> Cobertura:
+    """Hasta qué mes llega la copia, sobre todas las filas de `leer()`. Los meses que faltan en el medio
+    los dice `resumen()` en su propia `cobertura`."""
+    return calcular(_FUENTE, "mensual", ((f"{r['anio']:04d}-{r['mes']:02d}", r["cantidad"]) for r in registros))
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m uydatos.ancap_ventas", description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="orden", required=True)
@@ -280,11 +287,14 @@ def origen() -> dict:
     return catalogo.origen(DATASET)
 
 
+_FUENTE = "ANCAP, ventas de combustibles"
+
+
 def sello(
     ruta: Path, *, url: Optional[str] = None, filas: Optional[int] = None, origen: Optional[dict] = None
 ) -> procedencia.Sello:
     """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
-    return procedencia.sello("ANCAP, ventas de combustibles", ruta=Path(ruta), url=url, filas=filas, **(origen or {}))
+    return procedencia.sello(_FUENTE, ruta=Path(ruta), url=url, filas=filas, **(origen or {}))
 
 
 REGISTRO: registro.Fuente = {

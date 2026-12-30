@@ -46,6 +46,7 @@ from pathlib import Path
 from typing import Any, Optional, Sequence
 
 from uydatos import errores, procedencia, red, registro
+from uydatos.cobertura import Cobertura, calcular
 from uydatos.errores import DatosInvalidos
 
 URL = (
@@ -290,9 +291,24 @@ def _resumen(celda: dict) -> str:
     return (celda["fecha"] or celda["texto"]) + (f" [{celda['resolucion']}]" if celda["resolucion"] else "")
 
 
+_FUENTE = "DGI, calendario general de vencimientos"
+
+
 def sello(ruta: Path, *, filas: Optional[int] = None) -> procedencia.Sello:
     """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
-    return procedencia.sello("DGI, calendario general de vencimientos", ruta=Path(ruta), url=URL, filas=filas)
+    return procedencia.sello(_FUENTE, ruta=Path(ruta), url=URL, filas=filas)
+
+
+def cobertura_temporal(calendario: dict) -> Cobertura:
+    """Entre qué fechas vencen las obligaciones del calendario de `leer()`. Es prospectivo: no es un último dato."""
+    fechas = (c["fecha"] for s in calendario["secciones"] for t in s["tablas"] for f in t["filas"] for c in f["celdas"])
+    return calcular(
+        _FUENTE,
+        "diaria",
+        ((date.fromisoformat(f), True) for f in fechas if f is not None),
+        tipo="prospectivo",
+        motivo=f"vencimientos con fecha del calendario {calendario['anio']}; los rangos en texto no cuentan",
+    )
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

@@ -62,10 +62,11 @@ import sys
 from collections import defaultdict
 from datetime import date
 from pathlib import Path
-from typing import Optional, Sequence
+from typing import Any, Optional, Sequence
 
 from uydatos import catalogo, errores, procedencia, red, registro
 from uydatos.ancap import numero_europeo
+from uydatos.cobertura import Cobertura, calcular
 from uydatos.errores import DatosInvalidos, legible
 
 # clave -> (dataset del catálogo, nombre del archivo CSV dentro del dataset). La URL se resuelve
@@ -350,6 +351,19 @@ def descargar(destino: Path) -> dict[str, Path]:
     for clave, (dataset, archivo) in ARCHIVOS.items():
         salida[clave] = red.bajar(url_de(catalogo.recursos(dataset), archivo), destino / archivo)
     return salida
+
+
+def cobertura_temporal(datos: Any, clave: str) -> Cobertura:
+    """Hasta qué mes llega cada archivo, con lo que devuelve su lectura (`leer_ppi`, `leer_componentes` o
+    `leer_ex_planta`). En los dos de URSEA es el mes en que rige el precio, no el de la ventana de cálculo."""
+    _dataset(clave)
+    if clave == "ex_planta":
+        pares = ((mes, p["valor"]) for (mes, _), p in datos["precios"].items())
+        return calcular(_FUENTES[clave], "mensual", pares)
+    filas = datos["filas"] if clave == "ppi" else datos
+    valor = "sin_impuestos" if clave == "ppi" else "total_precio_ex_planta_1"
+    pares = ((f["vigencia"], f[valor]) for f in filas)
+    return calcular(_FUENTES[clave], "mensual", pares, motivo="es el mes en que rige el precio")
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

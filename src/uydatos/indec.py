@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import Any, Optional, Sequence, Union
 
 from uydatos import errores, procedencia, red, registro
+from uydatos.cobertura import Cobertura, calcular
 from uydatos.errores import DatosInvalidos
 
 ID_NACIONAL_VIVA = "148.3_INIVELNAL_DICI_M_26"
@@ -178,6 +179,12 @@ def factor(serie: list[dict], periodo: str, base: str) -> Optional[float]:
     if periodo not in valores or base not in valores or valores[base] == 0:
         return None
     return valores[periodo] / valores[base]
+
+
+def cobertura_temporal(filas: list[dict], id_serie: str = ID_NACIONAL_VIVA) -> Cobertura:
+    """Hasta qué mes llega la serie de `leer()`."""
+    fuente = f"INDEC vía apis.datos.gob.ar, serie {id_serie}"
+    return calcular(fuente, "mensual", ((f["periodo"], f["valor"]) for f in filas))
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
