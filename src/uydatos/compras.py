@@ -420,16 +420,16 @@ def precios_de_referencia(
             for precio, cantidad, ocid, comprador in g["precios"]:
                 veces = precio / mediana
                 if veces > VECES_ATIPICO or veces < 1 / VECES_ATIPICO:
-                    raros.append(
-                        {
-                            "ocid": ocid,
-                            "comprador": comprador,
-                            "precio_unitario": precio,
-                            "cantidad": cantidad,
-                            "veces_la_mediana": round(veces, 4),
-                        }
-                    )
-            raros.sort(key=lambda x: -max(x["veces_la_mediana"], 1 / x["veces_la_mediana"]))
+                    raro = {
+                        "ocid": ocid,
+                        "comprador": comprador,
+                        "precio_unitario": precio,
+                        "cantidad": cantidad,
+                        # Un precio ínfimo da 0 con cuatro decimales, y no es cero: ahí van cifras significativas.
+                        "veces_la_mediana": round(veces, 4) or float(f"{veces:.4g}"),
+                    }
+                    raros.append((max(veces, 1 / veces), raro))
+            raros.sort(key=lambda x: -x[0])
         salida.append(
             {
                 "catalogo": cat,
@@ -446,7 +446,7 @@ def precios_de_referencia(
                 "desde": min(g["fechas"]).isoformat(),
                 "hasta": max(g["fechas"]).isoformat(),
                 "n_atipicos": len(raros),
-                "atipicos": raros[: max(0, atipicos)],
+                "atipicos": [raro for _, raro in raros[: max(0, atipicos)]],
             }
         )
     salida.sort(key=lambda x: (-x["n"], x["catalogo"], x["unidad"], x["moneda"]))
