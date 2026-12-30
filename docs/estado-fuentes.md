@@ -6,8 +6,8 @@ Esta página **no es un ping** y no sale a la red: se regenera con
 El trabajo de los lunes compara contra esta misma línea de base; si una fuente se movió
 o cambió de columnas, el resumen del workflow lo dice.
 
-**68** con forma en la línea de base · **15** no se verifican o no tienen forma ·
-**83** en el manifiesto.
+**69** con forma en la línea de base · **15** no se verifican o no tienen forma ·
+**84** en el manifiesto.
 
 ## Cadencia
 
@@ -39,6 +39,7 @@ que el contrato se haya movido. El aviso semanal las distingue para no gritar en
 | `catalogo` | no se verifica | — | `—` |
 | `censo` | ok | 660 | `220933b37201` |
 | `ciclovia` | ok | 8338 | `9a4f0dbe1992` |
+| `comap` | ok | 951 | `2d336672701b` |
 | `compras` | ok | 140144 | `7c0b8ed90611` |
 | `dgi_tasas` | ok | 12 | `6d7b79a5b682` |
 | `dgi_vencimientos` | ok | 28 | `4224861fb644` |

@@ -13,7 +13,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**83 readers** · [Modules](#modules) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**84 readers** · [Modules](#modules) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 [Español](README.md) · **English**
 
@@ -155,6 +155,7 @@ claude mcp add uruguay -- uvx mcp-uruguay
 | `uydatos.camara_raciones` | Cámara Mercantil de Productos del País, compound feed (site XLSX) | Price per kilo in US$ of 20 feeds (poultry, pigs, calves, dairy, rams, horses), pickup at plant | The URL is `AAAA.MM.DD.xlsx` (2025 has a trailing hyphen); cells are text `USD 0.492` or comma decimals; `USD 0.000` is a published zero; `2026-09-25` is duplicated; only the `ESPAÑOL` sheet is read; GET may return WAF HTML. [Source measurements](docs/2026-12-24-camara-raciones.md) |
 | `uydatos.anep_egresos` | ANEP, Education Observatory (XLSX) | Public education graduates by department and year: 6th grade of Primary (2015–2025), Lower Secondary (2017–2025) and Upper Secondary/Bachillerato (2018–2025) | Primary carries Excel float artifacts (rounded only within 1e-6 of an integer), the years 2020 and 2021 come as «2020 (b)» and «2021 (b)», `MONTEVIDEO` is uppercase and totals are mixed with the 19 departments. [Source measurements](docs/2026-12-24-anep-egresos.md) |
 | `uydatos.mef_deuda` | Ministry of Economy and Finance, Debt Management Unit (UGD site) | Central Government gross debt, financial assets (treasury liquidity and other assets) and net debt by period, in millions of USD, billions of UYU and % of GDP | The XLSX file name changes each quarter and is resolved from the page; labels sit in column B with leading spaces, there are 207 trailing empty columns, and the last `% of GDP` period carries a provisional ` (*)` |
+| `uydatos.comap` | Ministry of Economy and Finance, COMAP (site XLSX) | Investment projects COMAP recommended for approval, one per row: company, tax ID, sector, ministry, decree and investment, since 2025 | It is the recommendation, not the approval nor the tax waived; a single project is 78% of the 2025 investment; that sheet declares 1,048,576 rows and holds 1,207; 2024 and earlier are PDF only. [Source measurements](docs/2026-12-30-comap.md) |
 
 ## Install
 

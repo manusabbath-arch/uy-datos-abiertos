@@ -1319,6 +1319,29 @@
       "sha256": "9a4f0dbe1992efd9aff7201b826b186ed34806ea76dc3ed95c3cbd10e99a5916",
       "ok": true,
       "motivo": ""
+    },
+    {
+      "lector": "comap",
+      "filas": 951,
+      "columnas": [
+        "proyecto",
+        "tramite",
+        "fecha",
+        "razon_social",
+        "rut",
+        "rut_estado",
+        "sector",
+        "ministerio",
+        "decreto",
+        "inversion_total_ui",
+        "inversion_total_usd",
+        "inversion_promovida_usd",
+        "actividad"
+      ],
+      "bytes": 130001,
+      "sha256": "2d336672701b3fe1c77bf292e8f688aad614c3735d4eabdf1b3b4181e92ecd02",
+      "ok": true,
+      "motivo": ""
     }
   ]
 }

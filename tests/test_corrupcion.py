@@ -35,6 +35,7 @@ from uydatos import (
     arroyos_montevideo,
     bcu,
     bps_valores,
+    comap,
     compras,
     diea_anuario_existencias,
     diea_tierra,
@@ -209,6 +210,7 @@ DECLARADAS: dict[str, list[Muestra]] = {
             cargador=(inac_dressing_semanal, "_filas"),
         )
     ],
+    "comap": [Muestra(comap.leer, "comap_inventado.xlsx", cargador=(hojas, "iterar"))],
     "inac_hacienda": [Muestra(inac_hacienda.leer, "inac_serie_mensual_hacienda.xlsx")],
     "inac_novillo_tipo": [Muestra(inac_novillo_tipo.leer, "inac_novillo_tipo_2007_2021.xls")],
     "inale_leche": [Muestra(inale_leche.leer, "inale_remision_a_planta.xls")],
@@ -472,7 +474,7 @@ def _defectos_planilla(muestra: Muestra, ruta: Path, rnd: random.Random, monkeyp
     def leer(r, hoja=None):
         clave = nombres[0] if hoja is None else hoja
         if clave not in abiertas:
-            abiertas[clave] = leer_de_verdad(r, *([hoja] if hoja else []))
+            abiertas[clave] = list(leer_de_verdad(r, *([hoja] if hoja else [])))
         return [list(fila) for fila in abiertas[clave]]
 
     with monkeypatch.context() as m:
