@@ -15,7 +15,11 @@ son 122 MB y el dataset se actualiza una vez al año: la señal de cambio sale g
 
 ## Licencia
 
-No figura en `docs/licencias.json`: la fuente no pasa por el catálogo nacional, o no se midió todavía. Ver [licencias-medicion](../2026-12-21-licencias-medicion.md).
+| Dataset | Proveedor | Licencia |
+|---|---|---|
+| `calidad-de-agua` | OSE | dag-uy |
+
+- `calidad-de-agua`: Revisión: 2026-12-30 · [Evidencia](https://datos.ose.com.uy/api/3/action/package_show?id=calidad-de-agua)
 
 ## CLI
 

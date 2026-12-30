@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from datetime import date
 from pathlib import Path
 from typing import Optional, Sequence
 
@@ -298,13 +299,18 @@ def parsear_origen(crudo: dict) -> dict:
     }
 
 
-def origen(dataset: str, *, base: str = ACCIONES) -> dict:
+def origen(dataset: str, *, base: str = ACCIONES, con_evidencia: bool = False) -> dict:
     """La nota de origen de un dataset, lista para `procedencia.sello(..., **origen)`. **Sale a la red.**
 
     La licencia se lee por dataset y no por lector: `ursea` usa un dataset que publica ANCAP.
+    Para auditar la consulta, `con_evidencia=True` agrega la URL y fecha de revisión a la nota;
+    no son la fecha de publicación ni la de descarga del recurso. Usá la nota básica para `sello`.
     """
     url = f"{base}package_show?{red.codificar({'id': dataset})}"
-    return parsear_origen(_pedir_json(url, "package_show"))
+    nota = parsear_origen(_pedir_json(url, "package_show"))
+    if con_evidencia:
+        nota.update(evidencia=url, fecha_revision=date.today().isoformat())
+    return nota
 
 
 def recursos(dataset: str, *, base: str = ACCIONES) -> list[dict]:

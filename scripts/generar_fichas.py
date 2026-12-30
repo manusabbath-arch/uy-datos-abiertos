@@ -50,7 +50,8 @@ def _cli() -> dict[str, str]:
 def _licencias() -> dict[str, list[dict]]:
     datos = json.loads(LICENCIAS.read_text(encoding="utf-8"))
     por: dict[str, list[dict]] = defaultdict(list)
-    for fila in datos["licencias"]:
+    # Los catálogos propios no forman parte del control semanal del catálogo nacional.
+    for fila in [*datos["licencias"], *datos.get("otros_catalogos", [])]:
         por[fila["lector"]].append(fila)
     return por
 
@@ -105,7 +106,24 @@ def _ficha(
         for f in filas_lic:
             lic = f.get("licencia") or "no declara"
             ds = f.get("dataset") or "—"
-            lineas.append(f"| `{ds}` | {f.get('proveedor') or '—'} | {lic} |")
+            recurso = f" / `{f['recurso']}`" if f.get("recurso") else ""
+            lineas.append(f"| `{ds}`{recurso} | {f.get('proveedor') or '—'} | {lic} |")
+        notas = []
+        for f in filas_lic:
+            detalles = []
+            if f.get("fecha_revision"):
+                detalles.append(f"Revisión: {f['fecha_revision']}")
+            if f.get("evidencia"):
+                detalles.append(f"[Evidencia]({f['evidencia']})")
+            if f.get("motivo_sin_licencia"):
+                detalles.append(f"Motivo: {f['motivo_sin_licencia']}")
+            if f.get("terminos"):
+                detalles.append(f"Términos: «{f['terminos']}»")
+            if detalles:
+                alcance = f.get("recurso") or f.get("dataset") or f["proveedor"]
+                notas.append(f"- `{alcance}`: " + " · ".join(detalles))
+        if notas:
+            lineas += ["", *notas]
     lineas.append("")
 
     lineas += ["## CLI", ""]
