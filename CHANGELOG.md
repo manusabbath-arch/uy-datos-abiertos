@@ -2,12 +2,22 @@
 
 ## Sin publicar
 
+## 0.22.23 — 2026-12-30
+
+Arregla un error de la 0.22.22 al buscar precios de referencia en `compras`, y catorce lectores dicen hasta qué período llega
+la copia.
+
+**Al actualizar:** no se quitó ninguna función pública ni cambió ningún campo. El JSON de `bcu serie` y de `ine_ipc ver` suma
+una clave, `cobertura`.
+
 - **`compras.precios_de_referencia` ya no se corta con un precio ínfimo.** La proporción con la mediana se redondeaba a 0 y
   al ordenar los atípicos dividía por cero. En el archivo de 2025 pasaba al buscar «limpieza» o «vigilancia». El precio
   se señala como los demás, con `veces_la_mediana` en cifras significativas.
-- **Hasta qué período llega cada copia.** El módulo nuevo `cobertura` y una función `cobertura_temporal()` en catorce lectores dan
-  `desde`, `hasta`, si es un dato o un vencimiento, y el motivo cuando no se sabe. `bcu serie` e `ine_ipc ver` lo agregan
+- **Hasta qué período llega cada copia.** El módulo nuevo `cobertura` y una función `cobertura_temporal()` en catorce lectores
+  dan `desde`, `hasta`, si es un dato o un vencimiento, y el motivo cuando no se sabe. `bcu serie` e `ine_ipc ver` lo agregan
   al JSON. Los que faltan están listados en `docs/cobertura.md`.
+- `catalogo.origen(..., con_evidencia=True)` agrega la URL y la fecha en que se consultó la licencia. Las fichas de OSE, INIA e
+  INAC la documentan.
 
 ## 0.22.22 — 2026-12-29
 
