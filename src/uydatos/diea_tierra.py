@@ -49,6 +49,7 @@ from pathlib import Path
 from typing import Optional, Sequence
 
 from uydatos import errores, hojas, procedencia, red, registro
+from uydatos.cobertura import Cobertura, calcular
 from uydatos.errores import DatosInvalidos
 
 DATASET_COMPRAVENTAS = "mgap-serie-precio-de-la-tierra-compraventas"
@@ -261,6 +262,19 @@ def sello(
         url=url or _ORIGEN[tipo][2],
         filas=filas,
         **(origen or {}),
+    )
+
+
+def cobertura_temporal(filas: Sequence[dict], tipo: str) -> Cobertura:
+    """Hasta qué año llega la planilla de `leer()`. `parcial` es que el último año trae un semestre y no el otro;
+    con contratos sin semestre no se sabe."""
+    ultimo = max((f["anio"] for f in filas if f["monto_usd"] is not None), default=None)
+    semestres = {f["semestre"] for f in filas if f["anio"] == ultimo} - {None}
+    return calcular(
+        f"MGAP-DIEA, precio de la tierra: {tipo}",
+        "anual",
+        ((f["anio"], f["monto_usd"]) for f in filas),
+        parcial=semestres != {1, 2} if semestres else None,
     )
 
 

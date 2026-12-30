@@ -53,6 +53,7 @@ from pathlib import Path
 from typing import Optional, Sequence
 
 from uydatos import errores, procedencia, red, registro
+from uydatos.cobertura import Cobertura, calcular
 from uydatos.errores import DatosInvalidos
 
 URL = "https://www.impo.com.uy/valores"
@@ -270,9 +271,12 @@ def descargar(destino: Path) -> Path:
     return red.bajar(URL, destino)
 
 
+_FUENTE = "IMPO, valores de la UR, la URA y el CRA"
+
+
 def sello(ruta: Path, *, filas: Optional[int] = None) -> procedencia.Sello:
     """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
-    return procedencia.sello("IMPO, valores de la UR, la URA y el CRA", ruta=Path(ruta), url=URL, filas=filas)
+    return procedencia.sello(_FUENTE, ruta=Path(ruta), url=URL, filas=filas)
 
 
 def _monto(fila: dict, campo: str) -> str:
@@ -280,6 +284,17 @@ def _monto(fila: dict, campo: str) -> str:
     if fila.get(campo) is None:
         return "—"
     return f"{fila[campo]} {fila.get(campo + '_moneda') or ''}".strip()
+
+
+def cobertura_temporal(datos: dict) -> Cobertura:
+    """Hasta qué mes hay algún valor en lo que devuelve `leer()`. `parcial` es que al último mes le falta alguno."""
+    valores = {*_MONEDAS, *_COEFICIENTES}
+    pares = [(f["mes"], v) for f in datos["filas"] for k, v in f.items() if k in valores]
+    ultimo = max((mes for mes, v in pares if v is not None), default=None)
+    parcial = any(v is None for mes, v in pares if mes == ultimo)
+    return calcular(
+        _FUENTE, "mensual", pares, parcial=parcial, motivo="al último mes le falta algún valor" if parcial else None
+    )
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

@@ -37,6 +37,7 @@ from pathlib import Path
 from typing import Optional, Sequence
 
 from uydatos import errores, hojas, procedencia, red, registro
+from uydatos.cobertura import Cobertura, calcular
 from uydatos.errores import DatosInvalidos
 
 URL = (
@@ -137,9 +138,17 @@ def descargar(destino: Path) -> Path:
     return red.bajar(URL, destino)
 
 
+_FUENTE = "INE, Índice Medio de Salarios"
+
+
 def sello(ruta: Path, *, filas: Optional[int] = None) -> procedencia.Sello:
     """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
-    return procedencia.sello("INE, Índice Medio de Salarios", ruta=Path(ruta), url=URL, filas=filas)
+    return procedencia.sello(_FUENTE, ruta=Path(ruta), url=URL, filas=filas)
+
+
+def cobertura_temporal(datos: dict) -> Cobertura:
+    """Hasta qué mes llega el índice de `leer()`."""
+    return calcular(_FUENTE, "mensual", datos["indice"].items())
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

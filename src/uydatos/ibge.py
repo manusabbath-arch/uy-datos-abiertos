@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Optional, Sequence
 
 from uydatos import errores, red, registro
+from uydatos.cobertura import Cobertura, calcular
 from uydatos.errores import DatosInvalidos
 
 URL = "https://apisidra.ibge.gov.br/values/t/1737/n1/all/v/2266/p/all"
@@ -97,6 +98,11 @@ def verificar_fuente(d: Path) -> dict:
     """El adaptador del informe semanal (`uydatos.verificar`): baja la serie y devuelve su forma."""
     ruta = descargar(d / "ipca.csv")
     return {"ruta": ruta, **registro.forma(leer(ruta))}
+
+
+def cobertura_temporal(filas: list[dict]) -> Cobertura:
+    """Hasta qué mes llega la serie de `leer()`."""
+    return calcular("IBGE, IPCA número-índice", "mensual", ((f["periodo"], f["valor"]) for f in filas))
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

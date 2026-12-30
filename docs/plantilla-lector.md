@@ -71,6 +71,9 @@ La regla de fondo: **rechazar el archivo entero solo cuando el defecto cambia el
 - El resumen declara los **extremos por columna**: es lo que deja ver el valor imposible sin romper
   la lectura.
 
+- `cobertura_temporal()` dice hasta qué período llega la copia: recibe lo que devuelve `leer()` y arma pares `(período, valor)` para
+  `uydatos.cobertura.calcular`. Sin dimensión temporal, `no_aplica` con el motivo; si la copia no lo dice, `desconocida`.
+  Se suma a la lista de `tests/test_cobertura.py` y a [`cobertura.md`](cobertura.md).
 - Una orden que devuelve filas o una serie nace con `--formato` y `--sello`, y se suma a `MIGRADOS` en
   `tests/test_salida_cli.py`. El texto sigue siendo la salida por omision:
 
@@ -80,9 +83,10 @@ from uydatos import salida
 salida.opciones(ver)                      # ver = sub.add_parser("ver")
 args = ap.parse_args(argv)
 if salida.pide_tabla(ver, args):
-    t = salida.series({"nombre de la serie": leer(args.archivo)})      # {fecha: valor}
+    datos = leer(args.archivo)                                         # {fecha: valor}
+    t = salida.series({"nombre de la serie": datos})
     # o salida.tabla(filas, {"departamento": "str", "vacunos": "int"})  # una lista de filas
-    salida.emitir(args, t, sello(args.archivo, filas=len(t.filas)), lector="mi_lector")
+    salida.emitir(args, t, sello(args.archivo, filas=len(t.filas)), lector="mi_lector", cobertura=cobertura_temporal(datos))
     return 0
 ```
 

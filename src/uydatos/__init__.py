@@ -93,6 +93,7 @@ Módulos:
 - `registro`     — cada lector se declara en su módulo y las tablas se arman solas.
 - `fuentes`      — el manifiesto de las fuentes y si alguna se movió desde la última medición.
 - `salida`       — una tabla con columnas declaradas, en CSV y JSON: lo que hay detrás de `--formato`.
+- `cobertura`    — hasta qué período llegan los datos de una copia, calculado de sus filas.
 - `revisiones`   — qué cambió entre dos copias de una fuente, y si el cambio es de dominio.
 - `verificar`    — el contrato de forma de las fuentes: filas, columnas y sha256, semana a semana.
 - `errores`      — la base común de los rechazos: `DatosInvalidos`, que atrapa a los diecinueve.

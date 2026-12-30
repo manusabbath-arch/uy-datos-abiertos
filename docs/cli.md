@@ -95,6 +95,8 @@ python -m uydatos.feriados anio 2027 --formato csv
 - **JSON:** `{"columnas": [{"nombre", "tipo"}], "filas": [...], "sello": {...}}`.
 - **Procedencia:** en JSON va en `sello`. En CSV, `--sello ARCHIVO` la escribe aparte. `bcu` todavía no tiene sello: sale
   `null` y lo avisa.
+- **Hasta qué período llega:** `bcu serie` e `ine_ipc ver` agregan `cobertura` al JSON, calculada sobre todo lo leído y no
+  sobre lo pedido. Los campos y los lectores que la calculan están en [cobertura.md](cobertura.md).
 - **En `compras resumen`** hay una fila por comprador y moneda: `adjudicaciones` se repite, no la sumes entre filas.
 
 ```python

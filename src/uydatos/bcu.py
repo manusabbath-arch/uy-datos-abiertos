@@ -48,6 +48,7 @@ from pathlib import Path
 from typing import Optional, Sequence
 
 from uydatos import errores, red, registro, salida
+from uydatos.cobertura import Cobertura, calcular
 from uydatos.errores import DatosInvalidos
 
 URL = "https://cotizaciones.bcu.gub.uy/wscotizaciones/servlet/awsbcucotizaciones"
@@ -242,6 +243,18 @@ def descargar(moneda: int, desde: str, hasta: str, destino: Path) -> list[Path]:
     return escritos
 
 
+def cobertura_temporal(serie: dict[date, float], moneda: int) -> Cobertura:
+    """Hasta qué día llega la serie de `leer_serie()`. Es lo bajado, no todo lo que publica el BCU."""
+    return calcular(
+        f"BCU, {MONEDAS[moneda]}",
+        "diaria",
+        serie.items(),
+        motivo="el BCU publica el mes entero de la UR por adelantado: `hasta` puede ser un día futuro"
+        if moneda == 9900
+        else None,
+    )
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m uydatos.bcu", description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="orden", required=True)
@@ -269,7 +282,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             {nombre: {f["mes"]: f["promedio"] for f in meses}, f"{nombre}: días": {f["mes"]: f["dias"] for f in meses}},
             fecha="mes",
         )
-        salida.emitir(args, t, None, lector="bcu")
+        salida.emitir(args, t, None, lector="bcu", cobertura=cobertura_temporal(serie, args.moneda))
         return 0
     print(f"# {MONEDAS[args.moneda]} ({args.moneda}): {len(serie)} días, {min(serie)} a {max(serie)}")
     print("mes;promedio;dias")

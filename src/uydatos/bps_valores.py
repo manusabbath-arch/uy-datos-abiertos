@@ -51,6 +51,7 @@ from pathlib import Path
 from typing import Optional, Sequence
 
 from uydatos import errores, procedencia, red, registro
+from uydatos.cobertura import Cobertura, calcular
 from uydatos.errores import DatosInvalidos
 
 URL = "https://www.bps.gub.uy/bps/uy.gub.bps.valores.ProcesoValores"
@@ -198,6 +199,17 @@ def sello(ruta: Path, indicador: int, *, filas: Optional[int] = None) -> procede
     """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
     return procedencia.sello(
         f"BPS, valores históricos: {INDICADORES[indicador]}", ruta=Path(ruta), url=URL, filas=filas
+    )
+
+
+def cobertura_temporal(datos: dict) -> Cobertura:
+    """La primera y la última vigencia de lo que devuelve `leer()`."""
+    return calcular(
+        f"BPS, valores históricos: {datos['nombre']}",
+        "mensual",
+        ((f["vigencia"], f["valor"]) for f in datos["filas"]),
+        motivo="`hasta` es la última vigencia publicada: ese valor sigue vigente hasta la siguiente, y la copia "
+        "no dice hasta qué mes se comprobó",
     )
 
 
