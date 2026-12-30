@@ -21,6 +21,8 @@ Columnas: `semana`, `bovina_musd`, `bovina_ton_pc`, `bovina_usd_ton_pc`, `bovina
 |---|---|---|
 | `—` | INAC | no declara |
 
+- `INAC`: Revisión: 2026-12-24 · [Evidencia](https://www.inac.uy/innovaportal/v/14571/37/innova.bs/terminos-y-condiciones-de-uso-del-portal-del-instituto-nacional-de-carnes-inac) · Motivo: El punto 4 restringe la redistribución sin permiso previo por escrito. · Términos: «Cualquier distribución, publicación o explotación comercial o promocional del sitio web de INAC, o de cualquiera de sus contenidos, códigos, datos o materiales, está estrictamente prohibida, a menos de que el Usuario haya recibido el previo permiso expreso por escrito de INAC o de algún otro poseedor de derechos aplicable.»
+
 ## CLI
 
 ```sh

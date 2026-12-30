@@ -277,15 +277,17 @@ def test_la_licencia_queda_en_la_linea_de_base():
     ruta = Path(__file__).resolve().parent.parent / "docs" / "licencias.json"
     filas = json.loads(ruta.read_text(encoding="utf-8"))["licencias"]
     propias = [f for f in filas if f["lector"] == "inac_rhe"]
-    assert propias == [
-        {
-            "lector": "inac_rhe",
-            "dataset": None,
-            "proveedor": "INAC",
-            "licencia": None,
-            "licencia_url": TERMINOS,
-        }
-    ]
+    (fila,) = propias
+    assert fila["evidencia"] == fila["licencia_url"]
+    assert fila["motivo_sin_licencia"] and "permiso expreso por escrito" in fila["terminos"]
+    campos = ("lector", "dataset", "proveedor", "licencia", "licencia_url")
+    assert {c: fila[c] for c in campos} == {
+        "lector": "inac_rhe",
+        "dataset": None,
+        "proveedor": "INAC",
+        "licencia": None,
+        "licencia_url": TERMINOS,
+    }
 
 
 @pytest.mark.red

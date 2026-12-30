@@ -24,6 +24,10 @@ Columnas: `lon`, `lat`
 | `inia-ibh-por-grilla` | INIA | odc-uy |
 | `inia-pad-por-grilla` | INIA | odc-uy |
 
+- `inia-anr-por-grilla`: Revisión: 2026-12-30 · [Evidencia](https://catalogodatos.gub.uy/api/3/action/package_show?id=inia-anr-por-grilla)
+- `inia-ibh-por-grilla`: Revisión: 2026-12-30 · [Evidencia](https://catalogodatos.gub.uy/api/3/action/package_show?id=inia-ibh-por-grilla)
+- `inia-pad-por-grilla`: Revisión: 2026-12-30 · [Evidencia](https://catalogodatos.gub.uy/api/3/action/package_show?id=inia-pad-por-grilla)
+
 ## CLI
 
 ```sh
