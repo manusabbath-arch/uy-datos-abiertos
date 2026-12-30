@@ -399,6 +399,17 @@ class TestPreciosDeReferencia:
         assert grupo["n"] == 6
         assert [(x["ocid"], x["precio_unitario"]) for x in grupo["atipicos"]] == [("ocds-yfs5dr-6", 0.14)]
 
+    def test_un_precio_infimo_se_senala_sin_dividir_por_cero(self, tmp_path):
+        """Con cuatro decimales, 0,01 sobre una mediana de 500.000 daba 0 veces: ordenar dividía por cero."""
+        precios = [500_000, 500_000, 500_000, 500_000, 5_000_001, 0.01, 0.02]
+        r = [_adjudicacion(i, IM, [_item_u("LIMPIEZA", p, "MES")]) for i, p in enumerate(precios, 1)]
+        (grupo,) = precios_de_referencia(leer_adjudicaciones(_zip(tmp_path, r)), buscar="limpieza")["grupos"]
+        assert [(x["precio_unitario"], x["veces_la_mediana"]) for x in grupo["atipicos"]] == [
+            (0.01, 2e-08),
+            (0.02, 4e-08),
+            (5_000_001, 10.0),
+        ]
+
     def test_con_menos_de_cinco_precios_no_se_senalan_atipicos(self, tmp_path):
         r = [_adjudicacion(i, IM, [_item_u("GUANTES", p, "CAJA")]) for i, p in enumerate([100, 0.14], 1)]
         (grupo,) = precios_de_referencia(leer_adjudicaciones(_zip(tmp_path, r)), buscar="guantes")["grupos"]

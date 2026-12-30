@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+- **`compras.precios_de_referencia` ya no se corta con un precio ínfimo.** La proporción con la mediana se redondeaba a 0 y
+  al ordenar los atípicos dividía por cero. En el archivo de 2025 pasaba al buscar «limpieza» o «vigilancia». El precio
+  se señala como los demás, con `veces_la_mediana` en cifras significativas.
+
 ## 0.22.22 — 2026-12-29
 
 Seis lectores nuevos (`ancap_gas`, `anep_egresos`, `ciclovia`, `mef_deuda`, `ose_metropolitano` y `ursea_sanciones`), las
