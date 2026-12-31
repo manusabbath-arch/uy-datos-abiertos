@@ -13,7 +13,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
-**84 lectores** · [Módulos](#módulos) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**85 lectores** · [Módulos](#módulos) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 **Español** · [English](https://github.com/manusabbath-arch/uy-datos-abiertos/blob/main/README.en.md)
 
@@ -158,6 +158,7 @@ claude mcp add uruguay -- uvx mcp-uruguay
 | `uydatos.camara_raciones` | Cámara Mercantil de Productos del País, alimentos balanceados (XLSX del sitio) | Precio por kilo en US$ de 20 raciones (aves, cerdos, terneros, lecheras, carneros, equinos), a retirar de planta | La URL es `AAAA.MM.DD.xlsx` (2025 trae un guion colgando); las celdas son texto `USD 0.492` o coma decimal; `USD 0.000` es cero publicado; `2026-09-25` está duplicada; solo se lee la hoja `ESPAÑOL`; el GET puede devolver WAF HTML. [Medición](docs/2026-12-24-camara-raciones.md) |
 | `uydatos.ine_ippn` | INE, planilla del IPPN (`www5.ine.gub.uy`) | El Índice de Precios al Productor de Productos Nacionales mes por mes desde 2024-10, general y 60 códigos CIIU, base octubre 2024 = 100 | Algunos meses vienen como texto (`set-26`) y el secreto estadístico es `(s)`, que no es un cero |
 | `uydatos.miem_electricidad` | MIEM, Dirección Nacional de Energía (catálogo) | Generación de electricidad por fuente y por año desde 1965, en GWh: fósil, biomasa, hidráulica, eólica, solar y total | El CSV viene en latin-1 (`AÑO`), y una celda vacía de biomasa, eólica o solar es sin dato, no cero |
+| `uydatos.ute` | UTE, pliego tarifario y feriados 2026 (offline) | Bandas horarias (punta, llano, valle) y costo de energía de un CSV horario del portal de UTE, para TRS, TRD y TRT | Los feriados sin punta son los 15 días que publica UTE (incluye los laborables), no los 5 pagos; la punta se elige entre 17–21, 18–22 y 19–23 y el pliego no incluye IVA. [Medición](docs/2026-12-31-ute.md) |
 | `uydatos.mtop_omnibus` | MTOP, Dirección Nacional de Transporte (catálogo) | Horarios de ómnibus interdepartamentales e internacionales, parada por parada, con su vigencia | El CSV viene en cp1252, `Id.Turno` no identifica una fila y `Fe` en `Dias` es feriado |
 | `uydatos.tanques_im` | Intendencia de Montevideo | Nivel de los tanques de la red de saneamiento de Montevideo | Un 0 no es tanque vacío (Viera marca 0 en todas sus lecturas), la unidad no está declarada y el semestre pesa 47 MB: se lee en streaming. |
 | `uydatos.anep_egresos` | ANEP, Observatorio de la Educación (XLSX) | Egresados de educación pública por departamento y año: 6.° de Primaria (2015–2025), Ciclo Básico (2017–2025) y Bachillerato (2018–2025) | Primaria trae decimales de Excel (se redondean sólo si están a 1e-6 de un entero), los años 2020 y 2021 vienen como «2020 (b)» y «2021 (b)», `MONTEVIDEO` está en mayúsculas y los totales se mezclan con los 19 departamentos. [Medición](docs/2026-12-24-anep-egresos.md) |

@@ -1342,6 +1342,16 @@
       "sha256": "2d336672701b3fe1c77bf292e8f688aad614c3735d4eabdf1b3b4181e92ecd02",
       "ok": true,
       "motivo": ""
+    },
+    {
+      "lector": "ute",
+      "filas": 0,
+      "columnas": [],
+      "bytes": 0,
+      "sha256": "",
+      "ok": false,
+      "motivo": "no baja una fuente: calcula con el pliego y los feriados UTE medidos el 2026-12-31",
+      "estado": "no se verifica"
     }
   ]
 }

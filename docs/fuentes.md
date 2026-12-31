@@ -69,3 +69,4 @@ opp_fdi             --       el tablero del FDI rechaza con 403 Forbidden los pe
 funcionariado_im    4015 filas  demograficos.sexo, demograficos.rango_etario, demograficos.periodo, demograficos.cant_func, vinculos.cod_dependencia, vinculos.nom_dependencia, vinculos.escalafon, vinculos.reg_contratacion, vinculos.periodo, vinculos.cant_func
 ose_metropolitano    1437 filas  fecha, conductividad_medida_4lb, conductividad_medida_5lb, conductividad_medida_6lb, cloruros_estimados_4lb, sodio_estimado_4lb, cloruros_estimados_5lb, sodio_estimado_5lb, cloruros_estimados_6lb, sodio_estimado_6lb
 ciclovia          8338 filas  fecha, hora, hacia_ciudad_vieja, hacia_tres_cruces
+ute                 --       no baja una fuente: calcula con el pliego y los feriados UTE medidos el 2026-12-31

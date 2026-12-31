@@ -1,6 +1,6 @@
 # uydatos
 
-> Lectores estrictos de datos públicos de Uruguay y la región, en Python puro y sin dependencias: 84 lectores que rechazan en vez de arreglar.
+> Lectores estrictos de datos públicos de Uruguay y la región, en Python puro y sin dependencias: 85 lectores que rechazan en vez de arreglar.
 
 uydatos lee fuentes públicas de Uruguay y la región (BCU, INE, INUMET, OSE, Parlamento, compras del Estado, Intendencia de Montevideo, entre otras) y documenta las trampas de cada una: si el dato no cumple el contrato, levanta una excepción con el motivo en vez de devolver una serie creíble pero falsa. Un vacío es nulo, nunca cero.
 
@@ -8,7 +8,7 @@ Los datos no son del paquete: cada fuente tiene su proveedor, su licencia y sus 
 
 ## Documentación
 
-- [README (español)](https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/README.md): la idea, instalación, uso y la tabla de los 84 módulos con su trampa principal.
+- [README (español)](https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/README.md): la idea, instalación, uso y la tabla de los 85 módulos con su trampa principal.
 - [README (English)](https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/README.en.md): the same overview in English.
 - [Índice de documentos](https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/docs/README.md): todas las mediciones (con fecha), guías, corpus de fallos, líneas de base y planes.
 - [Línea de comandos](https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/docs/cli.md): `python -m uydatos.<modulo>` con `bajar` y una orden de lectura o resumen; `python -m uydatos` lista los subcomandos.
@@ -107,3 +107,4 @@ Los datos no son del paquete: cada fuente tiene su proveedor, su licencia y sus 
 - `uydatos.tanques_im` — Intendencia de Montevideo: Nivel de los tanques de la red de saneamiento de Montevideo. **Trampa:** Un 0 no es tanque vacío (Viera marca 0 en todas sus lecturas), la unidad no está declarada y el semestre pesa 47 MB: se lee en streaming.
 - `uydatos.ursea` — URSEA y ANCAP, catálogo de datos abiertos: Precio de paridad de importación (PPI) de los combustibles, su desglose desde el FOB, y el precio ex planta de ANCAP, comparados mes a mes. **Trampa:** Se compara **sin impuestos contra sin impuestos**; el PPI de una ventana rige el mes siguiente; el archivo ex planta de ANCAP es un registro acumulado con tres formatos de fecha y 93 pares contradictorios (todos de gases); una ventana del PPI termina antes de empezar; el recurso «PPI al consumidor final» fue pisado con otro archivo.
 - `uydatos.ursea_sanciones` — URSEA, catálogo de datos abiertos: Sanciones aplicadas por URSEA a empresas reguladas de combustibles, electricidad, generadores de vapor, eficiencia energética y agua y saneamiento. **Trampa:** El recurso CSV dice `marzo-2025` pero se actualiza en el lugar y comparte nombre con el XLSX y el XML; dos encabezados traen espacio final, 4 fechas vienen ilegibles (`None` con el crudo aparte), `Moneda` mezcla `Unidades Idexadas`, `-` y vacíos, y `Sector` alterna `Electricidad` y `Combustibles Líquidos`.
+- `uydatos.ute` — UTE, pliego tarifario y feriados 2026 (offline): Bandas horarias (punta, llano, valle) y costo de energía de un CSV horario del portal de UTE, para TRS, TRD y TRT. **Trampa:** Los feriados sin punta son los 15 días que publica UTE (incluye los laborables), no los 5 pagos; la punta se elige entre 17–21, 18–22 y 19–23 y el pliego no incluye IVA. [Medición](docs/2026-12-31-ute.md)
