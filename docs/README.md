@@ -68,6 +68,9 @@ fecha no se cita.
 | `cobertura.md` | hasta qué período llega una copia: los campos, qué lectores lo informan y cuáles faltan |
 | `plantilla-lector.md` | la lista de control de un lector nuevo, cada punto con su motivo medido |
 | `principios.md` | los principios de diseño del paquete, con el motivo medido detrás de cada uno y dónde se hace cumplir |
+| `agentes/decisiones.md` | cómo se elige entre dos caminos, sin repetir los principios |
+| `agentes/objetivos.md` | cuándo el paquete y cada parte están hechos |
+| `agentes/evidencia.md` | qué salida cuenta como verificado, y qué queda «sin medir» |
 | `fuentes.md` | el diccionario de `fuentes.json` en texto: filas y columnas observadas de cada fuente |
 | `index.md` | la portada del sitio publicado (MkDocs Material) |
 | `referencia.md` | docstring y firmas de cada lector, para el sitio |
