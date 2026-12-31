@@ -6,8 +6,8 @@ Esta página **no es un ping** y no sale a la red: se regenera con
 El trabajo de los lunes compara contra esta misma línea de base; si una fuente se movió
 o cambió de columnas, el resumen del workflow lo dice.
 
-**69** con forma en la línea de base · **15** no se verifican o no tienen forma ·
-**84** en el manifiesto.
+**69** con forma en la línea de base · **16** no se verifican o no tienen forma ·
+**85** en el manifiesto.
 
 ## Cadencia
 
@@ -106,6 +106,7 @@ que el contrato se haya movido. El aviso semanal las distingue para no gritar en
 | `tanques_im` | ok | 7 | `ee20229a0466` |
 | `ursea` | ok | 590 | `40e0d3cddfac` |
 | `ursea_sanciones` | ok | 2685 | `301de4b0c3dd` |
+| `ute` | no se verifica | — | `—` |
 
 ## No se verifican
 
@@ -171,6 +172,10 @@ necesita una estación y una variable
 ### `semanas`
 
 no lee una fuente: cuenta semanas ISO
+
+### `ute`
+
+no baja una fuente: calcula con el pliego y los feriados UTE medidos el 2026-12-31
 
 ## Qué no cubre
 

@@ -58,6 +58,7 @@ fecha no se cita.
 | `2026-12-25-ursea-sanciones.md` | las sanciones de URSEA: 2.685 filas, encabezados con espacio, 4 fechas ilegibles, variantes de `Moneda`/`Sector`/`Sancion aplicada` y 9 duplicadas |
 | `2026-12-28-ancap-gas.md` | las ventas de gas natural de ANCAP por zona: 186 filas (93 meses × 2 zonas), 2 filas de 5 campos (2023-02 y 2023-03 LITORAL), ceros reales en interrumpible y sin duplicados |
 | `2026-12-30-comap.md` | los proyectos recomendados por la COMAP: 1.207 de 2025 y 951 del primer semestre de 2026, y cómo cierran con su hoja `Resumen` |
+| `2026-12-31-ute.md` | bandas y costo de energía de UTE: pliego 2026 (sin IVA), los 15 feriados sin punta que publica UTE y el formato del CSV del portal |
 
 ## Guías y referencia
 

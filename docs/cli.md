@@ -88,6 +88,7 @@ python -m uydatos.inumet diaria datos/inumet_precip.csv precip_horario "Salto G3
 python -m uydatos.inumet resumen datos/inumet_precip.csv precipitacion --formato csv
 python -m uydatos.compras bajar 2025 datos/compras2025.zip && python -m uydatos.compras resumen datos/compras2025.zip --formato csv
 python -m uydatos.feriados anio 2027 --formato csv
+python -m uydatos.ute costo consumo.csv trt --formato json
 ```
 
 - **Series:** siempre las mismas tres columnas, `fecha`, `serie` y `valor`. Una serie mensual lleva `AAAA-MM`, sin día.

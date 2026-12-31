@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- **Lector nuevo `ute`:** bandas horarias (punta, llano, valle) y costo de energía de un CSV horario del portal de
+  UTE, para TRS, TRD y TRT. Usa el pliego vigente desde el 2026-01-01 (sin IVA) y los 15 feriados 2026 que publica
+  UTE —no los 5 pagos—; rechaza horas fuera de 2026, repetidas y meses incompletos de TRS.
 - **Lector nuevo `comap`:** los proyectos de inversión que la COMAP recomendó aprobar en 2025 y en el primer semestre de
   2026, con el RUT de la empresa. Rechaza la planilla si un mes no cierra con su hoja `Resumen`.
 - `hojas.iterar` lee una hoja de a una fila. La de la COMAP de 2025 declara 1.048.576 filas: con `leer` tarda 58 segundos y

@@ -16,6 +16,7 @@ Módulos:
 - `inia`         — clima diario de cinco estaciones de INIA, con normales y anomalías.
 - `salto_grande` — estaciones hidrometeorológicas de la CTM de Salto Grande.
 - `miem_electricidad` — generación de electricidad por fuente del Balance Energético Nacional (MIEM), 1965–2025.
+- `ute`          — bandas horarias (punta, llano, valle) y costo de energía de un CSV del portal de UTE.
 - `inumet`       - observaciones meteorológicas horarias de INUMET, en siete estaciones.
 - `inumet_avisos` - los avisos meteorológicos vigentes de INUMET (JSON del sitio, sin histórico).
 - `bps_valores` - el salario mínimo, la BPC, la BFC y la UR del BPS, mes por mes desde 1992.

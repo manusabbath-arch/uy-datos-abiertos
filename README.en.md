@@ -13,7 +13,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/uydatos)](https://pypi.org/project/uydatos/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**84 readers** · [Modules](#modules) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
+**85 readers** · [Modules](#modules) · [Docs](https://manusabbath-arch.github.io/uy-datos-abiertos/) · [CLI](docs/cli.md) · [Demos](demos/README.md)
 
 [Español](README.md) · **English**
 
@@ -149,6 +149,7 @@ claude mcp add uruguay -- uvx mcp-uruguay
 | `uydatos.funcionariado_im` | Montevideo city council (CKAN) | Active staff by year: demographics by sex and age bracket, and employment links by department, grade and contract type | Monthly totals differ between the two tables (2026-01: 7,977 vs 7,998); year and table come from the resource name, and a missing combination is not a zero. [Source measurements](docs/2026-12-21-funcionariado-im.md) |
 | `uydatos.ine_ippn` | INE, Producer Price Index spreadsheet (`www5.ine.gub.uy`) | Producer prices of domestic products month by month since 2024-10, overall and 60 ISIC codes, base October 2024 = 100 | Some months come as text (`set-26`) and statistical secrecy is `(s)`, which is not a zero |
 | `uydatos.miem_electricidad` | Ministry of Industry, Energy and Mining, National Energy Directorate (catalogue) | Electricity generation by source and year since 1965, in GWh: fossil, biomass, hydro, wind, solar and total | The CSV is latin-1 (`AÑO`), and an empty biomass, wind or solar cell means no data, not zero |
+| `uydatos.ute` | UTE, 2026 tariff schedule and holidays (offline) | Hourly bands (punta, llano, valle) and energy cost of a UTE portal hourly CSV, for TRS, TRD and TRT | The days without punta are the 15 dates UTE publishes (including working holidays), not the 5 paid ones; peak hours start at 17, 18 or 19, and the schedule excludes VAT. [Measurement](docs/2026-12-31-ute.md) |
 | `uydatos.mtop_omnibus` | Ministry of Transport, National Transport Directorate (catalogue) | Intercity and international bus timetables, stop by stop, with their validity period | The CSV is cp1252, `Id.Turno` does not identify a row and `Fe` in `Dias` means public holiday |
 | `uydatos.tanques_im` | Montevideo city council | Level of the tanks in Montevideo's sanitation network | A 0 is not an empty tank (Viera records 0 in all its readings), the unit is not declared, and the semester weighs 47 MB: it is read in streaming. |
 | `uydatos.camara_granos` | Cámara Mercantil de Productos del País, cereals and oilseeds board (site XLSX) | Price per tonne in US$ for wheat, corn, sorghum, oats, barley, sunflower, soy, canola and their products, placed in Montevideo, Nueva Palmira or at the establishment, twice a week | The dated URL (`AAAA.MM.DD_MIERCOLES.xlsx`) changes twice a week and the page stacks every year; the weekday label lies (2026-02-17 is a Tuesday and says Miércoles); there are no empty cells for «no price» but «Nominal», 5- and 6-asterisk marks and `180/190` ranges; a 180190 in U6 is not corrected. [Source measurements](docs/2026-12-24-camara-granos.md) |

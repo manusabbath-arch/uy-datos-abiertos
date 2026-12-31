@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from uydatos import bcu, ciclovia, comap, compras, elecciones, feriados, ine_ipc, inumet, ose_metropolitano
+from uydatos import bcu, ciclovia, comap, compras, elecciones, feriados, ine_ipc, inumet, ose_metropolitano, ute
 
 FIXTURES = Path(__file__).parent / "fixtures"
 SERIE = {"fecha": "mes", "serie": "str", "valor": "float"}
@@ -33,6 +33,10 @@ def _ipc(d: Path) -> list[str]:
 
 def _feriados(d: Path) -> list[str]:
     return ["anio", "2027"]
+
+
+def _ute(d: Path) -> list[str]:
+    return ["costo", str(FIXTURES / "ute_consumo_recorte.csv"), "trt"]
 
 
 def _compras(d: Path) -> list[str]:
@@ -109,6 +113,7 @@ MIGRADOS = [
         {"fecha": "date", "nombre": "str", "tipo": "str", "fecha_original": "date", "trasladado": "bool"},
         True,
     ),
+    ("ute costo", ute, _ute, ute.COLUMNAS, True),
     (
         "compras resumen",
         compras,
