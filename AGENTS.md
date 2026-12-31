@@ -9,6 +9,14 @@ Este archivo enlaza; las reglas viven en los documentos de abajo. Si algo de ac�
 - [`docs/principios.md`](docs/principios.md): el motivo medido de cada regla.
 - [`docs/README.md`](docs/README.md): mediciones y planes. Un plan puede estar hecho: comprobalo en el código.
 
+## Constitución
+
+Tres páginas para juzgar. No reemplazan a `docs/principios.md`: si chocan, valen los principios.
+
+- [`docs/agentes/decisiones.md`](docs/agentes/decisiones.md): cómo se elige entre dos caminos.
+- [`docs/agentes/objetivos.md`](docs/agentes/objetivos.md): cuándo el paquete y cada parte están hechos.
+- [`docs/agentes/evidencia.md`](docs/agentes/evidencia.md): qué salida cuenta como verificado.
+
 ## Lo que no se negocia
 
 Rechazar en vez de arreglar, vacío es nulo, sin dependencias en el paquete base y toda salida a la red por
