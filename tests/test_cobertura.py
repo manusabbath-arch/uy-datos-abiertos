@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from uydatos import (
+    ancap_gas,
     ancap_ventas,
     bcu,
     bps_valores,
@@ -34,6 +35,7 @@ CAMPOS = set(cobertura.Cobertura.__annotations__)
 
 #: Los lectores con `cobertura_temporal()`. Uno nuevo se suma acá y en `docs/cobertura.md`.
 CON_COBERTURA = {
+    "ancap_gas",
     "ancap_ventas",
     "bcu",
     "bps_valores",
@@ -227,6 +229,36 @@ def test_ancap_ventas_no_cuenta_una_cantidad_vacia_y_conserva_su_cobertura_de_me
     filas = [fila, {**fila, "mes": 10, "cantidad": None}, {**fila, "anio": 2025, "mes": 2}]
     assert _rango(ancap_ventas.cobertura_temporal(filas)) == ("disponible", "mensual", "2025-02", "2026-09")
     assert set(ancap_ventas.resumen(filas)["cobertura"]) == {2025, 2026}
+
+
+def test_ancap_gas_cuenta_un_cero_y_no_un_mes_sin_volumen():
+    fila = {
+        "anio": 2026,
+        "mes": 9,
+        "zona": "LITORAL",
+        "transporte_firme_m3": None,
+        "transporte_interrumpible_m3": 0,
+        "gas_consumido_m3": None,
+    }
+    sin_interrumpible = {
+        **fila,
+        "mes": 10,
+        "zona": "SUR",
+        "transporte_firme_m3": 5,
+        "transporte_interrumpible_m3": None,
+        "gas_consumido_m3": 5,
+    }
+    sin_volumen = {
+        **fila,
+        "mes": 11,
+        "transporte_firme_m3": None,
+        "transporte_interrumpible_m3": None,
+        "gas_consumido_m3": None,
+    }
+    c = ancap_gas.cobertura_temporal([sin_volumen, fila, sin_interrumpible])
+    assert _rango(c) == ("disponible", "mensual", "2026-09", "2026-10")
+    assert c["fuente"] == "ANCAP, ventas de gas natural"
+    assert (c["tipo"], c["parcial"]) == ("observado", None)
 
 
 def test_ursea_en_sus_tres_archivos():

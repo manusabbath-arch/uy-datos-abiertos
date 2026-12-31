@@ -46,8 +46,10 @@ Salida y red
 ------------
 `origen()` devuelve la nota de origen del catálogo (`catalogo.origen(DATASET)`) y `sello()` acepta
 `origen=`; `sello()` no consulta la licencia por su cuenta. `resumen()` declara filas, zonas,
-cobertura de meses, cuántas filas no traen interrumpible y los totales de los tres volúmenes. La
-única salida a la red es `uydatos.red` (`descargar` y `catalogo`).
+cobertura de meses, cuántas filas no traen interrumpible y los totales de los tres volúmenes.
+`cobertura_temporal()` dice hasta qué mes hay algún volumen: no es el `desde`/`hasta` de
+`resumen()`, porque un mes sin ningún volumen no cuenta. La única salida a la red es
+`uydatos.red` (`descargar` y `catalogo`).
 
 Uso:
     python -m uydatos.ancap_gas bajar datos/ancap_gas.csv
@@ -64,6 +66,7 @@ from pathlib import Path
 from typing import Optional, Sequence
 
 from uydatos import catalogo, errores, procedencia, red, registro
+from uydatos.cobertura import Cobertura, calcular
 from uydatos.errores import DatosInvalidos, legible
 
 DATASET = "ancap-ventas-gas-natural-por-zona"
@@ -211,6 +214,23 @@ def resumen(filas: list[dict]) -> dict:
     }
 
 
+_FUENTE = "ANCAP, ventas de gas natural"
+_VOLUMENES = ("transporte_firme_m3", "transporte_interrumpible_m3", "gas_consumido_m3")
+
+
+def cobertura_temporal(filas: list[dict]) -> Cobertura:
+    """Hasta qué mes llega la copia, sobre todas las filas de `leer()`.
+
+    Un mes cuenta si alguna zona trae algún volumen. Un 0 cuenta; `None` no.
+    """
+    return calcular(
+        _FUENTE,
+        "mensual",
+        ((f"{f['anio']:04d}-{f['mes']:02d}", f[campo]) for f in filas for campo in _VOLUMENES),
+        si_vacia="la copia no trae ningún mes con volumen",
+    )
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m uydatos.ancap_gas", description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="orden", required=True)
@@ -250,7 +270,7 @@ def sello(
     ruta: Path, *, url: Optional[str] = None, filas: Optional[int] = None, origen: Optional[dict] = None
 ) -> procedencia.Sello:
     """El sello de procedencia de una copia: fuente, URL, fecha de la copia, sha256 y filas."""
-    return procedencia.sello("ANCAP, ventas de gas natural", ruta=Path(ruta), url=url, filas=filas, **(origen or {}))
+    return procedencia.sello(_FUENTE, ruta=Path(ruta), url=url, filas=filas, **(origen or {}))
 
 
 REGISTRO: registro.Fuente = {

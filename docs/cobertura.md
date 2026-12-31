@@ -32,6 +32,7 @@ ine_ipc.cobertura_temporal(ine_ipc.leer("datos/ipc.xlsx"))
 
 | Lector | Qué mide | A tener en cuenta |
 |---|---|---|
+| `ancap_gas` | Meses con algún volumen en alguna zona | Un 0 cuenta; el interrumpible ausente no borra el mes |
 | `ancap_ventas` | Meses con cantidad | Los meses que faltan en el medio están en `resumen()["cobertura"]` |
 | `bcu` | Días de lo bajado | La UR se publica por adelantado: `hasta` puede ser un día futuro |
 | `bps_valores` | Meses en que cambió el valor | `hasta` es la última vigencia, no el último mes comprobado |
@@ -48,7 +49,7 @@ ine_ipc.cobertura_temporal(ine_ipc.leer("datos/ipc.xlsx"))
 
 ## Los que faltan
 
-`aliviaderos`, `ancap`, `ancap_gas`, `anep_egresos`, `arce_adjudicaciones`, `arce_llamados`, `arroyos_montevideo`,
+`aliviaderos`, `ancap`, `anep_egresos`, `arce_adjudicaciones`, `arce_llamados`, `arroyos_montevideo`,
 `bps_observatorio`, `camara_granos`, `camara_raciones`, `capas`, `catalogo`, `ciclovia`, `compras`, `dgi_tasas`,
 `diea_anuario_existencias`, `dinagua`, `efluentes_im`, `elecciones`, `espacios_culturales`, `feriados`,
 `funcionariado_im`, `hojas`, `ideuy`, `impo_normas`, `ina`, `inac_dressing_semanal`, `inac_faena_semanal`,
