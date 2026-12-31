@@ -67,6 +67,7 @@ python -m uydatos.aliviaderos bajar datos/aliviaderos && python -m uydatos.alivi
 python -m uydatos.efluentes_im bajar datos/efluentes 2026-01 2026-11 && python -m uydatos.efluentes_im resumen datos/efluentes/efluentes_2026-11.csv
 python -m uydatos.espacios_culturales bajar datos/espacios.csv && python -m uydatos.espacios_culturales cerca datos/espacios.csv -34.9 -56.17 --tipo Biblioteca
 python -m uydatos.ciclovia bajar datos/ciclovia.csv && python -m uydatos.ciclovia dias datos/ciclovia.csv --formato csv
+python -m uydatos.interconsultas_im bajar datos/interconsultas && python -m uydatos.interconsultas_im resumen datos/interconsultas/interconsultas_2026.csv
 python -m uydatos.anep_egresos bajar datos/anep_egresos && python -m uydatos.anep_egresos resumen datos/anep_egresos --totales
 python -m uydatos.arce_llamados bajar datos/llamados.xml && python -m uydatos.arce_llamados ver datos/llamados.xml
 python -m uydatos.sanciones bajar datos/sanciones.csv

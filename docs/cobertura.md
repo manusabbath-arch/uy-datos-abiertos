@@ -54,7 +54,7 @@ ine_ipc.cobertura_temporal(ine_ipc.leer("datos/ipc.xlsx"))
 `funcionariado_im`, `hojas`, `ideuy`, `impo_normas`, `ina`, `inac_dressing_semanal`, `inac_faena_semanal`,
 `inac_hacienda`, `inac_hacienda_semanal`, `inac_imex_semanal`, `inac_novillo_tipo`, `inac_novillo_tipo_2`, `inac_rhe`,
 `inale_leche`, `inale_poder_compra`, `inale_precio_industria`, `ine_ech`, `ine_icc`, `ine_ippn`, `inia`,
-`inia_grilla`, `inumet`, `limites`, `limnigrafos`, `lluvia_montevideo`, `mef_deuda`, `mides`, `miem_electricidad`,
+`inia_grilla`, `inumet`, `interconsultas_im`, `limites`, `limnigrafos`, `lluvia_montevideo`, `mef_deuda`, `mides`, `miem_electricidad`,
 `mtop_omnibus`, `observatorio`, `opp_fdi`, `ose`, `ose_consumo`, `ose_metropolitano`, `ose_reservas`,
 `parlamento_comisiones`, `playas_montevideo`, `polen`, `presupuesto_montevideo`, `residuos_playas_im`, `rupe`, `rut`,
 `salto_grande`, `sanciones`, `semanas`, `senaclaft_pep`, `tanques_im`, `ursea_sanciones`.

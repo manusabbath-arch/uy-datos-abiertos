@@ -6,8 +6,8 @@ Esta página **no es un ping** y no sale a la red: se regenera con
 El trabajo de los lunes compara contra esta misma línea de base; si una fuente se movió
 o cambió de columnas, el resumen del workflow lo dice.
 
-**69** con forma en la línea de base · **15** no se verifican o no tienen forma ·
-**84** en el manifiesto.
+**69** con forma en la línea de base · **16** no se verifican o no tienen forma ·
+**85** en el manifiesto.
 
 ## Cadencia
 
@@ -76,6 +76,7 @@ que el contrato se haya movido. El aviso semanal las distingue para no gritar en
 | `ine_ippn` | ok | 1586 | `23ca6024d4d9` |
 | `inia` | ok | 101154 | `1d046c3ba62f` |
 | `inia_grilla` | ok | 179 | `03a903e0e17e` |
+| `interconsultas_im` | no se verifica | — | `—` |
 | `inumet` | ok | 402948 | `9905595c5a56` |
 | `inumet_avisos` | no se verifica | — | `—` |
 | `limites` | ok | 20 | `6fd42b161d19` |
@@ -139,6 +140,10 @@ necesita un archivo de planilla
 ### `ideuy`
 
 necesita una dirección
+
+### `interconsultas_im`
+
+el 2026-12-31, desde este entorno, ckan-data.montevideo.gub.uy no contestó (curl al CSV de 2026, 20 s, código 000, exit 28; issue #225). Sin línea de base hasta bajarlo.
 
 ### `inumet_avisos`
 

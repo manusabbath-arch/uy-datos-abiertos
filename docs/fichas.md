@@ -60,6 +60,7 @@ No sale a la red.
 | [`ine_ippn`](fichas/ine_ippn.md) | `url` | 2026-12-18 | Cuatro meses vienen como texto («set-26») y el secreto estadístico es «(s)», que no es un cero. |
 | [`inia`](fichas/inia.md) | `catalogo` | 2026-12-23 | El día va de 9:00 a 9:00; un vacío es nulo, no cero. |
 | [`inia_grilla`](fichas/inia_grilla.md) | `catalogo` | 2026-12-09 | El recurso «ANR 2022» baja el archivo de PAD, el IBH de 2003 viene vacío, el formato (id, coordenadas) cambia entre a… |
+| [`interconsultas_im`](fichas/interconsultas_im.md) | `catalogo` | 2026-12-31 | 2023-03-01, Jose P. Varela: resueltas=-4 con asistidas=9 (la suma cierra y la fila se conserva marcada). El nombre de… |
 | [`inumet`](fichas/inumet.md) | `catalogo` | 2026-10-17 | La columna estacion_id trae el nombre y puede traer el texto de un error del servidor; la hora es UTC, no local. |
 | [`inumet_avisos`](fichas/inumet_avisos.md) | `url` | 2026-12-09 | El texto viene escapado dos veces (`&nbsp;` hace de separador de párrafos), `active` es texto y `due_date` no trae ho… |
 | [`limites`](fichas/limites.md) | `url` | 2026-10-17 | Hay 20 polígonos de departamentos: uno es el límite contestado con Brasil, con el código de Artigas. Sin srsName=EPSG… |

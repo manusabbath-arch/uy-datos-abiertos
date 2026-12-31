@@ -77,6 +77,7 @@ Módulos:
 - `comap`        — proyectos de inversión recomendados por la COMAP (MEF): empresa, RUT, decreto e inversión.
 - `lluvia_montevideo` — pluviómetros de la Intendencia de Montevideo: acumulado diario por estación (no oficial).
 - `tanques_im` — nivel de los 7 tanques de saneamiento de Montevideo (Intendencia), en streaming.
+- `interconsultas_im` — interconsultas del primer nivel de la Intendencia de Montevideo, por policlínica y mes.
 - `limnigrafos` — nivel del agua en las dos estaciones de limnígrafos de la Intendencia de Montevideo, desde 2022.
 - `aliviaderos` — tres sensores de nivel de los aliviaderos de Punta Carretas (no son descargas), desde 2022.
 - `efluentes_im` — muestras de efluentes industriales de Montevideo desde 2013 (Intendencia): 18 mediciones por muestra.

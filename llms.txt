@@ -1,6 +1,6 @@
 # uydatos
 
-> Lectores estrictos de datos públicos de Uruguay y la región, en Python puro y sin dependencias: 84 lectores que rechazan en vez de arreglar.
+> Lectores estrictos de datos públicos de Uruguay y la región, en Python puro y sin dependencias: 85 lectores que rechazan en vez de arreglar.
 
 uydatos lee fuentes públicas de Uruguay y la región (BCU, INE, INUMET, OSE, Parlamento, compras del Estado, Intendencia de Montevideo, entre otras) y documenta las trampas de cada una: si el dato no cumple el contrato, levanta una excepción con el motivo en vez de devolver una serie creíble pero falsa. Un vacío es nulo, nunca cero.
 
@@ -8,7 +8,7 @@ Los datos no son del paquete: cada fuente tiene su proveedor, su licencia y sus 
 
 ## Documentación
 
-- [README (español)](https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/README.md): la idea, instalación, uso y la tabla de los 84 módulos con su trampa principal.
+- [README (español)](https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/README.md): la idea, instalación, uso y la tabla de los 85 módulos con su trampa principal.
 - [README (English)](https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/README.en.md): the same overview in English.
 - [Índice de documentos](https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/docs/README.md): todas las mediciones (con fecha), guías, corpus de fallos, líneas de base y planes.
 - [Línea de comandos](https://raw.githubusercontent.com/manusabbath-arch/uy-datos-abiertos/main/docs/cli.md): `python -m uydatos.<modulo>` con `bajar` y una orden de lectura o resumen; `python -m uydatos` lista los subcomandos.
@@ -77,6 +77,7 @@ Los datos no son del paquete: cada fuente tiene su proveedor, su licencia y sus 
 - `uydatos.ine_ippn` — INE, planilla del IPPN (`www5.ine.gub.uy`): El Índice de Precios al Productor de Productos Nacionales mes por mes desde 2024-10, general y 60 códigos CIIU, base octubre 2024 = 100. **Trampa:** Algunos meses vienen como texto (`set-26`) y el secreto estadístico es `(s)`, que no es un cero
 - `uydatos.inia` — INIA-GRAS, cinco estaciones: Salto Grande (por defecto), Las Brujas, La Estanzuela, Tacuarembó y Treinta y Tres: Lluvia y temperaturas diarias, normales y anomalías; la serie arranca entre 1965 y 1978 según la estación. **Trampa:** El día va de 9:00 a 9:00; un vacío es nulo, no cero. Tacuarembó no tiene temperaturas hasta octubre de 1986
 - `uydatos.inia_grilla` — INIA-GRAS, balance hídrico por grilla (catálogo de datos abiertos): IBH, ANR y PAD por celda de 30 km, por década y mes, desde 2000. **Trampa:** El recurso «ANR 2022» baja el archivo de PAD; el IBH de 2003 viene vacío; el formato cambia entre años; es un modelo y no hay umbrales de sequía
+- `uydatos.interconsultas_im` — Intendencia de Montevideo, División Salud: Interconsultas del primer nivel por policlínica y mes, desde 2022: asistidas, derivadas, resueltas y el porcentaje de resolutividad. **Trampa:** 2023-03, `Jose P. Varela`: `resueltas=-4` con `asistidas=9`. La fila se conserva marcada. El recurso se llama `Interconsultas - AAAA`, no como el archivo.
 - `uydatos.inumet` — INUMET, red nacional: Observaciones horarias de temperatura, lluvia, humedad, viento y presión en siete estaciones del país. **Trampa:** La columna `estacion_id` trae el nombre y **puede traer el texto de un error del servidor**; la hora es UTC, no local.
 - `uydatos.inumet_avisos` — INUMET, `inumet.gub.uy/tiempo/avisos`: Los avisos meteorológicos vigentes (JSON del sitio, sin histórico). **Trampa:** El texto viene escapado dos veces y `&nbsp;` hace de separador de párrafos; `active` es texto; `due_date` no trae hora. Una lista vacía no prueba calma: es lo que el sitio publica. No se deducen zonas ni colores.
 - `uydatos.limites` — INE, vía la IDE y el MIDES (WFS): Los 19 departamentos y las 652 localidades, con población y viviendas 2023, y en cuál cae un punto. **Trampa:** Hay 20 polígonos de departamentos: uno es el **límite contestado** con Brasil, con el código de Artigas. Sin `srsName=EPSG:4326` la capa llega en metros y ningún punto cae adentro.

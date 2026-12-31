@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- **Lector `interconsultas_im`:** interconsultas del primer nivel de la IM por policlínica y mes. La fila de 2023-03 `Jose P. Varela` (`resueltas=-4`) se conserva marcada. Sin línea de base: el 2026-12-31 `ckan-data.montevideo.gub.uy` no contestó desde este entorno (curl, 20 s, exit 28).
 - **Lector nuevo `comap`:** los proyectos de inversión que la COMAP recomendó aprobar en 2025 y en el primer semestre de
   2026, con el RUT de la empresa. Rechaza la planilla si un mes no cierra con su hoja `Resumen`.
 - `hojas.iterar` lee una hoja de a una fila. La de la COMAP de 2025 declara 1.048.576 filas: con `leer` tarda 58 segundos y
