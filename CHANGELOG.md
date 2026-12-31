@@ -2,6 +2,12 @@
 
 ## Sin publicar
 
+## 0.22.24 — 2026-12-31
+
+Dos lectores nuevos (`ute` y `comap`) y una forma de leer planillas de a una fila, sin cargarlas enteras.
+
+**Al actualizar:** no se quitó ninguna función pública ni cambió ningún campo existente.
+
 - **Lector nuevo `ute`:** bandas horarias (punta, llano, valle) y costo de energía de un CSV horario del portal de
   UTE, para TRS, TRD y TRT. Usa el pliego vigente desde el 2026-01-01 (sin IVA) y los 15 feriados 2026 que publica
   UTE —no los 5 pagos—; rechaza horas fuera de 2026, repetidas y meses incompletos de TRS.
